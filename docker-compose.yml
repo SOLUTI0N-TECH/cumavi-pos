@@ -1,0 +1,71 @@
+name: cumavi
+
+services:
+  cumavi-postgres:
+    image: postgres:16-alpine
+    container_name: cumavi-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-cumavi}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-cumavi}
+      POSTGRES_DB: ${DB_NAME:-cumavi_shop}
+      TZ: UTC
+    ports:
+      # 5433 en el host para no chocar con un Postgres local
+      - '${DB_HOST_PORT:-5433}:5432'
+    volumes:
+      - cumavi-postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USERNAME:-cumavi}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - cumavi-network
+
+  cumavi-redis:
+    image: redis:7.4-alpine
+    container_name: cumavi-redis
+    restart: unless-stopped
+    ports:
+      - '${REDIS_HOST_PORT:-6379}:6379'
+    volumes:
+      - cumavi-redis-data:/data
+    networks:
+      - cumavi-network
+
+  # API en contenedor (opcional en desarrollo): docker compose --profile api up -d
+  cumavi-api:
+    image: node:22-slim
+    container_name: cumavi-api
+    profiles: ['api']
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - ./:/app
+      - /app/node_modules
+    env_file: .env
+    environment:
+      DB_HOST: cumavi-postgres
+      DB_PORT: 5432
+      REDIS_HOST: cumavi-redis
+      REDIS_PORT: 6379
+    command: sh -c "npm ci && npm run build && npm run migration:run && npm run start:prod"
+    ports:
+      - '${PORT:-3000}:${PORT:-3000}'
+    depends_on:
+      cumavi-postgres:
+        condition: service_healthy
+      cumavi-redis:
+        condition: service_started
+    networks:
+      - cumavi-network
+
+volumes:
+  cumavi-postgres-data:
+  cumavi-redis-data:
+
+networks:
+  cumavi-network:
+    name: cumavi-network
