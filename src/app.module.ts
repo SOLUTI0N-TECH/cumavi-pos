@@ -5,14 +5,24 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { addTransactionalDataSource } from 'typeorm-transactional';
+import { AuthModule } from './auth/auth.module';
+import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
+import { BusinessModule } from './business/business.module';
 import { CommonModule } from './common/common.module';
 import { HttpExceptionFilter } from './common/http-exception/http-exception.filter';
 import { ResponseInterceptor } from './common/response/response.interceptor';
 import { dataSourceOptions } from './database/datasource.config';
 import { FilesModule } from './files/files.module';
+import { FirebaseModule } from './firebase/firebase.module';
 import { HealthController } from './health/health.controller';
 import { LoggingModule } from './logging/logging.module';
+import { PlatformModule } from './platform/platform.module';
 import { RedisModule } from './redis/redis.module';
+import { BranchGuard } from './team/guards/branch.guard';
+import { PermissionGuard } from './team/guards/permission.guard';
+import { TenantGuard } from './team/guards/tenant.guard';
+import { TeamModule } from './team/team.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -27,13 +37,23 @@ import { RedisModule } from './redis/redis.module';
     RedisModule,
     CommonModule,
     FilesModule,
+    FirebaseModule,
+    UsersModule,
+    TeamModule,
+    AuthModule,
+    BusinessModule,
+    PlatformModule,
   ],
   controllers: [HealthController],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: ResponseInterceptor },
     { provide: APP_FILTER, useClass: HttpExceptionFilter },
-    // Orden de los guards = orden de registro.
+    // Guards globales: corren en este orden en todas las rutas.
     { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useExisting: JwtAuthGuard }, // identidad (salvo @Public)
+    { provide: APP_GUARD, useExisting: TenantGuard }, // @BusinessScoped
+    { provide: APP_GUARD, useExisting: BranchGuard }, // @BranchScoped
+    { provide: APP_GUARD, useExisting: PermissionGuard }, // @RequirePermission
   ],
 })
 export class AppModule {}

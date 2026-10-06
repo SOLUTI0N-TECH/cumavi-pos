@@ -24,7 +24,8 @@
     "migration:create": "typeorm-ts-node-commonjs migration:create",
     "migration:run": "typeorm-ts-node-commonjs migration:run -d ./src/database/datasource.config.ts",
     "migration:revert": "typeorm-ts-node-commonjs migration:revert -d ./src/database/datasource.config.ts",
-    "seed": "ts-node ./src/database/seeders/seeder.ts"
+    "seed": "ts-node ./src/database/seeders/seeder.ts",
+    "seed:demo": "ts-node --transpile-only ./src/database/seeders/demo.seed.ts"
   },
   "dependencies": {
     "@fastify/multipart": "^9.4.0",
