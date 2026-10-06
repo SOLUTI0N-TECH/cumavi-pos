@@ -29,34 +29,38 @@ npm run start:dev                # http://localhost:3000/v1
 - Postgres de Docker expone el puerto **5433** en el host (para no chocar con
   un Postgres local). Crea también la base `cumavi_shop_test`.
 
-## Entrar sin Firebase (desarrollo)
+## Entrar
 
-Con `DEV_AUTH_ENABLED=true` (nunca en producción):
+El login es con correo y contraseña propios (sin Firebase ni otros
+terceros):
 
 ```bash
-curl -X POST localhost:3000/v1/auth/dev -H 'content-type: application/json' \
-  -d '{"phone":"76543210"}'
+curl -X POST localhost:3000/v1/auth/login -H 'content-type: application/json'   -d '{"email":"duena@illimani.test","password":"Demo1234"}'
 ```
 
 Devuelve `accessToken`, `refreshToken`, el usuario y sus membresías. Las
 rutas de negocio llevan `Authorization: Bearer …` y `x-business-id`; las de
-sucursal, además, `x-branch-id`.
+sucursal, además, `x-branch-id`. Una cuenta nueva se crea con
+`POST /v1/auth/register` (`displayName`, `email`, `password`, `phone`
+opcional) y después registra su negocio con `POST /v1/businesses`.
 
 Usuarios de `npm run seed:demo` (Illimani Store, sucursales C1 Sopocachi y
-C2 Miraflores):
+C2 Miraflores), todos con la contraseña `Demo1234`:
 
-| Celular | Persona | Rol | Sucursales |
+| Correo | Persona | Rol | Sucursales |
 |---|---|---|---|
-| 76543210 | Carla Mamani | Dueña (Administrador) | todas |
-| 76543211 | Luis Quispe | Encargado de sucursal | C1 |
-| 76543212 | Ana Choque | Cajero / Vendedor | C1 |
-| 76543213 | Jorge Rojas | Almacén | C1, C2 |
+| duena@illimani.test | Carla Mamani | Dueña (Administrador) | todas |
+| encargado@illimani.test | Luis Quispe | Encargado de sucursal | C1 |
+| cajero@illimani.test | Ana Choque | Cajero / Vendedor | C1 |
+| almacen@illimani.test | Jorge Rojas | Almacén | C1, C2 |
 
-Superadmin: el celular de `SUPERADMIN_PHONE` (`npm run seed`).
+Superadmin: `SUPERADMIN_EMAIL` con la contraseña temporal
+`SUPERADMIN_PASSWORD` (`npm run seed`; debe cambiarla con
+`PUT /v1/me/password`). No hay recuperación por correo: el superadmin genera
+una contraseña temporal con `POST /v1/admin/users/{id}/reset-password`.
 
-Con credenciales de Firebase (`FIREBASE_CREDENTIALS_PATH`) la app usa
-`POST /v1/auth/firebase` con el ID token de Firebase Auth; sin ellas ese
-endpoint responde 503 `authUnavailable`.
+Firebase (`FIREBASE_CREDENTIALS_PATH`) solo se usará para notificaciones push
+(FCM, fase B7); sin credenciales el push queda deshabilitado.
 
 ## Comandos
 

@@ -8,11 +8,11 @@ import {
   StorageDriver,
 } from 'typeorm-transactional';
 import { AppModule } from '../../app.module';
+import { PasswordService } from '../../auth/password.service';
 import { BranchesService } from '../../business/branches.service';
 import { BusinessesService } from '../../business/businesses.service';
 import { Branch } from '../../business/entities/branch.entity';
 import type { TenantContext } from '../../common/tenancy/tenant-context';
-import { toBolivianE164 } from '../../common/text/text';
 import { envs } from '../../config/envs.config';
 import { Membership } from '../../team/entities/membership.entity';
 import { MembershipsService } from '../../team/memberships.service';
@@ -24,10 +24,17 @@ import { UsersService } from '../../users/users.service';
  * Negocio de demo con los datos de "Illimani Store" del mock
  * (`cumavi-pos/packages/mock-catalog/catalog.json`): 2 sucursales y un
  * usuario por rol. Usa los servicios reales (mismo registro que la app).
- * Solo desarrollo. Entrar con POST /v1/auth/dev { phone }.
+ * Solo desarrollo. Todos entran con POST /v1/auth/login y la contraseña
+ * `DEMO_PASSWORD`.
  */
-const OWNER = { phone: '76543210', name: 'Carla Mamani' };
+const DEMO_PASSWORD = 'Demo1234';
+const OWNER = {
+  email: 'duena@illimani.test',
+  phone: '76543210',
+  name: 'Carla Mamani',
+};
 interface DemoStaff {
+  email: string;
   phone: string;
   name: string;
   role: RoleTemplate['key'];
@@ -36,13 +43,21 @@ interface DemoStaff {
 
 const STAFF: DemoStaff[] = [
   {
+    email: 'encargado@illimani.test',
     phone: '76543211',
     name: 'Luis Quispe',
     role: 'branch_manager',
     branches: ['C1'],
   },
-  { phone: '76543212', name: 'Ana Choque', role: 'cashier', branches: ['C1'] },
   {
+    email: 'cajero@illimani.test',
+    phone: '76543212',
+    name: 'Ana Choque',
+    role: 'cashier',
+    branches: ['C1'],
+  },
+  {
+    email: 'almacen@illimani.test',
     phone: '76543213',
     name: 'Jorge Rojas',
     role: 'stock',
@@ -67,6 +82,20 @@ async function main() {
 
   try {
     const users = app.get(UsersService);
+    const passwords = app.get(PasswordService);
+    const passwordHash = await passwords.hash(DEMO_PASSWORD);
+    const account = async (person: {
+      email: string;
+      phone: string;
+      name: string;
+    }) =>
+      (await users.findByEmailWithPassword(person.email)) ??
+      users.createWithPassword({
+        displayName: person.name,
+        email: person.email,
+        phone: person.phone,
+        passwordHash,
+      });
     const businesses = app.get(BusinessesService);
     const branches = app.get(BranchesService);
     const roles = app.get(RolesService);
@@ -76,10 +105,7 @@ async function main() {
     );
     const branchRepo = app.get<Repository<Branch>>(getRepositoryToken(Branch));
 
-    const owner = await users.findOrCreateByPhone(
-      toBolivianE164(OWNER.phone)!,
-      OWNER.name,
-    );
+    const owner = await account(OWNER);
     if (
       await membershipRepo.exist({
         where: { user_id: owner.id, is_owner: true },
@@ -142,10 +168,7 @@ async function main() {
     );
 
     for (const person of STAFF) {
-      const user = await users.findOrCreateByPhone(
-        toBolivianE164(person.phone)!,
-        person.name,
-      );
+      const user = await account(person);
       const role = await roles.findByTemplate(business.id, person.role);
       await memberships.add({
         businessId: business.id,
@@ -158,12 +181,13 @@ async function main() {
     }
 
     console.log(`Demo business "${business.name}" (${business.slug}) created:`);
-    console.log(`  owner          ${OWNER.phone}  ${OWNER.name}`);
+    console.log(`  owner          ${OWNER.email.padEnd(25)} ${OWNER.name}`);
     for (const person of STAFF) {
       console.log(
-        `  ${person.role.padEnd(14)} ${person.phone}  ${person.name} (${person.branches.join(', ')})`,
+        `  ${person.role.padEnd(14)} ${person.email.padEnd(25)} ${person.name} (${person.branches.join(', ')})`,
       );
     }
+    console.log(`  password       ${DEMO_PASSWORD}`);
   } finally {
     await app.close();
   }

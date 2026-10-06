@@ -1,9 +1,5 @@
 import { NestFastifyApplication } from '@nestjs/platform-fastify';
-import type {
-  FirebaseTokenVerifier,
-  VerifiedFirebaseToken,
-} from '../../src/firebase/firebase-token.verifier';
-import { unauthorized } from '../../src/common/errors/app-error';
+import { randomUUID } from 'crypto';
 
 export interface ApiResponse<T = any> {
   status: number;
@@ -55,42 +51,38 @@ export class Api {
   put = <T = any>(url: string, body?: unknown, options?: RequestOptions) =>
     this.request<T>('PUT', url, { ...options, body });
 
-  /** Login de desarrollo; devuelve la sesión completa. */
-  async devLogin(phone = randomPhone(), displayName = 'Usuario Prueba') {
-    const res = await this.post('/v1/auth/dev', { phone, displayName });
-    if (res.status !== 200) {
-      throw new Error(`dev login failed: ${JSON.stringify(res.body)}`);
+  /** Crea una cuenta nueva y devuelve la sesión completa. */
+  async register(
+    email = randomEmail(),
+    password = TEST_PASSWORD,
+    displayName = 'Usuario Prueba',
+  ): Promise<Session> {
+    const res = await this.post('/v1/auth/register', {
+      displayName,
+      email,
+      password,
+    });
+    if (res.status !== 201) {
+      throw new Error(`register failed: ${JSON.stringify(res.body)}`);
     }
-    return res.body.data as {
-      accessToken: string;
-      refreshToken: string;
-      user: { id: string };
-      memberships: any[];
-    };
+    return res.body.data as Session;
+  }
+
+  login(email: string, password = TEST_PASSWORD) {
+    return this.post<Session>('/v1/auth/login', { email, password });
   }
 }
 
-/** Celular boliviano aleatorio (7XXXXXXX). */
-export const randomPhone = () =>
-  `7${String(Math.floor(Math.random() * 10_000_000)).padStart(7, '0')}`;
-
-/**
- * Verificador de Firebase falso: el "ID token" es el JSON del token
- * verificado. `invalid` simula un token rechazado.
- */
-export class FakeFirebaseVerifier implements FirebaseTokenVerifier {
-  async verify(idToken: string): Promise<VerifiedFirebaseToken> {
-    if (idToken === 'invalid') {
-      throw unauthorized('verificationCodeInvalid');
-    }
-    return JSON.parse(idToken) as VerifiedFirebaseToken;
-  }
+export interface Session {
+  accessToken: string;
+  refreshToken: string;
+  user: { id: string; email: string; mustChangePassword: boolean };
+  memberships: any[];
 }
 
-export const fakeIdToken = (
-  token: Partial<VerifiedFirebaseToken> & { uid: string },
-) =>
-  JSON.stringify({ emailVerified: false, signInProvider: 'phone', ...token });
+export const TEST_PASSWORD = 'Prueba123';
+
+export const randomEmail = () => `user-${randomUUID()}@cumavi.test`;
 
 export const registerBody = (overrides: Record<string, unknown> = {}) => ({
   name: 'Ferretería El Clavo',

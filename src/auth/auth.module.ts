@@ -4,10 +4,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { envs } from '../config/envs.config';
 import { TeamModule } from '../team/team.module';
 import { UsersModule } from '../users/users.module';
-import { AuthController } from './auth.controller';
+import { AuthController, MePasswordController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { RefreshToken } from './entities/refresh-token.entity';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { PasswordService } from './password.service';
 import { TokenService } from './token.service';
 
 @Module({
@@ -21,8 +22,8 @@ import { TokenService } from './token.service';
     UsersModule,
     TeamModule,
   ],
-  controllers: [AuthController],
-  providers: [AuthService, TokenService, JwtAuthGuard],
-  exports: [JwtAuthGuard, TokenService],
+  controllers: [AuthController, MePasswordController],
+  providers: [AuthService, TokenService, PasswordService, JwtAuthGuard],
+  exports: [JwtAuthGuard, TokenService, PasswordService, AuthService],
 })
 export class AuthModule {}

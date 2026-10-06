@@ -1,14 +1,20 @@
-import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post, Put, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { FastifyRequest } from 'fastify';
 import { CurrentUser, Public } from '../common/tenancy/tenancy.decorators';
 import type { AuthUser } from '../common/tenancy/tenant-context';
 import { AuthService, SessionDto } from './auth.service';
-import { DevLoginDto, FirebaseLoginDto, RefreshDto } from './dtos/auth.dtos';
+import {
+  ChangePasswordDto,
+  LoginDto,
+  RefreshDto,
+  RegisterDto,
+} from './dtos/auth.dtos';
 import type { ClientMeta } from './token.service';
 
 const AUTH_THROTTLE = { default: { limit: 20, ttl: 60_000 } };
+const CREDENTIALS_THROTTLE = { default: { limit: 10, ttl: 60_000 } };
 
 const metaOf = (request: FastifyRequest): ClientMeta => ({
   ip: request.ip,
@@ -20,27 +26,28 @@ const metaOf = (request: FastifyRequest): ClientMeta => ({
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
-  /** ID token de Firebase (SMS o Google) → tokens propios + membresías. */
-  @Post('firebase')
+  /** Crea la cuenta con correo y contraseña y abre sesión (sin negocio). */
+  @Post('register')
   @Public()
-  @HttpCode(200)
-  @Throttle(AUTH_THROTTLE)
-  firebase(
-    @Body() dto: FirebaseLoginDto,
+  @HttpCode(201)
+  @Throttle(CREDENTIALS_THROTTLE)
+  register(
+    @Body() dto: RegisterDto,
     @Req() request: FastifyRequest,
   ): Promise<SessionDto> {
-    return this.auth.loginWithFirebase(dto, metaOf(request));
+    return this.auth.register(dto, metaOf(request));
   }
 
-  /** Solo desarrollo y pruebas: entra con un celular, sin Firebase. */
-  @Post('dev')
+  /** Correo y contraseña → tokens + membresías. */
+  @Post('login')
   @Public()
   @HttpCode(200)
-  dev(
-    @Body() dto: DevLoginDto,
+  @Throttle(CREDENTIALS_THROTTLE)
+  login(
+    @Body() dto: LoginDto,
     @Req() request: FastifyRequest,
   ): Promise<SessionDto> {
-    return this.auth.loginDev(dto, metaOf(request));
+    return this.auth.login(dto, metaOf(request));
   }
 
   /** Rota el refresh token (el anterior queda inválido). */
@@ -60,5 +67,27 @@ export class AuthController {
   @HttpCode(204)
   signOut(@CurrentUser() user: AuthUser): Promise<void> {
     return this.auth.signOut(user);
+  }
+}
+
+/** `PUT /me/password` (vive aquí porque necesita los tokens). */
+@ApiTags('me')
+@ApiBearerAuth()
+@Controller('me')
+export class MePasswordController {
+  constructor(private readonly auth: AuthService) {}
+
+  /**
+   * Cambia la contraseña: cierra todas las sesiones (en todos los
+   * dispositivos) y devuelve una nueva para este.
+   */
+  @Put('password')
+  @Throttle(CREDENTIALS_THROTTLE)
+  changePassword(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: ChangePasswordDto,
+    @Req() request: FastifyRequest,
+  ): Promise<SessionDto> {
+    return this.auth.changePassword(user, dto, metaOf(request));
   }
 }

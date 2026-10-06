@@ -1,14 +1,7 @@
 import { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { randomUUID } from 'crypto';
 import { DataSource } from 'typeorm';
-import { FIREBASE_TOKEN_VERIFIER } from '../../src/firebase/firebase-token.verifier';
-import {
-  Api,
-  fakeIdToken,
-  FakeFirebaseVerifier,
-  randomPhone,
-  registerBody,
-} from '../setup/api';
+import { Api, randomEmail, registerBody, TEST_PASSWORD } from '../setup/api';
 import { createTestApp } from '../setup/test-app';
 
 describe('Identity and business (B1)', () => {
@@ -17,11 +10,7 @@ describe('Identity and business (B1)', () => {
   let db: DataSource;
 
   beforeAll(async () => {
-    app = await createTestApp((builder) =>
-      builder
-        .overrideProvider(FIREBASE_TOKEN_VERIFIER)
-        .useValue(new FakeFirebaseVerifier()),
-    );
+    app = await createTestApp();
     api = new Api(app);
     db = app.get(DataSource);
   });
@@ -32,7 +21,7 @@ describe('Identity and business (B1)', () => {
 
   /** Dueño con un negocio recién registrado. */
   async function ownerWithBusiness(overrides: Record<string, unknown> = {}) {
-    const session = await api.devLogin();
+    const session = await api.register();
     const res = await api.post('/v1/businesses', registerBody(overrides), {
       token: session.accessToken,
     });
@@ -52,7 +41,7 @@ describe('Identity and business (B1)', () => {
     templateKey: string,
     branchIds: string[],
   ) {
-    const session = await api.devLogin();
+    const session = await api.register();
     const [role] = await db.query(
       `SELECT id FROM roles WHERE business_id = $1 AND template_key = $2`,
       [businessId, templateKey],
@@ -70,45 +59,178 @@ describe('Identity and business (B1)', () => {
     return session.accessToken;
   }
 
+  /** Usuario nuevo con un rol de superadmin que solo tiene `permission`. */
+  async function superAdmin(permission: string) {
+    const admin = await api.register();
+    await db.query(
+      `INSERT INTO super_admin_permissions (key) VALUES ($1) ON CONFLICT DO NOTHING`,
+      [permission],
+    );
+    const [role] = await db.query(
+      `INSERT INTO super_admin_roles (name) VALUES ('Test admin ' || gen_random_uuid()) RETURNING id`,
+    );
+    await db.query(
+      `INSERT INTO super_admin_role_permissions (role_id, permission_key) VALUES ($1, $2)`,
+      [role.id, permission],
+    );
+    await db.query(
+      `INSERT INTO super_admins (user_id, role_id) VALUES ($1, $2)`,
+      [admin.user.id, role.id],
+    );
+    return admin;
+  }
+
   describe('auth', () => {
-    it('creates a user without memberships on first Firebase sign-in', async () => {
-      const phone = `+591${randomPhone()}`;
-      const res = await api.post('/v1/auth/firebase', {
-        idToken: fakeIdToken({ uid: randomUUID(), phoneNumber: phone }),
-        device: { installationId: 'install-0001', platform: 'android' },
+    it('registers an account without memberships', async () => {
+      const email = randomEmail();
+      const res = await api.post('/v1/auth/register', {
+        displayName: '  Ana   Quispe ',
+        email: `  ${email.toUpperCase()} `,
+        password: TEST_PASSWORD,
+        phone: '76543210',
       });
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(201);
+      expect(res.body.data.accessToken).toEqual(expect.any(String));
       expect(res.body.data.memberships).toEqual([]);
-      expect(res.body.data.user.phone).toBe(phone.slice(4));
-      expect(res.body.data.accessToken).toBeTruthy();
+      expect(res.body.data.user).toMatchObject({
+        displayName: 'Ana Quispe',
+        email,
+        phone: '76543210',
+        mustChangePassword: false,
+      });
+      expect(res.body.data.user.passwordHash).toBeUndefined();
+
+      const [row] = await db.query(
+        `SELECT password_hash FROM users WHERE email = $1`,
+        [email],
+      );
+      expect(row.password_hash).toMatch(/^scrypt\$/);
     });
 
-    it('links Google and SMS sign-ins of the same person (AUT-R1)', async () => {
-      const email = `ana.${randomUUID().slice(0, 8)}@example.com`;
-      const google = await api.post('/v1/auth/firebase', {
-        idToken: fakeIdToken({
-          uid: randomUUID(),
-          email,
-          emailVerified: true,
-          signInProvider: 'google.com',
-          name: 'Ana',
-        }),
+    it('rejects a repeated email regardless of case', async () => {
+      const email = randomEmail();
+      await api.register(email);
+      const res = await api.post('/v1/auth/register', {
+        displayName: 'Otra Persona',
+        email: email.toUpperCase(),
+        password: TEST_PASSWORD,
       });
-      const again = await api.post('/v1/auth/firebase', {
-        idToken: fakeIdToken({
-          uid: randomUUID(),
-          email,
-          emailVerified: true,
-          signInProvider: 'password',
-        }),
-      });
-      expect(again.body.data.user.id).toBe(google.body.data.user.id);
+      expect(res.status).toBe(409);
+      expect(res.body.code).toBe('emailTaken');
     });
 
-    it('rejects an invalid Firebase token', async () => {
-      const res = await api.post('/v1/auth/firebase', { idToken: 'invalid' });
-      expect(res.status).toBe(401);
-      expect(res.body.code).toBe('verificationCodeInvalid');
+    it('validates name, email and password on register', async () => {
+      const base = {
+        displayName: 'Ana Quispe',
+        email: randomEmail(),
+        password: TEST_PASSWORD,
+      };
+      const cases: Array<[Record<string, string>, string]> = [
+        [{ displayName: 'Ana' }, 'fullNameRequired'],
+        [{ email: 'no-es-correo' }, 'invalidEmail'],
+        [{ password: 'Ab1' }, 'passwordTooShort'],
+        [{ password: 'solamenteletras' }, 'weakPassword'],
+        [{ phone: '1234' }, 'invalidMobileNumber'],
+      ];
+      for (const [patch, code] of cases) {
+        const res = await api.post('/v1/auth/register', { ...base, ...patch });
+        expect({ patch, code: res.body.code }).toEqual({ patch, code });
+        expect(res.status).toBe(422);
+      }
+    });
+
+    it('logs in with email and password', async () => {
+      const email = randomEmail();
+      await api.register(email);
+      const res = await api.login(email.toUpperCase());
+      expect(res.status).toBe(200);
+      expect(res.body.data!.user.email).toBe(email);
+      const me = await api.get('/v1/me', { token: res.body.data!.accessToken });
+      expect(me.status).toBe(200);
+    });
+
+    it('answers the same for a wrong password and an unknown email', async () => {
+      const email = randomEmail();
+      await api.register(email);
+      const wrong = await api.login(email, 'Incorrecta1');
+      const unknown = await api.login(randomEmail());
+      expect([wrong.status, unknown.status]).toEqual([401, 401]);
+      expect(wrong.body.code).toBe('invalidCredentials');
+      expect(unknown.body.code).toBe('invalidCredentials');
+    });
+
+    it('locks the account after 5 failed attempts', async () => {
+      const email = randomEmail();
+      await api.register(email);
+      for (let i = 0; i < 4; i++) {
+        expect((await api.login(email, 'Incorrecta1')).body.code).toBe(
+          'invalidCredentials',
+        );
+      }
+      const fifth = await api.login(email, 'Incorrecta1');
+      expect(fifth.status).toBe(423);
+      expect(fifth.body.code).toBe('accountLocked');
+      expect(fifth.body.details.retryAfterSeconds).toBeGreaterThan(0);
+
+      // Bloqueada: ni la contraseña correcta entra.
+      const correct = await api.login(email);
+      expect(correct.status).toBe(423);
+
+      // Vencido el bloqueo vuelve a entrar y el contador empieza de cero.
+      await db.query(
+        `UPDATE users SET locked_until = now() - interval '1 second' WHERE email = $1`,
+        [email],
+      );
+      expect((await api.login(email)).status).toBe(200);
+      const [row] = await db.query(
+        `SELECT failed_login_attempts, locked_until FROM users WHERE email = $1`,
+        [email],
+      );
+      expect(row).toEqual({ failed_login_attempts: 0, locked_until: null });
+    });
+
+    it('changing the password ends every other session', async () => {
+      const email = randomEmail();
+      const first = await api.register(email);
+      const other = (await api.login(email)).body.data!;
+
+      const wrong = await api.put(
+        '/v1/me/password',
+        { currentPassword: 'Incorrecta1', newPassword: 'Nueva12345' },
+        { token: first.accessToken },
+      );
+      expect(wrong.status).toBe(422);
+      expect(wrong.body.code).toBe('currentPasswordInvalid');
+
+      // El cambio invalida los access tokens emitidos antes (iat en segundos).
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+      const changed = await api.put(
+        '/v1/me/password',
+        { currentPassword: TEST_PASSWORD, newPassword: 'Nueva12345' },
+        { token: first.accessToken },
+      );
+      expect(changed.status).toBe(200);
+      const fresh = changed.body.data;
+
+      expect((await api.login(email)).body.code).toBe('invalidCredentials');
+      expect((await api.login(email, 'Nueva12345')).status).toBe(200);
+
+      const otherRefresh = await api.post('/v1/auth/refresh', {
+        refreshToken: other.refreshToken,
+      });
+      expect(otherRefresh.status).toBe(401);
+      const otherAccess = await api.get('/v1/me', {
+        token: other.accessToken,
+      });
+      expect(otherAccess.status).toBe(401);
+
+      expect(
+        (await api.get('/v1/me', { token: fresh.accessToken })).status,
+      ).toBe(200);
+      const freshRefresh = await api.post('/v1/auth/refresh', {
+        refreshToken: fresh.refreshToken,
+      });
+      expect(freshRefresh.status).toBe(200);
     });
 
     it('requires a token on private routes', async () => {
@@ -118,7 +240,7 @@ describe('Identity and business (B1)', () => {
     });
 
     it('rotates refresh tokens and revokes the session on reuse', async () => {
-      const session = await api.devLogin();
+      const session = await api.register();
       const first = await api.post('/v1/auth/refresh', {
         refreshToken: session.refreshToken,
       });
@@ -141,7 +263,7 @@ describe('Identity and business (B1)', () => {
     });
 
     it('sign-out revokes the refresh token', async () => {
-      const session = await api.devLogin();
+      const session = await api.register();
       const out = await api.post('/v1/auth/sign-out', undefined, {
         token: session.accessToken,
       });
@@ -207,7 +329,7 @@ describe('Identity and business (B1)', () => {
       [{ paymentMethods: [] }, 'paymentMethodRequired'],
       [{ unknownField: true }, 'validationFailed'],
     ])('validates %j → %s', async (overrides, code) => {
-      const session = await api.devLogin();
+      const session = await api.register();
       const res = await api.post('/v1/businesses', registerBody(overrides), {
         token: session.accessToken,
       });
@@ -216,7 +338,7 @@ describe('Identity and business (B1)', () => {
     });
 
     it('leaves nothing behind when a step fails', async () => {
-      const session = await api.devLogin();
+      const session = await api.register();
       const before = await db.query(
         `SELECT COUNT(*)::int AS n FROM businesses`,
       );
@@ -232,7 +354,7 @@ describe('Identity and business (B1)', () => {
     });
 
     it('is idempotent by Idempotency-Key and by client id', async () => {
-      const session = await api.devLogin();
+      const session = await api.register();
       const key = randomUUID();
       const body = registerBody({ id: randomUUID() });
       const first = await api.post('/v1/businesses', body, {
@@ -267,7 +389,7 @@ describe('Identity and business (B1)', () => {
 
     it('rejects users that are not members', async () => {
       const { businessId } = await ownerWithBusiness();
-      const stranger = await api.devLogin();
+      const stranger = await api.register();
       const res = await api.get('/v1/business', {
         token: stranger.accessToken,
         businessId,
@@ -428,21 +550,7 @@ describe('Identity and business (B1)', () => {
   describe('platform', () => {
     it('suspends a business and cuts its members off (NEG-R5)', async () => {
       const owner = await ownerWithBusiness();
-      const admin = await api.devLogin();
-      await db.query(
-        `INSERT INTO super_admin_permissions (key) VALUES ('platform.businesses.manage') ON CONFLICT DO NOTHING`,
-      );
-      const [role] = await db.query(
-        `INSERT INTO super_admin_roles (name) VALUES ('Test admin ' || gen_random_uuid()) RETURNING id`,
-      );
-      await db.query(
-        `INSERT INTO super_admin_role_permissions (role_id, permission_key) VALUES ($1, 'platform.businesses.manage')`,
-        [role.id],
-      );
-      await db.query(
-        `INSERT INTO super_admins (user_id, role_id) VALUES ($1, $2)`,
-        [admin.user.id, role.id],
-      );
+      const admin = await superAdmin('platform.businesses.manage');
 
       // Primer acceso: el contexto queda en cache.
       const before = await api.get('/v1/business', {
@@ -471,6 +579,59 @@ describe('Identity and business (B1)', () => {
       });
       expect(after.status).toBe(403);
       expect(after.body.code).toBe('businessSuspended');
+    });
+
+    it('resets a forgotten password to a temporary one', async () => {
+      const email = randomEmail();
+      const user = await api.register(email);
+      const admin = await superAdmin('platform.users.manage');
+
+      const notAdmin = await api.post(
+        `/v1/admin/users/${user.user.id}/reset-password`,
+        undefined,
+        { token: user.accessToken },
+      );
+      expect(notAdmin.status).toBe(403);
+
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+      const reset = await api.post(
+        `/v1/admin/users/${user.user.id}/reset-password`,
+        undefined,
+        { token: admin.accessToken },
+      );
+      expect(reset.status).toBe(200);
+      const temporary = reset.body.data.temporaryPassword as string;
+      expect(temporary).toHaveLength(10);
+
+      // Sus sesiones anteriores quedan cerradas.
+      expect(
+        (await api.get('/v1/me', { token: user.accessToken })).status,
+      ).toBe(401);
+      expect(
+        (
+          await api.post('/v1/auth/refresh', {
+            refreshToken: user.refreshToken,
+          })
+        ).status,
+      ).toBe(401);
+
+      expect((await api.login(email)).body.code).toBe('invalidCredentials');
+      const login = await api.login(email, temporary);
+      expect(login.status).toBe(200);
+      expect(login.body.data!.user.mustChangePassword).toBe(true);
+
+      const changed = await api.put(
+        '/v1/me/password',
+        { currentPassword: temporary, newPassword: 'Propia2024' },
+        { token: login.body.data!.accessToken },
+      );
+      expect(changed.body.data.user.mustChangePassword).toBe(false);
+
+      const [audit] = await db.query(
+        `SELECT user_id FROM audit_logs WHERE action = 'auth.password_reset' AND entity_id = $1`,
+        [user.user.id],
+      );
+      expect(audit.user_id).toBe(admin.user.id);
     });
   });
 });

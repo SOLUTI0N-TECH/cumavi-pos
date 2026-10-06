@@ -46,3 +46,8 @@ export function toBolivianE164(input: string): string | null {
 export function nationalNumber(e164: string): string {
   return e164.startsWith('+591') ? e164.slice(4) : e164;
 }
+
+/** Correo para comparar y guardar: sin espacios y en minúsculas. */
+export function normalizeEmail(value: string): string {
+  return value.trim().toLowerCase();
+}

@@ -18,6 +18,7 @@ const conflict = (code: ErrorCode): ConstraintError => ({
  * usuario pueda provocar; las demás responden 409 `conflict`.
  */
 export const CONSTRAINT_ERRORS: Record<string, ConstraintError> = {
+  UQ_users_email: conflict('emailTaken'),
   UQ_businesses_slug: conflict('slugTaken'),
   UQ_branches_business_name: conflict('branchNameTaken'),
   UQ_branches_business_code: conflict('branchCodeTaken'),

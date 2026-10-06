@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthModule } from '../auth/auth.module';
 import { BusinessModule } from '../business/business.module';
 import { Business } from '../business/entities/business.entity';
 import { AdminBusinessesController } from './admin-businesses.controller';
+import { AdminUsersController } from './admin-users.controller';
 import {
   SuperAdmin,
   SuperAdminPermission,
@@ -22,8 +24,9 @@ import { SuperAdminGuard } from './super-admin.guard';
       Business,
     ]),
     BusinessModule,
+    AuthModule,
   ],
-  controllers: [AdminBusinessesController],
+  controllers: [AdminBusinessesController, AdminUsersController],
   providers: [SuperAdminGuard],
 })
 export class PlatformModule {}

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { createHash, randomBytes, randomUUID } from 'crypto';
-import { IsNull, Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 import { unauthorized } from '../common/errors/app-error';
 import { envs } from '../config/envs.config';
 import { RefreshToken } from './entities/refresh-token.entity';
@@ -148,6 +148,25 @@ export class TokenService {
   async revokeFamily(familyId: string, reason: string): Promise<void> {
     await this.tokens.update(
       { family_id: familyId, revoked_at: IsNull() },
+      { revoked_at: new Date(), revoked_reason: reason },
+    );
+  }
+
+  /**
+   * Cierra todas las sesiones del usuario (cambio o reset de contraseña),
+   * salvo `exceptFamilyId` (la sesión desde la que cambió su contraseña).
+   */
+  async revokeAllForUser(
+    userId: string,
+    reason: string,
+    exceptFamilyId?: string,
+  ): Promise<void> {
+    await this.tokens.update(
+      {
+        user_id: userId,
+        revoked_at: IsNull(),
+        ...(exceptFamilyId ? { family_id: Not(exceptFamilyId) } : {}),
+      },
       { revoked_at: new Date(), revoked_reason: reason },
     );
   }

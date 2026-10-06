@@ -1,12 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryFailedError, Repository } from 'typeorm';
-import { Transactional } from 'typeorm-transactional';
-import { notFound, unauthorized } from '../common/errors/app-error';
-import { cleanText, nationalNumber } from '../common/text/text';
-import type { VerifiedFirebaseToken } from '../firebase/firebase-token.verifier';
+import { Repository } from 'typeorm';
+import { notFound, unprocessable } from '../common/errors/app-error';
+import {
+  cleanText,
+  nationalNumber,
+  normalizeEmail,
+  toBolivianE164,
+} from '../common/text/text';
 import { FilesService } from '../files/files.service';
-import { AuthIdentity } from './entities/auth-identity.entity';
 import { User } from './entities/user.entity';
 
 export interface UserDto {
@@ -14,19 +16,17 @@ export interface UserDto {
   displayName: string;
   /** Número nacional (8 dígitos) si es boliviano; si no, E.164. */
   phone: string | null;
-  email: string | null;
+  email: string;
   avatarUrl: string | null;
+  /** Tiene una contraseña temporal: la app pide cambiarla antes de seguir. */
+  mustChangePassword: boolean;
   createdAt: string;
 }
-
-const FIREBASE_PROVIDER = 'firebase';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
-    @InjectRepository(AuthIdentity)
-    private readonly identities: Repository<AuthIdentity>,
     private readonly files: FilesService,
   ) {}
 
@@ -36,123 +36,126 @@ export class UsersService {
     return user;
   }
 
-  /** Para el guard de JWT: existe, no está borrado y está activo. */
+  /** Existe, no está borrado y está activo. */
   async isActive(id: string): Promise<boolean> {
-    const user = await this.users.findOne({
-      where: { id },
-      select: { id: true, is_active: true },
-    });
-    return !!user?.is_active;
+    return !!(await this.authState(id))?.is_active;
   }
 
-  findByPhone(phoneE164: string): Promise<User | null> {
-    return this.users.findOne({ where: { phone_e164: phoneE164 } });
+  /** Para el guard de JWT: estado y último cambio de contraseña. */
+  authState(
+    id: string,
+  ): Promise<Pick<User, 'id' | 'is_active' | 'password_changed_at'> | null> {
+    return this.users.findOne({
+      where: { id },
+      select: { id: true, is_active: true, password_changed_at: true },
+    });
+  }
+
+  /** Para el login: incluye `password_hash` (oculto por defecto). */
+  findByEmailWithPassword(email: string): Promise<User | null> {
+    return this.users
+      .createQueryBuilder('user')
+      .addSelect('user.password_hash')
+      .where('user.email = :email', { email: normalizeEmail(email) })
+      .getOne();
+  }
+
+  async findPasswordHash(id: string): Promise<string> {
+    const user = await this.users
+      .createQueryBuilder('user')
+      .select(['user.id', 'user.password_hash'])
+      .where('user.id = :id', { id })
+      .getOne();
+    if (!user) throw notFound('notFound', 'User not found');
+    return user.password_hash;
   }
 
   /**
-   * Usuario de un ID token de Firebase. Si el uid es nuevo, se vincula a un
-   * usuario existente con el mismo celular o email verificado (AUT-R1), así
-   * entrar con SMS y luego con Google no crea dos cuentas.
+   * Crea una cuenta con contraseña ya hasheada. Valida nombre (al menos dos
+   * palabras) y celular opcional. Un correo repetido responde `emailTaken`
+   * por la constraint `UQ_users_email`.
    */
-  async resolveFirebaseUser(token: VerifiedFirebaseToken): Promise<User> {
-    try {
-      return await this.resolveOrCreate(token);
-    } catch (error) {
-      // Dos primeros logins simultáneos del mismo uid: el segundo encuentra
-      // el usuario que creó el primero.
-      if (error instanceof QueryFailedError) {
-        return this.resolveOrCreate(token);
+  async createWithPassword(input: {
+    displayName: string;
+    email: string;
+    passwordHash: string;
+    phone?: string | null;
+    mustChangePassword?: boolean;
+  }): Promise<User> {
+    const displayName = cleanText(input.displayName);
+    if (displayName.split(' ').filter(Boolean).length < 2) {
+      throw unprocessable('fullNameRequired', 'Full name is required');
+    }
+    let phone: string | null = null;
+    if (input.phone) {
+      phone = toBolivianE164(input.phone);
+      if (!phone) {
+        throw unprocessable(
+          'invalidMobileNumber',
+          'Invalid Bolivian mobile number',
+        );
       }
-      throw error;
     }
-  }
-
-  @Transactional()
-  private async resolveOrCreate(token: VerifiedFirebaseToken): Promise<User> {
-    const identity = await this.identities.findOne({
-      where: { provider: FIREBASE_PROVIDER, subject: token.uid },
-      relations: { user: true },
-    });
-
-    let user = identity?.user ?? null;
-    if (!user) {
-      user = await this.findLinkableUser(token);
-    }
-    if (!user) {
-      user = await this.users.save(
-        this.users.create({
-          display_name: cleanText(
-            token.name || token.phoneNumber || token.email || 'Usuario',
-          ).slice(0, 120),
-          phone_e164: token.phoneNumber ?? null,
-          email: token.emailVerified ? (token.email ?? null) : null,
-        }),
-      );
-    }
-    if (!user.is_active) {
-      throw unauthorized('userInactive', 'User is not active');
-    }
-
-    // Completa datos que el usuario no tenía (nunca pisa los existentes).
-    const patch: Partial<User> = { last_login_at: new Date() };
-    if (!user.phone_e164 && token.phoneNumber) {
-      patch.phone_e164 = token.phoneNumber;
-    }
-    if (!user.email && token.email && token.emailVerified) {
-      patch.email = token.email;
-    }
-    await this.users.update(user.id, patch);
-
-    const methods = new Set([
-      ...(identity?.sign_in_methods ?? []),
-      token.signInProvider,
-    ]);
-    await this.identities.upsert(
-      {
-        user_id: user.id,
-        provider: FIREBASE_PROVIDER,
-        subject: token.uid,
-        sign_in_methods: [...methods],
-        phone: token.phoneNumber ?? null,
-        email: token.email ?? null,
-        last_used_at: new Date(),
-      },
-      ['provider', 'subject'],
-    );
-
-    return { ...user, ...patch };
-  }
-
-  private async findLinkableUser(
-    token: VerifiedFirebaseToken,
-  ): Promise<User | null> {
-    if (token.phoneNumber) {
-      const byPhone = await this.findByPhone(token.phoneNumber);
-      if (byPhone) return byPhone;
-    }
-    if (token.email && token.emailVerified) {
-      return this.users.findOne({ where: { email: token.email } });
-    }
-    return null;
-  }
-
-  /** Login de desarrollo y seeders: usuario por celular, creado si falta. */
-  async findOrCreateByPhone(
-    phoneE164: string,
-    displayName?: string,
-  ): Promise<User> {
-    const existing = await this.findByPhone(phoneE164);
-    if (existing) {
-      await this.users.update(existing.id, { last_login_at: new Date() });
-      return existing;
-    }
-    return this.users.save(
+    const created = await this.users.save(
       this.users.create({
-        display_name: cleanText(displayName || phoneE164).slice(0, 120),
-        phone_e164: phoneE164,
-        last_login_at: new Date(),
+        display_name: displayName.slice(0, 120),
+        email: normalizeEmail(input.email),
+        password_hash: input.passwordHash,
+        must_change_password: input.mustChangePassword ?? false,
+        phone_e164: phone,
       }),
     );
+    return this.findById(created.id);
+  }
+
+  /** Cambia la contraseña y desbloquea la cuenta. */
+  async setPassword(
+    userId: string,
+    passwordHash: string,
+    options: { temporary: boolean },
+  ): Promise<void> {
+    await this.users.update(userId, {
+      password_hash: passwordHash,
+      must_change_password: options.temporary,
+      password_changed_at: new Date(),
+      failed_login_attempts: 0,
+      locked_until: null,
+    });
+  }
+
+  /**
+   * Suma un intento fallido (atómico) y bloquea la cuenta al llegar al
+   * máximo. Devuelve el bloqueo vigente, si hay.
+   */
+  async registerFailedLogin(
+    userId: string,
+    maxAttempts: number,
+    lockMinutes: number,
+  ): Promise<Date | null> {
+    const rows: [Array<{ locked_until: Date | null }>, number] =
+      await this.users.query(
+        `UPDATE users
+         SET failed_login_attempts = CASE
+               WHEN failed_login_attempts + 1 >= $2 THEN 0
+               ELSE failed_login_attempts + 1 END,
+             locked_until = CASE
+               WHEN failed_login_attempts + 1 >= $2
+               THEN now() + make_interval(mins => $3)
+               ELSE locked_until END
+         WHERE id = $1
+         RETURNING locked_until`,
+        [userId, maxAttempts, lockMinutes],
+      );
+    const lockedUntil = rows[0]?.[0]?.locked_until ?? null;
+    return lockedUntil && lockedUntil > new Date() ? lockedUntil : null;
+  }
+
+  async registerSuccessfulLogin(userId: string): Promise<void> {
+    await this.users.update(userId, {
+      failed_login_attempts: 0,
+      locked_until: null,
+      last_login_at: new Date(),
+    });
   }
 
   async updateProfile(
@@ -185,6 +188,7 @@ export class UsersService {
       avatarUrl: user.avatar_file_id
         ? (urls.get(user.avatar_file_id) ?? null)
         : null,
+      mustChangePassword: user.must_change_password,
       createdAt: user.created_at.toISOString(),
     };
   }

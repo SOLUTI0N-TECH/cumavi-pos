@@ -33,15 +33,21 @@ export class JwtAuthGuard implements CanActivate {
       throw unauthorized('unauthenticated', 'Missing access token');
     }
 
-    let payload: AccessTokenPayload;
+    let payload: AccessTokenPayload & { iat: number };
     try {
-      payload = await this.jwt.verifyAsync<AccessTokenPayload>(token);
+      payload = await this.jwt.verifyAsync(token);
     } catch {
       throw unauthorized('unauthenticated', 'Invalid or expired access token');
     }
 
-    if (!(await this.users.isActive(payload.sub))) {
+    const state = await this.users.authState(payload.sub);
+    if (!state?.is_active) {
       throw unauthorized('userInactive', 'User is not active');
+    }
+    // Cambiar o resetear la contraseña invalida los access tokens anteriores
+    // (los refresh se revocan aparte). `iat` va en segundos.
+    if (payload.iat < Math.floor(state.password_changed_at.getTime() / 1000)) {
+      throw unauthorized('unauthenticated', 'Session ended: password changed');
     }
 
     request.user = { id: payload.sub, sessionId: payload.sid };

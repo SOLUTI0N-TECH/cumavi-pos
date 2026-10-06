@@ -26,14 +26,15 @@ interface EnvVars {
   JWT_ACCESS_TTL: number;
   JWT_REFRESH_TTL_DAYS: number;
 
+  /** Solo push (FCM, B7). El login no usa Firebase. */
   FIREBASE_PROJECT_ID?: string;
   FIREBASE_CREDENTIALS_PATH?: string;
 
   STORAGE_DRIVER: 'local';
   UPLOADS_DIR: string;
 
-  DEV_AUTH_ENABLED: boolean;
-  SUPERADMIN_PHONE?: string;
+  SUPERADMIN_EMAIL?: string;
+  SUPERADMIN_PASSWORD?: string;
 }
 
 const envsSchema = joi
@@ -66,8 +67,8 @@ const envsSchema = joi
     STORAGE_DRIVER: joi.string().valid('local').default('local'),
     UPLOADS_DIR: joi.string().default('public/uploads'),
 
-    DEV_AUTH_ENABLED: joi.boolean().default(false),
-    SUPERADMIN_PHONE: joi.string().allow('').optional(),
+    SUPERADMIN_EMAIL: joi.string().email().allow('').optional(),
+    SUPERADMIN_PASSWORD: joi.string().allow('').optional(),
   })
   .unknown(true);
 
@@ -86,8 +87,6 @@ export const envs = {
   ...envVars,
   isProduction: envVars.NODE_ENV === 'production',
   isTest: envVars.NODE_ENV === 'test',
-  // El login de desarrollo nunca se habilita en producción.
-  devAuthEnabled: envVars.DEV_AUTH_ENABLED && envVars.NODE_ENV !== 'production',
   corsOrigins:
     envVars.CORS_ORIGINS.trim() === '*'
       ? true

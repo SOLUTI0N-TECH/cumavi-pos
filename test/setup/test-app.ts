@@ -14,7 +14,7 @@ let transactionalReady = false;
 
 /**
  * App real (misma configuración que `main.ts`) contra la base de pruebas.
- * `override` permite reemplazar providers (ej. el verificador de Firebase).
+ * `override` permite reemplazar providers.
  */
 export async function createTestApp(
   override?: (builder: TestingModuleBuilder) => TestingModuleBuilder,

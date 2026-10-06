@@ -1,5 +1,6 @@
 import { DataSource } from 'typeorm';
-import { toBolivianE164 } from '../../common/text/text';
+import { PasswordService } from '../../auth/password.service';
+import { normalizeEmail } from '../../common/text/text';
 import { envs } from '../../config/envs.config';
 import {
   PLATFORM_PERMISSION_DESCRIPTIONS,
@@ -9,8 +10,9 @@ import { ISeeder } from './seeder.interface';
 
 /**
  * Permisos de plataforma, rol "Super Administrador" y el superadmin del
- * celular `SUPERADMIN_PHONE` (se crea el usuario si no existe; entra con
- * Firebase o, en desarrollo, con /auth/dev). Idempotente.
+ * correo `SUPERADMIN_EMAIL`. Si el usuario no existe se crea con
+ * `SUPERADMIN_PASSWORD` como contraseña temporal (debe cambiarla al entrar);
+ * si existe, su contraseña no se toca. Idempotente.
  */
 export class PlatformSeeder implements ISeeder {
   constructor(private readonly dataSource: DataSource) {}
@@ -40,20 +42,26 @@ export class PlatformSeeder implements ISeeder {
         [role.id],
       );
 
-      const phone = envs.SUPERADMIN_PHONE
-        ? toBolivianE164(envs.SUPERADMIN_PHONE)
+      const email = envs.SUPERADMIN_EMAIL
+        ? normalizeEmail(envs.SUPERADMIN_EMAIL)
         : null;
-      if (!phone) {
-        console.log('  SUPERADMIN_PHONE not set: no superadmin user created');
+      if (!email || !envs.SUPERADMIN_PASSWORD) {
+        console.log(
+          '  SUPERADMIN_EMAIL/SUPERADMIN_PASSWORD not set: no superadmin user created',
+        );
         return;
       }
 
+      const passwordHash = await new PasswordService().hash(
+        envs.SUPERADMIN_PASSWORD,
+      );
       const [user] = await manager.query<Array<{ id: string }>>(
-        `INSERT INTO users (display_name, phone_e164) VALUES ('Superadmin Cumavi', $1)
-         ON CONFLICT (phone_e164) WHERE phone_e164 IS NOT NULL
+        `INSERT INTO users (display_name, email, password_hash, must_change_password)
+         VALUES ('Superadmin Cumavi', $1, $2, true)
+         ON CONFLICT ON CONSTRAINT "UQ_users_email"
          DO UPDATE SET updated_at = now()
          RETURNING id`,
-        [phone],
+        [email, passwordHash],
       );
 
       await manager.query(
@@ -61,7 +69,7 @@ export class PlatformSeeder implements ISeeder {
          ON CONFLICT (user_id) DO UPDATE SET role_id = EXCLUDED.role_id, is_active = true`,
         [user.id, role.id],
       );
-      console.log(`  Superadmin: ${phone}`);
+      console.log(`  Superadmin: ${email}`);
     });
   }
 }

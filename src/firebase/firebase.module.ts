@@ -9,8 +9,6 @@ import {
 import * as fs from 'fs';
 import * as path from 'path';
 import { envs } from '../config/envs.config';
-import { FirebaseAdminVerifier } from './firebase-admin.verifier';
-import { FIREBASE_TOKEN_VERIFIER } from './firebase-token.verifier';
 import { FIREBASE_APP } from './firebase.module.tokens';
 
 function createFirebaseApp() {
@@ -42,19 +40,17 @@ function createFirebaseApp() {
     return null;
   }
 
-  logger.warn(
-    'Firebase credentials not set: POST /v1/auth/firebase will answer 503',
-  );
+  logger.warn('Firebase credentials not set: push notifications disabled');
   return null;
 }
 
-/** firebase-admin: verificación de ID tokens (y push en B7). */
+/**
+ * firebase-admin, solo para notificaciones push (FCM, B7). El login no usa
+ * Firebase: es correo y contraseña propios (`src/auth`).
+ */
 @Global()
 @Module({
-  providers: [
-    { provide: FIREBASE_APP, useFactory: createFirebaseApp },
-    { provide: FIREBASE_TOKEN_VERIFIER, useClass: FirebaseAdminVerifier },
-  ],
-  exports: [FIREBASE_APP, FIREBASE_TOKEN_VERIFIER],
+  providers: [{ provide: FIREBASE_APP, useFactory: createFirebaseApp }],
+  exports: [FIREBASE_APP],
 })
 export class FirebaseModule {}

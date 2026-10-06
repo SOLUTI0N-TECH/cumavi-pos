@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsOptional,
   IsString,
@@ -7,13 +7,38 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
+import { normalizeEmail } from '../../common/text/text';
 import { DeviceDto } from '../../users/dtos/device.dto';
 
-export class FirebaseLoginDto {
-  @ApiProperty({ description: 'ID token de Firebase Auth' })
+const toEmail = ({ value }: { value: unknown }): unknown =>
+  typeof value === 'string' ? normalizeEmail(value) : value;
+
+export class RegisterDto {
+  @ApiProperty({ example: 'Ana Quispe', description: 'Nombre y apellido' })
   @IsString()
-  @MaxLength(5000)
-  idToken: string;
+  @Length(2, 120)
+  displayName: string;
+
+  /** El formato lo valida el servicio para responder `invalidEmail`. */
+  @ApiProperty({ example: 'ana@illimani.bo' })
+  @Transform(toEmail)
+  @IsString()
+  @MaxLength(255)
+  email: string;
+
+  @ApiProperty({ description: '8–128 caracteres, con letras y números' })
+  @IsString()
+  @MaxLength(128)
+  password: string;
+
+  @ApiPropertyOptional({
+    example: '76543210',
+    description: 'Celular de contacto',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  phone?: string;
 
   @ApiPropertyOptional({ type: DeviceDto })
   @IsOptional()
@@ -22,23 +47,35 @@ export class FirebaseLoginDto {
   device?: DeviceDto;
 }
 
-export class DevLoginDto {
-  @ApiProperty({ example: '76543210', description: 'Celular boliviano' })
+export class LoginDto {
+  @ApiProperty({ example: 'duena@illimani.test' })
+  @Transform(toEmail)
   @IsString()
-  @MaxLength(20)
-  phone: string;
+  @MaxLength(255)
+  email: string;
 
-  @ApiPropertyOptional({ description: 'Nombre si el usuario es nuevo' })
-  @IsOptional()
+  @ApiProperty({ example: 'Demo1234' })
   @IsString()
-  @Length(2, 120)
-  displayName?: string;
+  @MaxLength(128)
+  password: string;
 
   @ApiPropertyOptional({ type: DeviceDto })
   @IsOptional()
   @ValidateNested()
   @Type(() => DeviceDto)
   device?: DeviceDto;
+}
+
+export class ChangePasswordDto {
+  @ApiProperty()
+  @IsString()
+  @MaxLength(128)
+  currentPassword: string;
+
+  @ApiProperty({ description: '8–128 caracteres, con letras y números' })
+  @IsString()
+  @MaxLength(128)
+  newPassword: string;
 }
 
 export class RefreshDto {

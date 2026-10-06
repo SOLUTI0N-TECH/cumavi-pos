@@ -66,6 +66,15 @@ src/
 - Números de documento con `DocumentSequenceService.next` dentro de la
   transacción (nunca `MAX()+1`).
 
+**Auth (sin terceros)**
+- Login con correo + contraseña propios; no usar Firebase Auth ni otro
+  proveedor de identidad. Firebase queda solo para push (FCM, B7).
+- Contraseñas con `PasswordService` (scrypt de `node:crypto`), política en
+  `assertPolicy`. `users.password_hash` es `select: false`.
+- Recuperación sin correos: contraseña temporal (`AuthService.resetPassword`)
+  que obliga a cambiarla (`mustChangePassword`). Cambiar o resetear la
+  contraseña revoca todos los refresh y los access tokens anteriores.
+
 **Base de datos**
 - `timestamptz` siempre (`TimestampedEntity`); dinero `numeric(12,2)` y
   cálculos en centavos con `common/money`; cantidades `integer`.

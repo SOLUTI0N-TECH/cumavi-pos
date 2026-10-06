@@ -11,6 +11,7 @@ import { BusinessModule } from './business/business.module';
 import { CommonModule } from './common/common.module';
 import { HttpExceptionFilter } from './common/http-exception/http-exception.filter';
 import { ResponseInterceptor } from './common/response/response.interceptor';
+import { envs } from './config/envs.config';
 import { dataSourceOptions } from './database/datasource.config';
 import { FilesModule } from './files/files.module';
 import { FirebaseModule } from './firebase/firebase.module';
@@ -28,7 +29,11 @@ import { UsersModule } from './users/users.module';
   imports: [
     LoggingModule,
     EventEmitterModule.forRoot(),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
+    // En tests todas las peticiones vienen de la misma IP: sin límite.
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60_000, limit: 300 }],
+      skipIf: () => envs.isTest,
+    }),
     TypeOrmModule.forRootAsync({
       useFactory: () => dataSourceOptions,
       dataSourceFactory: (options) =>

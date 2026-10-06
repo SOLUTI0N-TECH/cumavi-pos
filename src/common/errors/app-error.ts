@@ -61,5 +61,11 @@ export const unprocessable = (
   details?: Record<string, unknown>,
 ) => new AppError(code, HttpStatus.UNPROCESSABLE_ENTITY, message, details);
 
+export const locked = (
+  code: ErrorCode,
+  message?: string,
+  details?: Record<string, unknown>,
+) => new AppError(code, HttpStatus.LOCKED, message, details);
+
 export const serviceUnavailable = (code: ErrorCode, message?: string) =>
   new AppError(code, HttpStatus.SERVICE_UNAVAILABLE, message);

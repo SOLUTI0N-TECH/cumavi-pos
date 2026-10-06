@@ -17,7 +17,7 @@ export const PLATFORM_PERMISSION_DESCRIPTIONS: Record<
   'platform.businesses.view': 'Ver negocios',
   'platform.businesses.manage': 'Suspender y reactivar negocios',
   'platform.users.view': 'Ver usuarios',
-  'platform.users.manage': 'Activar y desactivar usuarios',
+  'platform.users.manage': 'Activar, desactivar y resetear contraseñas',
   'platform.superadmins.manage': 'Gestionar superadmins',
 };
 
