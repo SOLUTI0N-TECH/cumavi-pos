@@ -3,7 +3,7 @@
 Plan para construir `cumavi-shop-backend` y conectar la app POS y el catálogo
 web. Estado: **Planificado** · **En curso** · **Hecho**.
 
-Última actualización: 2026-10-14 (B0 a B3 hechos en el backend).
+Última actualización: 2026-10-14 (B0 a B5 hechos en el backend: MVP para piloto).
 
 ## Reglas
 
@@ -23,8 +23,8 @@ web. Estado: **Planificado** · **En curso** · **Hecho**.
 | B1 | Identidad, negocio, sucursales, equipo base | L | F17, F18, F19 | — | F1 | **Hecho** en backend (2026-10-06); app pendiente |
 | B2 | Catálogo | L | F20, F23 | — | F2, F6, F7 | **Hecho** en backend (2026-10-14); app pendiente |
 | B3 | Inventario | M/L | F20, F24 | — | F3 | **Hecho** en backend (2026-10-14); app pendiente |
-| B4 | Caja y métodos de pago | M | F21, F22 | — | — | Planificado |
-| B5 | Ventas | L | F20, F21, F23 | — | F4, F5 | Planificado |
+| B4 | Caja y métodos de pago | M | F21, F22 | — | — | **Hecho** en backend (2026-10-14); app pendiente |
+| B5 | Ventas | L | F20, F21, F23 | — | F4, F5 | **Hecho** en backend (2026-10-14); app pendiente |
 | B6 | Clientes | S | F9 | — | F9 | Planificado |
 | B7 | Ecommerce y pedidos | L | F11, F12, F26 | API, sin exportación estática | F11, F12, F13 | Planificado |
 | B8 | Equipo y roles | M | F14 | — | F14 | Planificado |
@@ -211,6 +211,25 @@ registra ingresos y ajustes y hace transferencias (F24).
 **Listo cuando:** la app abre y cierra caja contra la API, registra entradas y
 salidas, y el cierre ciego funciona (F22).
 
+**Tal como se construyó (2026-10-14, commit `79927c9`, junto con B5):**
+- Métodos de pago: el tipo `cash` no se crea (cada negocio tiene uno desde el
+  registro); en la API los tipos usan los nombres de la app (`bankTransfer`).
+  Sin borrado: se desactivan. El QR se sube con
+  `POST /v1/payment-methods/{id}/qr`.
+- Foto del comprobante con **subida previa**:
+  `POST /v1/cash-movements/photos` devuelve `{id, url, thumbUrl}` y el
+  movimiento (JSON) la referencia con `photoFileId`.
+- Motivos de entradas y salidas en camelCase: entrada `changeFund` u `other`;
+  salida `expense`, `withdrawal`, `supplierPayment` u `other`
+  (`invalidCashMovementReason` si no corresponde al tipo).
+- Las rutas de caja usan la sucursal activa (`x-branch-id`); una sesión de
+  otra sucursal responde 403 `branchForbidden`.
+- `GET /v1/branches/{id}/cash-registers` agrega `openSession` (selector de
+  caja de F19). No se puede desactivar una caja ni una sucursal con sesión
+  abierta (`cashSessionHasPendingWork`).
+- `insufficientCash` también aplica a los reembolsos en efectivo.
+- Push al cerrar con diferencia: pendiente para B7 (hoy solo se audita).
+
 ## B5 · Ventas — L
 
 - `POST /sales` con pago dividido, precios del servidor, prorrateo, `unit_cost`,
@@ -224,7 +243,27 @@ salidas, y el cierre ciego funciona (F22).
 la sesión cerrada y devoluciones acumuladas; la app vende con pago dividido
 (F21) y el cierre de caja cuadra.
 
-**Hito MVP para piloto.**
+**Tal como se construyó (2026-10-14, commit `79927c9`):**
+- Líneas con `{productId, variantId?, quantity, expectedUnitPrice?}` (como
+  inventario: sin `variantId` se usa la variante por defecto).
+- Prorrateo del descuento en centavos por **mayor residuo** (Σ = descuento
+  exacto). La app hoy redondea línea por línea: con F23 debe usar
+  `discountAmount`/`lineTotal` y los montos de devolución que da el servidor.
+- La venta devuelve los derivados que la app calculaba: `subtotal`, `total`,
+  `change`, `itemCount`, `status`, `refundedTotal` y por línea
+  `returnableQuantity`.
+- `displayNumber` es `#0019` por sucursal (sin código de sucursal; el
+  comprobante muestra la sucursal).
+- Devolución: responde `{return, sale}`; en la sucursal de la venta, con una
+  sesión abierta (`cashSessionId`) y ventana hasta el final del día local
+  `soldAt + return_window_days`.
+- Venta sin sesión solo con `allow_sale_without_session`: no suma a ninguna
+  caja y se anula solo el mismo día local.
+- Resumen: `GET /v1/sales/summary?date=` (día local del negocio) o `?since=`
+  (para el cierre); sin `sale.view_all`, solo las ventas propias.
+- `customerId` en la venta llega con B6.
+
+**Hito MVP para piloto** (backend completo el 2026-10-14; falta conectar la app, F17–F23).
 
 ## B6 · Clientes — S
 

@@ -7,7 +7,7 @@
 | Fase backend | B5 |
 | Features móviles | F4, F5 (hechas, se conectan), F21, F23 |
 | Depende de | [productos](productos.md), [inventario](inventario.md), [caja](caja.md), [métodos de pago](metodos-de-pago.md); [clientes](clientes.md) opcional |
-| Estado | Planificado |
+| Estado | Hecho en backend (2026-10-14); app pendiente (F20, F21, F23) |
 
 ## 1. Objetivo
 
@@ -43,8 +43,8 @@ consistentes, y corregirlas (anular o devolver) sin romper ninguno de los tres.
   `priceChanged` con los precios actuales (la app actualiza el carrito y
   vuelve a confirmar).
 - **VEN-R3** Descuento: 0 ≤ descuento ≤ subtotal; requiere `sale.discount`. Se
-  prorratea por línea en centavos con el método del mayor residuo (igual que
-  `Sale.refundFor` de la app).
+  prorratea por línea en centavos con el método del mayor residuo
+  (`invalidDiscount` fuera de rango; ver §17 sobre la app).
 - **VEN-R4** Pagos: Σ montos = total (`paymentsMismatch`); cada método activo
   del negocio; solo un pago en efectivo puede traer `tendered` > monto
   (`changeOnNonCash`); `tendered` ≥ monto (`insufficientPayment`).
@@ -98,7 +98,7 @@ stateDiagram-v2
 | GET | `/v1/sales?from&to&paymentMethodId&status&number&cashierId&customerId&cursor` | `sale.view_own` / `sale.view_all` | — | Historial (`to` exclusivo) |
 | GET | `/v1/sales/{id}` | `sale.view_own` / `sale.view_all` | — | Detalle con devoluciones |
 | POST | `/v1/sales/{id}/cancel` | `sale.cancel` | sí | `{reason}` |
-| POST | `/v1/sales/{id}/returns` | `sale.return` | sí | `{id, lines: [{saleLineId, quantity, restock}], refundPaymentMethodId, reason}` |
+| POST | `/v1/sales/{id}/returns` | `sale.return` | sí | `{id, cashSessionId, lines: [{saleLineId, quantity, restock}], refundPaymentMethodId, reason}` → `{return, sale}` |
 | GET | `/v1/returns?from&to` | `sale.view_all` | — | |
 | GET | `/v1/sales/summary?date=` o `?since=` | `sale.view_own` | — | Resumen para Inicio (neto de anulaciones y devoluciones) |
 | GET | `/v1/sales/{id}/receipt` | `sale.view_own` | — | Datos listos para imprimir o compartir |
@@ -108,7 +108,7 @@ stateDiagram-v2
 ```json
 { "id": "0192…", "cashSessionId": "…", "soldAt": "2026-10-05T15:20:00-04:00",
   "customerId": null, "discount": 10, "note": null,
-  "lines": [ {"variantId": "…", "quantity": 2, "expectedUnitPrice": 89} ],
+  "lines": [ {"productId": "…", "variantId": "…", "quantity": 2, "expectedUnitPrice": 89} ],
   "payments": [ {"paymentMethodId": "…", "amount": 100, "tendered": 100},
                 {"paymentMethodId": "…", "amount": 68, "reference": "QR-8812"} ] }
 ```
@@ -164,7 +164,8 @@ Ninguno directo (los pedidos se convierten en ventas desde el POS).
   `sale_payments` (se quitan mesa, cargo por servicio, tiempo, combos,
   reservas).
 - `pos-orders.service.ts`: `createQuickOrder` (venta en un paso) y
-  `parseAndValidatePayments` (Σ pagos = total con tolerancia 0,01).
+  `parseAndValidatePayments` (Σ pagos = total con tolerancia 0,01; aquí en
+  centavos, exacto).
 - `src/pos/helpers/order-totals.helper.ts`: se mantiene puro, sin cargo por
   servicio; se agrega prorrateo en centavos.
 
@@ -185,3 +186,18 @@ Ninguno directo (los pedidos se convierten en ventas desde el POS).
 
 - ¿Permitir vender con precio manual (precio libre)? Propuesta: posterior, con
   permiso `sale.price_override`.
+
+## 17. Tal como se construyó (2026-10-14)
+
+- `variantId` es opcional en las líneas (productos simples) y va con
+  `productId`, igual que en inventario. `customerId` llega con B6.
+- Prorrateo por mayor residuo en centavos (VEN-R3). La app (`Sale.refundFor`)
+  redondea línea por línea: con F23 usa `discountAmount`, `lineTotal` y los
+  montos de devolución del servidor.
+- La venta devuelve `subtotal`, `total`, `change`, `itemCount`, `status`
+  (`partiallyReturned` en camelCase), `refundedTotal`, por línea
+  `returnableQuantity`, y `unitCost`/`totalCost` solo con `product.view_cost`.
+- `displayNumber` `#0019` por sucursal; devoluciones `D-0001` por sucursal.
+- `insufficientCash` (409) si un reembolso en efectivo deja el esperado bajo 0.
+- Sin `sale.view_all`, listado, detalle y resumen muestran solo las ventas
+  propias (y las devoluciones hechas por uno).

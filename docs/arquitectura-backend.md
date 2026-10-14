@@ -206,6 +206,8 @@ Error (se extiende el `HttpExceptionFilter` de LaCase con `code` y `details`):
 | `paymentsMismatch` | 422 | Σ pagos ≠ total |
 | `changeOnNonCash` | 422 | Cambio en un pago que no es efectivo |
 | `cashSessionHasPendingWork`, `cashRegisterInactive`, `insufficientCash` | 409 | Caja |
+| `cashSessionNotFound` / `invalidCashMovementReason` | 404 / 422 | Caja |
+| `invalidDiscount` | 422 | Descuento fuera de 0…subtotal |
 | `paymentReferenceRequired` | 422 | Método de pago que exige referencia |
 | `roleInUse`, `roleNameTaken`, `systemRoleCannotBeDeleted` | 409 | Roles |
 | `fileNotFound` / `fileTooLarge` / `unsupportedFileType` | 404 / 413 / 415 | Archivos |
@@ -213,7 +215,7 @@ Error (se extiende el `HttpExceptionFilter` de LaCase con `code` y `details`):
 | `invalidPurchaseTransition`, `receiveQuantityExceeded`, `paymentExceedsDue` | 409 | Compras |
 | `transferSameBranch` / `invalidTransferTransition` / `transferNotFound` | 422 / 409 / 404 | Transferencias |
 | `tooManyImages` / `imageNotFound` | 422 / 404 | Fotos de productos (máximo 10) |
-| `productArchived` | 409 | Reservado para ventas (B5): no se vende un producto archivado |
+| `productArchived` | 409 | No se vende un producto o variante archivado |
 | `lastOwnerCannotLeave`, `invitationExpired` | 409 | Equipo |
 | `defaultBranchRequired`, `lastActiveBranch` | 409 | Sucursales |
 
@@ -248,7 +250,7 @@ puede repetir números con dos peticiones simultáneas).
 
 | Documento | Alcance | Empieza | Formato |
 |---|---|---|---|
-| Venta | Sucursal | 1 | `#0019` (con código de sucursal si hay 2+: `C1-0019`) |
+| Venta | Sucursal | 1 | `#0019` (el comprobante muestra la sucursal) |
 | Devolución | Sucursal | 1 | `D-0001` |
 | Pedido web | Negocio | 1001 | `#1001` |
 | Orden de compra | Negocio | 1 | `OC-0001` |

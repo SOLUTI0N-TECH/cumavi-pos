@@ -7,7 +7,7 @@
 | Fase backend | B4 |
 | Features móviles | caja actual (se conecta), F22 |
 | Depende de | [sucursales](sucursales.md) (cajas), [métodos de pago](metodos-de-pago.md) |
-| Estado | Planificado |
+| Estado | Hecho en backend (2026-10-14); app pendiente (F22) |
 
 ## 1. Objetivo
 
@@ -86,7 +86,8 @@ stateDiagram-v2
 | GET | `/v1/cash-registers/{id}/current-session` | `cash.open` | — | Sesión abierta o `null` |
 | POST | `/v1/cash-sessions` | `cash.open` | sí | `{id, cashRegisterId, openingAmount}` |
 | GET | `/v1/cash-sessions/{id}/summary` | `cash.close` | — | Resumen en vivo; `expectedAmount` solo con `cash.view_expected` |
-| POST | `/v1/cash-sessions/{id}/movements` | `cash.movement` | sí | Multipart: `{id, type, amount, reason, description, photo?}` |
+| POST | `/v1/cash-movements/photos` | `cash.movement` | — | Multipart: sube la foto del comprobante → `{id, url, thumbUrl}` |
+| POST | `/v1/cash-sessions/{id}/movements` | `cash.movement` | sí | JSON: `{id, type: in \| out, amount, reason, description?, photoFileId?}` |
 | GET | `/v1/cash-sessions/{id}/movements` | `cash.movement` | — | |
 | POST | `/v1/cash-sessions/{id}/close` | `cash.close` | sí | `{countedAmount, note?}` → sesión con esperado y diferencia |
 | GET | `/v1/cash-sessions?registerId&from&to&status` | `cash.view_all_sessions` | — | Historial de la sucursal |
@@ -160,4 +161,6 @@ Ninguno.
 
 ## 16. Preguntas abiertas
 
-- ¿Mostrar la diferencia al cajero después del cierre ciego? Propuesta: sí.
+- ~~¿Mostrar la diferencia al cajero después del cierre ciego?~~ Sí: la
+  respuesta del cierre y el detalle de una sesión cerrada traen
+  `expectedAmount` y `difference`.
