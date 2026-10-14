@@ -60,6 +60,12 @@ un precio propio en C2 y una transferencia C1 → C2 enviada para recibirla como
 `almacen@illimani.test`. Las rutas de catálogo e inventario necesitan
 `x-branch-id` (stock y precio de esa sucursal).
 
+Caja y ventas de demo en C1 ("Caja 1"): una sesión de la mañana del encargado
+ya cerrada (4 ventas, una con pago dividido, una salida de Bs 20 y un faltante
+de Bs 5) y una sesión **abierta** de `cajero@illimani.test` con 5 ventas, una
+anulada y una con devolución parcial. El cajero cierra "a ciegas" (no ve el
+efectivo esperado); el encargado sí lo ve.
+
 Superadmin: `SUPERADMIN_EMAIL` con la contraseña temporal
 `SUPERADMIN_PASSWORD` (`npm run seed`; debe cambiarla con
 `PUT /v1/me/password`). No hay recuperación por correo: el superadmin genera

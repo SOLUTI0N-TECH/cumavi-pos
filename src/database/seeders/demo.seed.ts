@@ -20,11 +20,12 @@ import type { RoleTemplate } from '../../team/permission-catalog';
 import { RolesService } from '../../team/roles.service';
 import { UsersService } from '../../users/users.service';
 import { seedDemoCatalog } from './demo-catalog';
+import { seedDemoSales } from './demo-sales';
 
 /**
  * Negocio de demo con los datos de "Illimani Store" del mock
  * (`cumavi-pos/packages/mock-catalog/catalog.json`): 2 sucursales y un
- * usuario por rol, con su catálogo, fotos y stock. Usa los servicios reales
+ * usuario por rol, con su catálogo, fotos, stock, caja y ventas. Usa los servicios reales
  * (mismo registro que la app).
  * Solo desarrollo. Todos entran con POST /v1/auth/login y la contraseña
  * `DEMO_PASSWORD`.
@@ -169,8 +170,10 @@ async function main() {
       ),
     );
 
+    const staffIds = new Map<string, string>();
     for (const person of STAFF) {
       const user = await account(person);
+      staffIds.set(person.role, user.id);
       const role = await roles.findByTemplate(business.id, person.role);
       await memberships.add({
         businessId: business.id,
@@ -197,6 +200,15 @@ async function main() {
     });
     console.log(
       `  catalog        ${productCount} products with stock in C1; transfer C1 → C2 sent`,
+    );
+
+    const { sales } = await seedDemoSales(app, ctx, {
+      branchId: branchByCode.get('C1')!,
+      managerId: staffIds.get('branch_manager')!,
+      cashierId: staffIds.get('cashier')!,
+    });
+    console.log(
+      `  cash & sales   ${sales} sales in C1: closed session (manager), open session (cashier)`,
     );
   } finally {
     await app.close();
