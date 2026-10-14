@@ -1,5 +1,6 @@
 import '../../../../core/utils/result.dart';
 import '../entities/business_profile.dart';
+import '../entities/membership.dart';
 import '../entities/sales_setup.dart';
 import '../entities/user_account.dart';
 
@@ -92,4 +93,13 @@ abstract interface class AuthRepository {
 
   /// Ends the session of the current user on this device.
   Future<Result<void>> signOut();
+
+  /// Reloads the businesses, roles and branches of the user.
+  Future<Result<List<Membership>>> refreshMemberships();
+
+  /// Makes [businessId] the active business (and loads its profile).
+  Future<Result<BusinessProfile?>> selectBusiness(String businessId);
+
+  /// Makes [branchId] the active branch of the active business.
+  Future<Result<void>> selectBranch(String branchId);
 }

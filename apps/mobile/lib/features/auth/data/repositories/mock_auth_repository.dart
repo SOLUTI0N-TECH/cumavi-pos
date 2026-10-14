@@ -4,6 +4,7 @@ import '../../../../core/utils/text_normalizer.dart';
 import '../../../catalog/domain/entities/product_category.dart';
 import '../../../catalog/domain/repositories/product_repository.dart';
 import '../../domain/entities/business_profile.dart';
+import '../../domain/entities/membership.dart';
 import '../../domain/entities/user_account.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/session_repository.dart';
@@ -108,6 +109,22 @@ final class MockAuthRepository implements AuthRepository {
   Future<Result<void>> signOut() async {
     await _simulateLatency();
     _sessionRepository.clearUser();
+    return const Success<void>(null);
+  }
+
+  @override
+  Future<Result<List<Membership>>> refreshMemberships() async =>
+      Success<List<Membership>>(_sessionRepository.memberships);
+
+  @override
+  Future<Result<BusinessProfile?>> selectBusiness(String businessId) async {
+    _sessionRepository.selectBusiness(businessId);
+    return Success<BusinessProfile?>(_sessionRepository.currentBusiness);
+  }
+
+  @override
+  Future<Result<void>> selectBranch(String branchId) async {
+    _sessionRepository.selectBranch(branchId);
     return const Success<void>(null);
   }
 

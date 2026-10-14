@@ -16,6 +16,9 @@ final class GetSessionInfo implements UseCase<SessionInfo, NoParams> {
       SessionInfo(
         user: _repository.currentUser,
         business: _repository.currentBusiness,
+        membership: _repository.activeMembership,
+        branch: _repository.activeBranch,
+        memberships: _repository.memberships,
       ),
     );
   }

@@ -17,6 +17,8 @@ import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/status_pill.dart';
 import '../../../../core/widgets/tinted_banner.dart';
+import '../../../auth/domain/entities/session_info.dart';
+import '../../../auth/presentation/cubit/session_cubit.dart';
 import '../../../inventory/domain/entities/stock_movement.dart';
 import '../../../inventory/presentation/widgets/stock_movement_tile.dart';
 import '../../domain/entities/product.dart';
@@ -230,7 +232,8 @@ class _ProductDetails extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           _OverviewCard(product: product),
           const SizedBox(height: AppSpacing.md),
-          _PricesCard(product: product),
+          if (context.watch<SessionCubit>().state.can('product.view_cost'))
+            _PricesCard(product: product),
           const SizedBox(height: AppSpacing.md),
           _StockCard(product: product, actions: actions),
           const SizedBox(height: AppSpacing.md),
@@ -675,6 +678,7 @@ class _StockCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final SessionInfo session = context.watch<SessionCubit>().state;
     final AppLocalizations l10n = context.l10n;
     final int units = product.stockQuantity;
     final int soldOut = product.variants
@@ -726,21 +730,24 @@ class _StockCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           Row(
             children: <Widget>[
-              Expanded(
-                child: FilledButton.tonalIcon(
-                  onPressed: actions.onReceive,
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: Text(l10n.inventoryAddStock),
+              if (session.can('stock.receive'))
+                Expanded(
+                  child: FilledButton.tonalIcon(
+                    onPressed: actions.onReceive,
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: Text(l10n.inventoryAddStock),
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: actions.onAdjust,
-                  icon: const Icon(Icons.tune_rounded, size: 18),
-                  label: Text(l10n.inventoryAdjust),
+              if (session.can('stock.receive') && session.can('stock.adjust'))
+                const SizedBox(width: AppSpacing.sm),
+              if (session.can('stock.adjust'))
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: actions.onAdjust,
+                    icon: const Icon(Icons.tune_rounded, size: 18),
+                    label: Text(l10n.inventoryAdjust),
+                  ),
                 ),
-              ),
             ],
           ),
         ],

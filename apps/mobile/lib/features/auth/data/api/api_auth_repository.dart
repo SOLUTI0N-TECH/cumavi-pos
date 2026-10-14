@@ -84,7 +84,7 @@ final class ApiAuthRepository implements AuthRepository {
         ],
       },
     ) as Json;
-    await refreshMemberships();
+    await _loadMemberships();
     final Json business = created.obj('business');
     _store.selectBusiness(business.str('id'));
     final Membership? membership = _store.activeMembership;
@@ -141,9 +141,31 @@ final class ApiAuthRepository implements AuthRepository {
     return const Success<void>(null);
   }
 
+  @override
+  Future<Result<List<Membership>>> refreshMemberships() => guardApi(() async {
+    await _loadMemberships();
+    return _store.memberships;
+  });
+
+  @override
+  Future<Result<BusinessProfile?>> selectBusiness(String businessId) =>
+      guardApi(() async {
+        await _session.setContext(businessId: businessId, clearBranch: true);
+        final Membership? membership = _store.activeMembership;
+        final List<BranchRef> branches = membership?.branches ?? <BranchRef>[];
+        if (branches.length == 1) _store.selectBranch(branches.single.id);
+        await refreshBusiness();
+        return _store.currentBusiness;
+      });
+
+  @override
+  Future<Result<void>> selectBranch(String branchId) => guardApi(
+    () => _session.setContext(branchId: branchId, clearCashRegister: true),
+  );
+
   /// `GET /me/memberships` → the cached session (after creating a business
   /// or when coming back to the app).
-  Future<void> refreshMemberships() async {
+  Future<void> _loadMemberships() async {
     final Object? memberships = await _client.get('/me/memberships');
     _store.saveMembershipsJson(memberships! as List<Object?>);
   }

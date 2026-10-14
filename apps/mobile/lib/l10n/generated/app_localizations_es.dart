@@ -3101,4 +3101,32 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authChangePasswordSubmit => 'Guardar contraseña';
+
+  @override
+  String get contextSelectorTitle => '¿Dónde trabajas hoy?';
+
+  @override
+  String get contextSelectorBusiness => 'Negocio';
+
+  @override
+  String get contextSelectorBranch => 'Sucursal';
+
+  @override
+  String get contextSelectorNoBranches =>
+      'No tienes sucursales asignadas. Pide al dueño que te dé acceso.';
+
+  @override
+  String get contextSelectorConfirm => 'Continuar';
+
+  @override
+  String dashboardBranchLabel(String branch, String code) {
+    return '$branch · $code';
+  }
+
+  @override
+  String get moreSwitchContext => 'Cambiar de sucursal';
+
+  @override
+  String get moreSwitchContextHint =>
+      'Ventas, stock y caja son de cada sucursal';
 }

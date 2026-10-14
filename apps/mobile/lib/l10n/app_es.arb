@@ -2150,5 +2150,23 @@
   "authCurrentPasswordLabel": "Contraseña temporal o actual",
   "authNewPasswordLabel": "Nueva contraseña",
   "authNewPasswordHelper": "Al menos 8 caracteres, con letras y números.",
-  "authChangePasswordSubmit": "Guardar contraseña"
+  "authChangePasswordSubmit": "Guardar contraseña",
+  "contextSelectorTitle": "¿Dónde trabajas hoy?",
+  "contextSelectorBusiness": "Negocio",
+  "contextSelectorBranch": "Sucursal",
+  "contextSelectorNoBranches": "No tienes sucursales asignadas. Pide al dueño que te dé acceso.",
+  "contextSelectorConfirm": "Continuar",
+  "dashboardBranchLabel": "{branch} · {code}",
+  "@dashboardBranchLabel": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "moreSwitchContext": "Cambiar de sucursal",
+  "moreSwitchContextHint": "Ventas, stock y caja son de cada sucursal"
 }

@@ -14,6 +14,7 @@ import 'package:get_it/get_it.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import '../../helpers/load_app_fonts.dart';
+import '../../helpers/session.dart';
 
 void main() {
   setUpAll(loadAppFonts);
@@ -31,12 +32,14 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        locale: AppLocale.bolivianSpanish,
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: home,
+      withSession(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: AppLocale.bolivianSpanish,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: home,
+        ),
       ),
     );
     await tester.pump(const Duration(seconds: 2));

@@ -30,8 +30,12 @@ class MoreScreen extends StatelessWidget {
     required this.onOpenOrders,
     required this.onOpenOnlineStore,
     required this.onSignedOut,
+    this.onSwitchContext,
     super.key,
   });
+
+  /// Opens the business and branch selector (several to choose from).
+  final VoidCallback? onSwitchContext;
 
   final VoidCallback onBack;
   final VoidCallback onEditBusiness;
@@ -109,38 +113,55 @@ class MoreScreen extends StatelessWidget {
               _SectionTitle(l10n.accountSectionBusiness),
               if (session.business case final BusinessProfile business)
                 _BusinessTile(business: business, onTap: onEditBusiness),
-              _MenuTile(
-                icon: Icons.storefront_outlined,
-                title: l10n.onlineStoreTitle,
-                subtitle: l10n.accountOnlineStoreHint,
-                onTap: onOpenOnlineStore,
-              ),
+              if (session.canSwitchContext && onSwitchContext != null)
+                _MenuTile(
+                  icon: Icons.place_outlined,
+                  title: l10n.moreSwitchContext,
+                  subtitle: session.branch == null
+                      ? l10n.moreSwitchContextHint
+                      : l10n.dashboardBranchLabel(
+                          session.branch!.name,
+                          session.branch!.code,
+                        ),
+                  onTap: onSwitchContext!,
+                ),
+              if (session.can('store.settings'))
+                _MenuTile(
+                  icon: Icons.storefront_outlined,
+                  title: l10n.onlineStoreTitle,
+                  subtitle: l10n.accountOnlineStoreHint,
+                  onTap: onOpenOnlineStore,
+                ),
               const SizedBox(height: AppSpacing.xl),
               _SectionTitle(l10n.accountSectionOperation),
-              _MenuTile(
-                icon: Icons.shopping_bag_outlined,
-                title: l10n.ordersTitle,
-                subtitle: l10n.accountOrdersHint,
-                onTap: onOpenOrders,
-              ),
-              _MenuTile(
-                icon: Icons.receipt_long_outlined,
-                title: l10n.salesHistoryTitle,
-                subtitle: l10n.accountOperationSalesHistoryHint,
-                onTap: onOpenSalesHistory,
-              ),
-              _MenuTile(
-                icon: Icons.swap_vert_rounded,
-                title: l10n.inventoryMovementsTitle,
-                subtitle: l10n.accountOperationMovementsHint,
-                onTap: onOpenStockMovements,
-              ),
-              _MenuTile(
-                icon: Icons.category_outlined,
-                title: l10n.catalogCategoriesTitle,
-                subtitle: l10n.accountOperationCategoriesHint,
-                onTap: onOpenCategories,
-              ),
+              if (session.can('order.view'))
+                _MenuTile(
+                  icon: Icons.shopping_bag_outlined,
+                  title: l10n.ordersTitle,
+                  subtitle: l10n.accountOrdersHint,
+                  onTap: onOpenOrders,
+                ),
+              if (session.can('sale.view_own') || session.can('sale.view_all'))
+                _MenuTile(
+                  icon: Icons.receipt_long_outlined,
+                  title: l10n.salesHistoryTitle,
+                  subtitle: l10n.accountOperationSalesHistoryHint,
+                  onTap: onOpenSalesHistory,
+                ),
+              if (session.can('stock.movements_view'))
+                _MenuTile(
+                  icon: Icons.swap_vert_rounded,
+                  title: l10n.inventoryMovementsTitle,
+                  subtitle: l10n.accountOperationMovementsHint,
+                  onTap: onOpenStockMovements,
+                ),
+              if (session.can('category.manage'))
+                _MenuTile(
+                  icon: Icons.category_outlined,
+                  title: l10n.catalogCategoriesTitle,
+                  subtitle: l10n.accountOperationCategoriesHint,
+                  onTap: onOpenCategories,
+                ),
               const SizedBox(height: AppSpacing.xxl),
               BlocBuilder<SignOutCubit, SignOutState>(
                 builder: (BuildContext context, SignOutState state) {

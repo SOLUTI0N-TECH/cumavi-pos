@@ -35,9 +35,7 @@ void main() {
     expect(find.text('Crear cuenta'), findsOneWidget);
   });
 
-  testWidgets('signs in with email and password', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('signs in with email and password', (WidgetTester tester) async {
     tester.view
       ..physicalSize = const Size(1170, 2532)
       ..devicePixelRatio = 3;

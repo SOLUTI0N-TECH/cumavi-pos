@@ -17,11 +17,13 @@ import '../../features/auth/domain/entities/business_profile.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/repositories/session_repository.dart';
 import '../../features/auth/domain/usecases/account_usecases.dart';
+import '../../features/auth/domain/usecases/context_usecases.dart';
 import '../../features/auth/domain/usecases/get_session_info.dart';
 import '../../features/auth/domain/usecases/save_business_profile.dart';
 import '../../features/auth/domain/usecases/sign_in_with_email.dart';
 import '../../features/auth/domain/usecases/sign_out.dart';
 import '../../features/auth/presentation/cubit/change_password_cubit.dart';
+import '../../features/auth/presentation/cubit/context_selector_cubit.dart';
 import '../../features/auth/presentation/cubit/registration_cubit.dart';
 import '../../features/auth/presentation/cubit/session_cubit.dart';
 import '../../features/auth/presentation/cubit/sign_in_cubit.dart';
@@ -330,6 +332,15 @@ void _registerUseCases() {
     ..registerLazySingleton<ChangePassword>(
       () => ChangePassword(injector<AuthRepository>()),
     )
+    ..registerLazySingleton<LoadMemberships>(
+      () => LoadMemberships(injector<AuthRepository>()),
+    )
+    ..registerLazySingleton<SelectBusiness>(
+      () => SelectBusiness(injector<AuthRepository>()),
+    )
+    ..registerLazySingleton<SelectBranch>(
+      () => SelectBranch(injector<AuthRepository>()),
+    )
     ..registerLazySingleton<SignOut>(() => SignOut(injector<AuthRepository>()))
     ..registerLazySingleton<PickBusinessLogo>(
       () => PickBusinessLogo(injector<PhotoCapturer>()),
@@ -541,6 +552,14 @@ void _registerCubits() {
     )
     ..registerFactory<ChangePasswordCubit>(
       () => ChangePasswordCubit(injector<ChangePassword>()),
+    )
+    ..registerFactory<ContextSelectorCubit>(
+      () => ContextSelectorCubit(
+        loadMemberships: injector<LoadMemberships>(),
+        selectBusiness: injector<SelectBusiness>(),
+        selectBranch: injector<SelectBranch>(),
+        session: injector<SessionRepository>(),
+      ),
     )
     ..registerFactory<RegistrationCubit>(
       () => RegistrationCubit(

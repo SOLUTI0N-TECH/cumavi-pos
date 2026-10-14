@@ -5088,6 +5088,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar contraseña'**
   String get authChangePasswordSubmit;
+
+  /// No description provided for @contextSelectorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Dónde trabajas hoy?'**
+  String get contextSelectorTitle;
+
+  /// No description provided for @contextSelectorBusiness.
+  ///
+  /// In es, this message translates to:
+  /// **'Negocio'**
+  String get contextSelectorBusiness;
+
+  /// No description provided for @contextSelectorBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursal'**
+  String get contextSelectorBranch;
+
+  /// No description provided for @contextSelectorNoBranches.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes sucursales asignadas. Pide al dueño que te dé acceso.'**
+  String get contextSelectorNoBranches;
+
+  /// No description provided for @contextSelectorConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get contextSelectorConfirm;
+
+  /// No description provided for @dashboardBranchLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{branch} · {code}'**
+  String dashboardBranchLabel(String branch, String code);
+
+  /// No description provided for @moreSwitchContext.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar de sucursal'**
+  String get moreSwitchContext;
+
+  /// No description provided for @moreSwitchContextHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas, stock y caja son de cada sucursal'**
+  String get moreSwitchContextHint;
 }
 
 class _AppLocalizationsDelegate

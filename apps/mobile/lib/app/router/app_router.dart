@@ -12,12 +12,14 @@ import '../../features/account/presentation/screens/business_settings_screen.dar
 import '../../features/account/presentation/screens/more_screen.dart';
 import '../../features/auth/domain/repositories/session_repository.dart';
 import '../../features/auth/presentation/cubit/change_password_cubit.dart';
+import '../../features/auth/presentation/cubit/context_selector_cubit.dart';
 import '../../features/auth/presentation/cubit/registration_cubit.dart';
 import '../../features/auth/presentation/cubit/session_cubit.dart';
 import '../../features/auth/presentation/cubit/sign_in_cubit.dart';
 import '../../features/auth/presentation/screens/business_profile_screen.dart';
 import '../../features/auth/presentation/screens/business_ready_screen.dart';
 import '../../features/auth/presentation/screens/change_password_screen.dart';
+import '../../features/auth/presentation/screens/context_selector_screen.dart';
 import '../../features/auth/presentation/screens/register_account_screen.dart';
 import '../../features/auth/presentation/screens/sales_setup_screen.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
@@ -101,6 +103,26 @@ GoRouter createAppRouter({SessionRedirect? redirect}) {
             child: SignInScreen(
               onSignedIn: () => context.go(guard.landing()),
               onCreateAccount: () => context.go(AppRoutes.register),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.selectContext,
+        builder: (BuildContext context, GoRouterState state) {
+          final bool pushed = context.canPop();
+          return BlocProvider<ContextSelectorCubit>(
+            create: (_) => injector<ContextSelectorCubit>()..load(),
+            child: ContextSelectorScreen(
+              onBack: pushed ? () => context.pop() : null,
+              onDone: () async {
+                // Cart, cash and figures belong to the previous branch.
+                context.read<CartCubit>().clear();
+                await context.read<CashRegisterCubit>().load();
+                if (!context.mounted) return;
+                await context.read<DashboardCubit>().load();
+                if (context.mounted) context.go(AppRoutes.home);
+              },
             ),
           );
         },
@@ -755,6 +777,7 @@ List<RouteBase> _accountRoutes() {
                 context.push(AppRoutes.stockMovementsPath()),
             onOpenOrders: () => context.push(AppRoutes.orders),
             onOpenOnlineStore: () => context.push(AppRoutes.onlineStore),
+            onSwitchContext: () => context.push(AppRoutes.selectContext),
             onSignedOut: () async {
               context.read<CartCubit>().clear();
               await context.read<SessionCubit>().refresh();

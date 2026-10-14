@@ -10,6 +10,8 @@ import '../../../../core/theme/floating_nav_insets.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/widgets/brand_mark.dart';
 import '../../../../core/widgets/tinted_banner.dart';
+import '../../../auth/domain/entities/membership.dart';
+import '../../../auth/presentation/cubit/session_cubit.dart';
 import '../../../orders/presentation/widgets/online_orders_card.dart';
 import '../../domain/entities/dashboard_snapshot.dart';
 import '../cubit/dashboard_cubit.dart';
@@ -175,7 +177,13 @@ class _DashboardTopBar extends StatelessWidget {
                 style: AppTextStyles.bodyLargeStrong,
                 overflow: TextOverflow.ellipsis,
               ),
-              Text(l10n.appTitle, style: AppTextStyles.captionSmall),
+              Text(switch (context.watch<SessionCubit>().state.branch) {
+                final BranchRef branch => l10n.dashboardBranchLabel(
+                  branch.name,
+                  branch.code,
+                ),
+                null => l10n.appTitle,
+              }, style: AppTextStyles.captionSmall),
             ],
           ),
         ),

@@ -15,6 +15,8 @@ import '../../../../core/widgets/key_value_row.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/status_pill.dart';
+import '../../../auth/domain/entities/session_info.dart';
+import '../../../auth/presentation/cubit/session_cubit.dart';
 import '../../domain/entities/receipt.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_line.dart';
@@ -458,6 +460,10 @@ class _Footer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The server checks it too; the screen only hides what the user can't do.
+    final SessionInfo session = context.watch<SessionCubit>().state;
+    final bool canCancel = state.canCancel && session.can('sale.cancel');
+    final bool canReturn = state.canReturn && session.can('sale.return');
     final AppLocalizations l10n = context.l10n;
     final bool busy = state.cancelling;
 
@@ -477,10 +483,10 @@ class _Footer extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            if (state.canCancel || state.canReturn) ...<Widget>[
+            if (canCancel || canReturn) ...<Widget>[
               Row(
                 children: <Widget>[
-                  if (state.canCancel)
+                  if (canCancel)
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: busy ? null : onCancel,
@@ -491,9 +497,9 @@ class _Footer extends StatelessWidget {
                         label: Text(l10n.saleDetailCancel),
                       ),
                     ),
-                  if (state.canCancel && state.canReturn)
+                  if (canCancel && canReturn)
                     const SizedBox(width: AppSpacing.sm),
-                  if (state.canReturn)
+                  if (canReturn)
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: busy ? null : onReturn,
