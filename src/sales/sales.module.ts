@@ -33,5 +33,6 @@ import { SalesService } from './sales.service';
   ],
   controllers: [SalesController],
   providers: [SalesService, SaleCorrectionsService, SalesQueriesService],
+  exports: [SalesService, SalesQueriesService],
 })
 export class SalesModule {}

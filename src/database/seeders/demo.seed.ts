@@ -21,6 +21,7 @@ import { RolesService } from '../../team/roles.service';
 import { UsersService } from '../../users/users.service';
 import { seedDemoCatalog } from './demo-catalog';
 import { seedDemoSales } from './demo-sales';
+import { seedDemoStore } from './demo-store';
 
 /**
  * Negocio de demo con los datos de "Illimani Store" del mock
@@ -209,6 +210,11 @@ async function main() {
     });
     console.log(
       `  cash & sales   ${sales} sales in C1: closed session (manager), open session (cashier)`,
+    );
+
+    const store = await seedDemoStore(app, ctx, branchByCode.get('C1')!);
+    console.log(
+      `  online store   /${store.slug} enabled; ${store.orders} web orders in C1 (new, confirmed, ready)`,
     );
   } finally {
     await app.close();

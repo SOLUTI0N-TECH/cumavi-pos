@@ -97,9 +97,12 @@ export interface SaleDto {
   createdAt: string;
   cashier: { id: string; name: string };
   customerId: string | null;
+  orderId: string | null;
   itemCount: number;
   subtotal: number;
   discount: number;
+  /** Pedido en línea: costo de envío (no se reembolsa). */
+  deliveryFee: number;
   total: number;
   /** Solo con `product.view_cost`. */
   totalCost?: number;
@@ -211,9 +214,11 @@ export function toSaleDto(sale: Sale, withCost: boolean): SaleDto {
     createdAt: sale.created_at.toISOString(),
     cashier: { id: sale.cashier_user_id, name: sale.cashier_name },
     customerId: sale.customer_id,
+    orderId: sale.order_id,
     itemCount: sumCents(lines.map((line) => line.quantity)),
     subtotal: bs(sale.subtotal),
     discount: bs(sale.discount_amount),
+    deliveryFee: bs(sale.delivery_fee),
     total: bs(sale.total),
     ...(withCost && { totalCost: bs(sale.total_cost) }),
     amountReceived: bs(sale.amount_received),

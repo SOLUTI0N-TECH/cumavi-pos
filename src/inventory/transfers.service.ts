@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
@@ -18,6 +19,11 @@ import {
   type TenantContext,
 } from '../common/tenancy/tenant-context';
 import { cleanText } from '../common/text/text';
+import { afterCommit } from '../common/events/after-commit';
+import {
+  DOMAIN_EVENTS,
+  type TransferSentEvent,
+} from '../common/events/domain-events';
 import { BranchesService } from '../business/branches.service';
 import { ProductsService } from '../catalog/products/products.service';
 import {
@@ -71,6 +77,7 @@ export class TransfersService {
     private readonly products: ProductsService,
     private readonly branches: BranchesService,
     private readonly sequences: DocumentSequenceService,
+    private readonly events: EventEmitter2,
   ) {}
 
   /** Borrador desde la sucursal activa. Reintentar con el mismo id no duplica. */
@@ -171,7 +178,17 @@ export class TransfersService {
       sent_at: new Date(),
       sent_by: ctx.userId,
     });
-    return this.get(ctx, id);
+    const dto = await this.get(ctx, id);
+    const event: TransferSentEvent = {
+      businessId: ctx.businessId,
+      toBranchId: transfer.to_branch_id,
+      transferId: id,
+      displayNumber: dto.displayNumber,
+      fromBranchName: dto.fromBranch.name,
+      sentByUserId: ctx.userId,
+    };
+    afterCommit(() => this.events.emit(DOMAIN_EVENTS.transferSent, event));
+    return dto;
   }
 
   /**

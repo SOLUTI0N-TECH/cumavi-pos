@@ -1,5 +1,6 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFastifyApplication } from '@nestjs/platform-fastify';
+import { IoAdapter } from '@nestjs/platform-socket.io';
 import multipart from '@fastify/multipart';
 import * as path from 'path';
 import { envs } from './config/envs.config';
@@ -22,6 +23,8 @@ export async function configureApp(app: NestFastifyApplication) {
   });
 
   app.setGlobalPrefix(API_PREFIX);
+  // Socket.IO (`/realtime`) sobre el mismo servidor HTTP.
+  app.useWebSocketAdapter(new IoAdapter(app));
 
   app.useGlobalPipes(
     new ValidationPipe({

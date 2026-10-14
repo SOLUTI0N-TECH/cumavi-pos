@@ -24,6 +24,12 @@ import { TokenService } from './token.service';
   ],
   controllers: [AuthController, MePasswordController],
   providers: [AuthService, TokenService, PasswordService, JwtAuthGuard],
-  exports: [JwtAuthGuard, TokenService, PasswordService, AuthService],
+  exports: [
+    JwtAuthGuard,
+    TokenService,
+    PasswordService,
+    AuthService,
+    JwtModule,
+  ],
 })
 export class AuthModule {}

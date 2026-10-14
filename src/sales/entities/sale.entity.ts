@@ -46,7 +46,7 @@ export type SaleChannel = 'pos' | 'online_order';
 @Check('CHK_sales_channel', `channel IN ('pos', 'online_order')`)
 @Check(
   'CHK_sales_amounts',
-  'subtotal >= 0 AND discount_amount >= 0 AND discount_amount <= subtotal AND total >= 0',
+  'subtotal >= 0 AND discount_amount >= 0 AND discount_amount <= subtotal AND delivery_fee >= 0 AND total >= 0',
 )
 export class Sale extends TimestampedEntity {
   /** Generado por la app (reintentos sin duplicar). */
@@ -110,6 +110,11 @@ export class Sale extends TimestampedEntity {
   @Column({ type: 'numeric', precision: 12, scale: 2, default: 0 })
   discount_amount: string;
 
+  /** Costo de envío del pedido en línea (no se reembolsa). */
+  @Column({ type: 'numeric', precision: 12, scale: 2, default: 0 })
+  delivery_fee: string;
+
+  /** subtotal − descuento + envío. */
   @Column({ type: 'numeric', precision: 12, scale: 2 })
   total: string;
 

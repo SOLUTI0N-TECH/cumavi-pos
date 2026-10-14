@@ -15,6 +15,10 @@ import { CashModule } from './cash/cash.module';
 import { SalesModule } from './sales/sales.module';
 import { MembersModule } from './members/members.module';
 import { CustomersModule } from './customers/customers.module';
+import { RealtimeModule } from './realtime/realtime.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { StoreModule } from './store/store.module';
+import { OrdersModule } from './orders/orders.module';
 import { CommonModule } from './common/common.module';
 import { HttpExceptionFilter } from './common/http-exception/http-exception.filter';
 import { ResponseInterceptor } from './common/response/response.interceptor';
@@ -61,6 +65,10 @@ import { UsersModule } from './users/users.module';
     SalesModule,
     MembersModule,
     CustomersModule,
+    RealtimeModule,
+    NotificationsModule,
+    StoreModule,
+    OrdersModule,
     PlatformModule,
   ],
   controllers: [HealthController],

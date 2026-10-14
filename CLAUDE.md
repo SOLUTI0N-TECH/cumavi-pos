@@ -105,6 +105,22 @@ src/
   scope = `branch_id`); las ventas guardan snapshots (nombre, precio, costo,
   método de pago).
 
+**Tienda en línea, pedidos y tiempo real**
+- Las rutas públicas (`/v1/public/*`) son `@Public()` con `@Throttle`; nunca
+  devuelven costo ni datos internos (`PublicCatalogService` arma los DTO
+  campo por campo).
+- Un pedido web no reserva stock; se cobra con `OrdersService.checkout`, que
+  llama a `SalesService.create` con `SaleOrigin` (precios del pedido y
+  envío). No duplicar la lógica de venta.
+- Avisos (socket, notificación, push) solo después del commit:
+  `afterCommit()` de `common/events/after-commit.ts`. Eventos de dominio en
+  `common/events/domain-events.ts`; quién recibe qué en
+  `notifications/notification.listeners.ts`.
+- Socket.IO en `/realtime`: `auth: {token}` y luego `subscribe
+  {businessId, branchId}`; salas `user:`, `business:`, `branch:`.
+- Cambios de membresía: invalidar el cache de contexto
+  (`TenantContextService.invalidate`) dentro de la operación.
+
 **Base de datos**
 - `timestamptz` siempre (`TimestampedEntity`); dinero `numeric(12,2)` y
   cálculos en centavos con `common/money`; cantidades `integer`.

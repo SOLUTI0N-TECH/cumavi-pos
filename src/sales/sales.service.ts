@@ -35,6 +35,18 @@ import { computeTotals, validatePayments } from './sale-rules';
 import { SaleDto } from './sales.mappers';
 import { SalesQueriesService } from './sales-queries.service';
 
+/**
+ * Venta que cobra un pedido en línea (B7, ECO-R9): precios del pedido (no
+ * se recalculan), costo de envío y enlace al pedido.
+ */
+export interface SaleOrigin {
+  orderId: string;
+  /** `{variantId: centavos}` del pedido. */
+  unitPrices: Map<string, number>;
+  deliveryFee: number;
+  customerId: string | null;
+}
+
 /** Una línea del carrito con producto, variante, precio y costo resueltos. */
 interface PricedLine {
   productId: string;
@@ -120,7 +132,11 @@ export class SalesService {
    * devuelve la venta existente.
    */
   @Transactional()
-  async create(ctx: TenantContext, dto: CreateSaleDto): Promise<SaleDto> {
+  async create(
+    ctx: TenantContext,
+    dto: CreateSaleDto,
+    origin?: SaleOrigin,
+  ): Promise<SaleDto> {
     const existing = await this.sales.findOne({
       where: { id: dto.id, business_id: ctx.businessId },
       select: { id: true },
@@ -132,20 +148,28 @@ export class SalesService {
     if (!dto.lines.length) {
       throw unprocessable('emptyCart', 'Add at least one product');
     }
-    const priced = await this.priceLines(ctx, branchId, dto.lines, true);
-    const customer = dto.customerId
-      ? await this.customers.findOwned(ctx, dto.customerId)
-      : null;
+    const priced = await this.priceLines(
+      ctx,
+      branchId,
+      dto.lines,
+      !origin,
+      origin?.unitPrices,
+    );
+    const customerId = dto.customerId
+      ? (await this.customers.findOwned(ctx, dto.customerId)).id
+      : (origin?.customerId ?? null);
     const discount = toCents(dto.discount ?? 0);
     if (discount > 0) assertPermission(ctx, 'sale.discount');
     const totals = computeTotals(priced, discount);
+    const deliveryFee = origin?.deliveryFee ?? 0;
+    const grandTotal = totals.total + deliveryFee;
 
     const methods = await this.methods.findUsable(
       ctx,
       dto.payments.map((p) => p.paymentMethodId),
     );
     const checked = validatePayments(
-      totals.total,
+      grandTotal,
       dto.payments.map((payment) => {
         const method = methods.get(payment.paymentMethodId)!;
         return {
@@ -171,10 +195,13 @@ export class SalesService {
       cash_register_id: session?.cash_register_id ?? null,
       cash_session_id: session?.id ?? null,
       number,
-      customer_id: customer?.id ?? null,
+      channel: origin ? 'online_order' : 'pos',
+      order_id: origin?.orderId ?? null,
+      customer_id: customerId,
       subtotal: fromCents(totals.subtotal),
       discount_amount: fromCents(totals.discount),
-      total: fromCents(totals.total),
+      delivery_fee: fromCents(deliveryFee),
+      total: fromCents(grandTotal),
       total_cost: fromCents(
         sumCents(priced.map((line) => line.unitCost * line.quantity)),
       ),
@@ -267,6 +294,7 @@ export class SalesService {
     branchId: string,
     inputs: SaleLineInputDto[],
     checkExpected: boolean,
+    fixedPrices?: Map<string, number>,
   ): Promise<PricedLine[]> {
     const resolved: Array<Omit<PricedLine, 'unitPrice'>> = [];
     for (const input of inputs) {
@@ -276,7 +304,8 @@ export class SalesService {
         input.productId,
         input.variantId,
       );
-      if (!product.is_active || !variant.is_active) {
+      // Un pedido se cobra aunque el producto se haya archivado después.
+      if (!fixedPrices && (!product.is_active || !variant.is_active)) {
         throw conflict('productArchived', 'Product is archived', {
           productId: product.id,
         });
@@ -290,10 +319,12 @@ export class SalesService {
         quantity: input.quantity,
       });
     }
-    const prices = await this.pricing.resolveMany(
-      branchId,
-      resolved.map((line) => line.variantId),
-    );
+    const prices =
+      fixedPrices ??
+      (await this.pricing.resolveMany(
+        branchId,
+        resolved.map((line) => line.variantId),
+      ));
     const priced = resolved.map((line) => ({
       ...line,
       unitPrice: prices.get(line.variantId)!,

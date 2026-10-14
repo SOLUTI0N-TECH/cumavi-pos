@@ -1,0 +1,75 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { OnEvent } from '@nestjs/event-emitter';
+import {
+  type CashDifferenceEvent,
+  DOMAIN_EVENTS,
+  type OrderCreatedEvent,
+  type TransferSentEvent,
+} from '../common/events/domain-events';
+import { NotificationsService } from './notifications.service';
+
+/** Qué eventos avisan a quién (archivos-y-notificaciones.md §2). */
+@Injectable()
+export class NotificationListeners {
+  private readonly logger = new Logger(NotificationListeners.name);
+
+  constructor(private readonly notifications: NotificationsService) {}
+
+  @OnEvent(DOMAIN_EVENTS.orderCreated, { async: true })
+  async orderCreated(event: OrderCreatedEvent) {
+    await this.safe(() =>
+      this.notifications.notify({
+        businessId: event.businessId,
+        branchId: event.branchId,
+        permission: 'order.view',
+        type: 'order.created',
+        title: `Nuevo pedido ${event.displayNumber}`,
+        body: `${event.customerName} · Bs ${event.total}`,
+        data: { orderId: event.orderId },
+      }),
+    );
+  }
+
+  @OnEvent(DOMAIN_EVENTS.cashDifference, { async: true })
+  async cashDifference(event: CashDifferenceEvent) {
+    const missing = event.difference.startsWith('-');
+    const amount = event.difference.replace(/^-/, '');
+    await this.safe(() =>
+      this.notifications.notify({
+        businessId: event.businessId,
+        branchId: event.branchId,
+        permission: 'cash.view_all_sessions',
+        type: 'cash_session.difference',
+        title: `Cierre de ${event.registerName} con diferencia`,
+        body: `${missing ? 'Faltan' : 'Sobran'} Bs ${amount}`,
+        data: { cashSessionId: event.sessionId },
+        exceptUserId: event.closedByUserId,
+      }),
+    );
+  }
+
+  @OnEvent(DOMAIN_EVENTS.transferSent, { async: true })
+  async transferSent(event: TransferSentEvent) {
+    await this.safe(() =>
+      this.notifications.notify({
+        businessId: event.businessId,
+        branchId: event.toBranchId,
+        permission: 'stock.transfer_receive',
+        type: 'transfer.sent',
+        title: `Transferencia ${event.displayNumber} en camino`,
+        body: `Desde ${event.fromBranchName}`,
+        data: { transferId: event.transferId },
+        exceptUserId: event.sentByUserId,
+      }),
+    );
+  }
+
+  /** Un aviso que falla nunca rompe la operación que lo generó. */
+  private async safe(fn: () => Promise<void>) {
+    try {
+      await fn();
+    } catch (error) {
+      this.logger.warn(`Notification failed: ${(error as Error).message}`);
+    }
+  }
+}

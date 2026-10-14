@@ -66,6 +66,12 @@ de Bs 5) y una sesión **abierta** de `cajero@illimani.test` con 5 ventas, una
 anulada y una con devolución parcial. El cajero cierra "a ciegas" (no ve el
 efectivo esperado); el encargado sí lo ve.
 
+Tienda en línea de demo en `/v1/public/stores/illimani-store` (habilitada;
+Sopocachi despacha los envíos) con 3 pedidos web en la bandeja de C1: nuevo,
+confirmado con envío de Bs 15 y listo para cobrar. Las notificaciones push
+necesitan `FIREBASE_CREDENTIALS_PATH`; sin credenciales solo se guardan en la
+bandeja y se emiten por el socket (`/realtime`).
+
 Superadmin: `SUPERADMIN_EMAIL` con la contraseña temporal
 `SUPERADMIN_PASSWORD` (`npm run seed`; debe cambiarla con
 `PUT /v1/me/password`). No hay recuperación por correo: el superadmin genera

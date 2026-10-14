@@ -1,8 +1,14 @@
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
 import { AuditService } from '../common/audit/audit.service';
+import { afterCommit } from '../common/events/after-commit';
+import {
+  type CashDifferenceEvent,
+  DOMAIN_EVENTS,
+} from '../common/events/domain-events';
 import { CursorPage, decodeCursor, encodeCursor } from '../common/dtos/cursor';
 import {
   conflict,
@@ -43,6 +49,7 @@ export class CashSessionsService {
     private readonly registers: Repository<CashRegister>,
     private readonly summaries: CashSummaryService,
     private readonly audit: AuditService,
+    private readonly events: EventEmitter2,
   ) {}
 
   /**
@@ -171,6 +178,19 @@ export class CashSessionsService {
           difference: fromCents(difference),
         },
       });
+      const event: CashDifferenceEvent = {
+        businessId: ctx.businessId,
+        branchId: session.branch_id,
+        sessionId: id,
+        registerName: (
+          await this.registers.findOneByOrFail({
+            id: session.cash_register_id,
+          })
+        ).name,
+        difference: fromCents(difference),
+        closedByUserId: ctx.userId,
+      };
+      afterCommit(() => this.events.emit(DOMAIN_EVENTS.cashDifference, event));
     }
     return this.get(ctx, id);
   }
