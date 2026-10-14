@@ -26,4 +26,6 @@ export const CONSTRAINT_ERRORS: Record<string, ConstraintError> = {
   UQ_categories_business_name: conflict('categoryNameTaken'),
   UQ_payment_methods_business_name: conflict('paymentMethodNameTaken'),
   UQ_memberships_business_user: conflict('businessAlreadyRegistered'),
+  UQ_product_codes_business_code: conflict('productCodeTaken'),
+  CHK_branch_stock_quantity: conflict('insufficientStock'),
 };

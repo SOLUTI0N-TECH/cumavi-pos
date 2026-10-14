@@ -39,6 +39,10 @@ export class StoredFile extends TimestampedEntity {
   @Column({ type: 'integer' })
   size_bytes: number;
 
+  /** Miniatura (320 px) de las imágenes procesadas; null si no tiene. */
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  thumb_storage_key: string | null;
+
   @Column({ type: 'integer', nullable: true })
   width: number | null;
 

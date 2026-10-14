@@ -11,8 +11,8 @@ import { TimestampedEntity } from '../../common/database/base.entity';
 import { Business } from '../../business/entities/business.entity';
 
 /**
- * Categoría propia del negocio (docs/modulos/categorias.md). En B1 solo se
- * crean desde el registro; el CRUD llega en B2.
+ * Categoría propia del negocio (docs/modulos/categorias.md). Las iniciales se
+ * crean en el registro; el CRUD está en `CategoriesService`.
  */
 @Entity({ name: 'categories' })
 @Unique('UQ_categories_business_name', ['business_id', 'name_normalized'])

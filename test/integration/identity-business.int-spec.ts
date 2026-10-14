@@ -2,83 +2,34 @@ import { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { randomUUID } from 'crypto';
 import { DataSource } from 'typeorm';
 import { Api, randomEmail, registerBody, TEST_PASSWORD } from '../setup/api';
+import { Fixtures } from '../setup/fixtures';
 import { createTestApp } from '../setup/test-app';
 
 describe('Identity and business (B1)', () => {
   let app: NestFastifyApplication;
   let api: Api;
   let db: DataSource;
+  let fixtures: Fixtures;
 
   beforeAll(async () => {
     app = await createTestApp();
     api = new Api(app);
     db = app.get(DataSource);
+    fixtures = new Fixtures(api, db);
   });
 
   afterAll(async () => {
     await app.close();
   });
 
-  /** Dueño con un negocio recién registrado. */
-  async function ownerWithBusiness(overrides: Record<string, unknown> = {}) {
-    const session = await api.register();
-    const res = await api.post('/v1/businesses', registerBody(overrides), {
-      token: session.accessToken,
-    });
-    expect(res.status).toBe(201);
-    const { business, membership } = res.body.data;
-    return {
-      token: session.accessToken,
-      userId: session.user.id,
-      businessId: business.id as string,
-      mainBranchId: membership.branches[0].id as string,
-    };
-  }
-
-  /** Agrega un miembro con una plantilla de rol y sus sucursales. */
-  async function addMember(
+  const ownerWithBusiness = (overrides: Record<string, unknown> = {}) =>
+    fixtures.ownerWithBusiness(overrides);
+  const addMember = (
     businessId: string,
     templateKey: string,
     branchIds: string[],
-  ) {
-    const session = await api.register();
-    const [role] = await db.query(
-      `SELECT id FROM roles WHERE business_id = $1 AND template_key = $2`,
-      [businessId, templateKey],
-    );
-    const [membership] = await db.query(
-      `INSERT INTO memberships (business_id, user_id, role_id) VALUES ($1, $2, $3) RETURNING id`,
-      [businessId, session.user.id, role.id],
-    );
-    for (const branchId of branchIds) {
-      await db.query(
-        `INSERT INTO membership_branches (membership_id, branch_id) VALUES ($1, $2)`,
-        [membership.id, branchId],
-      );
-    }
-    return session.accessToken;
-  }
-
-  /** Usuario nuevo con un rol de superadmin que solo tiene `permission`. */
-  async function superAdmin(permission: string) {
-    const admin = await api.register();
-    await db.query(
-      `INSERT INTO super_admin_permissions (key) VALUES ($1) ON CONFLICT DO NOTHING`,
-      [permission],
-    );
-    const [role] = await db.query(
-      `INSERT INTO super_admin_roles (name) VALUES ('Test admin ' || gen_random_uuid()) RETURNING id`,
-    );
-    await db.query(
-      `INSERT INTO super_admin_role_permissions (role_id, permission_key) VALUES ($1, $2)`,
-      [role.id, permission],
-    );
-    await db.query(
-      `INSERT INTO super_admins (user_id, role_id) VALUES ($1, $2)`,
-      [admin.user.id, role.id],
-    );
-    return admin;
-  }
+  ) => fixtures.addMember(businessId, templateKey, branchIds);
+  const superAdmin = (permission: string) => fixtures.superAdmin(permission);
 
   describe('auth', () => {
     it('registers an account without memberships', async () => {

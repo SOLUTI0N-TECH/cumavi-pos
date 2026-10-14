@@ -50,6 +50,43 @@ export class Api {
     this.request<T>('PATCH', url, { ...options, body });
   put = <T = any>(url: string, body?: unknown, options?: RequestOptions) =>
     this.request<T>('PUT', url, { ...options, body });
+  delete = <T = any>(url: string, options?: RequestOptions) =>
+    this.request<T>('DELETE', url, options);
+
+  /** Sube un archivo como `multipart/form-data` (campo `file`). */
+  async upload<T = any>(
+    url: string,
+    file: { buffer: Buffer; filename: string; mimeType: string },
+    options: RequestOptions = {},
+  ): Promise<ApiResponse<T>> {
+    const boundary = `----cumavi${randomUUID().replace(/-/g, '')}`;
+    const CRLF = '\r\n';
+    const head =
+      `--${boundary}${CRLF}` +
+      `Content-Disposition: form-data; name="file"; filename="${file.filename}"${CRLF}` +
+      `Content-Type: ${file.mimeType}${CRLF}${CRLF}`;
+    const payload = Buffer.concat([
+      Buffer.from(head),
+      file.buffer,
+      Buffer.from(`${CRLF}--${boundary}--${CRLF}`),
+    ]);
+    const headers: Record<string, string> = {
+      'content-type': `multipart/form-data; boundary=${boundary}`,
+    };
+    if (options.token) headers.authorization = `Bearer ${options.token}`;
+    if (options.businessId) headers['x-business-id'] = options.businessId;
+    if (options.branchId) headers['x-branch-id'] = options.branchId;
+    const res = await this.app.inject({
+      method: 'POST',
+      url,
+      headers,
+      payload,
+    });
+    return {
+      status: res.statusCode,
+      body: res.body ? res.json() : { ok: res.statusCode < 400 },
+    };
+  }
 
   /** Crea una cuenta nueva y devuelve la sesión completa. */
   async register(

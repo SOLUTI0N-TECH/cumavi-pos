@@ -4,6 +4,7 @@ import { createHash, randomUUID } from 'crypto';
 import { In, IsNull, Repository } from 'typeorm';
 import { AppError, notFound, unprocessable } from '../common/errors/app-error';
 import { detectImage } from './file-signature';
+import { processImage } from './image-processor';
 import {
   FilePurpose,
   FileVisibility,
@@ -22,13 +23,18 @@ export interface UploadImageInput {
   businessId?: string | null;
   purpose: FilePurpose;
   visibility?: FileVisibility;
+  /** Redimensiona a WebP (1280 px) y guarda una miniatura (320 px). */
+  process?: boolean;
 }
 
 export interface FileDto {
   id: string;
   url: string;
+  thumbUrl: string | null;
   mimeType: string;
   sizeBytes: number;
+  width: number | null;
+  height: number | null;
 }
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -64,22 +70,59 @@ export class FilesService {
     }
 
     const folder = input.businessId ?? `users/${input.ownerUserId}`;
-    const key = `${folder}/${input.purpose}/${randomUUID()}.${detected.extension}`;
-    await this.storage.put(key, file.buffer, detected.mimeType);
+    const base = `${folder}/${input.purpose}/${randomUUID()}`;
+
+    let stored = {
+      key: `${base}.${detected.extension}`,
+      buffer: file.buffer,
+      mimeType: detected.mimeType,
+      width: null as number | null,
+      height: null as number | null,
+      thumbKey: null as string | null,
+    };
+    if (input.process) {
+      const { main, thumb } = await this.processOrReject(file.buffer);
+      stored = {
+        key: `${base}.webp`,
+        buffer: main.buffer,
+        mimeType: 'image/webp',
+        width: main.width,
+        height: main.height,
+        thumbKey: `${base}_thumb.webp`,
+      };
+      await this.storage.put(stored.thumbKey!, thumb.buffer, 'image/webp');
+    }
+    await this.storage.put(stored.key, stored.buffer, stored.mimeType);
 
     return this.files.save(
       this.files.create({
         business_id: input.businessId ?? null,
         owner_user_id: input.ownerUserId,
         provider: this.storage.name,
-        storage_key: key,
-        mime_type: detected.mimeType,
-        size_bytes: file.buffer.length,
-        sha256: createHash('sha256').update(file.buffer).digest('hex'),
+        storage_key: stored.key,
+        thumb_storage_key: stored.thumbKey,
+        mime_type: stored.mimeType,
+        size_bytes: stored.buffer.length,
+        width: stored.width,
+        height: stored.height,
+        sha256: createHash('sha256').update(stored.buffer).digest('hex'),
         purpose: input.purpose,
         visibility: input.visibility ?? 'public',
       }),
     );
+  }
+
+  private async processOrReject(buffer: Buffer) {
+    try {
+      return await processImage(buffer);
+    } catch {
+      // Cabecera válida pero imagen corrupta.
+      throw new AppError(
+        'unsupportedFileType',
+        HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+        'The image could not be read',
+      );
+    }
   }
 
   /**
@@ -116,6 +159,20 @@ export class FilesService {
     return this.storage.publicUrl(file.storage_key);
   }
 
+  thumbUrl(file: Pick<StoredFile, 'thumb_storage_key'>): string | null {
+    return file.thumb_storage_key
+      ? this.storage.publicUrl(file.thumb_storage_key)
+      : null;
+  }
+
+  /** Archivos por id, para armar respuestas con url y miniatura. */
+  async findByIds(ids: Array<string | null | undefined>) {
+    const unique = [...new Set(ids.filter((id): id is string => !!id))];
+    if (!unique.length) return new Map<string, StoredFile>();
+    const rows = await this.files.find({ where: { id: In(unique) } });
+    return new Map(rows.map((row) => [row.id, row]));
+  }
+
   /** `{fileId: url}` para armar respuestas sin N consultas. */
   async urlsByIds(ids: Array<string | null | undefined>) {
     const unique = [...new Set(ids.filter((id): id is string => !!id))];
@@ -128,8 +185,11 @@ export class FilesService {
     return {
       id: file.id,
       url: this.url(file),
+      thumbUrl: this.thumbUrl(file),
       mimeType: file.mime_type,
       sizeBytes: file.size_bytes,
+      width: file.width,
+      height: file.height,
     };
   }
 }

@@ -19,11 +19,13 @@ import { MembershipsService } from '../../team/memberships.service';
 import type { RoleTemplate } from '../../team/permission-catalog';
 import { RolesService } from '../../team/roles.service';
 import { UsersService } from '../../users/users.service';
+import { seedDemoCatalog } from './demo-catalog';
 
 /**
  * Negocio de demo con los datos de "Illimani Store" del mock
  * (`cumavi-pos/packages/mock-catalog/catalog.json`): 2 sucursales y un
- * usuario por rol. Usa los servicios reales (mismo registro que la app).
+ * usuario por rol, con su catálogo, fotos y stock. Usa los servicios reales
+ * (mismo registro que la app).
  * Solo desarrollo. Todos entran con POST /v1/auth/login y la contraseña
  * `DEMO_PASSWORD`.
  */
@@ -188,6 +190,14 @@ async function main() {
       );
     }
     console.log(`  password       ${DEMO_PASSWORD}`);
+
+    const productCount = await seedDemoCatalog(app, ctx, {
+      main: branchByCode.get('C1')!,
+      second: branchByCode.get('C2')!,
+    });
+    console.log(
+      `  catalog        ${productCount} products with stock in C1; transfer C1 → C2 sent`,
+    );
   } finally {
     await app.close();
   }

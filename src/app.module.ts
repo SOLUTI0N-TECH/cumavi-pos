@@ -8,6 +8,8 @@ import { addTransactionalDataSource } from 'typeorm-transactional';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { BusinessModule } from './business/business.module';
+import { CatalogModule } from './catalog/catalog.module';
+import { InventoryModule } from './inventory/inventory.module';
 import { CommonModule } from './common/common.module';
 import { HttpExceptionFilter } from './common/http-exception/http-exception.filter';
 import { ResponseInterceptor } from './common/response/response.interceptor';
@@ -47,6 +49,8 @@ import { UsersModule } from './users/users.module';
     TeamModule,
     AuthModule,
     BusinessModule,
+    CatalogModule,
+    InventoryModule,
     PlatformModule,
   ],
   controllers: [HealthController],

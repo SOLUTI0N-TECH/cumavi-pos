@@ -75,6 +75,22 @@ src/
   que obliga a cambiarla (`mustChangePassword`). Cambiar o resetear la
   contraseña revoca todos los refresh y los access tokens anteriores.
 
+**Catálogo e inventario**
+- **Solo `StockService.apply` escribe stock** (`branch_stock` +
+  `stock_movements` en la misma transacción, líneas ordenadas por variante).
+  Ventas, devoluciones, compras y transferencias lo llaman; nunca un
+  `UPDATE branch_stock` directo.
+- Todo producto tiene ≥ 1 variante; los simples usan la variante `is_default`
+  (`key = 'default'`), que la API oculta. Un request sin `variantId` usa la por
+  defecto (`ProductsService.resolveVariant`).
+- Precio vigente con `PricingService.resolveMany(branchId, variantIds)`; nunca
+  leer `base_price` directo para vender.
+- El costo (`costPrice`) solo sale con `product.view_cost`.
+- Enums de la API con los nombres de la app (`saleReturn`, `transferOut`…);
+  en la base, snake_case. Mapear en los mappers (`inventory/stock.mappers.ts`).
+- Dentro de una transacción no lanzar consultas en paralelo
+  (`Promise.all`): comparten la conexión.
+
 **Base de datos**
 - `timestamptz` siempre (`TimestampedEntity`); dinero `numeric(12,2)` y
   cálculos en centavos con `common/money`; cantidades `integer`.

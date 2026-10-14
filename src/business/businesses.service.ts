@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Like, Repository } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
+import { validCategoryName } from '../catalog/categories/category-rules';
 import { Category } from '../catalog/entities/category.entity';
 import { AuditService } from '../common/audit/audit.service';
 import { conflict, notFound, unprocessable } from '../common/errors/app-error';
@@ -351,16 +352,7 @@ export class BusinessesService {
   private validCategoryNames(names: string[]): string[] {
     const unique = new Map<string, string>();
     for (const raw of names) {
-      const name = cleanText(raw);
-      if (name.length < 2 || name.length > 30) {
-        throw unprocessable(
-          'categoryNameInvalid',
-          'Category names need 2 to 30 characters',
-          {
-            name: raw,
-          },
-        );
-      }
+      const name = validCategoryName(raw);
       if (!unique.has(normalizeName(name)))
         unique.set(normalizeName(name), name);
     }

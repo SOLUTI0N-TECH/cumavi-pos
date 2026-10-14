@@ -54,6 +54,12 @@ C2 Miraflores), todos con la contraseña `Demo1234`:
 | cajero@illimani.test | Ana Choque | Cajero / Vendedor | C1 |
 | almacen@illimani.test | Jorge Rojas | Almacén | C1, C2 |
 
+El demo también carga los 14 productos de
+`../cumavi-pos/packages/mock-catalog` (variantes, fotos, SKU y stock en C1),
+un precio propio en C2 y una transferencia C1 → C2 enviada para recibirla como
+`almacen@illimani.test`. Las rutas de catálogo e inventario necesitan
+`x-branch-id` (stock y precio de esa sucursal).
+
 Superadmin: `SUPERADMIN_EMAIL` con la contraseña temporal
 `SUPERADMIN_PASSWORD` (`npm run seed`; debe cambiarla con
 `PUT /v1/me/password`). No hay recuperación por correo: el superadmin genera
