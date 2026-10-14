@@ -14,7 +14,7 @@ import type { PaymentMethodType } from '../payment-method.constants';
 
 /**
  * Método de pago configurable del negocio (docs/modulos/metodos-de-pago.md).
- * En B1 se crean desde el registro; el CRUD llega en B4.
+ * Se crean en el registro; el CRUD está en `PaymentMethodsService` (B4).
  */
 @Entity({ name: 'payment_methods' })
 @Index('UQ_payment_methods_business_name', ['business_id', 'name_normalized'], {

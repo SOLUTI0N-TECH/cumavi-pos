@@ -164,7 +164,18 @@ export class BranchesService {
           'A business needs one active branch',
         );
       }
-      // SUC-R3 (sin cajas abiertas ni pedidos pendientes) se completa en B4 y B7.
+      // SUC-R3: sin cajas abiertas (los pedidos pendientes se agregan en B7).
+      const [{ count }]: Array<{ count: string }> = await this.branches.query(
+        `SELECT COUNT(*) AS count FROM cash_sessions
+         WHERE branch_id = $1 AND status = 'open'`,
+        [id],
+      );
+      if (Number(count) > 0) {
+        throw conflict(
+          'cashSessionHasPendingWork',
+          'Close the open cash sessions of this branch first',
+        );
+      }
     }
     if (dto.isActive !== undefined) branch.is_active = dto.isActive;
 

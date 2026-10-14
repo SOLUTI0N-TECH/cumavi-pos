@@ -31,6 +31,12 @@ export interface CashRegisterDto {
   branchId: string;
   name: string;
   isActive: boolean;
+  /** Solo en `GET /branches/:id/cash-registers` (selector de caja). */
+  openSession?: {
+    id: string;
+    openedAt: string;
+    openedBy: { id: string; name: string };
+  } | null;
 }
 
 export interface BranchDto {

@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { forbidden, notFound, unprocessable } from '../common/errors/app-error';
+import {
+  conflict,
+  forbidden,
+  notFound,
+  unprocessable,
+} from '../common/errors/app-error';
 import {
   assertBranch,
   can,
@@ -34,7 +39,31 @@ export class CashRegistersService {
       where: { business_id: ctx.businessId, branch_id: branchId },
       order: { name: 'ASC' },
     });
-    return registers.map(toCashRegisterDto);
+    const open: Array<{
+      id: string;
+      cash_register_id: string;
+      opened_at: Date;
+      opened_by: string;
+      display_name: string;
+    }> = await this.registers.query(
+      `SELECT s.id, s.cash_register_id, s.opened_at, s.opened_by, u.display_name
+       FROM cash_sessions s JOIN users u ON u.id = s.opened_by
+       WHERE s.branch_id = $1 AND s.status = 'open'`,
+      [branchId],
+    );
+    return registers.map((register) => {
+      const session = open.find((s) => s.cash_register_id === register.id);
+      return {
+        ...toCashRegisterDto(register),
+        openSession: session
+          ? {
+              id: session.id,
+              openedAt: session.opened_at.toISOString(),
+              openedBy: { id: session.opened_by, name: session.display_name },
+            }
+          : null,
+      };
+    });
   }
 
   async create(
@@ -73,7 +102,21 @@ export class CashRegistersService {
       register.name = this.validName(dto.name);
       register.name_normalized = normalizeName(register.name);
     }
-    // CJA-R2 (no desactivar con sesión abierta) se agrega con las sesiones en B4.
+    // CJA-R2: no se desactiva con una sesión abierta.
+    if (dto.isActive === false && register.is_active) {
+      const [{ count }]: Array<{ count: string }> = await this.registers.query(
+        `SELECT COUNT(*) AS count FROM cash_sessions
+         WHERE cash_register_id = $1 AND status = 'open'`,
+        [register.id],
+      );
+      if (Number(count) > 0) {
+        throw conflict(
+          'cashSessionHasPendingWork',
+          'Close the open cash session first',
+          { cashRegisterId: register.id },
+        );
+      }
+    }
     if (dto.isActive !== undefined) register.is_active = dto.isActive;
 
     return toCashRegisterDto(await this.registers.save(register));

@@ -91,6 +91,20 @@ src/
 - Dentro de una transacción no lanzar consultas en paralelo
   (`Promise.all`): comparten la conexión.
 
+**Caja y ventas**
+- Totales, prorrateo del descuento (mayor residuo), pagos y reembolsos se
+  calculan solo en `sales/sale-rules.ts` (en centavos); cotización y venta
+  usan la misma fórmula.
+- El efectivo esperado se calcula solo en `CashSummaryService` (SQL en vivo,
+  sin contadores): las ventas anuladas dejan de sumar solas.
+- Locks: venta → sesión `FOR SHARE` (`CashSessionsService.lockOpen`); cierre,
+  salida de efectivo y reembolso en efectivo → sesión `FOR UPDATE`; anular y
+  devolver → venta `FOR UPDATE`. Una sesión abierta por caja la garantiza el
+  índice `UQ_cash_sessions_register_open`.
+- Ventas y devoluciones se numeran por sucursal (`DocumentSequenceService`,
+  scope = `branch_id`); las ventas guardan snapshots (nombre, precio, costo,
+  método de pago).
+
 **Base de datos**
 - `timestamptz` siempre (`TimestampedEntity`); dinero `numeric(12,2)` y
   cálculos en centavos con `common/money`; cantidades `integer`.

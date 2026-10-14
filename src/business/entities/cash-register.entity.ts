@@ -11,7 +11,7 @@ import { TimestampedEntity } from '../../common/database/base.entity';
 import { Branch } from './branch.entity';
 import { Business } from './business.entity';
 
-/** Punto de cobro de una sucursal ("Caja 1"). Las sesiones llegan en B4. */
+/** Punto de cobro de una sucursal ("Caja 1"); sus sesiones están en `cash/`. */
 @Entity({ name: 'cash_registers' })
 @Index('UQ_cash_registers_branch_name', ['branch_id', 'name_normalized'], {
   unique: true,
