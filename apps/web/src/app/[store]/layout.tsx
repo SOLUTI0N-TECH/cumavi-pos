@@ -2,10 +2,16 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { catalogRepository } from '@/features/catalog/data';
+import { isApiEnabled } from '@/shared/lib/api';
 import { StoreProvider } from '@/features/catalog/presentation/store-context';
 import { StoreHeader } from '@/features/catalog/presentation/store-header';
 
+/**
+ * Mock catalog: every store is prebuilt (static export). With the API the
+ * pages are generated on the first visit and refreshed every minute.
+ */
 export async function generateStaticParams() {
+  if (isApiEnabled()) return [];
   const stores = await catalogRepository().listStores();
   return stores.map((store) => ({ store: store.slug }));
 }
@@ -16,7 +22,7 @@ export default async function StoreLayout({ children, params }: LayoutProps<'/[s
   const repository = catalogRepository();
   const store = await repository.getStore(slug);
   if (!store) notFound();
-  const products = await repository.listProducts(store.id);
+  const products = await repository.listProducts(store);
   const t = await getTranslations('store');
 
   return (

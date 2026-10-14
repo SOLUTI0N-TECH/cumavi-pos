@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: PageProps<'/[store]'>): Promi
   const repository = catalogRepository();
   const store = await repository.getStore(slug);
   if (!store) return {};
-  const [first] = await repository.listProducts(store.id);
+  const [first] = await repository.listProducts(store);
   const t = await getTranslations('metadata');
   const title = t('storeTitle', { store: store.name });
   const description = t('storeDescription', { store: store.name, tagline: store.tagline });

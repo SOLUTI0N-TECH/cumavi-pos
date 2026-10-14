@@ -1,5 +1,5 @@
 import type { Order } from '../domain/order';
-import type { NewOrder, OrderRepository } from '../domain/order-repository';
+import type { NewOrder, OrderRef, OrderRepository } from '../domain/order-repository';
 
 const STORAGE_KEY = 'cumavi.catalog.orders.v1';
 const FIRST_NUMBER = 1001;
@@ -34,9 +34,9 @@ export class LocalOrderRepository implements OrderRepository {
     return order;
   }
 
-  async find(storeSlug: string, number: number): Promise<Order | undefined> {
+  async find(ref: OrderRef): Promise<Order | undefined> {
     return this.read().orders.find(
-      (order) => order.storeSlug === storeSlug && order.number === number,
+      (order) => order.storeSlug === ref.storeSlug && order.number === ref.number,
     );
   }
 
@@ -58,10 +58,3 @@ export class LocalOrderRepository implements OrderRepository {
   }
 }
 
-let repository: OrderRepository | undefined;
-
-/** The order destination for client components. */
-export function orderRepository(): OrderRepository {
-  repository ??= new LocalOrderRepository();
-  return repository;
-}

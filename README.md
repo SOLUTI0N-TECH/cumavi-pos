@@ -52,12 +52,25 @@ Recorrido del cliente, basado en el diseño de "pedido sin registro":
 3. **Pedido** `/<tienda>/pedido`: líneas con la foto y la variante, resumen y
    "Finalizar pedido": nombre, celular boliviano, recojo o envío, nota y
    forma de pago.
-4. **Confirmación** `/<tienda>/pedido/confirmado?n=<n°>`: resumen y botón que envía el
+4. **Confirmación**: con la API, `/<tienda>/pedido/confirmado?t=<token>`
+   muestra el estado real del pedido (ya llegó a la bandeja del POS) y
+   WhatsApp es opcional; con el mock, `?n=<n°>` y el botón que envía el
    pedido completo por WhatsApp a la tienda.
 
 El carrito se guarda en el navegador (uno por tienda), así no se pierde al
-recargar. Mientras no haya backend, la tienda se entera del pedido por
-WhatsApp; con la API, el pedido llegará también a la app POS.
+recargar.
+
+### Datos: mock o backend
+
+- **Sin `NEXT_PUBLIC_API_URL`**: catálogo de `packages/mock-catalog` y
+  pedidos en el navegador (export estático, como hasta ahora).
+- **Con `NEXT_PUBLIC_API_URL=http://localhost:3000`** (`cumavi-shop-backend`):
+  tienda, sucursales, métodos de pago y productos de la API pública; las
+  páginas se generan al visitarlas y se regeneran cada minuto (ISR). El
+  pedido va a `POST /v1/public/stores/{slug}/orders`: el servidor recalcula
+  precios y stock (`priceChanged`, `insufficientStock` se muestran en el
+  checkout y recargan el catálogo) y avisa al POS en tiempo real. Para
+  retiro se elige la sucursal si hay varias.
 
 ### Arquitectura
 
@@ -65,8 +78,9 @@ La misma organización que el POS: `src/features/<feature>/{domain,data,presenta
 
 - `domain`: entidades y reglas puras (stock, variantes, carrito, horario,
   mensaje de WhatsApp) — probadas con Vitest.
-- `data`: implementaciones de los repositorios. `catalogRepository()` y
-  `orderRepository()` son los únicos puntos a cambiar por la API.
+- `data`: implementaciones de los repositorios (mock y HTTP).
+  `catalogRepository()` y `orderRepository()` eligen según
+  `NEXT_PUBLIC_API_URL`.
 - `presentation`: componentes. Las páginas (`src/app`) son del servidor y
   pasan el catálogo a los componentes cliente con `StoreProvider`.
 - Textos en `apps/web/messages/es.json` (next-intl), con claves verificadas por
@@ -92,8 +106,9 @@ NEXT_PUBLIC_SITE_URL=https://cumavi-pos-catalogo.netlify.app pnpm build
 netlify deploy --prod --no-build --dir out --site 61028f07-9377-48bd-894c-a0cca39a5538
 ```
 
-Cuando exista el backend (pedidos que lleguen al POS) se quita la exportación
-estática para tener rutas de servidor.
+Con el backend (`NEXT_PUBLIC_API_URL`) la web ya no se exporta: necesita el
+runtime de Next.js (`pnpm build && pnpm start`, o Netlify con su runtime de
+Next) para generar las páginas bajo demanda.
 
 ## App POS (`apps/mobile`)
 

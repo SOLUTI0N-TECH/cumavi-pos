@@ -127,12 +127,22 @@
       "phoneInvalid": "Escribe un celular boliviano de 8 dígitos.",
       "addressRequired": "Escribe la dirección de entrega.",
       "noteTooLong": "La nota puede tener hasta 200 caracteres."
+    },
+    "branch": "¿Dónde lo recoges?",
+    "rejected": {
+      "priceChanged": "Algunos precios cambiaron. Revisa el pedido con los precios nuevos y confírmalo otra vez.",
+      "insufficientStock": "Ya no queda stock suficiente de algún producto. Revisa las cantidades del pedido.",
+      "storeClosed": "La tienda está cerrada ahora y no recibe pedidos fuera de horario.",
+      "unavailable": "Algún producto ya no está disponible. Revisa el pedido.",
+      "tooManyOrders": "Hiciste varios pedidos seguidos. Intenta de nuevo en un rato."
     }
   },
   "payment": {
     "cash": "Efectivo",
     "qr": "QR",
-    "bankTransfer": "Transferencia"
+    "bankTransfer": "Transferencia",
+    "card": "Tarjeta",
+    "other": "Otro"
   },
   "confirmation": {
     "title": "¡Pedido listo!",
@@ -147,7 +157,19 @@
     "backToCatalog": "Volver al catálogo",
     "placed": "Pedido #{number} registrado",
     "notFoundTitle": "No encontramos ese pedido",
-    "notFoundMessage": "Los pedidos se guardan en el navegador donde los hiciste."
+    "notFoundMessage": "Los pedidos se guardan en el navegador donde los hiciste.",
+    "sentTitle": "¡Pedido enviado!",
+    "sentMessage": "{store} ya recibió tu pedido y te escribirá para coordinar el pago y la entrega.",
+    "status": "Estado",
+    "statuses": {
+      "new": "Recibido",
+      "confirmed": "Confirmado",
+      "ready": "Listo",
+      "delivered": "Entregado",
+      "cancelled": "Cancelado"
+    },
+    "writeWhatsApp": "Escribir a la tienda por WhatsApp",
+    "notFoundMessageApi": "Revisa el link de tu pedido o vuelve al catálogo."
   },
   "whatsapp": {
     "title": "Nuevo pedido #{number} · {store}",

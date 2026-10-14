@@ -36,7 +36,8 @@ describe('checkoutSchema', () => {
     fulfillment: 'pickup' as const,
     address: '',
     note: '',
-    paymentMethod: 'qr' as const,
+    paymentMethodId: 'qr',
+    branchId: 'branch-1',
   };
 
   it('accepts a pickup order without address and normalizes the phone', () => {
@@ -77,6 +78,7 @@ describe('WhatsApp message', () => {
       address: 'Calle 21 #850',
       note: 'Llamar antes',
       paymentMethod: 'qr',
+      paymentMethodId: 'qr',
     },
     lines: [
       {

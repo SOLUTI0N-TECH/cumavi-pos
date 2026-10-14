@@ -29,6 +29,7 @@ const order: Order = {
     address: 'Av. Arce #10',
     note: '',
     paymentMethod: 'qr',
+    paymentMethodId: 'qr',
   },
   lines: [
     {

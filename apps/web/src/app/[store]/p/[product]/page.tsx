@@ -3,16 +3,18 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { catalogRepository } from '@/features/catalog/data';
+import { isApiEnabled } from '@/shared/lib/api';
 import { imageOf } from '@/features/catalog/domain/product-rules';
 import { ProductDetailView } from '@/features/catalog/presentation/product-detail-view';
 import { formatMoney } from '@/shared/lib/money';
 
 export async function generateStaticParams() {
+  if (isApiEnabled()) return [];
   const repository = catalogRepository();
   const stores = await repository.listStores();
   const params = await Promise.all(
     stores.map(async (store) =>
-      (await repository.listProducts(store.id)).map((product) => ({
+      (await repository.listProducts(store)).map((product) => ({
         store: store.slug,
         product: product.slug,
       })),
@@ -25,7 +27,7 @@ async function load(params: PageProps<'/[store]/p/[product]'>['params']) {
   const { store: storeSlug, product: productSlug } = await params;
   const repository = catalogRepository();
   const store = await repository.getStore(storeSlug);
-  const product = store && (await repository.getProduct(store.id, productSlug));
+  const product = store && (await repository.getProduct(store, productSlug));
   return store && product ? { store, product } : undefined;
 }
 
