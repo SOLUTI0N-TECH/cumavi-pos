@@ -1,10 +1,15 @@
 import 'package:get_it/get_it.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/network/api_client.dart';
+import '../../core/network/api_config.dart';
+import '../../core/network/api_session.dart';
+import '../../core/network/token_store.dart';
 import '../../core/services/external_launcher.dart';
 import '../../features/account/domain/usecases/pick_business_logo.dart';
 import '../../features/account/presentation/cubit/business_settings_cubit.dart';
 import '../../features/account/presentation/cubit/sign_out_cubit.dart';
+import '../../features/auth/data/api/api_session_store.dart';
 import '../../features/auth/data/datasources/in_memory_session_store.dart';
 import '../../features/auth/data/repositories/mock_auth_repository.dart';
 import '../../features/auth/domain/entities/business_profile.dart';
@@ -127,17 +132,36 @@ enum DeviceServices {
   demo,
 }
 
+/// Where the data lives.
+enum DataMode {
+  /// In-memory demo data (tests, demos, no backend).
+  mock,
+
+  /// The Cumavi backend (`--dart-define=CUMAVI_API_URL=...`).
+  api;
+
+  /// `api` when the build has an API URL.
+  static DataMode get fromEnvironment =>
+      ApiConfig.isEnabled ? DataMode.api : DataMode.mock;
+}
+
 /// Registers every dependency.
 ///
 /// Data sources are singletons because the mocks hold the state a backend
 /// would hold; use cases are stateless singletons; cubits are factories,
 /// except the ones that must survive navigation ([CartCubit],
-/// [CashRegisterCubit]...).
+/// [CashRegisterCubit]...). In [DataMode.api] the data sources talk to the
+/// backend instead; the domain and the screens are the same.
 void configureDependencies({
   DeviceServices deviceServices = DeviceServices.native,
+  DataMode dataMode = DataMode.mock,
+  TokenStore? tokenStore,
 }) {
   _registerLocalizations();
-  _registerDataSources();
+  if (dataMode == DataMode.api) {
+    _registerApi(tokenStore ?? SecureTokenStore());
+  }
+  _registerDataSources(dataMode);
   _registerDeviceServices(deviceServices);
   _registerRepositories();
   _registerUseCases();
@@ -155,9 +179,31 @@ void _registerLocalizations() {
     );
 }
 
-void _registerDataSources() {
+/// Session (tokens in secure storage) and HTTP client of the API.
+void _registerApi(TokenStore tokenStore) {
   injector
-    ..registerLazySingleton<SessionRepository>(InMemorySessionStore.new)
+    ..registerLazySingleton<ApiSession>(
+      () => ApiSession(baseUrl: ApiConfig.baseUrl, store: tokenStore),
+    )
+    ..registerLazySingleton<ApiClient>(
+      () => ApiClient(
+        baseUrl: ApiConfig.baseUrl,
+        session: injector<ApiSession>(),
+      ),
+    );
+}
+
+void _registerDataSources(DataMode dataMode) {
+  if (dataMode == DataMode.api) {
+    injector.registerLazySingleton<SessionRepository>(
+      () => ApiSessionStore(injector<ApiSession>()),
+    );
+  } else {
+    injector.registerLazySingleton<SessionRepository>(
+      InMemorySessionStore.new,
+    );
+  }
+  injector
     ..registerLazySingleton<InMemoryProductDataSource>(
       InMemoryProductDataSource.new,
     )

@@ -12,6 +12,8 @@ extension BusinessTypeViewData on BusinessType {
     BusinessType.foodAndDrinks => l10n.authBusinessTypeFoodAndDrinks,
     BusinessType.beautyAndCare => l10n.authBusinessTypeBeautyAndCare,
     BusinessType.technology => l10n.authBusinessTypeTechnology,
+    BusinessType.hardware => l10n.authBusinessTypeHardware,
+    BusinessType.pets => l10n.authBusinessTypePets,
     BusinessType.other => l10n.authBusinessTypeOther,
   };
 
@@ -21,6 +23,8 @@ extension BusinessTypeViewData on BusinessType {
     BusinessType.foodAndDrinks => Icons.local_cafe_outlined,
     BusinessType.beautyAndCare => Icons.auto_awesome_outlined,
     BusinessType.technology => Icons.smartphone_rounded,
+    BusinessType.hardware => Icons.handyman_outlined,
+    BusinessType.pets => Icons.pets_outlined,
     BusinessType.other => Icons.more_horiz_rounded,
   };
 }

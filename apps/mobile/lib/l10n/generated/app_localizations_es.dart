@@ -61,6 +61,224 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ocurrió un error inesperado. Intenta nuevamente.';
 
   @override
+  String get failureNetworkUnavailable =>
+      'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.';
+
+  @override
+  String get failureSessionExpired => 'Tu sesión terminó. Vuelve a ingresar.';
+
+  @override
+  String get failureUnauthenticated => 'Tu sesión terminó. Vuelve a ingresar.';
+
+  @override
+  String get failureRefreshTokenInvalid =>
+      'Tu sesión terminó. Vuelve a ingresar.';
+
+  @override
+  String get failureRefreshTokenReused =>
+      'Por seguridad cerramos tu sesión. Vuelve a ingresar.';
+
+  @override
+  String get failureInvalidCredentials =>
+      'El correo o la contraseña no son correctos.';
+
+  @override
+  String get failureAccountLocked =>
+      'Demasiados intentos. Espera 15 minutos e intenta de nuevo.';
+
+  @override
+  String get failureCurrentPasswordInvalid =>
+      'La contraseña actual no es correcta.';
+
+  @override
+  String get failureUserInactive => 'Esta cuenta está desactivada.';
+
+  @override
+  String get failureEmailTaken => 'Ya existe una cuenta con ese correo.';
+
+  @override
+  String get failureWeakPassword => 'Usa letras y números en la contraseña.';
+
+  @override
+  String get failureValidationFailed => 'Revisa los datos ingresados.';
+
+  @override
+  String get failureNotFound => 'No encontramos lo que buscabas.';
+
+  @override
+  String get failureConflict =>
+      'No se pudo guardar porque los datos cambiaron. Intenta de nuevo.';
+
+  @override
+  String get failureTooManyRequests =>
+      'Demasiadas solicitudes. Espera un momento.';
+
+  @override
+  String get failureIdempotencyKeyReused =>
+      'Esta operación ya se envió con otros datos.';
+
+  @override
+  String get failureRequestInProgress =>
+      'La operación se está procesando. Espera un momento.';
+
+  @override
+  String get failureBusinessNotFound => 'No encontramos el negocio.';
+
+  @override
+  String get failureNotAMember => 'Ya no eres parte de este negocio.';
+
+  @override
+  String get failureBusinessSuspended =>
+      'El negocio está suspendido. Contacta a soporte de Cumavi.';
+
+  @override
+  String get failureBranchRequired => 'Elige una sucursal para continuar.';
+
+  @override
+  String get failureBranchForbidden => 'No tienes acceso a esa sucursal.';
+
+  @override
+  String get failureBranchNotFound => 'No encontramos la sucursal.';
+
+  @override
+  String get failurePermissionDenied => 'No tienes permiso para hacer esto.';
+
+  @override
+  String get failureSlugTaken => 'Ese link de tienda ya está en uso.';
+
+  @override
+  String get failureBusinessAlreadyRegistered =>
+      'Esta persona ya es parte del negocio.';
+
+  @override
+  String get failureBranchNameTaken => 'Ya existe una sucursal con ese nombre.';
+
+  @override
+  String get failureBranchCodeTaken => 'Ya existe una sucursal con ese código.';
+
+  @override
+  String get failureLastActiveBranch =>
+      'El negocio necesita al menos una sucursal activa.';
+
+  @override
+  String get failureDefaultBranchRequired =>
+      'Elige primero otra sucursal principal.';
+
+  @override
+  String get failureCashSessionHasPendingWork =>
+      'Cierra antes la caja abierta.';
+
+  @override
+  String get failureCashRegisterNotFound => 'No encontramos la caja.';
+
+  @override
+  String get failureCashRegisterNameTaken =>
+      'Ya existe una caja con ese nombre en la sucursal.';
+
+  @override
+  String get failurePaymentMethodNameTaken =>
+      'Ya existe un método de pago con ese nombre.';
+
+  @override
+  String get failurePaymentMethodNotFound =>
+      'Ese método de pago ya no está disponible.';
+
+  @override
+  String get failurePaymentReferenceRequired =>
+      'Ingresa el número de transacción de este pago.';
+
+  @override
+  String get failureVariantNotFound => 'Esa variante ya no existe.';
+
+  @override
+  String get failureProductArchived =>
+      'El producto está archivado y no se puede vender.';
+
+  @override
+  String get failureTooManyImages => 'Un producto puede tener hasta 10 fotos.';
+
+  @override
+  String get failureImageNotFound => 'No encontramos la foto.';
+
+  @override
+  String get failureTransferNotFound => 'No encontramos la transferencia.';
+
+  @override
+  String get failureTransferSameBranch =>
+      'Elige una sucursal de destino distinta.';
+
+  @override
+  String get failureInvalidTransferTransition =>
+      'La transferencia ya cambió de estado.';
+
+  @override
+  String get failureCashSessionNotFound => 'No encontramos la sesión de caja.';
+
+  @override
+  String get failureCashRegisterInactive => 'La caja está desactivada.';
+
+  @override
+  String get failureInsufficientCash =>
+      'No hay suficiente efectivo en la caja.';
+
+  @override
+  String get failureInvalidCashMovementReason =>
+      'Elige un motivo válido para el movimiento.';
+
+  @override
+  String get failurePriceChanged =>
+      'Algunos precios cambiaron. Revisa el carrito y confirma de nuevo.';
+
+  @override
+  String get failurePaymentsMismatch =>
+      'La suma de los pagos debe ser igual al total.';
+
+  @override
+  String get failureChangeOnNonCash =>
+      'Solo el pago en efectivo puede dar cambio.';
+
+  @override
+  String get failureInvalidDiscount =>
+      'El descuento no puede ser mayor al subtotal.';
+
+  @override
+  String get failureMemberNotFound =>
+      'No encontramos a esa persona en el equipo.';
+
+  @override
+  String get failureRoleNotFound => 'No encontramos ese rol.';
+
+  @override
+  String get failureLastOwnerCannotLeave =>
+      'No se puede cambiar ni quitar al dueño.';
+
+  @override
+  String get failureMemberInOtherBusiness =>
+      'Trabaja también en otro negocio: pide el cambio a soporte de Cumavi.';
+
+  @override
+  String get failureCustomerNotFound => 'No encontramos al cliente.';
+
+  @override
+  String get failureCustomerPhoneTaken =>
+      'Ya existe un cliente con ese celular.';
+
+  @override
+  String get failureStoreClosed => 'La tienda está cerrada en este momento.';
+
+  @override
+  String get failureNotificationNotFound => 'No encontramos la notificación.';
+
+  @override
+  String get failureFileNotFound => 'No encontramos el archivo.';
+
+  @override
+  String get failureFileTooLarge => 'La imagen pesa más de 5 MB.';
+
+  @override
+  String get failureUnsupportedFileType => 'Usa una imagen JPG, PNG o WebP.';
+
+  @override
   String get failureFullNameRequired => 'Ingresa tu nombre y apellido.';
 
   @override
@@ -502,6 +720,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authBusinessTypeTechnology => 'Tecnología';
+
+  @override
+  String get authBusinessTypeHardware => 'Ferretería';
+
+  @override
+  String get authBusinessTypePets => 'Mascotas';
 
   @override
   String get authBusinessTypeOther => 'Otro';

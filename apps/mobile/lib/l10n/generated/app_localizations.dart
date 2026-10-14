@@ -178,6 +178,378 @@ abstract class AppLocalizations {
   /// **'Ocurrió un error inesperado. Intenta nuevamente.'**
   String get failureUnexpected;
 
+  /// No description provided for @failureNetworkUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.'**
+  String get failureNetworkUnavailable;
+
+  /// No description provided for @failureSessionExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión terminó. Vuelve a ingresar.'**
+  String get failureSessionExpired;
+
+  /// No description provided for @failureUnauthenticated.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión terminó. Vuelve a ingresar.'**
+  String get failureUnauthenticated;
+
+  /// No description provided for @failureRefreshTokenInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión terminó. Vuelve a ingresar.'**
+  String get failureRefreshTokenInvalid;
+
+  /// No description provided for @failureRefreshTokenReused.
+  ///
+  /// In es, this message translates to:
+  /// **'Por seguridad cerramos tu sesión. Vuelve a ingresar.'**
+  String get failureRefreshTokenReused;
+
+  /// No description provided for @failureInvalidCredentials.
+  ///
+  /// In es, this message translates to:
+  /// **'El correo o la contraseña no son correctos.'**
+  String get failureInvalidCredentials;
+
+  /// No description provided for @failureAccountLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Espera 15 minutos e intenta de nuevo.'**
+  String get failureAccountLocked;
+
+  /// No description provided for @failureCurrentPasswordInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña actual no es correcta.'**
+  String get failureCurrentPasswordInvalid;
+
+  /// No description provided for @failureUserInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta cuenta está desactivada.'**
+  String get failureUserInactive;
+
+  /// No description provided for @failureEmailTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una cuenta con ese correo.'**
+  String get failureEmailTaken;
+
+  /// No description provided for @failureWeakPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa letras y números en la contraseña.'**
+  String get failureWeakPassword;
+
+  /// No description provided for @failureValidationFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa los datos ingresados.'**
+  String get failureValidationFailed;
+
+  /// No description provided for @failureNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos lo que buscabas.'**
+  String get failureNotFound;
+
+  /// No description provided for @failureConflict.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar porque los datos cambiaron. Intenta de nuevo.'**
+  String get failureConflict;
+
+  /// No description provided for @failureTooManyRequests.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiadas solicitudes. Espera un momento.'**
+  String get failureTooManyRequests;
+
+  /// No description provided for @failureIdempotencyKeyReused.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta operación ya se envió con otros datos.'**
+  String get failureIdempotencyKeyReused;
+
+  /// No description provided for @failureRequestInProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'La operación se está procesando. Espera un momento.'**
+  String get failureRequestInProgress;
+
+  /// No description provided for @failureBusinessNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos el negocio.'**
+  String get failureBusinessNotFound;
+
+  /// No description provided for @failureNotAMember.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no eres parte de este negocio.'**
+  String get failureNotAMember;
+
+  /// No description provided for @failureBusinessSuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'El negocio está suspendido. Contacta a soporte de Cumavi.'**
+  String get failureBusinessSuspended;
+
+  /// No description provided for @failureBranchRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una sucursal para continuar.'**
+  String get failureBranchRequired;
+
+  /// No description provided for @failureBranchForbidden.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes acceso a esa sucursal.'**
+  String get failureBranchForbidden;
+
+  /// No description provided for @failureBranchNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos la sucursal.'**
+  String get failureBranchNotFound;
+
+  /// No description provided for @failurePermissionDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes permiso para hacer esto.'**
+  String get failurePermissionDenied;
+
+  /// No description provided for @failureSlugTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese link de tienda ya está en uso.'**
+  String get failureSlugTaken;
+
+  /// No description provided for @failureBusinessAlreadyRegistered.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta persona ya es parte del negocio.'**
+  String get failureBusinessAlreadyRegistered;
+
+  /// No description provided for @failureBranchNameTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una sucursal con ese nombre.'**
+  String get failureBranchNameTaken;
+
+  /// No description provided for @failureBranchCodeTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una sucursal con ese código.'**
+  String get failureBranchCodeTaken;
+
+  /// No description provided for @failureLastActiveBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'El negocio necesita al menos una sucursal activa.'**
+  String get failureLastActiveBranch;
+
+  /// No description provided for @failureDefaultBranchRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige primero otra sucursal principal.'**
+  String get failureDefaultBranchRequired;
+
+  /// No description provided for @failureCashSessionHasPendingWork.
+  ///
+  /// In es, this message translates to:
+  /// **'Cierra antes la caja abierta.'**
+  String get failureCashSessionHasPendingWork;
+
+  /// No description provided for @failureCashRegisterNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos la caja.'**
+  String get failureCashRegisterNotFound;
+
+  /// No description provided for @failureCashRegisterNameTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una caja con ese nombre en la sucursal.'**
+  String get failureCashRegisterNameTaken;
+
+  /// No description provided for @failurePaymentMethodNameTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe un método de pago con ese nombre.'**
+  String get failurePaymentMethodNameTaken;
+
+  /// No description provided for @failurePaymentMethodNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese método de pago ya no está disponible.'**
+  String get failurePaymentMethodNotFound;
+
+  /// No description provided for @failurePaymentReferenceRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el número de transacción de este pago.'**
+  String get failurePaymentReferenceRequired;
+
+  /// No description provided for @failureVariantNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa variante ya no existe.'**
+  String get failureVariantNotFound;
+
+  /// No description provided for @failureProductArchived.
+  ///
+  /// In es, this message translates to:
+  /// **'El producto está archivado y no se puede vender.'**
+  String get failureProductArchived;
+
+  /// No description provided for @failureTooManyImages.
+  ///
+  /// In es, this message translates to:
+  /// **'Un producto puede tener hasta 10 fotos.'**
+  String get failureTooManyImages;
+
+  /// No description provided for @failureImageNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos la foto.'**
+  String get failureImageNotFound;
+
+  /// No description provided for @failureTransferNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos la transferencia.'**
+  String get failureTransferNotFound;
+
+  /// No description provided for @failureTransferSameBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una sucursal de destino distinta.'**
+  String get failureTransferSameBranch;
+
+  /// No description provided for @failureInvalidTransferTransition.
+  ///
+  /// In es, this message translates to:
+  /// **'La transferencia ya cambió de estado.'**
+  String get failureInvalidTransferTransition;
+
+  /// No description provided for @failureCashSessionNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos la sesión de caja.'**
+  String get failureCashSessionNotFound;
+
+  /// No description provided for @failureCashRegisterInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'La caja está desactivada.'**
+  String get failureCashRegisterInactive;
+
+  /// No description provided for @failureInsufficientCash.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay suficiente efectivo en la caja.'**
+  String get failureInsufficientCash;
+
+  /// No description provided for @failureInvalidCashMovementReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un motivo válido para el movimiento.'**
+  String get failureInvalidCashMovementReason;
+
+  /// No description provided for @failurePriceChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Algunos precios cambiaron. Revisa el carrito y confirma de nuevo.'**
+  String get failurePriceChanged;
+
+  /// No description provided for @failurePaymentsMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'La suma de los pagos debe ser igual al total.'**
+  String get failurePaymentsMismatch;
+
+  /// No description provided for @failureChangeOnNonCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo el pago en efectivo puede dar cambio.'**
+  String get failureChangeOnNonCash;
+
+  /// No description provided for @failureInvalidDiscount.
+  ///
+  /// In es, this message translates to:
+  /// **'El descuento no puede ser mayor al subtotal.'**
+  String get failureInvalidDiscount;
+
+  /// No description provided for @failureMemberNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos a esa persona en el equipo.'**
+  String get failureMemberNotFound;
+
+  /// No description provided for @failureRoleNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos ese rol.'**
+  String get failureRoleNotFound;
+
+  /// No description provided for @failureLastOwnerCannotLeave.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede cambiar ni quitar al dueño.'**
+  String get failureLastOwnerCannotLeave;
+
+  /// No description provided for @failureMemberInOtherBusiness.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabaja también en otro negocio: pide el cambio a soporte de Cumavi.'**
+  String get failureMemberInOtherBusiness;
+
+  /// No description provided for @failureCustomerNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos al cliente.'**
+  String get failureCustomerNotFound;
+
+  /// No description provided for @failureCustomerPhoneTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe un cliente con ese celular.'**
+  String get failureCustomerPhoneTaken;
+
+  /// No description provided for @failureStoreClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'La tienda está cerrada en este momento.'**
+  String get failureStoreClosed;
+
+  /// No description provided for @failureNotificationNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos la notificación.'**
+  String get failureNotificationNotFound;
+
+  /// No description provided for @failureFileNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos el archivo.'**
+  String get failureFileNotFound;
+
+  /// No description provided for @failureFileTooLarge.
+  ///
+  /// In es, this message translates to:
+  /// **'La imagen pesa más de 5 MB.'**
+  String get failureFileTooLarge;
+
+  /// No description provided for @failureUnsupportedFileType.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa una imagen JPG, PNG o WebP.'**
+  String get failureUnsupportedFileType;
+
   /// No description provided for @failureFullNameRequired.
   ///
   /// In es, this message translates to:
@@ -939,6 +1311,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tecnología'**
   String get authBusinessTypeTechnology;
+
+  /// No description provided for @authBusinessTypeHardware.
+  ///
+  /// In es, this message translates to:
+  /// **'Ferretería'**
+  String get authBusinessTypeHardware;
+
+  /// No description provided for @authBusinessTypePets.
+  ///
+  /// In es, this message translates to:
+  /// **'Mascotas'**
+  String get authBusinessTypePets;
 
   /// No description provided for @authBusinessTypeOther.
   ///
