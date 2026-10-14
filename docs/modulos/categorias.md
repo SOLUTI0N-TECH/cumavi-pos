@@ -7,7 +7,7 @@
 | Fase backend | B2 |
 | Features móviles | F2 (hecha, se conecta) |
 | Depende de | [auth y negocio](auth-y-negocio.md) |
-| Estado | Planificado (contrato ya definido por la app) |
+| Estado | Hecho en backend (2026-10-14); app pendiente (F20) |
 
 ## 1. Objetivo
 
@@ -57,7 +57,7 @@ su gusto, sin perder historial al dejar de usarlas.
 | GET | `/v1/categories?includeArchived=` | `product.view` | `[{id, name, sortOrder, isArchived, productCount}]` |
 | POST | `/v1/categories` | `category.manage` | `{name}` |
 | PATCH | `/v1/categories/{id}` | `category.manage` | `{name?}` o `{isArchived}` |
-| PUT | `/v1/categories/order` | `category.manage` | `{ids: [...]}` |
+| PUT | `/v1/categories/order` | `category.manage` | `{ids: [...]}` → 204 |
 
 ## 8. Errores
 

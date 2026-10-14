@@ -211,7 +211,9 @@ Error (se extiende el `HttpExceptionFilter` de LaCase con `code` y `details`):
 | `fileNotFound` / `fileTooLarge` / `unsupportedFileType` | 404 / 413 / 415 | Archivos |
 | `invalidOrderTransition`, `storeClosed`, `storeDisabled` | 409 | Pedidos |
 | `invalidPurchaseTransition`, `receiveQuantityExceeded`, `paymentExceedsDue` | 409 | Compras |
-| `transferSameBranch`, `invalidTransferTransition` | 409 | Transferencias |
+| `transferSameBranch` / `invalidTransferTransition` / `transferNotFound` | 422 / 409 / 404 | Transferencias |
+| `tooManyImages` / `imageNotFound` | 422 / 404 | Fotos de productos (máximo 10) |
+| `productArchived` | 409 | Reservado para ventas (B5): no se vende un producto archivado |
 | `lastOwnerCannotLeave`, `invitationExpired` | 409 | Equipo |
 | `defaultBranchRequired`, `lastActiveBranch` | 409 | Sucursales |
 

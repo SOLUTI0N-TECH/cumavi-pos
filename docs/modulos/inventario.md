@@ -7,7 +7,7 @@
 | Fase backend | B3 (stock, movimientos, transferencias), B10 (conteos, alertas) |
 | Features móviles | F3 (hecha, se conecta), F16, F24 |
 | Depende de | [productos](productos.md), [sucursales](sucursales.md) |
-| Estado | Planificado |
+| Estado | Hecho en backend (2026-10-14; stock mínimo en B10); app pendiente (F3 conectar, F24) |
 
 ## 1. Objetivo
 
@@ -80,8 +80,8 @@ stateDiagram-v2
 
 | Método | Ruta | Permiso | Idempotente | Descripción |
 |---|---|---|---|---|
-| POST | `/v1/stock-movements` | `stock.receive` o `stock.adjust` | sí | Lote: `{kind: receipt \| adjustment, supplierId?, note?, lines: [{id, variantId, delta \| countedQuantity, reason?, unitCost?}]}` |
-| GET | `/v1/stock-movements?productId&variantId&type&from&to&cursor` | `stock.movements_view` | — | Historial de la sucursal |
+| POST | `/v1/stock-movements` | `stock.receive` o `stock.adjust` | sí | Lote: `{id, kind: receipt \| adjustment, supplierName?, note?, lines: [{productId, variantId?, quantity \| delta \| countedQuantity, reason?, unitCost?, note?}]}`; el `id` del lote evita duplicados |
+| GET | `/v1/stock-movements?productId&variantId&types&from&to&cursor&limit` | `stock.movements_view` | — | Historial de la sucursal: `{items, nextCursor}` |
 | GET | `/v1/stock?variantIds=` | `stock.view_all_branches` | — | Stock por sucursal de esas variantes |
 | POST | `/v1/stock-transfers` | `stock.transfer_send` | sí | Crear borrador `{toBranchId, lines, note}` |
 | POST | `/v1/stock-transfers/{id}/send` | `stock.transfer_send` | sí | Enviar |

@@ -3,7 +3,7 @@
 Plan para construir `cumavi-shop-backend` y conectar la app POS y el catálogo
 web. Estado: **Planificado** · **En curso** · **Hecho**.
 
-Última actualización: 2026-10-06 (B0 y B1 hechos en el backend).
+Última actualización: 2026-10-14 (B0 a B3 hechos en el backend).
 
 ## Reglas
 
@@ -21,8 +21,8 @@ web. Estado: **Planificado** · **En curso** · **Hecho**.
 |---|---|---|---|---|---|---|
 | B0 | Limpieza y fundación | M | — | — | — | **Hecho** (2026-10-06) |
 | B1 | Identidad, negocio, sucursales, equipo base | L | F17, F18, F19 | — | F1 | **Hecho** en backend (2026-10-06); app pendiente |
-| B2 | Catálogo | L | F20, F23 | — | F2, F6, F7 | Planificado |
-| B3 | Inventario | M/L | F20, F24 | — | F3 | Planificado |
+| B2 | Catálogo | L | F20, F23 | — | F2, F6, F7 | **Hecho** en backend (2026-10-14); app pendiente |
+| B3 | Inventario | M/L | F20, F24 | — | F3 | **Hecho** en backend (2026-10-14); app pendiente |
 | B4 | Caja y métodos de pago | M | F21, F22 | — | — | Planificado |
 | B5 | Ventas | L | F20, F21, F23 | — | F4, F5 | Planificado |
 | B6 | Clientes | S | F9 | — | F9 | Planificado |
@@ -149,6 +149,29 @@ probado (32 pruebas de integración); falta el lado app (F17–F19).
 **Listo cuando:** la app (F20) crea y edita productos contra la API, escanea
 códigos y ve los precios de su sucursal.
 
+**Tal como se construyó (2026-10-14, commit `ca75fd4`, junto con B3):**
+- Todas las rutas de productos usan `x-branch-id`: el stock y el precio que
+  devuelven son los de esa sucursal.
+- Fotos: `POST /v1/products/images` sube una foto sin producto (para el
+  formulario de alta) y devuelve `fileId`; `POST /v1/products` recibe
+  `imageFileIds` en orden y cada variante apunta a una foto con
+  `imageFileId`. Con `sharp` se guarda un WebP de hasta 1280 px y una
+  miniatura de 320 px (`thumbUrl`).
+- Stock inicial: `stock` en el producto simple o en cada variante, aplicado en
+  la sucursal activa como movimiento `initial` (en lugar de una lista
+  `initialStock` por sucursal).
+- Respuesta del producto: categoría embebida (`category`), `basePrice`,
+  `variantPrice` por variante, `stockLevel` (`healthy`/`low`/`outOfStock`
+  con `business_settings.low_stock_threshold`), `stockByBranch` con
+  `stock.view_all_branches`. Los productos simples devuelven `variants: []`.
+- `GET /v1/products/low-stock` devuelve productos (como
+  `getLowStockProducts` de la app), los más urgentes primero.
+- Búsqueda: columna `search_text` con índice trigram (`pg_trgm`); busca en
+  nombre, valores de variantes, categoría y, desde 3 caracteres, códigos.
+- PUT acepta `defaultStockTo` (PRO-R6) para mover el stock de la variante
+  por defecto al pasar a tener variantes.
+- Demo: los 14 productos del mock con fotos, SKU sugeridos y stock en C1.
+
 ## B3 · Inventario — M/L
 
 - `branch_stock`, `StockService`, `POST /stock-movements`, historial,
@@ -160,6 +183,23 @@ códigos y ve los precios de su sucursal.
 **Docs:** [inventario](modulos/inventario.md).
 **Listo cuando:** pasan los tests de concurrencia de stock (nunca < 0); la app
 registra ingresos y ajustes y hace transferencias (F24).
+
+**Tal como se construyó (2026-10-14, commit `ca75fd4`):**
+- `StockService.apply` es la única vía de escritura (prueba: 50 ajustes
+  concurrentes sobre 10 unidades → exactamente 10 aplicados, nunca < 0).
+- `POST /v1/stock-movements` recibe un lote con `id` de la app:
+  `{id, kind: receipt | adjustment, supplierName?, note?, lines: [{productId,
+  variantId?, quantity | delta | countedQuantity, reason?, unitCost?}]}`.
+  Reenviar el mismo `id` devuelve los mismos movimientos. El conteo se
+  calcula en el servidor con la fila bloqueada.
+- Los tipos y motivos usan los nombres de la app: `saleReturn`,
+  `transferOut`, `transferIn`, `variantRemoved`.
+- Historial: `GET /v1/stock-movements` con `from`/`to`, `types` separados por
+  coma y paginado por `cursor` (`nextCursor`).
+- Transferencias: `displayNumber` (`TR-0001`), `shortage` por línea; enviar y
+  cancelar solo desde el origen, recibir solo desde el destino (si no, 403
+  `branchForbidden`); al recibir, las líneas no enviadas entran completas.
+- Pendiente: stock mínimo por variante (B10).
 
 ## B4 · Caja y métodos de pago — M
 
