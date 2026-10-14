@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CashModule } from '../cash/cash.module';
 import { CatalogModule } from '../catalog/catalog.module';
+import { CustomersModule } from '../customers/customers.module';
 import { StockModule } from '../inventory/stock.module';
 import { PaymentsModule } from '../payments/payments.module';
 import { SaleLine } from './entities/sale-line.entity';
@@ -28,6 +29,7 @@ import { SalesService } from './sales.service';
     StockModule,
     PaymentsModule,
     CashModule,
+    CustomersModule,
   ],
   controllers: [SalesController],
   providers: [SalesService, SaleCorrectionsService, SalesQueriesService],

@@ -109,6 +109,25 @@ export const ERROR_CODES = [
   'invalidRefundMethod',
   'emptyReturn',
   'reasonRequired',
+  // Equipo
+  'memberNotFound',
+  'roleNotFound',
+  'lastOwnerCannotLeave',
+  'memberInOtherBusiness',
+  // Clientes
+  'customerNotFound',
+  'customerPhoneTaken',
+  // Tienda en línea y pedidos
+  'storeDisabled',
+  'storeClosed',
+  'orderNotFound',
+  'invalidOrderTransition',
+  'orderNotEditable',
+  'orderEmpty',
+  'invalidDeliveryFee',
+  'onlineFulfillmentRequired',
+  'onlinePaymentMethodRequired',
+  'notificationNotFound',
   // Archivos
   'fileNotFound',
   'fileTooLarge',

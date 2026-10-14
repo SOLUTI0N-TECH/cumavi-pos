@@ -96,6 +96,7 @@ export interface SaleDto {
   soldAt: string;
   createdAt: string;
   cashier: { id: string; name: string };
+  customerId: string | null;
   itemCount: number;
   subtotal: number;
   discount: number;
@@ -209,6 +210,7 @@ export function toSaleDto(sale: Sale, withCost: boolean): SaleDto {
     soldAt: sale.sold_at.toISOString(),
     createdAt: sale.created_at.toISOString(),
     cashier: { id: sale.cashier_user_id, name: sale.cashier_name },
+    customerId: sale.customer_id,
     itemCount: sumCents(lines.map((line) => line.quantity)),
     subtotal: bs(sale.subtotal),
     discount: bs(sale.discount_amount),

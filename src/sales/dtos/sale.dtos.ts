@@ -93,6 +93,11 @@ export class CreateSaleDto extends QuoteSaleDto {
   @IsUUID()
   cashSessionId?: string | null;
 
+  @ApiPropertyOptional({ description: 'Cliente del negocio (opcional)' })
+  @IsOptional()
+  @IsUUID()
+  customerId?: string | null;
+
   @ApiProperty({ description: 'Reloj del dispositivo (ISO 8601)' })
   @IsDateString()
   soldAt: string;

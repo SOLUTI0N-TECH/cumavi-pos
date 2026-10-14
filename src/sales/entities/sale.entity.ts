@@ -11,6 +11,7 @@ import {
 import { TimestampedEntity } from '../../common/database/base.entity';
 import { Branch } from '../../business/entities/branch.entity';
 import { CashSession } from '../../cash/entities/cash-session.entity';
+import { Customer } from '../../customers/entities/customer.entity';
 import { SaleLine } from './sale-line.entity';
 import { SalePayment } from './sale-payment.entity';
 import { SaleReturn } from './sale-return.entity';
@@ -37,6 +38,7 @@ export type SaleChannel = 'pos' | 'online_order';
 })
 @Index('IDX_sales_business_sold_at', ['business_id', 'sold_at'])
 @Index('IDX_sales_cash_session', ['cash_session_id'])
+@Index('IDX_sales_customer', ['customer_id'])
 @Check(
   'CHK_sales_status',
   `status IN ('completed', 'cancelled', 'partially_returned', 'returned')`,
@@ -83,6 +85,17 @@ export class Sale extends TimestampedEntity {
 
   @Column({ type: 'varchar', length: 15, default: 'pos' })
   channel: SaleChannel;
+
+  /** Cliente opcional (B6). */
+  @Column({ type: 'uuid', nullable: true })
+  customer_id: string | null;
+
+  @ManyToOne(() => Customer, { onDelete: 'RESTRICT', nullable: true })
+  @JoinColumn({
+    name: 'customer_id',
+    foreignKeyConstraintName: 'FK_sales_customer',
+  })
+  customer: Customer | null;
 
   /** Pedido en línea cobrado (B7). */
   @Column({ type: 'uuid', nullable: true })

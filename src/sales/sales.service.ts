@@ -17,6 +17,7 @@ import {
 } from '../common/tenancy/tenant-context';
 import { cleanText } from '../common/text/text';
 import { CashSessionsService } from '../cash/cash-sessions.service';
+import { CustomersService } from '../customers/customers.service';
 import type { CashSession } from '../cash/entities/cash-session.entity';
 import { ProductsService } from '../catalog/products/products.service';
 import { PricingService } from '../catalog/products/pricing.service';
@@ -81,6 +82,7 @@ export class SalesService {
     private readonly cash: CashSessionsService,
     private readonly sequences: DocumentSequenceService,
     private readonly queries: SalesQueriesService,
+    private readonly customers: CustomersService,
   ) {}
 
   /** Totales y prorrateo con los precios vigentes, sin guardar nada. */
@@ -131,6 +133,9 @@ export class SalesService {
       throw unprocessable('emptyCart', 'Add at least one product');
     }
     const priced = await this.priceLines(ctx, branchId, dto.lines, true);
+    const customer = dto.customerId
+      ? await this.customers.findOwned(ctx, dto.customerId)
+      : null;
     const discount = toCents(dto.discount ?? 0);
     if (discount > 0) assertPermission(ctx, 'sale.discount');
     const totals = computeTotals(priced, discount);
@@ -166,6 +171,7 @@ export class SalesService {
       cash_register_id: session?.cash_register_id ?? null,
       cash_session_id: session?.id ?? null,
       number,
+      customer_id: customer?.id ?? null,
       subtotal: fromCents(totals.subtotal),
       discount_amount: fromCents(totals.discount),
       total: fromCents(totals.total),
