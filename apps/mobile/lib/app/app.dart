@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/l10n/l10n.dart';
+import '../core/network/api_session.dart';
 import '../core/theme/app_theme.dart';
+import '../features/auth/domain/repositories/session_repository.dart';
 import '../features/auth/presentation/cubit/session_cubit.dart';
 import '../features/cash_register/presentation/cubit/cash_register_cubit.dart';
 import '../features/dashboard/presentation/cubit/dashboard_cubit.dart';
@@ -11,6 +13,7 @@ import '../features/orders/presentation/cubit/orders_badge_cubit.dart';
 import '../features/sales/presentation/cubit/cart_cubit.dart';
 import 'di/dependency_injection.dart';
 import 'router/app_router.dart';
+import 'router/session_redirect.dart';
 
 /// Root widget: session-wide cubits, theme and router.
 class CumaviPosApp extends StatefulWidget {
@@ -21,7 +24,17 @@ class CumaviPosApp extends StatefulWidget {
 }
 
 class _CumaviPosAppState extends State<CumaviPosApp> {
-  final GoRouter _router = createAppRouter();
+  late final GoRouter _router = createAppRouter(redirect: _sessionRedirect());
+
+  /// With the API, an expired session sends the user back to the sign-in.
+  SessionRedirect _sessionRedirect() {
+    final bool api = injector.isRegistered<ApiSession>();
+    return SessionRedirect(
+      injector<SessionRepository>(),
+      changes: api ? injector<ApiSession>().expired : null,
+      resumeSession: api,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

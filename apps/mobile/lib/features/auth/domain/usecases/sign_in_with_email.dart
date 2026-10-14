@@ -19,7 +19,7 @@ final class SignInWithEmail implements UseCase<UserAccount, EmailCredentials> {
         ValidationFailure(FailureCode.invalidEmail),
       );
     }
-    if (input.password.length < 8) {
+    if (input.password.isEmpty) {
       return const Failed<UserAccount>(
         ValidationFailure(FailureCode.passwordTooShort),
       );

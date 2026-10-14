@@ -6,7 +6,6 @@ import 'package:cumavi_pos_mobile/features/auth/presentation/cubit/registration_
 import 'package:cumavi_pos_mobile/features/auth/presentation/cubit/session_cubit.dart';
 import 'package:cumavi_pos_mobile/features/auth/presentation/screens/business_profile_screen.dart';
 import 'package:cumavi_pos_mobile/features/auth/presentation/screens/business_ready_screen.dart';
-import 'package:cumavi_pos_mobile/features/auth/presentation/screens/phone_verification_screen.dart';
 import 'package:cumavi_pos_mobile/features/auth/presentation/screens/register_account_screen.dart';
 import 'package:cumavi_pos_mobile/features/auth/presentation/screens/sales_setup_screen.dart';
 import 'package:cumavi_pos_mobile/features/cash_register/presentation/cubit/cash_close_cubit.dart';
@@ -361,7 +360,6 @@ void main() {
         tester,
         RegisterAccountScreen(
           onBack: () {},
-          onCodeSent: () {},
           onAccountReady: () {},
           onSignIn: () {},
         ),
@@ -374,24 +372,9 @@ void main() {
 
       expect(find.text('Crea tu cuenta'), findsOneWidget);
       expect(
-        find.textContaining('Paso 1 de 4', findRichText: true),
+        find.textContaining('Paso 1 de 3', findRichText: true),
         findsOneWidget,
       );
-    });
-
-    testWidgets('step 2 renders', (WidgetTester tester) async {
-      await pumpScreen(
-        tester,
-        PhoneVerificationScreen(onBack: () {}, onVerified: () {}),
-        providers: <AnyBlocProvider>[
-          BlocProvider<RegistrationCubit>(
-            create: (_) => injector<RegistrationCubit>(),
-          ),
-        ],
-      );
-
-      expect(find.text('Ingresa el código'), findsOneWidget);
-      expect(find.text('Verificar'), findsOneWidget);
     });
 
     testWidgets('step 3 renders', (WidgetTester tester) async {

@@ -516,15 +516,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get authMethodEmail => 'Correo';
-
-  @override
-  String get authMethodPhone => 'Teléfono';
-
-  @override
-  String get authPhoneNumberLabel => 'Celular';
-
-  @override
   String get authEmailLabel => 'Correo electrónico';
 
   @override
@@ -532,9 +523,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authPasswordLabel => 'Contraseña';
-
-  @override
-  String get authSendCode => 'Enviar código';
 
   @override
   String get authCreateAccount => 'Crear cuenta';
@@ -550,15 +538,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ingresa para abrir tu caja y empezar a vender.';
 
   @override
-  String get authSignInWithGoogle => 'Continuar con Google';
-
-  @override
-  String get authSignInDivider => 'o ingresa con';
-
-  @override
-  String get authSignInPhoneHelper => 'Te enviaremos un código por SMS.';
-
-  @override
   String get authSignInPasswordHint => 'Mínimo 8 caracteres';
 
   @override
@@ -569,15 +548,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authSignInForgotPassword => '¿Olvidaste tu contraseña?';
-
-  @override
-  String authSignInPasswordResetSent(String email) {
-    return 'Te enviamos un enlace a $email para cambiar tu contraseña.';
-  }
-
-  @override
-  String get authSignInPasswordResetNeedsEmail =>
-      'Escribe tu correo y te enviamos un enlace para cambiar tu contraseña.';
 
   @override
   String get authSignInNoAccountPrompt => '¿Aún no tienes cuenta?';
@@ -593,12 +563,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Registra tu negocio y vende desde tu celular.';
 
   @override
-  String get authRegisterWithGoogle => 'Registrarme con Google';
-
-  @override
-  String get authRegisterDivider => 'o regístrate con';
-
-  @override
   String get authRegisterFullNameLabel => 'Nombre y apellido';
 
   @override
@@ -607,9 +571,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get authRegisterPhoneHelper =>
       'Te enviaremos un código por SMS para verificarlo.';
-
-  @override
-  String get authRegisterPasswordHelper => 'Mínimo 8 caracteres.';
 
   @override
   String get authRegisterTermsPrefix => 'Acepto los ';
@@ -625,50 +586,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authRegisterHaveAccountPrompt => '¿Ya tienes cuenta?';
-
-  @override
-  String get authPhoneVerificationStepLabel => 'Verificación';
-
-  @override
-  String get authPhoneVerificationTitle => 'Ingresa el código';
-
-  @override
-  String get authPhoneVerificationSentTo => 'Te enviamos 6 dígitos por SMS al ';
-
-  @override
-  String get authPhoneVerificationChangeNumber => 'Cambiar número';
-
-  @override
-  String get authPhoneVerificationResendHint =>
-      'Si no te llega, pide otro código.';
-
-  @override
-  String get authPhoneVerificationResend => 'Reenviar';
-
-  @override
-  String get authPhoneVerificationSubmit => 'Verificar';
-
-  @override
-  String get authPhoneVerificationViaWhatsApp =>
-      'Recibir el código por WhatsApp';
-
-  @override
-  String get authPhoneVerificationCodeResent => 'Te enviamos un nuevo código.';
-
-  @override
-  String get authPhoneVerificationCodeSentViaWhatsApp =>
-      'Te enviamos el código por WhatsApp.';
-
-  @override
-  String authDemoCodeTitle(String code) {
-    return 'Usa el código $code';
-  }
-
-  @override
-  String get authDemoCodeMessage => 'Modo demo: no se envían SMS.';
-
-  @override
-  String get authDemoCodeUse => 'Usar';
 
   @override
   String get authBusinessProfileStepLabel => 'Tu negocio';
@@ -3157,4 +3074,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String saleDetailOnlineOrder(String number) {
     return 'Pedido en línea $number';
   }
+
+  @override
+  String get authSignInPasswordResetHelp =>
+      'Pídele al dueño del negocio que te genere una contraseña temporal desde Equipo.';
+
+  @override
+  String get authAccountPhoneOptional => 'Celular (opcional)';
+
+  @override
+  String get authChangePasswordTitle => 'Crea tu contraseña';
+
+  @override
+  String get authChangePasswordSubtitle =>
+      'Entraste con una contraseña temporal. Elige una nueva para continuar.';
+
+  @override
+  String get authCurrentPasswordLabel => 'Contraseña temporal o actual';
+
+  @override
+  String get authNewPasswordLabel => 'Nueva contraseña';
+
+  @override
+  String get authNewPasswordHelper =>
+      'Al menos 8 caracteres, con letras y números.';
+
+  @override
+  String get authChangePasswordSubmit => 'Guardar contraseña';
 }

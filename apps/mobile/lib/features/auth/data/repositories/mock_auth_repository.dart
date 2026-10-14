@@ -1,28 +1,28 @@
 import '../../../../core/error/failure.dart';
 import '../../../../core/utils/result.dart';
+import '../../../../core/utils/text_normalizer.dart';
+import '../../../catalog/domain/entities/product_category.dart';
+import '../../../catalog/domain/repositories/product_repository.dart';
 import '../../domain/entities/business_profile.dart';
-import '../../domain/entities/sales_setup.dart';
-import '../../domain/entities/sent_verification_code.dart';
 import '../../domain/entities/user_account.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/session_repository.dart';
 
-/// Authentication without a backend.
+/// Authentication without a backend (demo mode).
 ///
 /// Every method waits like a network call, stores the result in the
-/// [SessionRepository] and accepts any well-formed input. No SMS is sent:
-/// the verification code is always [demoVerificationCode] and travels back
-/// in [SentVerificationCode.demoCode] so the screens can show it.
+/// [SessionRepository] and accepts any well-formed input.
 final class MockAuthRepository implements AuthRepository {
   MockAuthRepository({
     required SessionRepository sessionRepository,
+    required ProductRepository productRepository,
     Duration? latency,
   }) : _sessionRepository = sessionRepository,
+       _productRepository = productRepository,
        _latency = latency ?? const Duration(milliseconds: 700);
 
-  static const String demoVerificationCode = '123456';
-
   final SessionRepository _sessionRepository;
+  final ProductRepository _productRepository;
   final Duration _latency;
 
   @override
@@ -42,67 +42,37 @@ final class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Result<UserAccount>> signInWithGoogle() async {
+  Future<Result<UserAccount>> register(AccountDraft draft) async {
     await _simulateLatency();
-    const UserAccount user = UserAccount(
-      id: 'user-google-demo',
-      fullName: 'Carla Mamani',
-      provider: AuthProvider.google,
-      email: 'carla.mamani@gmail.com',
-    );
-    _sessionRepository.saveUser(user);
-    return const Success<UserAccount>(user);
-  }
-
-  @override
-  Future<Result<SentVerificationCode>> requestPhoneCode(
-    PhoneRegistrationDraft draft,
-  ) => _sendDemoCode(draft.phoneNumber);
-
-  @override
-  Future<Result<SentVerificationCode>> requestSignInCode(String phoneNumber) =>
-      _sendDemoCode(phoneNumber);
-
-  @override
-  Future<Result<UserAccount>> signInWithPhone(
-    PhoneCredentials credentials,
-  ) async {
-    await _simulateLatency();
-    if (credentials.code != demoVerificationCode) {
-      return const Failed<UserAccount>(
-        ValidationFailure(FailureCode.verificationCodeInvalid),
-      );
-    }
-    // Any number signs in to the demo seller's account.
     final UserAccount user = UserAccount(
-      id: 'user-${credentials.phoneNumber}',
-      fullName: 'Carla Mamani',
-      provider: AuthProvider.phone,
-      phoneNumber: credentials.phoneNumber,
-    );
-    _sessionRepository.saveUser(user);
-    return Success<UserAccount>(user);
-  }
-
-  @override
-  Future<Result<UserAccount>> verifyPhoneCode({
-    required PhoneRegistrationDraft draft,
-    required String code,
-  }) async {
-    await _simulateLatency();
-    if (code != demoVerificationCode) {
-      return const Failed<UserAccount>(
-        ValidationFailure(FailureCode.verificationCodeInvalid),
-      );
-    }
-    final UserAccount user = UserAccount(
-      id: 'user-${draft.phoneNumber}',
-      fullName: draft.fullName,
-      provider: AuthProvider.phone,
+      id: 'user-${draft.email.hashCode.abs()}',
+      fullName: draft.fullName.trim(),
+      provider: AuthProvider.email,
+      email: draft.email.trim(),
       phoneNumber: draft.phoneNumber,
     );
     _sessionRepository.saveUser(user);
     return Success<UserAccount>(user);
+  }
+
+  @override
+  Future<Result<BusinessProfile>> registerBusiness(
+    BusinessRegistration registration,
+  ) async {
+    final Result<BusinessProfile> saved = await saveBusinessProfile(
+      BusinessProfileDraft(
+        name: registration.profile.name,
+        type: registration.profile.type,
+        department: registration.profile.department,
+        logoPath: registration.profile.logoPath,
+        taxId: registration.setup.taxId ?? '',
+      ),
+    );
+    if (saved case Failed<BusinessProfile>()) return saved;
+    final Failure? categories = await _createMissingCategories(
+      registration.setup.categoryNames,
+    );
+    return categories == null ? saved : Failed<BusinessProfile>(categories);
   }
 
   @override
@@ -129,27 +99,9 @@ final class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Result<BusinessProfile>> saveSalesSetup(SalesSetup setup) async {
+  Future<Result<void>> changePassword(PasswordChange change) async {
     await _simulateLatency();
-    final BusinessProfile? business = _sessionRepository.currentBusiness;
-    if (business == null) {
-      return const Failed<BusinessProfile>(
-        ConflictFailure(FailureCode.businessProfileRequired),
-      );
-    }
-    final BusinessProfile updated = business.copyWith(taxId: setup.taxId);
-    _sessionRepository.saveBusiness(updated);
-    return Success<BusinessProfile>(updated);
-  }
-
-  Future<Result<SentVerificationCode>> _sendDemoCode(String phoneNumber) async {
-    await _simulateLatency();
-    return Success<SentVerificationCode>(
-      SentVerificationCode(
-        phoneNumber: phoneNumber,
-        demoCode: demoVerificationCode,
-      ),
-    );
+    return const Success<void>(null);
   }
 
   @override
@@ -157,6 +109,27 @@ final class MockAuthRepository implements AuthRepository {
     await _simulateLatency();
     _sessionRepository.clearUser();
     return const Success<void>(null);
+  }
+
+  /// The backend creates them with the business; the demo does it here.
+  Future<Failure?> _createMissingCategories(List<String> names) async {
+    final Result<List<ProductCategory>> existing = await _productRepository
+        .getCategories(includeArchived: true);
+    if (existing case Failed<List<ProductCategory>>(:final Failure failure)) {
+      return failure;
+    }
+    final Set<String> known = <String>{
+      for (final ProductCategory category in existing.valueOrNull!)
+        TextNormalizer.normalize(category.name),
+    };
+    for (final String name in names) {
+      if (!known.add(TextNormalizer.normalize(name))) continue;
+      if (await _productRepository.createCategory(name.trim())
+          case Failed<ProductCategory>(:final Failure failure)) {
+        return failure;
+      }
+    }
+    return null;
   }
 
   Future<void> _simulateLatency() => Future<void>.delayed(_latency);

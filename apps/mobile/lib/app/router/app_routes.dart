@@ -3,10 +3,15 @@ abstract final class AppRoutes {
   // Auth.
   static const String signIn = '/sign-in';
   static const String register = '/register';
-  static const String registerVerification = '/register/verification';
   static const String registerBusiness = '/register/business';
   static const String registerSetup = '/register/setup';
   static const String registerReady = '/register/ready';
+  static const String changePassword = '/change-password';
+  static const String selectContext = '/select';
+
+  /// Routes a signed-out user may see.
+  static bool isPublic(String location) =>
+      location == signIn || location.startsWith(register);
 
   // Shell branches.
   static const String home = '/home';

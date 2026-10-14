@@ -73,8 +73,8 @@ class _SalesSetupScreenState extends State<SalesSetupScreen> {
                     0,
                   ),
                   child: StepProgressHeader(
-                    currentStep: 4,
-                    totalSteps: 4,
+                    currentStep: 3,
+                    totalSteps: 3,
                     stepLabel: l10n.authSalesSetupStepLabel,
                     onBack: widget.onBack,
                   ),

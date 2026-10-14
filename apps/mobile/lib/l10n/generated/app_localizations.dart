@@ -928,24 +928,6 @@ abstract class AppLocalizations {
   /// **' · {label}'**
   String commonStepProgressLabel(String label);
 
-  /// Segment of the credential selector (sign in and registration).
-  ///
-  /// In es, this message translates to:
-  /// **'Correo'**
-  String get authMethodEmail;
-
-  /// Segment of the credential selector (sign in and registration).
-  ///
-  /// In es, this message translates to:
-  /// **'Teléfono'**
-  String get authMethodPhone;
-
-  /// No description provided for @authPhoneNumberLabel.
-  ///
-  /// In es, this message translates to:
-  /// **'Celular'**
-  String get authPhoneNumberLabel;
-
   /// No description provided for @authEmailLabel.
   ///
   /// In es, this message translates to:
@@ -963,12 +945,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Contraseña'**
   String get authPasswordLabel;
-
-  /// No description provided for @authSendCode.
-  ///
-  /// In es, this message translates to:
-  /// **'Enviar código'**
-  String get authSendCode;
 
   /// No description provided for @authCreateAccount.
   ///
@@ -994,24 +970,6 @@ abstract class AppLocalizations {
   /// **'Ingresa para abrir tu caja y empezar a vender.'**
   String get authSignInSubtitle;
 
-  /// No description provided for @authSignInWithGoogle.
-  ///
-  /// In es, this message translates to:
-  /// **'Continuar con Google'**
-  String get authSignInWithGoogle;
-
-  /// Text between the two lines that separate Google from the other sign-in methods.
-  ///
-  /// In es, this message translates to:
-  /// **'o ingresa con'**
-  String get authSignInDivider;
-
-  /// No description provided for @authSignInPhoneHelper.
-  ///
-  /// In es, this message translates to:
-  /// **'Te enviaremos un código por SMS.'**
-  String get authSignInPhoneHelper;
-
   /// No description provided for @authSignInPasswordHint.
   ///
   /// In es, this message translates to:
@@ -1035,18 +993,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'¿Olvidaste tu contraseña?'**
   String get authSignInForgotPassword;
-
-  /// No description provided for @authSignInPasswordResetSent.
-  ///
-  /// In es, this message translates to:
-  /// **'Te enviamos un enlace a {email} para cambiar tu contraseña.'**
-  String authSignInPasswordResetSent(String email);
-
-  /// No description provided for @authSignInPasswordResetNeedsEmail.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe tu correo y te enviamos un enlace para cambiar tu contraseña.'**
-  String get authSignInPasswordResetNeedsEmail;
 
   /// Followed on the same line by the underlined authCreateAccount link.
   ///
@@ -1072,18 +1018,6 @@ abstract class AppLocalizations {
   /// **'Registra tu negocio y vende desde tu celular.'**
   String get authRegisterSubtitle;
 
-  /// No description provided for @authRegisterWithGoogle.
-  ///
-  /// In es, this message translates to:
-  /// **'Registrarme con Google'**
-  String get authRegisterWithGoogle;
-
-  /// Text between the two lines that separate Google from the other registration methods.
-  ///
-  /// In es, this message translates to:
-  /// **'o regístrate con'**
-  String get authRegisterDivider;
-
   /// No description provided for @authRegisterFullNameLabel.
   ///
   /// In es, this message translates to:
@@ -1101,12 +1035,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Te enviaremos un código por SMS para verificarlo.'**
   String get authRegisterPhoneHelper;
-
-  /// No description provided for @authRegisterPasswordHelper.
-  ///
-  /// In es, this message translates to:
-  /// **'Mínimo 8 caracteres.'**
-  String get authRegisterPasswordHelper;
 
   /// Terms checkbox, span 1 of 4: authRegisterTermsPrefix + authRegisterTermsLink (underlined) + authRegisterTermsConnector + authRegisterPrivacyPolicyLink (underlined) = "Acepto los Términos y la Política de privacidad". Keep the surrounding spaces.
   ///
@@ -1137,84 +1065,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'¿Ya tienes cuenta?'**
   String get authRegisterHaveAccountPrompt;
-
-  /// Name of registration step 2, shown next to "Paso 2 de 4".
-  ///
-  /// In es, this message translates to:
-  /// **'Verificación'**
-  String get authPhoneVerificationStepLabel;
-
-  /// No description provided for @authPhoneVerificationTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Ingresa el código'**
-  String get authPhoneVerificationTitle;
-
-  /// Followed by the phone number in bold ("+591 7654 3210"). Keep the trailing space.
-  ///
-  /// In es, this message translates to:
-  /// **'Te enviamos 6 dígitos por SMS al '**
-  String get authPhoneVerificationSentTo;
-
-  /// No description provided for @authPhoneVerificationChangeNumber.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiar número'**
-  String get authPhoneVerificationChangeNumber;
-
-  /// No description provided for @authPhoneVerificationResendHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Si no te llega, pide otro código.'**
-  String get authPhoneVerificationResendHint;
-
-  /// No description provided for @authPhoneVerificationResend.
-  ///
-  /// In es, this message translates to:
-  /// **'Reenviar'**
-  String get authPhoneVerificationResend;
-
-  /// No description provided for @authPhoneVerificationSubmit.
-  ///
-  /// In es, this message translates to:
-  /// **'Verificar'**
-  String get authPhoneVerificationSubmit;
-
-  /// No description provided for @authPhoneVerificationViaWhatsApp.
-  ///
-  /// In es, this message translates to:
-  /// **'Recibir el código por WhatsApp'**
-  String get authPhoneVerificationViaWhatsApp;
-
-  /// No description provided for @authPhoneVerificationCodeResent.
-  ///
-  /// In es, this message translates to:
-  /// **'Te enviamos un nuevo código.'**
-  String get authPhoneVerificationCodeResent;
-
-  /// No description provided for @authPhoneVerificationCodeSentViaWhatsApp.
-  ///
-  /// In es, this message translates to:
-  /// **'Te enviamos el código por WhatsApp.'**
-  String get authPhoneVerificationCodeSentViaWhatsApp;
-
-  /// Demo banner shown while no SMS is sent.
-  ///
-  /// In es, this message translates to:
-  /// **'Usa el código {code}'**
-  String authDemoCodeTitle(String code);
-
-  /// No description provided for @authDemoCodeMessage.
-  ///
-  /// In es, this message translates to:
-  /// **'Modo demo: no se envían SMS.'**
-  String get authDemoCodeMessage;
-
-  /// Fills the demo code in the code boxes.
-  ///
-  /// In es, this message translates to:
-  /// **'Usar'**
-  String get authDemoCodeUse;
 
   /// Name of registration step 3, shown next to "Paso 3 de 4".
   ///
@@ -5190,6 +5040,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Pedido en línea {number}'**
   String saleDetailOnlineOrder(String number);
+
+  /// No description provided for @authSignInPasswordResetHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Pídele al dueño del negocio que te genere una contraseña temporal desde Equipo.'**
+  String get authSignInPasswordResetHelp;
+
+  /// No description provided for @authAccountPhoneOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Celular (opcional)'**
+  String get authAccountPhoneOptional;
+
+  /// No description provided for @authChangePasswordTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu contraseña'**
+  String get authChangePasswordTitle;
+
+  /// No description provided for @authChangePasswordSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Entraste con una contraseña temporal. Elige una nueva para continuar.'**
+  String get authChangePasswordSubtitle;
+
+  /// No description provided for @authCurrentPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña temporal o actual'**
+  String get authCurrentPasswordLabel;
+
+  /// No description provided for @authNewPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva contraseña'**
+  String get authNewPasswordLabel;
+
+  /// No description provided for @authNewPasswordHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Al menos 8 caracteres, con letras y números.'**
+  String get authNewPasswordHelper;
+
+  /// No description provided for @authChangePasswordSubmit.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar contraseña'**
+  String get authChangePasswordSubmit;
 }
 
 class _AppLocalizationsDelegate

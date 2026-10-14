@@ -9,22 +9,19 @@ import '../../core/services/external_launcher.dart';
 import '../../features/account/domain/usecases/pick_business_logo.dart';
 import '../../features/account/presentation/cubit/business_settings_cubit.dart';
 import '../../features/account/presentation/cubit/sign_out_cubit.dart';
+import '../../features/auth/data/api/api_auth_repository.dart';
 import '../../features/auth/data/api/api_session_store.dart';
 import '../../features/auth/data/datasources/in_memory_session_store.dart';
 import '../../features/auth/data/repositories/mock_auth_repository.dart';
 import '../../features/auth/domain/entities/business_profile.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/repositories/session_repository.dart';
+import '../../features/auth/domain/usecases/account_usecases.dart';
 import '../../features/auth/domain/usecases/get_session_info.dart';
-import '../../features/auth/domain/usecases/request_phone_code.dart';
-import '../../features/auth/domain/usecases/request_sign_in_code.dart';
 import '../../features/auth/domain/usecases/save_business_profile.dart';
-import '../../features/auth/domain/usecases/save_sales_setup.dart';
 import '../../features/auth/domain/usecases/sign_in_with_email.dart';
-import '../../features/auth/domain/usecases/sign_in_with_google.dart';
-import '../../features/auth/domain/usecases/sign_in_with_phone.dart';
 import '../../features/auth/domain/usecases/sign_out.dart';
-import '../../features/auth/domain/usecases/verify_phone_code.dart';
+import '../../features/auth/presentation/cubit/change_password_cubit.dart';
 import '../../features/auth/presentation/cubit/registration_cubit.dart';
 import '../../features/auth/presentation/cubit/session_cubit.dart';
 import '../../features/auth/presentation/cubit/sign_in_cubit.dart';
@@ -163,7 +160,7 @@ void configureDependencies({
   }
   _registerDataSources(dataMode);
   _registerDeviceServices(deviceServices);
-  _registerRepositories();
+  _registerRepositories(dataMode);
   _registerUseCases();
   _registerCubits();
 }
@@ -199,9 +196,7 @@ void _registerDataSources(DataMode dataMode) {
       () => ApiSessionStore(injector<ApiSession>()),
     );
   } else {
-    injector.registerLazySingleton<SessionRepository>(
-      InMemorySessionStore.new,
-    );
+    injector.registerLazySingleton<SessionRepository>(InMemorySessionStore.new);
   }
   injector
     ..registerLazySingleton<InMemoryProductDataSource>(
@@ -265,12 +260,24 @@ void _registerDeviceServices(DeviceServices deviceServices) {
   }
 }
 
-void _registerRepositories() {
+void _registerRepositories(DataMode dataMode) {
+  if (dataMode == DataMode.api) {
+    injector.registerLazySingleton<AuthRepository>(
+      () => ApiAuthRepository(
+        client: injector<ApiClient>(),
+        session: injector<ApiSession>(),
+        store: injector<SessionRepository>() as ApiSessionStore,
+      ),
+    );
+  } else {
+    injector.registerLazySingleton<AuthRepository>(
+      () => MockAuthRepository(
+        sessionRepository: injector<SessionRepository>(),
+        productRepository: injector<ProductRepository>(),
+      ),
+    );
+  }
   injector
-    ..registerLazySingleton<AuthRepository>(
-      () =>
-          MockAuthRepository(sessionRepository: injector<SessionRepository>()),
-    )
     ..registerLazySingleton<ProductRepository>(
       () => ProductRepositoryImpl(injector<ProductDataSource>()),
     )
@@ -314,33 +321,21 @@ void _registerUseCases() {
     ..registerLazySingleton<SignInWithEmail>(
       () => SignInWithEmail(injector<AuthRepository>()),
     )
-    ..registerLazySingleton<SignInWithGoogle>(
-      () => SignInWithGoogle(injector<AuthRepository>()),
+    ..registerLazySingleton<RegisterAccount>(
+      () => RegisterAccount(injector<AuthRepository>()),
     )
-    ..registerLazySingleton<RequestPhoneCode>(
-      () => RequestPhoneCode(injector<AuthRepository>()),
+    ..registerLazySingleton<RegisterBusiness>(
+      () => RegisterBusiness(injector<AuthRepository>()),
+    )
+    ..registerLazySingleton<ChangePassword>(
+      () => ChangePassword(injector<AuthRepository>()),
     )
     ..registerLazySingleton<SignOut>(() => SignOut(injector<AuthRepository>()))
     ..registerLazySingleton<PickBusinessLogo>(
       () => PickBusinessLogo(injector<PhotoCapturer>()),
     )
-    ..registerLazySingleton<RequestSignInCode>(
-      () => RequestSignInCode(injector<AuthRepository>()),
-    )
-    ..registerLazySingleton<SignInWithPhone>(
-      () => SignInWithPhone(injector<AuthRepository>()),
-    )
-    ..registerLazySingleton<VerifyPhoneCode>(
-      () => VerifyPhoneCode(injector<AuthRepository>()),
-    )
     ..registerLazySingleton<SaveBusinessProfile>(
       () => SaveBusinessProfile(injector<AuthRepository>()),
-    )
-    ..registerLazySingleton<SaveSalesSetup>(
-      () => SaveSalesSetup(
-        authRepository: injector<AuthRepository>(),
-        productRepository: injector<ProductRepository>(),
-      ),
     )
     ..registerLazySingleton<GetSessionInfo>(
       () => GetSessionInfo(injector<SessionRepository>()),
@@ -542,20 +537,15 @@ void _registerCubits() {
     )
     // Screen-scoped.
     ..registerFactory<SignInCubit>(
-      () => SignInCubit(
-        signInWithEmail: injector<SignInWithEmail>(),
-        signInWithGoogle: injector<SignInWithGoogle>(),
-        requestSignInCode: injector<RequestSignInCode>(),
-        signInWithPhone: injector<SignInWithPhone>(),
-      ),
+      () => SignInCubit(signInWithEmail: injector<SignInWithEmail>()),
+    )
+    ..registerFactory<ChangePasswordCubit>(
+      () => ChangePasswordCubit(injector<ChangePassword>()),
     )
     ..registerFactory<RegistrationCubit>(
       () => RegistrationCubit(
-        requestPhoneCode: injector<RequestPhoneCode>(),
-        verifyPhoneCode: injector<VerifyPhoneCode>(),
-        signInWithGoogle: injector<SignInWithGoogle>(),
-        saveBusinessProfile: injector<SaveBusinessProfile>(),
-        saveSalesSetup: injector<SaveSalesSetup>(),
+        registerAccount: injector<RegisterAccount>(),
+        registerBusiness: injector<RegisterBusiness>(),
         pickBusinessLogo: injector<PickBusinessLogo>(),
       ),
     )

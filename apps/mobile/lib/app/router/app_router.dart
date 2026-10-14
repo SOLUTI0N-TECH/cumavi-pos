@@ -10,12 +10,14 @@ import '../../features/account/presentation/cubit/business_settings_cubit.dart';
 import '../../features/account/presentation/cubit/sign_out_cubit.dart';
 import '../../features/account/presentation/screens/business_settings_screen.dart';
 import '../../features/account/presentation/screens/more_screen.dart';
+import '../../features/auth/domain/repositories/session_repository.dart';
+import '../../features/auth/presentation/cubit/change_password_cubit.dart';
 import '../../features/auth/presentation/cubit/registration_cubit.dart';
 import '../../features/auth/presentation/cubit/session_cubit.dart';
 import '../../features/auth/presentation/cubit/sign_in_cubit.dart';
 import '../../features/auth/presentation/screens/business_profile_screen.dart';
 import '../../features/auth/presentation/screens/business_ready_screen.dart';
-import '../../features/auth/presentation/screens/phone_verification_screen.dart';
+import '../../features/auth/presentation/screens/change_password_screen.dart';
 import '../../features/auth/presentation/screens/register_account_screen.dart';
 import '../../features/auth/presentation/screens/sales_setup_screen.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
@@ -75,15 +77,21 @@ import '../../features/sales/presentation/screens/sales_tab_screen.dart';
 import '../../features/shell/presentation/screens/main_shell_screen.dart';
 import '../di/dependency_injection.dart';
 import 'app_routes.dart';
+import 'session_redirect.dart';
 
 /// Builds the app router.
 ///
 /// Screen-scoped cubits are created by the route that owns the screen; flows
 /// spanning several screens (registration, product form) get a [ShellRoute]
 /// so one cubit serves every step.
-GoRouter createAppRouter() {
+GoRouter createAppRouter({SessionRedirect? redirect}) {
+  final SessionRedirect guard =
+      redirect ?? SessionRedirect(injector<SessionRepository>());
   return GoRouter(
-    initialLocation: AppRoutes.signIn,
+    initialLocation: guard.initialLocation,
+    refreshListenable: guard,
+    redirect: (BuildContext context, GoRouterState state) =>
+        guard.redirect(state.matchedLocation),
     routes: <RouteBase>[
       GoRoute(
         path: AppRoutes.signIn,
@@ -91,8 +99,19 @@ GoRouter createAppRouter() {
           return BlocProvider<SignInCubit>(
             create: (_) => injector<SignInCubit>(),
             child: SignInScreen(
-              onSignedIn: () => context.go(AppRoutes.home),
+              onSignedIn: () => context.go(guard.landing()),
               onCreateAccount: () => context.go(AppRoutes.register),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.changePassword,
+        builder: (BuildContext context, GoRouterState state) {
+          return BlocProvider<ChangePasswordCubit>(
+            create: (_) => injector<ChangePasswordCubit>(),
+            child: ChangePasswordScreen(
+              onChanged: () => context.go(guard.landing()),
             ),
           );
         },
@@ -411,18 +430,8 @@ ShellRoute _registrationFlow() {
         builder: (BuildContext context, GoRouterState state) {
           return RegisterAccountScreen(
             onBack: () => context.go(AppRoutes.signIn),
-            onCodeSent: () => context.go(AppRoutes.registerVerification),
             onAccountReady: () => context.go(AppRoutes.registerBusiness),
             onSignIn: () => context.go(AppRoutes.signIn),
-          );
-        },
-      ),
-      GoRoute(
-        path: AppRoutes.registerVerification,
-        builder: (BuildContext context, GoRouterState state) {
-          return PhoneVerificationScreen(
-            onBack: () => context.go(AppRoutes.register),
-            onVerified: () => context.go(AppRoutes.registerBusiness),
           );
         },
       ),

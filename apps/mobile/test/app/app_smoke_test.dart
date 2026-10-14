@@ -29,13 +29,13 @@ void main() {
     await tester.pump();
 
     expect(find.text('Hola de nuevo'), findsOneWidget);
-    expect(find.text('Continuar con Google'), findsOneWidget);
+    expect(find.text('Continuar con Google'), findsNothing);
     expect(find.text('Correo electrónico'), findsOneWidget);
     expect(find.text('Iniciar sesión'), findsOneWidget);
     expect(find.text('Crear cuenta'), findsOneWidget);
   });
 
-  testWidgets('signs in with a phone and the demo SMS code', (
+  testWidgets('signs in with email and password', (
     WidgetTester tester,
   ) async {
     tester.view
@@ -52,16 +52,11 @@ void main() {
     await tester.pumpWidget(const CumaviPosApp());
     await tester.pump();
 
-    await tester.tap(find.text('Teléfono'));
-    await tester.pump();
-    await tester.enterText(find.byType(TextField), '71234567');
-    await tester.pump();
-    await tester.tap(find.text('Enviar código'));
-    await settle();
-
-    // No SMS is sent: the screen shows the code and fills it on tap.
-    expect(find.text('Usa el código 123456'), findsOneWidget);
-    await tester.tap(find.text('Usar'));
+    await tester.enterText(
+      find.byType(TextField).first,
+      'carla.mamani@illimani.test',
+    );
+    await tester.enterText(find.byType(TextField).last, 'Demo1234');
     await tester.pump();
     await tester.tap(find.text('Iniciar sesión'));
     await settle();

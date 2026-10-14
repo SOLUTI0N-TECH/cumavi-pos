@@ -8,7 +8,8 @@ import 'package:cumavi_pos_mobile/features/auth/data/datasources/in_memory_sessi
 import 'package:cumavi_pos_mobile/features/auth/data/repositories/mock_auth_repository.dart';
 import 'package:cumavi_pos_mobile/features/auth/domain/entities/business_profile.dart';
 import 'package:cumavi_pos_mobile/features/auth/domain/entities/sales_setup.dart';
-import 'package:cumavi_pos_mobile/features/auth/domain/usecases/save_sales_setup.dart';
+import 'package:cumavi_pos_mobile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:cumavi_pos_mobile/features/auth/domain/usecases/account_usecases.dart';
 import 'package:cumavi_pos_mobile/features/catalog/data/datasources/in_memory_product_data_source.dart';
 import 'package:cumavi_pos_mobile/features/catalog/data/repositories/product_repository_impl.dart';
 import 'package:cumavi_pos_mobile/features/catalog/domain/entities/product.dart';
@@ -165,31 +166,41 @@ void main() {
     }
   });
 
-  test('SaveSalesSetup creates only the categories that are missing', () async {
-    final SaveSalesSetup saveSalesSetup = SaveSalesSetup(
-      authRepository: MockAuthRepository(
-        sessionRepository: InMemorySessionStore(),
-        latency: Duration.zero,
-      ),
-      productRepository: repository,
-    );
+  test(
+    'RegisterBusiness creates only the categories that are missing',
+    () async {
+      final RegisterBusiness registerBusiness = RegisterBusiness(
+        MockAuthRepository(
+          sessionRepository: InMemorySessionStore(),
+          productRepository: repository,
+          latency: Duration.zero,
+        ),
+      );
 
-    final Result<BusinessProfile> result = await saveSalesSetup(
-      const SalesSetup(
-        categoryNames: <String>['ropa', 'Electrónica', 'Hogar'],
-        acceptedPaymentMethods: <PaymentMethod>{PaymentMethod.cash},
-      ),
-    );
+      final Result<BusinessProfile> result = await registerBusiness(
+        const BusinessRegistration(
+          profile: BusinessProfileDraft(
+            name: 'Illimani Store',
+            type: BusinessType.clothingAndFootwear,
+            department: BoliviaDepartment.laPaz,
+          ),
+          setup: SalesSetup(
+            categoryNames: <String>['ropa', 'Electrónica', 'Hogar'],
+            acceptedPaymentMethods: <PaymentMethod>{PaymentMethod.cash},
+          ),
+        ),
+      );
 
-    expect(result.failureOrNull, isNull);
-    expect(await categoryNames(), <String>[
-      'Ropa',
-      'Calzado',
-      'Accesorios',
-      'Electrónica',
-      'Hogar',
-    ]);
-  });
+      expect(result.failureOrNull, isNull);
+      expect(await categoryNames(), <String>[
+        'Ropa',
+        'Calzado',
+        'Accesorios',
+        'Electrónica',
+        'Hogar',
+      ]);
+    },
+  );
 
   group('CategoriesCubit', () {
     CategoriesCubit buildCubit() => CategoriesCubit(

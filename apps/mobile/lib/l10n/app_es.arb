@@ -234,45 +234,20 @@
       }
     }
   },
-  "authMethodEmail": "Correo",
-  "@authMethodEmail": {
-    "description": "Segment of the credential selector (sign in and registration)."
-  },
-  "authMethodPhone": "Teléfono",
-  "@authMethodPhone": {
-    "description": "Segment of the credential selector (sign in and registration)."
-  },
-  "authPhoneNumberLabel": "Celular",
   "authEmailLabel": "Correo electrónico",
   "authEmailHint": "tucorreo@gmail.com",
   "@authEmailHint": {
     "description": "Example address shown as the email field placeholder."
   },
   "authPasswordLabel": "Contraseña",
-  "authSendCode": "Enviar código",
   "authCreateAccount": "Crear cuenta",
   "authSignIn": "Iniciar sesión",
   "authSignInTitle": "Hola de nuevo",
   "authSignInSubtitle": "Ingresa para abrir tu caja y empezar a vender.",
-  "authSignInWithGoogle": "Continuar con Google",
-  "authSignInDivider": "o ingresa con",
-  "@authSignInDivider": {
-    "description": "Text between the two lines that separate Google from the other sign-in methods."
-  },
-  "authSignInPhoneHelper": "Te enviaremos un código por SMS.",
   "authSignInPasswordHint": "Mínimo 8 caracteres",
   "authSignInShowPassword": "Mostrar contraseña",
   "authSignInHidePassword": "Ocultar contraseña",
   "authSignInForgotPassword": "¿Olvidaste tu contraseña?",
-  "authSignInPasswordResetSent": "Te enviamos un enlace a {email} para cambiar tu contraseña.",
-  "@authSignInPasswordResetSent": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
-  "authSignInPasswordResetNeedsEmail": "Escribe tu correo y te enviamos un enlace para cambiar tu contraseña.",
   "authSignInNoAccountPrompt": "¿Aún no tienes cuenta?",
   "@authSignInNoAccountPrompt": {
     "description": "Followed on the same line by the underlined authCreateAccount link."
@@ -283,15 +258,9 @@
   },
   "authRegisterTitle": "Crea tu cuenta",
   "authRegisterSubtitle": "Registra tu negocio y vende desde tu celular.",
-  "authRegisterWithGoogle": "Registrarme con Google",
-  "authRegisterDivider": "o regístrate con",
-  "@authRegisterDivider": {
-    "description": "Text between the two lines that separate Google from the other registration methods."
-  },
   "authRegisterFullNameLabel": "Nombre y apellido",
   "authRegisterFullNameHint": "Ej. Carla Mamani",
   "authRegisterPhoneHelper": "Te enviaremos un código por SMS para verificarlo.",
-  "authRegisterPasswordHelper": "Mínimo 8 caracteres.",
   "authRegisterTermsPrefix": "Acepto los ",
   "@authRegisterTermsPrefix": {
     "description": "Terms checkbox, span 1 of 4: authRegisterTermsPrefix + authRegisterTermsLink (underlined) + authRegisterTermsConnector + authRegisterPrivacyPolicyLink (underlined) = \"Acepto los Términos y la Política de privacidad\". Keep the surrounding spaces."
@@ -311,37 +280,6 @@
   "authRegisterHaveAccountPrompt": "¿Ya tienes cuenta?",
   "@authRegisterHaveAccountPrompt": {
     "description": "Followed on the same line by the underlined authSignIn link."
-  },
-  "authPhoneVerificationStepLabel": "Verificación",
-  "@authPhoneVerificationStepLabel": {
-    "description": "Name of registration step 2, shown next to \"Paso 2 de 4\"."
-  },
-  "authPhoneVerificationTitle": "Ingresa el código",
-  "authPhoneVerificationSentTo": "Te enviamos 6 dígitos por SMS al ",
-  "@authPhoneVerificationSentTo": {
-    "description": "Followed by the phone number in bold (\"+591 7654 3210\"). Keep the trailing space."
-  },
-  "authPhoneVerificationChangeNumber": "Cambiar número",
-  "authPhoneVerificationResendHint": "Si no te llega, pide otro código.",
-  "authPhoneVerificationResend": "Reenviar",
-  "authPhoneVerificationSubmit": "Verificar",
-  "authPhoneVerificationViaWhatsApp": "Recibir el código por WhatsApp",
-  "authPhoneVerificationCodeResent": "Te enviamos un nuevo código.",
-  "authPhoneVerificationCodeSentViaWhatsApp": "Te enviamos el código por WhatsApp.",
-  "authDemoCodeTitle": "Usa el código {code}",
-  "@authDemoCodeTitle": {
-    "description": "Demo banner shown while no SMS is sent.",
-    "placeholders": {
-      "code": {
-        "type": "String",
-        "example": "123456"
-      }
-    }
-  },
-  "authDemoCodeMessage": "Modo demo: no se envían SMS.",
-  "authDemoCodeUse": "Usar",
-  "@authDemoCodeUse": {
-    "description": "Fills the demo code in the code boxes."
   },
   "authBusinessProfileStepLabel": "Tu negocio",
   "@authBusinessProfileStepLabel": {
@@ -2204,5 +2142,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "authSignInPasswordResetHelp": "Pídele al dueño del negocio que te genere una contraseña temporal desde Equipo.",
+  "authAccountPhoneOptional": "Celular (opcional)",
+  "authChangePasswordTitle": "Crea tu contraseña",
+  "authChangePasswordSubtitle": "Entraste con una contraseña temporal. Elige una nueva para continuar.",
+  "authCurrentPasswordLabel": "Contraseña temporal o actual",
+  "authNewPasswordLabel": "Nueva contraseña",
+  "authNewPasswordHelper": "Al menos 8 caracteres, con letras y números.",
+  "authChangePasswordSubmit": "Guardar contraseña"
 }

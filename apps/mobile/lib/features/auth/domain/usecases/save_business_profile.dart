@@ -17,17 +17,20 @@ final class SaveBusinessProfile
 
   @override
   Future<Result<BusinessProfile>> call(BusinessProfileDraft input) async {
+    final Failure? failure = validate(input);
+    if (failure != null) return Failed<BusinessProfile>(failure);
+    return _repository.saveBusinessProfile(input);
+  }
+
+  /// Name of at least 3 characters and a NIT of 5–15 digits (optional).
+  static Failure? validate(BusinessProfileDraft input) {
     if (input.name.trim().length < 3) {
-      return const Failed<BusinessProfile>(
-        ValidationFailure(FailureCode.businessNameTooShort),
-      );
+      return const ValidationFailure(FailureCode.businessNameTooShort);
     }
     final String? taxId = input.taxId?.trim();
     if (taxId != null && taxId.isNotEmpty && !_taxIdPattern.hasMatch(taxId)) {
-      return const Failed<BusinessProfile>(
-        ValidationFailure(FailureCode.invalidTaxId),
-      );
+      return const ValidationFailure(FailureCode.invalidTaxId);
     }
-    return _repository.saveBusinessProfile(input);
+    return null;
   }
 }

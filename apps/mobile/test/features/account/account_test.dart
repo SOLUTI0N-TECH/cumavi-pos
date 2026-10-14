@@ -11,6 +11,8 @@ import 'package:cumavi_pos_mobile/features/auth/domain/entities/business_profile
 import 'package:cumavi_pos_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:cumavi_pos_mobile/features/auth/domain/usecases/save_business_profile.dart';
 import 'package:cumavi_pos_mobile/features/auth/domain/usecases/sign_out.dart';
+import 'package:cumavi_pos_mobile/features/catalog/data/datasources/in_memory_product_data_source.dart';
+import 'package:cumavi_pos_mobile/features/catalog/data/repositories/product_repository_impl.dart';
 import 'package:cumavi_pos_mobile/features/catalog/data/services/demo_photo_capturer.dart';
 import 'package:cumavi_pos_mobile/features/catalog/domain/services/photo_capturer.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +25,9 @@ void main() {
     session = InMemorySessionStore();
     repository = MockAuthRepository(
       sessionRepository: session,
+      productRepository: ProductRepositoryImpl(
+        InMemoryProductDataSource(latency: Duration.zero),
+      ),
       latency: Duration.zero,
     );
   });

@@ -7,27 +7,21 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../../core/widgets/primary_button.dart';
-import '../../../../core/widgets/segmented_selector.dart';
 import '../../../../core/widgets/step_progress_header.dart';
 import '../cubit/registration_cubit.dart';
 import '../cubit/registration_state.dart';
-import '../widgets/google_auth_button.dart';
 import '../widgets/phone_number_field.dart';
 
-/// Registration step 1: create the account with Google, phone or email.
+/// Registration step 1: name, email, password and an optional mobile.
 class RegisterAccountScreen extends StatefulWidget {
   const RegisterAccountScreen({
     required this.onBack,
-    required this.onCodeSent,
     required this.onAccountReady,
     required this.onSignIn,
     super.key,
   });
 
   final VoidCallback onBack;
-  final VoidCallback onCodeSent;
-
-  /// Google and email accounts skip the SMS step.
   final VoidCallback onAccountReady;
   final VoidCallback onSignIn;
 
@@ -58,8 +52,6 @@ class _RegisterAccountScreenState extends State<RegisterAccountScreen> {
         child: BlocConsumer<RegistrationCubit, RegistrationState>(
           listener: (BuildContext context, RegistrationState state) {
             switch (state.status) {
-              case RegistrationStatus.codeSent:
-                widget.onCodeSent();
               case RegistrationStatus.accountReady:
                 widget.onAccountReady();
               case RegistrationStatus.failure:
@@ -93,7 +85,7 @@ class _RegisterAccountScreenState extends State<RegisterAccountScreen> {
               children: <Widget>[
                 StepProgressHeader(
                   currentStep: 1,
-                  totalSteps: 4,
+                  totalSteps: 3,
                   stepLabel: l10n.authRegisterStepLabel,
                   onBack: widget.onBack,
                 ),
@@ -110,30 +102,6 @@ class _RegisterAccountScreenState extends State<RegisterAccountScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                GoogleAuthButton(
-                  label: l10n.authRegisterWithGoogle,
-                  onPressed: state.isSubmitting ? null : cubit.signUpWithGoogle,
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                AuthDivider(label: l10n.authRegisterDivider),
-                const SizedBox(height: AppSpacing.lg),
-                SegmentedSelector<RegistrationMethod>(
-                  options: <SegmentOption<RegistrationMethod>>[
-                    SegmentOption<RegistrationMethod>(
-                      value: RegistrationMethod.email,
-                      label: l10n.authMethodEmail,
-                      icon: Icons.mail_outline_rounded,
-                    ),
-                    SegmentOption<RegistrationMethod>(
-                      value: RegistrationMethod.phone,
-                      label: l10n.authMethodPhone,
-                      icon: Icons.smartphone_rounded,
-                    ),
-                  ],
-                  selectedValue: state.method,
-                  onSelected: cubit.methodChanged,
-                ),
-                const SizedBox(height: AppSpacing.xl),
                 LabeledField(
                   label: l10n.authRegisterFullNameLabel,
                   child: TextField(
@@ -146,39 +114,36 @@ class _RegisterAccountScreenState extends State<RegisterAccountScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                if (state.method == RegistrationMethod.phone)
-                  LabeledField(
-                    label: l10n.authPhoneNumberLabel,
-                    helperText: l10n.authRegisterPhoneHelper,
-                    child: PhoneNumberField(
-                      controller: _phoneController,
-                      focused: true,
-                      onChanged: cubit.phoneNumberChanged,
-                    ),
-                  )
-                else ...<Widget>[
-                  LabeledField(
-                    label: l10n.authEmailLabel,
-                    child: TextField(
-                      controller: _emailController,
-                      onChanged: cubit.emailChanged,
-                      keyboardType: TextInputType.emailAddress,
-                      autocorrect: false,
-                      decoration: InputDecoration(hintText: l10n.authEmailHint),
-                    ),
+                LabeledField(
+                  label: l10n.authEmailLabel,
+                  child: TextField(
+                    controller: _emailController,
+                    onChanged: cubit.emailChanged,
+                    keyboardType: TextInputType.emailAddress,
+                    autocorrect: false,
+                    decoration: InputDecoration(hintText: l10n.authEmailHint),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                  LabeledField(
-                    label: l10n.authPasswordLabel,
-                    helperText: l10n.authRegisterPasswordHelper,
-                    child: TextField(
-                      controller: _passwordController,
-                      onChanged: cubit.passwordChanged,
-                      obscureText: true,
-                      decoration: const InputDecoration(hintText: '••••••••'),
-                    ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                LabeledField(
+                  label: l10n.authPasswordLabel,
+                  helperText: l10n.authNewPasswordHelper,
+                  child: TextField(
+                    controller: _passwordController,
+                    onChanged: cubit.passwordChanged,
+                    obscureText: true,
+                    decoration: const InputDecoration(hintText: '••••••••'),
                   ),
-                ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                LabeledField(
+                  label: l10n.authAccountPhoneOptional,
+                  helperText: l10n.authRegisterPhoneHelper,
+                  child: PhoneNumberField(
+                    controller: _phoneController,
+                    onChanged: cubit.phoneNumberChanged,
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 _TermsCheckbox(
                   value: state.acceptedTerms,
@@ -186,9 +151,7 @@ class _RegisterAccountScreenState extends State<RegisterAccountScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 PrimaryButton(
-                  label: state.method == RegistrationMethod.phone
-                      ? l10n.authSendCode
-                      : l10n.authCreateAccount,
+                  label: l10n.authCreateAccount,
                   isLoading: state.isSubmitting,
                   onPressed: state.canSubmitAccount
                       ? cubit.submitAccount

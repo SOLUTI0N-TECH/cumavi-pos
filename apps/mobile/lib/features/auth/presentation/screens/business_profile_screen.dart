@@ -92,8 +92,8 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
                     0,
                   ),
                   child: StepProgressHeader(
-                    currentStep: 3,
-                    totalSteps: 4,
+                    currentStep: 2,
+                    totalSteps: 3,
                     stepLabel: l10n.authBusinessProfileStepLabel,
                     onBack: widget.onBack,
                   ),
