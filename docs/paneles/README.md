@@ -214,9 +214,10 @@ sequenceDiagram
   `HttpOnly`, `Secure`, `SameSite=Strict`, con `Path=/panel/api/session`. El
   access token (15 min) vive solo en memoria de las páginas del panel. Las
   páginas de la tienda nunca reciben la cookie.
-- Los route handlers de sesión solo aceptan `POST` con JSON y verifican que la
-  petición venga de una página del panel (`Origin` y `Sec-Fetch-Site`), para que
-  ni otro sitio ni una página de tienda puedan pedir un token (PAN-S4).
+- Los route handlers de sesión solo aceptan `POST` y verifican `Origin` y
+  `Sec-Fetch-Site`, así otro sitio no puede pedir un token (CSRF). Contra un
+  script que corriera en una página de tienda no hay barrera técnica: es el
+  mismo origen y pasa esas verificaciones. Por eso existen PAN-S1 a PAN-S3.
 - El navegador llama a la API directamente (subidas de fotos y socket incluidos);
   solo el login, la renovación y el cierre pasan por la web.
 - **Varias pestañas:** la renovación usa la Web Locks API
@@ -245,11 +246,15 @@ a mover el panel a un subdominio primero.
 - **PAN-S2** Sin scripts de terceros en las tiendas (pixel, analytics, chat).
   Si un negocio pide medir campañas, se hace desde el servidor (por ejemplo la
   Conversions API de Meta), no con un script en la página.
-- **PAN-S3** Content Security Policy estricta en toda la web: scripts solo
-  propios con nonce, `connect-src` limitado a la API y Firebase,
-  `frame-ancestors 'none'` en `/panel`.
-- **PAN-S4** Sesión protegida como dice §6 (cookie `HttpOnly` en
-  `/panel/api/session`, verificación de `Origin` y `Sec-Fetch-Site`).
+- **PAN-S3** Content Security Policy en toda la web. En `/panel`, estricta:
+  solo scripts con el nonce de cada petición (`src/proxy.ts`), `connect-src`
+  limitado a la API y Firebase, `frame-ancestors 'none'`. En la tienda las
+  páginas son estáticas y un nonce necesita generar la página en cada visita,
+  así que su política (`next.config.ts`) permite scripts propios en línea pero
+  ningún script de otro origen.
+- **PAN-S4** Sesión protegida como dice §6: cookie `HttpOnly` en
+  `/panel/api/session` (ningún script la lee) y verificación de `Origin` y
+  `Sec-Fetch-Site` contra otros sitios.
 - **PAN-S5** El código del panel vive en `src/app/panel` y `src/panel`; una regla
   de ESLint (`no-restricted-imports`) impide que la tienda lo importe. Las
   librerías y los providers del panel se cargan solo en `panel/layout.tsx`. El
@@ -304,7 +309,7 @@ L ≈ 2 semanas, una persona).
 
 | Fase | Contenido | Backend que necesita | Tamaño | Estado |
 |---|---|---|---|---|
-| P0 | Fundación: `packages/ui` (mudar los primitivos de la web y agregar los nuevos), `packages/api-client`; en la web, grupo `(tienda)`, `/panel` con su shell, quitar la exportación estática y pasar Netlify al runtime de Next, reglas de §7; `apps/superadmin` con su shell; login (dev y Firebase), sesión con cookie, permisos, interruptor mock/api, CI | B1 ✔ | L | Planificado |
+| P0 | Fundación: `packages/ui` (mudar los primitivos de la web y agregar los nuevos), `packages/api-client`; en la web, grupo `(tienda)`, `/panel` con su shell, quitar la exportación estática y pasar Netlify al runtime de Next, reglas de §7; `apps/superadmin` con su shell; login (dev y Firebase), sesión con cookie, permisos, interruptor mock/api, CI | B1 ✔ | L | **Hecho** (2026-10-14) |
 | A1 | Superadmin básico: inicio, negocios (lista, detalle, suspender, reactivar), usuarios | B1 ✔ + BP1 | M | Planificado |
 | N1 | Elegir negocio, perfil y ajustes, sucursales, cajas y horarios, roles en lectura; `/<slug>/admin` y "Ver mi tienda" | B1 ✔ | M | Planificado |
 | N2 | Categorías, productos con variantes y fotos, precios por sucursal, cambios masivos, etiquetas | B2 | L | Planificado |
@@ -324,6 +329,36 @@ Orden sugerido: **P0 → A1 → N1** (se conectan a la API real desde el primer
 día) y después N2 en adelante con datos simulados, adelantándose al backend,
 conectando cada sección cuando su fase B está lista. A2 y A3 se intercalan
 cuando el backend agrega los endpoints de plataforma.
+
+### P0 tal como se construyó (2026-10-14)
+
+- **`packages/ui`**: Button (tamaño `sm`, variante `danger`, `loading`), Chip,
+  Dialog, EmptyState, QuantityStepper (textos por props), StatusPill, Input,
+  Field, Card, CardHeader, StatCard, Skeleton, Spinner, Avatar, DropdownMenu,
+  Sheet, PageHeader y AppShell; `cn` y `formatMoney` (`@cumavi-pos/ui/money`).
+  El resto de §4 (DataTable, DateRangePicker, Combobox, gráficos…) llega con la
+  primera pantalla que lo usa. El tema de Tailwind pasó a
+  `@cumavi-pos/design-tokens/theme.css` (con dorado y violeta de la app).
+- **`packages/api-client`**: `createApiClient`, `withContext` (cliente fijo a un
+  negocio y sucursal), `ApiError`, `uuidv7`, `createRenewalCoordinator` y, en
+  `/server`, `createSessionHandlers`. `pnpm --filter @cumavi-pos/api-client
+  generate:types` genera tipos desde `CUMAVI_API_DOCS_URL`. Los tipos de
+  `session-types.ts` están escritos a mano desde los documentos: se reemplazan
+  cuando el backend publique Swagger.
+- **Panel del negocio** (`apps/web/src/panel`, `src/app/panel`): ingreso,
+  elegir negocio, Inicio, Mi cuenta, pantallas "sin acceso" y "suspendido",
+  selector de sucursal, menú según permisos (`shell/navigation.ts`: cada sección
+  declara permisos y fase; `ready: false` la oculta hasta construirla).
+  Cuentas de demostración, una por plantilla de rol, con los celulares del
+  seeder del backend (76543210–76543213); el dueño tiene un segundo negocio
+  suspendido.
+- **Superadmin** (`apps/superadmin`): ingreso (Google, celular de prueba o
+  cuentas de demostración 70000001 y 70000002), Inicio y menú según permisos de
+  plataforma. Exige `GET /v1/admin/me` (BP1) con la API real.
+- La web mantiene `trailingSlash: true` (los links de WhatsApp ya compartidos lo
+  usan): las rutas del panel terminan en `/`.
+- Pendiente de probar con servicios reales: Firebase (Google y SMS), la sesión
+  contra el backend (B1) y el despliegue en Netlify con runtime de Next.
 
 ## 11. Pedidos al backend (resumen)
 

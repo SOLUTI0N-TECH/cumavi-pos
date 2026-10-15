@@ -69,6 +69,6 @@
 | R14 | Dos pestañas del panel renuevan la sesión a la vez y el backend revoca la familia (AUT-R3) | Renovación única con Web Locks + `BroadcastChannel`; ventana de gracia en el backend (BN3) |
 | R15 | Componentes duplicados entre la web y los paneles | `packages/ui` como única fuente de los componentes |
 | R16 | Exposición del panel de superadmin | Dominio propio, `noindex`, solo Google, Cloudflare Access o lista de IPs, auditoría de todo |
-| R17 | Tienda y panel del negocio en el mismo origen: un script en una página de tienda podría usar la sesión del panel | Reglas PAN-S1 a PAN-S7 (sin HTML ni scripts de terceros en tiendas, CSP con nonce, cookie `HttpOnly` en `/panel/api/session` con verificación de `Origin`); mover el panel a un subdominio antes de relajarlas |
+| R17 | Tienda y panel del negocio en el mismo origen: un script en una página de tienda podría usar la sesión del panel (la verificación de `Origin` no lo distingue: es el mismo origen) | Reglas PAN-S1 a PAN-S7 (sin HTML ni scripts de terceros en tiendas, CSP en tienda y panel, ESLint que separa el código); mover el panel a un subdominio antes de relajarlas |
 | R18 | Una publicación lleva tienda y panel juntos | CI con lint, tipos, pruebas y build; Netlify mantiene la versión anterior si el build falla; prueba de humo de la tienda y del panel en cada PR |
 | R19 | Un negocio toma un slug que choca con una ruta de la web (`panel`) | Slugs reservados en el backend (BN11) |
