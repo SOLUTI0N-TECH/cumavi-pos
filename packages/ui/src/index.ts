@@ -9,6 +9,7 @@ export { Avatar, initialsOf } from './avatar';
 export { Button, type ButtonProps, buttonClasses } from './button';
 export { Card, CardHeader, StatCard } from './card';
 export { Chip, type ChipProps } from './chip';
+export { ConfirmDialog, type ConfirmDialogProps } from './confirm-dialog';
 export { Dialog, type DialogProps } from './dialog';
 export {
   DropdownMenu,
@@ -28,9 +29,11 @@ export { PageHeader } from './page-header';
 export { pageCountOf, Pagination, type PaginationProps } from './pagination';
 export { QuantityStepper, type QuantityStepperProps } from './quantity-stepper';
 export { SearchField, type SearchFieldProps } from './search-field';
+export { Select, type SelectProps } from './select';
 export { Sheet, type SheetProps } from './sheet';
 export { Skeleton } from './skeleton';
 export { Spinner } from './spinner';
 export { StatusPill } from './status-pill';
+export { Switch, type SwitchProps } from './switch';
 export { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from './table';
 export { Textarea, type TextareaProps } from './textarea';

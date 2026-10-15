@@ -16,8 +16,8 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  // Dense size for desktop tables and toolbars (panel).
-  sm: 'h-9 px-4 text-sm',
+  // Dense size for desktop tables and toolbars (panels); one line, like a toolbar needs.
+  sm: 'h-9 px-4 text-sm whitespace-nowrap',
   md: 'h-11 px-5 text-[15px]',
   lg: 'h-14 px-6 text-base',
 };
