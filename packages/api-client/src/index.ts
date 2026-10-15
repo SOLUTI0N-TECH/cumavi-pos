@@ -11,6 +11,13 @@ export {
   type RequestOptions,
   withContext,
 } from './client';
+export {
+  BUSINESS_STATUSES,
+  BUSINESS_TYPES,
+  type BusinessType,
+  type Department,
+  DEPARTMENTS,
+} from './catalogs';
 export { type ApiFailure, type ApiSuccess, type CursorPage, type Page, unwrapEnvelope } from './envelope';
 export { ApiError, type ApiErrorCode, isApiError, SESSION_ERROR_CODES } from './errors';
 export { uuidv7 } from './ids';

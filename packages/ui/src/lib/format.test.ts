@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { initialsOf } from '../avatar';
+import { pageCountOf } from '../pagination';
 import { formatMoney } from './format-money';
 
 describe('formatMoney', () => {
@@ -19,5 +20,12 @@ describe('initialsOf', () => {
   it('takes the first letter of the first two words', () => {
     expect(initialsOf('Carla Mamani Quispe')).toBe('CM');
     expect(initialsOf('  illimani  ')).toBe('I');
+  });
+});
+
+describe('pageCountOf', () => {
+  it('rounds up and never returns zero pages', () => {
+    expect(pageCountOf(0, 20)).toBe(1);
+    expect(pageCountOf(41, 20)).toBe(3);
   });
 });
