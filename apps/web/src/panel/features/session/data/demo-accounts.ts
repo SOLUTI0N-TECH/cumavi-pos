@@ -24,7 +24,7 @@ const PATITAS: MembershipBusiness = {
 const C1 = { id: 'branch-c1', name: 'Sopocachi', code: 'C1' };
 const C2 = { id: 'branch-c2', name: 'Miraflores', code: 'C2' };
 
-const BRANCH_MANAGER: Permission[] = [
+export const BRANCH_MANAGER_PERMISSIONS: Permission[] = [
   'member.view',
   'category.manage',
   'product.view',
@@ -62,7 +62,7 @@ const BRANCH_MANAGER: Permission[] = [
   'report.sales',
 ];
 
-const CASHIER: Permission[] = [
+export const CASHIER_PERMISSIONS: Permission[] = [
   'product.view',
   'cash.open',
   'cash.close',
@@ -77,7 +77,7 @@ const CASHIER: Permission[] = [
   'order.convert',
 ];
 
-const STOCK: Permission[] = [
+export const STOCK_PERMISSIONS: Permission[] = [
   'category.manage',
   'product.view',
   'product.create',
@@ -136,7 +136,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
         id: 'membership-manager',
         business: ILLIMANI,
         role: { id: 'role-branch-manager', name: 'Encargado de sucursal' },
-        permissions: BRANCH_MANAGER,
+        permissions: BRANCH_MANAGER_PERMISSIONS,
         branches: [C1],
         isOwner: false,
       },
@@ -150,7 +150,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
         id: 'membership-cashier',
         business: ILLIMANI,
         role: { id: 'role-cashier', name: 'Cajero / Vendedor' },
-        permissions: CASHIER,
+        permissions: CASHIER_PERMISSIONS,
         branches: [C2],
         isOwner: false,
       },
@@ -164,7 +164,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
         id: 'membership-stock',
         business: ILLIMANI,
         role: { id: 'role-stock', name: 'Almacén' },
-        permissions: STOCK,
+        permissions: STOCK_PERMISSIONS,
         branches: [C1, C2],
         isOwner: false,
       },

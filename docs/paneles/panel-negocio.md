@@ -8,7 +8,7 @@
 | Usuarios | Dueño y miembros del negocio (principalmente Administrador y Encargado de sucursal) |
 | API | Las mismas rutas de negocio que usa la app POS (`x-business-id`, `x-branch-id`) |
 | Depende de | B1 (sesión, negocio, sucursales); cada sección se conecta cuando su fase del backend está lista |
-| Estado | Planificado |
+| Estado | P0 y N1 hechos con datos simulados (2026-10-14); N2–N11 planificados |
 
 ## 1. Objetivo
 
@@ -267,6 +267,43 @@ Además de los endpoints ya definidos en `docs/modulos/*`:
 | BN9 | Exportaciones CSV/Excel de reportes generadas en el servidor | Volúmenes grandes | B10 |
 | BN10 | Plan, uso y cobros del negocio (`GET /v1/business/subscription`) | Pantalla de plan | B11 |
 | BN11 | Slugs reservados al registrar o editar un negocio (`panel`, `admin`, `api`, `ingresar`, `cuenta`, `ayuda`, `soporte`, `tienda`, `tiendas`, `_next`) → `slugTaken` o un código nuevo `slugReserved` | El panel vive en `/panel` dentro de la misma web que las tiendas (`/<slug>`) | B1 |
+
+### 7.1 Contratos que usa N1 (propuestos sobre B1)
+
+Así consume hoy el panel las rutas de B1 (tipos en
+`apps/web/src/panel/features/{settings,branches,roles}/domain`). Si B1 responde
+distinto, se ajustan esos tipos y los repositorios HTTP; las pantallas no
+cambian.
+
+- `GET/PATCH /v1/business` →
+  `{id, slug, name, type, department, city, taxId, logoUrl, status}`. El PATCH
+  manda solo lo que cambió (`name`, `type`, `department`, `city`, `taxId` o
+  `null`, `slug`, `logoFileId` o `null`) y espera el perfil actualizado.
+- `POST /v1/files?purpose=logo` (multipart, campo `file`) → `{id, url}`; luego
+  `PATCH /v1/business {logoFileId}`.
+- `GET/PATCH /v1/business/settings` →
+  `{costUpdateMode: last|average|manual, returnWindowDays, lowStockThreshold, allowSaleWithoutSession}`.
+- `GET /v1/branches` → `[{id, name, code, department, city, zone, address, phone, whatsapp, isActive, isDefault, sellsOnline, pickupEnabled, deliveryEnabled}]`
+  (sin `x-branch-id`). Sin `branch.manage`, solo las sucursales del miembro.
+- `GET /v1/branches/{id}` → lo mismo más
+  `openingHours: [{weekday 1–7, opens "HH:mm", closes "HH:mm"}]` y
+  `cashRegisters: [{id, branchId, name, isActive, openSession: {openedAt, openedBy} | null}]`.
+- `POST /v1/branches` y `PATCH /v1/branches/{id}` → el detalle anterior. El
+  PATCH lleva también `isActive`, `isDefault`, `sellsOnline`, `pickupEnabled` y
+  `deliveryEnabled`.
+- `PUT /v1/branches/{id}/opening-hours` con `{openingHours: [...]}` → el
+  horario guardado (`invalidOpeningHours` si hay tramos inválidos o cruzados).
+- `POST /v1/branches/{id}/cash-registers {name}` y
+  `PATCH /v1/cash-registers/{id} {name?, isActive?}`: el panel manda
+  `x-branch-id` con la sucursal de la caja, porque `cash_register.manage` es
+  un permiso de sucursal.
+- `GET /v1/roles` → `[{id, name, description, templateKey, isSystem, permissionKeys[], memberCount}]`.
+  Las etiquetas de los permisos están en el panel (`panel.permissions`), así que
+  `GET /v1/permissions` no es necesario para N1.
+- Códigos de error que el panel muestra: `slugTaken`, `slugReserved`,
+  `branchNameTaken`, `branchCodeTaken`, `lastActiveBranch`,
+  `defaultBranchRequired`, `cashSessionHasPendingWork`, `invalidOpeningHours`,
+  `cashRegisterNameTaken`, `fileTooLarge`, `unsupportedFileType`.
 
 ## 8. Fuera de alcance (v1 del panel)
 

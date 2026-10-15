@@ -311,7 +311,7 @@ L ≈ 2 semanas, una persona).
 |---|---|---|---|---|
 | P0 | Fundación: `packages/ui` (mudar los primitivos de la web y agregar los nuevos), `packages/api-client`; en la web, grupo `(tienda)`, `/panel` con su shell, quitar la exportación estática y pasar Netlify al runtime de Next, reglas de §7; `apps/superadmin` con su shell; login (dev y Firebase), sesión con cookie, permisos, interruptor mock/api, CI | B1 ✔ | L | **Hecho** (2026-10-14) |
 | A1 | Superadmin básico: inicio, negocios (lista, detalle, suspender, reactivar), usuarios | B1 ✔ + BP1 | M | **Hecho** (2026-10-14, datos simulados) |
-| N1 | Elegir negocio, perfil y ajustes, sucursales, cajas y horarios, roles en lectura; `/<slug>/admin` y "Ver mi tienda" | B1 ✔ | M | Planificado |
+| N1 | Elegir negocio, perfil y ajustes, sucursales, cajas y horarios, roles en lectura; `/<slug>/admin` y "Ver mi tienda" | B1 ✔ | M | **Hecho** (2026-10-14, datos simulados) |
 | N2 | Categorías, productos con variantes y fotos, precios por sucursal, cambios masivos, etiquetas | B2 | L | Planificado |
 | N3 | Stock por sucursal, ingresos, ajustes, movimientos, transferencias | B3 | M | Planificado |
 | N4 | Métodos de pago; cajas abiertas e historial de cierres | B4 | M | Planificado |
@@ -377,6 +377,29 @@ cuando el backend agrega los endpoints de plataforma.
   `@cumavi-pos/api-client` (`BUSINESS_TYPES`, `DEPARTMENTS`); `hardware` y
   `pets` todavía no existen en el enum de la app móvil.
 - El gráfico de registros por semana espera BP3 (A2).
+
+### N1 tal como se construyó (2026-10-14)
+
+- Configuración en `/panel/<slug>/configuracion/`, con pestañas según el rol:
+  **Negocio** (logo y perfil, `business.update`), **Ajustes**
+  (`business.settings`), **Sucursales y cajas** (`branch.manage` o
+  `cash_register.manage` en alguna de sus sucursales) y **Roles y permisos**
+  (matriz de solo lectura, `member.view`). `/configuracion` abre la primera
+  pestaña permitida.
+- Sucursales: crear (código automático `C<n>` y "Caja 1"), editar, marcar
+  principal, activar o desactivar con confirmación, opciones de tienda en
+  línea, horario por día con varios tramos y cajas (agregar, renombrar,
+  activar o desactivar). Las reglas SUC-R1 a SUC-R5 y CJA-R1/CJA-R2 se validan
+  en el formulario y en los datos simulados, con los mismos códigos de error
+  que el backend.
+- El selector de sucursal ahora lee la lista viva de sucursales (una sucursal
+  nueva o desactivada se refleja sin volver a entrar).
+- Cambiar el link del negocio mueve el panel a `/panel/<nuevo-slug>/…`; los
+  links viejos siguen funcionando durante la sesión. Con datos simulados,
+  recargar la página vuelve al slug original (la API real no tiene este
+  límite).
+- Contratos de B1 que usa el panel: [panel-negocio.md](panel-negocio.md) §7.1.
+- Nuevos componentes en `packages/ui`: Select, Switch y ConfirmDialog.
 
 ## 11. Pedidos al backend (resumen)
 

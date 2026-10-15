@@ -28,13 +28,17 @@ export function canAny(
   return permissions.length === 0 || permissions.some((permission) => can(membership, permission, branchId));
 }
 
-/** Branch to work in: the remembered one if still allowed, else the first allowed. */
+/** Branches of a list the member may use (owner and "all branches" members: every one). */
+export function usableBranches(membership: Membership, branches: readonly MembershipBranch[]): MembershipBranch[] {
+  return branches.filter((branch) => canUseBranch(membership, branch.id));
+}
+
+/** Branch to work in: the remembered one if still in the list, else the first one. */
 export function resolveActiveBranch(
-  membership: Membership,
+  branches: readonly MembershipBranch[],
   rememberedId: string | null | undefined,
 ): MembershipBranch | null {
-  const allowed = membership.branches.filter((branch) => canUseBranch(membership, branch.id));
-  return allowed.find((branch) => branch.id === rememberedId) ?? allowed[0] ?? null;
+  return branches.find((branch) => branch.id === rememberedId) ?? branches[0] ?? null;
 }
 
 export function findMembership(memberships: readonly Membership[], slug: string): Membership | null {

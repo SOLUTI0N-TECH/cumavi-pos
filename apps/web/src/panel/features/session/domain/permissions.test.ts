@@ -1,7 +1,7 @@
 import type { Membership } from '@cumavi-pos/api-client';
 import { describe, expect, it } from 'vitest';
 
-import { can, canAny, canUseBranch, findMembership, resolveActiveBranch } from './permissions';
+import { can, canAny, canUseBranch, findMembership, resolveActiveBranch, usableBranches } from './permissions';
 
 const C1 = { id: 'c1', name: 'Sopocachi', code: 'C1' };
 const C2 = { id: 'c2', name: 'Miraflores', code: 'C2' };
@@ -50,11 +50,15 @@ describe('canAny', () => {
 });
 
 describe('resolveActiveBranch', () => {
-  it('keeps the remembered branch while it is allowed', () => {
-    const manager = member({ branches: [C1, C2] });
-    expect(resolveActiveBranch(manager, 'c2')).toEqual(C2);
-    expect(resolveActiveBranch(manager, 'gone')).toEqual(C1);
-    expect(resolveActiveBranch(member({ branches: [] }), null)).toBeNull();
+  it('keeps the remembered branch while it is in the list', () => {
+    expect(resolveActiveBranch([C1, C2], 'c2')).toEqual(C2);
+    expect(resolveActiveBranch([C1, C2], 'gone')).toEqual(C1);
+    expect(resolveActiveBranch([], null)).toBeNull();
+  });
+
+  it('keeps only the branches the member may use', () => {
+    expect(usableBranches(member(), [C1, C2])).toEqual([C1]);
+    expect(usableBranches(member({ allBranches: true }), [C1, C2])).toEqual([C1, C2]);
   });
 
   it('knows which branches a member may use', () => {

@@ -289,6 +289,320 @@
       "suspendedTitle": "Negocio suspendido",
       "suspendedMessage": "Este negocio está suspendido. Escribe al equipo de CUMAVI para reactivarlo.",
       "backToBusinesses": "Ver mis negocios"
+    },
+    "common": {
+      "save": "Guardar cambios",
+      "saved": "Cambios guardados",
+      "discard": "Descartar",
+      "cancel": "Cancelar",
+      "close": "Cerrar",
+      "create": "Crear",
+      "back": "Volver",
+      "retry": "Reintentar",
+      "loadError": "No pudimos cargar los datos.",
+      "optional": "Opcional",
+      "readOnly": "Tu rol puede ver estos datos pero no cambiarlos.",
+      "noPermissionTitle": "Sin permiso",
+      "noPermissionMessage": "Tu rol no permite ver esta sección."
+    },
+    "validation": {
+      "required": "Elige una opción.",
+      "tooLong": "Es demasiado largo.",
+      "businessNameTooShort": "El nombre debe tener al menos 3 letras.",
+      "cityRequired": "Escribe la ciudad.",
+      "invalidTaxId": "El NIT tiene entre 5 y 15 dígitos.",
+      "invalidSlug": "Usa letras minúsculas, números y guiones (3 a 40).",
+      "slugReserved": "Esa palabra está reservada por CUMAVI. Elige otra.",
+      "wholeNumber": "Escribe un número entero.",
+      "returnWindowInvalid": "Entre 0 y 365 días.",
+      "lowStockInvalid": "Entre 0 y 9999 unidades.",
+      "branchNameTooShort": "El nombre debe tener al menos 2 letras.",
+      "invalidBranchCode": "De 1 a 6 letras o números.",
+      "invalidPhone": "Escribe un teléfono de 7 u 8 dígitos.",
+      "invalidMobileNumber": "Escribe un celular boliviano de 8 dígitos.",
+      "cashRegisterNameTooShort": "El nombre debe tener al menos 2 letras."
+    },
+    "catalogs": {
+      "businessTypes": {
+        "clothing_and_footwear": "Ropa y calzado",
+        "neighborhood_store": "Tienda de barrio",
+        "food_and_drinks": "Comida y bebidas",
+        "beauty_and_care": "Belleza y cuidado",
+        "technology": "Tecnología",
+        "hardware": "Ferretería",
+        "pets": "Mascotas",
+        "other": "Otro"
+      },
+      "departments": {
+        "beni": "Beni",
+        "chuquisaca": "Chuquisaca",
+        "cochabamba": "Cochabamba",
+        "la_paz": "La Paz",
+        "oruro": "Oruro",
+        "pando": "Pando",
+        "potosi": "Potosí",
+        "santa_cruz": "Santa Cruz",
+        "tarija": "Tarija"
+      },
+      "weekdays": {
+        "1": "Lunes",
+        "2": "Martes",
+        "3": "Miércoles",
+        "4": "Jueves",
+        "5": "Viernes",
+        "6": "Sábado",
+        "7": "Domingo"
+      }
+    },
+    "settings": {
+      "title": "Configuración",
+      "description": "Datos del negocio, ajustes, sucursales, cajas y roles.",
+      "tabs": {
+        "business": "Negocio",
+        "preferences": "Ajustes",
+        "branches": "Sucursales y cajas",
+        "roles": "Roles y permisos"
+      },
+      "tabsLabel": "Secciones de configuración"
+    },
+    "business": {
+      "logoTitle": "Logo",
+      "logoHint": "JPG, PNG o WebP de hasta 5 MB. Se ve en la tienda en línea y en los comprobantes.",
+      "logoChange": "Cambiar logo",
+      "logoRemove": "Quitar logo",
+      "logoUpdated": "Logo actualizado",
+      "logoRemoved": "Logo quitado",
+      "dataTitle": "Datos del negocio",
+      "name": "Nombre del negocio",
+      "type": "Rubro",
+      "department": "Departamento",
+      "city": "Ciudad",
+      "taxId": "NIT",
+      "taxIdHint": "Opcional. Sale en los comprobantes.",
+      "slug": "Link de la tienda",
+      "slugHint": "Si lo cambias, el link anterior deja de funcionar: compártelo de nuevo con tus clientes.",
+      "slugSuggest": "Usar {slug}",
+      "storeUrl": "Tu tienda: {url}"
+    },
+    "preferences": {
+      "costTitle": "Costo de los productos",
+      "costDescription": "Cómo se actualiza el costo de una variante cuando recibes una compra.",
+      "costModes": {
+        "last": {
+          "label": "Último costo",
+          "description": "Usa el costo de la última compra recibida."
+        },
+        "average": {
+          "label": "Costo promedio",
+          "description": "Promedia el costo según el stock que ya tenías."
+        },
+        "manual": {
+          "label": "Manual",
+          "description": "Las compras no cambian el costo; lo editas tú."
+        }
+      },
+      "salesTitle": "Ventas y stock",
+      "returnWindowDays": "Días para devolver una venta",
+      "returnWindowHint": "Después de estos días ya no se acepta la devolución.",
+      "lowStockThreshold": "Stock bajo desde",
+      "lowStockHint": "Una variante con esta cantidad o menos aparece como stock bajo.",
+      "days": "días",
+      "units": "unidades",
+      "allowSaleWithoutSession": "Vender sin caja abierta",
+      "allowSaleWithoutSessionHint": "No recomendado: las ventas no quedarían en ningún cierre de caja."
+    },
+    "branches": {
+      "title": "Sucursales y cajas",
+      "count": "{count, plural, one {# sucursal} other {# sucursales}}",
+      "new": "Nueva sucursal",
+      "newTitle": "Nueva sucursal",
+      "created": "Sucursal creada con su Caja 1",
+      "default": "Principal",
+      "inactive": "Inactiva",
+      "online": "Vende en línea",
+      "emptyTitle": "Sin sucursales",
+      "emptyMessage": "Este negocio todavía no tiene sucursales que puedas ver.",
+      "back": "Sucursales",
+      "fields": {
+        "name": "Nombre",
+        "code": "Código",
+        "codeHint": "Corto, aparece en el número de venta. Si lo dejas vacío usamos {code}.",
+        "department": "Departamento",
+        "city": "Ciudad",
+        "zone": "Zona",
+        "address": "Dirección",
+        "phone": "Teléfono",
+        "whatsapp": "WhatsApp",
+        "whatsappHint": "Celular que recibe los mensajes de los pedidos de esta sucursal."
+      },
+      "dataTitle": "Datos de la sucursal",
+      "onlineTitle": "Tienda en línea",
+      "onlineDescription": "Qué ofrece esta sucursal a quien compra por el link de la tienda.",
+      "sellsOnline": "Vende en línea",
+      "sellsOnlineHint": "Sus productos y su stock aparecen en la tienda.",
+      "pickupEnabled": "Recojo en la sucursal",
+      "deliveryEnabled": "Envío a domicilio",
+      "onlineUpdated": "Tienda en línea actualizada",
+      "makeDefault": "Marcar como principal",
+      "madeDefault": "Ahora es la sucursal principal",
+      "deactivate": "Desactivar",
+      "activate": "Activar",
+      "deactivateTitle": "Desactivar {name}",
+      "deactivateMessage": "No aparecerá en el selector, no venderá y no recibirá pedidos ni transferencias. Su stock y su historial se conservan.",
+      "activateTitle": "Activar {name}",
+      "activateMessage": "Vuelve a aparecer en el selector y puede vender.",
+      "deactivated": "Sucursal desactivada",
+      "activated": "Sucursal activada",
+      "hoursTitle": "Horario",
+      "hoursDescription": "Varios tramos por día si cierras al mediodía. Sin tramos, ese día está cerrado.",
+      "closed": "Cerrado",
+      "addRange": "Agregar tramo",
+      "removeRange": "Quitar tramo del {day}",
+      "opens": "Abre",
+      "closes": "Cierra",
+      "copyToWeek": "Copiar el lunes a lunes–viernes",
+      "hoursSaved": "Horario guardado",
+      "hoursProblems": {
+        "invalidTime": "Hora no válida.",
+        "closesBeforeOpens": "Debe cerrar después de abrir.",
+        "overlap": "Se cruza con otro tramo del día."
+      },
+      "registersTitle": "Cajas",
+      "registersDescription": "Cada caja tiene su propia sesión: se abre y se cierra desde la app POS.",
+      "addRegister": "Agregar caja",
+      "registerName": "Nombre de la caja",
+      "registerCreated": "Caja creada",
+      "rename": "Renombrar",
+      "renameTitle": "Renombrar {name}",
+      "renamed": "Caja renombrada",
+      "openSince": "Abierta por {name} · {time}",
+      "registerInactive": "Inactiva",
+      "registerDeactivated": "Caja desactivada",
+      "registerActivated": "Caja activada",
+      "notFoundTitle": "No encontramos esta sucursal",
+      "notFoundMessage": "Puede que ya no tengas acceso a ella.",
+      "registerDeactivateMessage": "No se podrá abrir en la app POS hasta que la actives de nuevo. Sus cierres anteriores se conservan.",
+      "registerActivateMessage": "Se podrá volver a abrir desde la app POS."
+    },
+    "roles": {
+      "title": "Roles y permisos",
+      "description": "Qué puede hacer cada rol. Los permisos de sucursal solo valen en las sucursales asignadas a cada persona.",
+      "members": "{count, plural, =0 {Sin miembros} one {# miembro} other {# miembros}}",
+      "template": "Plantilla",
+      "matrixTitle": "Permisos por rol",
+      "permission": "Permiso",
+      "branchScope": "Sucursal",
+      "sensitive": "Sensible",
+      "sensitiveHint": "Cada uso queda en la auditoría.",
+      "allowed": "Permitido",
+      "denied": "No permitido",
+      "ownerNote": "El dueño tiene todos los permisos sin importar su rol.",
+      "editingSoon": "Crear y editar roles llega con la gestión del equipo (fase N8).",
+      "emptyTitle": "Sin roles"
+    },
+    "permissions": {
+      "modules": {
+        "business": "Negocio",
+        "branches": "Sucursales y cajas",
+        "team": "Equipo",
+        "categories": "Categorías",
+        "products": "Productos",
+        "inventory": "Inventario",
+        "paymentMethods": "Métodos de pago",
+        "cash": "Caja",
+        "sales": "Ventas",
+        "customers": "Clientes",
+        "purchases": "Compras",
+        "ecommerce": "Tienda en línea y pedidos",
+        "reports": "Reportes"
+      },
+      "labels": {
+        "business": {
+          "update": "Editar el perfil del negocio",
+          "settings": "Cambiar los ajustes del negocio"
+        },
+        "branch": {
+          "manage": "Gestionar sucursales y horarios"
+        },
+        "cash_register": {
+          "manage": "Gestionar cajas"
+        },
+        "member": {
+          "view": "Ver el equipo y los roles",
+          "invite": "Invitar personas",
+          "update": "Cambiar rol y sucursales de un miembro",
+          "remove": "Quitar miembros"
+        },
+        "role": {
+          "manage": "Crear y editar roles"
+        },
+        "category": {
+          "manage": "Gestionar categorías"
+        },
+        "product": {
+          "view": "Ver productos",
+          "create": "Crear productos",
+          "update": "Editar productos",
+          "archive": "Archivar productos",
+          "view_cost": "Ver costos y márgenes",
+          "branch_price": "Poner precio por sucursal"
+        },
+        "stock": {
+          "view_all_branches": "Ver el stock de otras sucursales",
+          "receive": "Registrar ingresos de mercadería",
+          "adjust": "Ajustar stock",
+          "transfer_send": "Enviar transferencias",
+          "transfer_receive": "Recibir transferencias",
+          "movements_view": "Ver movimientos de stock",
+          "count": "Hacer conteos de inventario",
+          "count_apply": "Aplicar conteos de inventario"
+        },
+        "payment_method": {
+          "manage": "Gestionar métodos de pago"
+        },
+        "cash": {
+          "open": "Abrir caja",
+          "close": "Cerrar caja",
+          "movement": "Registrar entradas y salidas de efectivo",
+          "view_expected": "Ver el efectivo esperado",
+          "view_all_sessions": "Ver todas las sesiones de caja"
+        },
+        "sale": {
+          "create": "Vender",
+          "discount": "Dar descuentos",
+          "view_own": "Ver sus propias ventas",
+          "view_all": "Ver todas las ventas",
+          "cancel": "Anular ventas",
+          "return": "Registrar devoluciones"
+        },
+        "customer": {
+          "view": "Ver clientes",
+          "manage": "Crear y editar clientes"
+        },
+        "supplier": {
+          "manage": "Gestionar proveedores"
+        },
+        "purchase": {
+          "view": "Ver compras",
+          "create": "Crear órdenes de compra",
+          "confirm": "Confirmar órdenes de compra",
+          "receive": "Recibir compras",
+          "pay": "Pagar a proveedores",
+          "cancel": "Cancelar órdenes de compra"
+        },
+        "store": {
+          "settings": "Configurar la tienda en línea"
+        },
+        "order": {
+          "view": "Ver pedidos en línea",
+          "manage": "Gestionar pedidos en línea",
+          "convert": "Cobrar pedidos en línea"
+        },
+        "report": {
+          "sales": "Ver reportes de ventas",
+          "financial": "Ver reportes financieros"
+        }
+      }
     }
   },
   "errors": {
@@ -306,6 +620,23 @@
     "authUnavailable": "El inicio de sesión no está disponible ahora. Intenta en unos minutos.",
     "tooManyRequests": "Demasiados intentos. Espera un momento.",
     "validationFailed": "Revisa los datos marcados.",
-    "forbiddenOrigin": "Solicitud no permitida."
+    "forbiddenOrigin": "Solicitud no permitida.",
+    "slugTaken": "Ese link ya lo usa otro negocio. Elige otro.",
+    "slugReserved": "Esa palabra está reservada por CUMAVI. Elige otra.",
+    "businessNameTooShort": "El nombre debe tener al menos 3 letras.",
+    "invalidTaxId": "El NIT tiene entre 5 y 15 dígitos.",
+    "branchNotFound": "No encontramos esta sucursal.",
+    "branchNameTaken": "Ya tienes una sucursal con ese nombre.",
+    "branchCodeTaken": "Ya tienes una sucursal con ese código.",
+    "invalidBranchCode": "El código tiene de 1 a 6 letras o números.",
+    "lastActiveBranch": "El negocio necesita al menos una sucursal activa.",
+    "defaultBranchRequired": "Primero marca otra sucursal como principal.",
+    "cashSessionHasPendingWork": "Tiene una caja abierta. Ciérrala desde la app POS primero.",
+    "invalidOpeningHours": "Revisa los tramos del horario.",
+    "cashRegisterNotFound": "No encontramos esta caja.",
+    "cashRegisterNameTaken": "Ya hay una caja con ese nombre en esta sucursal.",
+    "fileTooLarge": "La imagen pesa más de 5 MB.",
+    "unsupportedFileType": "Usa una imagen JPG, PNG o WebP.",
+    "branchForbidden": "No tienes acceso a esa sucursal."
   }
 }

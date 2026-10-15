@@ -73,9 +73,17 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     group: 'settings',
     path: 'configuracion',
     icon: Settings,
-    anyOf: ['business.update', 'business.settings', 'branch.manage', 'payment_method.manage', 'member.view', 'role.manage'],
+    anyOf: [
+      'business.update',
+      'business.settings',
+      'branch.manage',
+      'cash_register.manage',
+      'payment_method.manage',
+      'member.view',
+      'role.manage',
+    ],
     phase: 'N1',
-    ready: false,
+    ready: true,
   },
 ];
 

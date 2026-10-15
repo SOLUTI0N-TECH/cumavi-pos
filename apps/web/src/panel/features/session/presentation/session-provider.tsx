@@ -7,6 +7,7 @@ import {
   createRenewalCoordinator,
   jwtExpiresAt,
   type Membership,
+  type MembershipBusiness,
   type RenewalCoordinator,
   type SignedInSession,
 } from '@cumavi-pos/api-client';
@@ -37,6 +38,10 @@ interface SessionContextValue {
   signInWithDevPhone(phone: string): Promise<void>;
   signInWithIdToken(idToken: string): Promise<void>;
   signOut(): Promise<void>;
+  /** Keeps the session's copy of a business in sync after editing its profile. */
+  updateBusiness(businessId: string, changes: Partial<MembershipBusiness>): void;
+  /** Old slugs renamed in this session → business id, so old panel links keep working. */
+  slugAliases: Readonly<Record<string, string>>;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -66,6 +71,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [state, setState] = useState<SessionState>({ status: 'loading' });
   const [tokenExpiresAt, setTokenExpiresAt] = useState<number | null>(null);
+  const [slugAliases, setSlugAliases] = useState<Record<string, string>>({});
 
   const setToken = useCallback((token: string | null) => {
     accessToken.current = token;
@@ -168,8 +174,30 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           .catch(() => undefined);
         endSession(false);
       },
+      slugAliases,
+      updateBusiness: (businessId, changes) => {
+        if (state.status === 'signedIn' && changes.slug) {
+          const previous = state.memberships.find((membership) => membership.business.id === businessId);
+          const oldSlug = previous?.business.slug;
+          if (oldSlug && oldSlug !== changes.slug) {
+            setSlugAliases((aliases) => ({ ...aliases, [oldSlug]: businessId }));
+          }
+        }
+        setState((current) =>
+          current.status === 'signedIn'
+            ? {
+                ...current,
+                memberships: current.memberships.map((membership) =>
+                  membership.business.id === businessId
+                    ? { ...membership, business: { ...membership.business, ...changes } }
+                    : membership,
+                ),
+              }
+            : current,
+        );
+      },
     }),
-    [state, api, start, endSession],
+    [state, api, start, endSession, slugAliases],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

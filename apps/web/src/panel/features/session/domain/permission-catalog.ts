@@ -64,3 +64,56 @@ export const ALL_PERMISSIONS = Object.keys(PERMISSION_SCOPES) as Permission[];
 export function isBranchScoped(permission: Permission): boolean {
   return PERMISSION_SCOPES[permission] === 'branch';
 }
+
+/** Groups of the roles matrix, in the order of docs/modulos/roles.md §6. */
+export const PERMISSION_MODULES = [
+  'business',
+  'branches',
+  'team',
+  'categories',
+  'products',
+  'inventory',
+  'paymentMethods',
+  'cash',
+  'sales',
+  'customers',
+  'purchases',
+  'ecommerce',
+  'reports',
+] as const;
+
+export type PermissionModule = (typeof PERMISSION_MODULES)[number];
+
+const MODULE_BY_PREFIX: Record<string, PermissionModule> = {
+  business: 'business',
+  branch: 'branches',
+  cash_register: 'branches',
+  member: 'team',
+  role: 'team',
+  category: 'categories',
+  product: 'products',
+  stock: 'inventory',
+  payment_method: 'paymentMethods',
+  cash: 'cash',
+  sale: 'sales',
+  customer: 'customers',
+  supplier: 'purchases',
+  purchase: 'purchases',
+  store: 'ecommerce',
+  order: 'ecommerce',
+  report: 'reports',
+};
+
+export function moduleOf(permission: Permission): PermissionModule {
+  return MODULE_BY_PREFIX[permission.split('.')[0]!]!;
+}
+
+/** Marked * in roles.md: every use goes to the audit log. */
+export const SENSITIVE_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>([
+  'product.view_cost',
+  'stock.adjust',
+  'stock.count_apply',
+  'sale.cancel',
+  'sale.return',
+  'report.financial',
+]);
