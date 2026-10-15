@@ -1,11 +1,11 @@
 'use client';
 
+import { Dialog } from '@cumavi-pos/ui';
+import { formatMoney } from '@cumavi-pos/ui/money';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { formatMoney } from '@/shared/lib/money';
-import { Dialog } from '@/shared/ui/dialog';
 import { ProductPhoto } from '@/shared/ui/product-photo';
 import type { Product } from '../domain/entities';
 import { imageOf } from '../domain/product-rules';

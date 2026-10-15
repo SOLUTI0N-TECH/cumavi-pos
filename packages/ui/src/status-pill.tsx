@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { cn } from '@/shared/lib/cn';
+import { cn } from './lib/cn';
 
 type Tone = 'success' | 'warning' | 'error' | 'neutral' | 'info';
 

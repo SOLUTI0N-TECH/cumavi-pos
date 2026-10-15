@@ -1,5 +1,7 @@
 'use client';
 
+import { Button, buttonClasses, EmptyState, QuantityStepper } from '@cumavi-pos/ui';
+import { formatMoney } from '@cumavi-pos/ui/money';
 import { ArrowLeft, ShoppingBag, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -8,11 +10,7 @@ import { useState } from 'react';
 import { imageOf, variantLabel } from '@/features/catalog/domain/product-rules';
 import { useStore, useStoreProducts } from '@/features/catalog/presentation/store-context';
 import { CheckoutDialog } from '@/features/ordering/presentation/checkout-dialog';
-import { formatMoney } from '@/shared/lib/money';
-import { Button, buttonClasses } from '@/shared/ui/button';
-import { EmptyState } from '@/shared/ui/empty-state';
 import { ProductPhoto } from '@/shared/ui/product-photo';
-import { QuantityStepper } from '@/shared/ui/quantity-stepper';
 import { type CartLine, cartTotals, itemKey, resolveLines } from '../domain/cart';
 import { useCartHydration, useCartItems, useCartStore } from '../state/cart-store';
 

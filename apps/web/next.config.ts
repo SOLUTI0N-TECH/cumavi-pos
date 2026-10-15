@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   // No image server in a static site: photos are served as they are.
   images: { unoptimized: true },
   reactStrictMode: true,
+  // Workspace packages ship TypeScript sources.
+  transpilePackages: ['@cumavi-pos/ui'],
 };
 
 export default withNextIntl(nextConfig);

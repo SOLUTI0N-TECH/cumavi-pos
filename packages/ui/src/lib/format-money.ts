@@ -4,7 +4,7 @@
  * in some Spanish locales.
  */
 export function formatMoney(amount: number): string {
-  const [integer, decimals] = Math.abs(amount).toFixed(2).split('.');
+  const [integer = '0', decimals = '00'] = Math.abs(amount).toFixed(2).split('.');
   const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   return `${amount < 0 ? '−' : ''}Bs ${grouped},${decimals}`;
 }

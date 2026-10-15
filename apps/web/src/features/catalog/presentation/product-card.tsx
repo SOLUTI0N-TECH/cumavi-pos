@@ -1,5 +1,7 @@
 'use client';
 
+import { Button, cn, QuantityStepper, StatusPill } from '@cumavi-pos/ui';
+import { formatMoney } from '@cumavi-pos/ui/money';
 import { Layers, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -8,12 +10,7 @@ import { toast } from 'sonner';
 
 import { lineKey, quantityOfProduct } from '@/features/cart/domain/cart';
 import { useCartHydration, useCartItems, useCartStore } from '@/features/cart/state/cart-store';
-import { cn } from '@/shared/lib/cn';
-import { formatMoney } from '@/shared/lib/money';
-import { Button } from '@/shared/ui/button';
 import { ProductPhoto } from '@/shared/ui/product-photo';
-import { QuantityStepper } from '@/shared/ui/quantity-stepper';
-import { StatusPill } from '@/shared/ui/status-pill';
 import type { Product } from '../domain/entities';
 import {
   LOW_STOCK_THRESHOLD,

@@ -1,5 +1,7 @@
 'use client';
 
+import { Button, Chip, cn, Dialog } from '@cumavi-pos/ui';
+import { formatMoney } from '@cumavi-pos/ui/money';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -11,11 +13,6 @@ import type { CartLine } from '@/features/cart/domain/cart';
 import { useCartStore } from '@/features/cart/state/cart-store';
 import { variantLabel } from '@/features/catalog/domain/product-rules';
 import { useStore } from '@/features/catalog/presentation/store-context';
-import { cn } from '@/shared/lib/cn';
-import { formatMoney } from '@/shared/lib/money';
-import { Button } from '@/shared/ui/button';
-import { Chip } from '@/shared/ui/chip';
-import { Dialog } from '@/shared/ui/dialog';
 import { orderRepository } from '../data/local-order-repository';
 import { BOLIVIA_COUNTRY_CODE } from '../domain/bolivian-phone';
 import {

@@ -1,7 +1,7 @@
+import { formatMoney } from '@cumavi-pos/ui/money';
 import { describe, expect, it } from 'vitest';
 
 import type { Store } from '@/features/catalog/domain/entities';
-import { formatMoney } from '@/shared/lib/money';
 import { formatPhone, isValidMobile, normalizePhone } from './bolivian-phone';
 import { checkoutSchema } from './checkout-schema';
 import type { Order } from './order';

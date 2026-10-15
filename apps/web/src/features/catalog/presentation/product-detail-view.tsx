@@ -1,12 +1,12 @@
 'use client';
 
+import { cn } from '@cumavi-pos/ui';
+import { formatMoney } from '@cumavi-pos/ui/money';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { cn } from '@/shared/lib/cn';
-import { formatMoney } from '@/shared/lib/money';
 import { ProductPhoto } from '@/shared/ui/product-photo';
 import type { Product } from '../domain/entities';
 import { PurchasePanel } from './purchase-panel';

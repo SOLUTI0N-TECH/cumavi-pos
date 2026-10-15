@@ -1,5 +1,6 @@
+import { formatMoney } from '@cumavi-pos/ui/money';
+
 import type { Store } from '@/features/catalog/domain/entities';
-import { formatMoney } from '@/shared/lib/money';
 import { BOLIVIA_COUNTRY_CODE, formatPhone } from './bolivian-phone';
 import type { Order, OrderLine } from './order';
 

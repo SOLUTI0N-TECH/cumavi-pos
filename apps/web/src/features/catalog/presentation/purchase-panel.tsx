@@ -1,16 +1,13 @@
 'use client';
 
+import { Button, Chip, QuantityStepper, StatusPill } from '@cumavi-pos/ui';
+import { formatMoney } from '@cumavi-pos/ui/money';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { lineKey } from '@/features/cart/domain/cart';
 import { useCartHydration, useCartItems, useCartStore } from '@/features/cart/state/cart-store';
-import { formatMoney } from '@/shared/lib/money';
-import { Button } from '@/shared/ui/button';
-import { Chip } from '@/shared/ui/chip';
-import { QuantityStepper } from '@/shared/ui/quantity-stepper';
-import { StatusPill } from '@/shared/ui/status-pill';
 import type { Product } from '../domain/entities';
 import { LOW_STOCK_THRESHOLD, hasVariants, variantLabel } from '../domain/product-rules';
 import {
@@ -37,6 +34,7 @@ export interface PurchasePanelProps {
  */
 export function PurchasePanel({ product, onImageChange, onAdded }: PurchasePanelProps) {
   const t = useTranslations('product');
+  const quantityText = useTranslations('quantity');
   const store = useStore();
   const hydrated = useCartHydration();
   const items = useCartItems(store.slug);
@@ -142,6 +140,8 @@ export function PurchasePanel({ product, onImageChange, onAdded }: PurchasePanel
             onIncrement={() => setQuantity(effectiveQuantity + 1)}
             canDecrement={canAdd && effectiveQuantity > 1}
             canIncrement={canAdd && effectiveQuantity < remaining}
+            decrementLabel={quantityText('decrease')}
+            incrementLabel={quantityText('increase')}
           />
         </div>
         <Button size="lg" className="flex-1" disabled={!canAdd} onClick={addToOrder}>

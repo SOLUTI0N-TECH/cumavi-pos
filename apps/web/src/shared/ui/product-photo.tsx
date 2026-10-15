@@ -1,6 +1,6 @@
+import { cn } from '@cumavi-pos/ui';
 import Image from 'next/image';
 
-import { cn } from '@/shared/lib/cn';
 
 /** Square product photo on the light background the POS uses. */
 export function ProductPhoto({

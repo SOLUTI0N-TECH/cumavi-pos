@@ -1,3 +1,4 @@
+import { formatMoney } from '@cumavi-pos/ui/money';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -5,7 +6,6 @@ import { getTranslations } from 'next-intl/server';
 import { catalogRepository } from '@/features/catalog/data';
 import { imageOf } from '@/features/catalog/domain/product-rules';
 import { ProductDetailView } from '@/features/catalog/presentation/product-detail-view';
-import { formatMoney } from '@/shared/lib/money';
 
 export async function generateStaticParams() {
   const repository = catalogRepository();

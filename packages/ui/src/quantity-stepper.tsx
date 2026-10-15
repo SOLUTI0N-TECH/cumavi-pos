@@ -1,9 +1,6 @@
-'use client';
-
 import { Minus, Plus } from 'lucide-react';
-import { useTranslations } from 'next-intl';
 
-import { cn } from '@/shared/lib/cn';
+import { cn } from './lib/cn';
 
 export interface QuantityStepperProps {
   quantity: number;
@@ -12,8 +9,8 @@ export interface QuantityStepperProps {
   canIncrement?: boolean;
   canDecrement?: boolean;
   /** Accessible names of the buttons, e.g. mentioning the product. */
-  decrementLabel?: string;
-  incrementLabel?: string;
+  decrementLabel: string;
+  incrementLabel: string;
   size?: 'md' | 'lg';
   className?: string;
 }
@@ -30,7 +27,6 @@ export function QuantityStepper({
   size = 'md',
   className,
 }: QuantityStepperProps) {
-  const t = useTranslations('quantity');
   const button = size === 'lg' ? 'size-11' : 'size-9';
 
   return (
@@ -44,7 +40,7 @@ export function QuantityStepper({
         type="button"
         onClick={onDecrement}
         disabled={!canDecrement}
-        aria-label={decrementLabel ?? t('decrease')}
+        aria-label={decrementLabel}
         className={cn(
           button,
           'flex items-center justify-center rounded-full bg-surface text-primary shadow-sm transition hover:bg-surface-muted disabled:opacity-40',
@@ -62,7 +58,7 @@ export function QuantityStepper({
         type="button"
         onClick={onIncrement}
         disabled={!canIncrement}
-        aria-label={incrementLabel ?? t('increase')}
+        aria-label={incrementLabel}
         className={cn(
           button,
           'flex items-center justify-center rounded-full bg-ink text-white transition hover:bg-ink-strong disabled:bg-divider disabled:text-placeholder',

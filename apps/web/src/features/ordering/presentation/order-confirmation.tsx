@@ -1,5 +1,7 @@
 'use client';
 
+import { buttonClasses, EmptyState } from '@cumavi-pos/ui';
+import { formatMoney } from '@cumavi-pos/ui/money';
 import { Check, MessageCircle, SearchX } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -7,9 +9,6 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { useStore } from '@/features/catalog/presentation/store-context';
-import { formatMoney } from '@/shared/lib/money';
-import { buttonClasses } from '@/shared/ui/button';
-import { EmptyState } from '@/shared/ui/empty-state';
 import { orderRepository } from '../data/local-order-repository';
 import type { Order } from '../domain/order';
 import { orderImportUrl } from '../domain/order-link';

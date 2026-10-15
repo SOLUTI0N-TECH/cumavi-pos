@@ -39,6 +39,13 @@
   --pos-info-text: #1d4ed8;
   --pos-info-surface: #eaf1fe;
   --pos-gold: #ffd160;
+  --pos-gold-text: #a16207;
+  --pos-gold-surface: #fff6dc;
+
+  /* Accents for card and bank transfer payments, and chart series. */
+  --pos-violet: #7c3aed;
+  --pos-violet-text: #6d28d9;
+  --pos-violet-surface: #f1ecfe;
 
   /* Radii */
   --pos-radius-sm: 8px;

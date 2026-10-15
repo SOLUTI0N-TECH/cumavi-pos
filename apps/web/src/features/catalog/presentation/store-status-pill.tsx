@@ -1,9 +1,9 @@
 'use client';
 
+import { StatusPill } from '@cumavi-pos/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
-import { StatusPill } from '@/shared/ui/status-pill';
 import type { Store } from '../domain/entities';
 import { storeStatus, type StoreStatus } from '../domain/store-hours';
 

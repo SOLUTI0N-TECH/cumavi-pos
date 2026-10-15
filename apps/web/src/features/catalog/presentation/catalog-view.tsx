@@ -1,12 +1,10 @@
 'use client';
 
+import { Chip, cn, EmptyState } from '@cumavi-pos/ui';
 import { LayoutGrid, List, Search, SearchX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
-import { cn } from '@/shared/lib/cn';
-import { Chip } from '@/shared/ui/chip';
-import { EmptyState } from '@/shared/ui/empty-state';
 import type { Product } from '../domain/entities';
 import { variantLabel } from '../domain/product-rules';
 import { type CatalogLayout, ProductCard } from './product-card';
