@@ -6,6 +6,7 @@ Un solo repositorio para el punto de venta y el catálogo de pedidos:
 |---|---|---|
 | `apps/mobile` | App POS del dueño de la tienda: ventas, caja, inventario con variantes | Flutter 3.47.4 (fvm) |
 | `apps/web` | Catálogo público de cada tienda (el cliente arma su pedido sin cuenta) y panel del negocio en `/panel` | Next.js 16 + TypeScript |
+| `apps/superadmin` | Panel de plataforma del equipo de CUMAVI: negocios, usuarios, suscripciones | Next.js 16 + TypeScript |
 | `packages/ui` | Componentes React compartidos de las webs, con el estilo del POS | React + Tailwind |
 | `packages/api-client` | Cliente de la API: errores, idempotencia, sesión y rutas de sesión | TypeScript |
 | `packages/mock-catalog` | Tiendas y productos de demo (los mismos del POS) + fotos | JSON |
@@ -30,6 +31,7 @@ Novedades y plan de funciones nuevas: [`docs/roadmap.md`](docs/roadmap.md).
 ```bash
 pnpm install            # dependencias de la web y los paquetes
 pnpm dev                # catálogo en http://localhost:3000 y panel en /panel
+pnpm dev:superadmin     # plataforma (superadmin) en http://localhost:3001
 pnpm build              # build de producción de la web
 pnpm lint               # ESLint
 pnpm typecheck          # TypeScript

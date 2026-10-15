@@ -1,7 +1,7 @@
 {
   "name": "cumavi-pos",
   "private": true,
-  "description": "CUMAVI POS: Flutter point of sale (apps/mobile) and Next.js catalog for customer orders (apps/web).",
+  "description": "CUMAVI POS: Flutter point of sale (apps/mobile), Next.js store and business panel (apps/web) and the Cumavi superadmin (apps/superadmin).",
   "packageManager": "pnpm@10.18.0",
   "engines": {
     "node": ">=22"
@@ -9,6 +9,7 @@
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
     "dev": "turbo run dev --filter=@cumavi-pos/web",
+    "dev:superadmin": "turbo run dev --filter=@cumavi-pos/superadmin",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",

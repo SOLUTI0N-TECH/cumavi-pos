@@ -1,0 +1,24 @@
+name: Superadmin
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/superadmin/**', 'packages/**', 'pnpm-lock.yaml', 'package.json', '.github/workflows/superadmin.yml']
+  pull_request:
+    paths: ['apps/superadmin/**', 'packages/**', 'pnpm-lock.yaml', 'package.json', '.github/workflows/superadmin.yml']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @cumavi-pos/superadmin lint
+      - run: pnpm --filter @cumavi-pos/superadmin typecheck
+      - run: pnpm --filter @cumavi-pos/superadmin test
+      - run: pnpm --filter @cumavi-pos/superadmin build

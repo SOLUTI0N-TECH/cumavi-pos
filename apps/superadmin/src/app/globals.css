@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "@cumavi-pos/design-tokens/theme.css";
+
+/* Shared components live in packages/ui: let Tailwind generate their classes. */
+@source "../../../../packages/ui/src";

@@ -1,6 +1,7 @@
 # JavaScript workspaces. The Flutter app (apps/mobile) is managed by fvm, not pnpm.
 packages:
   - apps/web
+  - apps/superadmin
   - packages/*
 
 # Native build scripts allowed to run on install (next/image uses sharp).

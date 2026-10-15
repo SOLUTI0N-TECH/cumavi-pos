@@ -18,6 +18,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Shared packages are typechecked and tested here too.
+      - run: pnpm --filter @cumavi-pos/ui --filter @cumavi-pos/api-client typecheck
+      - run: pnpm --filter @cumavi-pos/ui --filter @cumavi-pos/api-client test
       - run: pnpm --filter @cumavi-pos/web lint
       - run: pnpm --filter @cumavi-pos/web typecheck
       - run: pnpm --filter @cumavi-pos/web test

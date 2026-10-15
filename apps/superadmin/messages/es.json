@@ -1,0 +1,81 @@
+{
+  "metadata": {
+    "title": "Plataforma CUMAVI",
+    "description": "Panel del equipo de CUMAVI: negocios, usuarios y suscripciones."
+  },
+  "brand": "CUMAVI",
+  "brandTag": "Plataforma",
+  "loading": "Cargando la plataforma…",
+  "unavailable": {
+    "title": "No pudimos abrir la plataforma",
+    "message": "Revisa tu conexión a internet e intenta de nuevo.",
+    "retry": "Reintentar"
+  },
+  "signIn": {
+    "pageTitle": "Entrar",
+    "title": "Plataforma CUMAVI",
+    "subtitle": "Solo para el equipo de CUMAVI.",
+    "google": "Continuar con Google",
+    "or": "o",
+    "phoneLabel": "Celular",
+    "phoneHint": "8 dígitos, empieza en 6 o 7.",
+    "invalidPhone": "Escribe un celular boliviano de 8 dígitos.",
+    "devTitle": "Entrar con un celular de prueba",
+    "devHint": "Sin SMS: solo funciona con el backend en modo desarrollo.",
+    "mockHint": "Datos simulados: un celular que no es del equipo de CUMAVI no puede entrar.",
+    "devSubmit": "Entrar",
+    "demoTitle": "Cuentas de demostración",
+    "demoHint": "Datos simulados del equipo de CUMAVI.",
+    "unavailable": "El inicio de sesión todavía no está configurado en este entorno."
+  },
+  "access": {
+    "deniedTitle": "No tienes acceso a la plataforma",
+    "deniedMessage": "Esta cuenta no es parte del equipo de CUMAVI. Entra con tu cuenta del equipo.",
+    "useAnotherAccount": "Entrar con otra cuenta"
+  },
+  "shell": {
+    "menu": "Menú",
+    "closeMenu": "Cerrar menú",
+    "account": "Cuenta",
+    "signOut": "Cerrar sesión"
+  },
+  "nav": {
+    "groups": {
+      "platform": "Plataforma",
+      "team": "Equipo de CUMAVI"
+    },
+    "items": {
+      "home": "Inicio",
+      "businesses": "Negocios",
+      "subscriptions": "Suscripciones",
+      "users": "Usuarios",
+      "team": "Equipo",
+      "audit": "Auditoría"
+    }
+  },
+  "home": {
+    "greeting": "Hola, {name}",
+    "subtitle": "{role} · Plataforma CUMAVI",
+    "accessTitle": "Tu acceso",
+    "accessCount": "{count, plural, one {# permiso de plataforma} other {# permisos de plataforma}}.",
+    "comingTitle": "Lo que viene",
+    "comingMessage": "Las secciones se activan a medida que el backend publica los endpoints de /v1/admin: negocios y usuarios (A1), métricas, equipo y auditoría (A2), registro asistido (A3) y suscripciones (A4).",
+    "sectionsTitle": "Secciones que podrás ver"
+  },
+  "errors": {
+    "unknown": "Algo salió mal. Intenta de nuevo.",
+    "networkError": "No hay conexión con el servidor. Revisa tu internet.",
+    "unauthenticated": "Tu sesión terminó. Vuelve a entrar.",
+    "refreshTokenInvalid": "Tu sesión terminó. Vuelve a entrar.",
+    "refreshTokenReused": "Por seguridad cerramos tu sesión. Vuelve a entrar.",
+    "userInactive": "Tu cuenta está desactivada.",
+    "verificationCodeInvalid": "No pudimos verificar tu cuenta. Intenta de nuevo.",
+    "invalidMobileNumber": "Escribe un celular boliviano de 8 dígitos.",
+    "permissionDenied": "Tu rol no permite hacer esto.",
+    "notSuperadmin": "Esta cuenta no es parte del equipo de CUMAVI.",
+    "authUnavailable": "El inicio de sesión no está disponible ahora. Intenta en unos minutos.",
+    "tooManyRequests": "Demasiados intentos. Espera un momento.",
+    "validationFailed": "Revisa los datos marcados.",
+    "forbiddenOrigin": "Solicitud no permitida."
+  }
+}

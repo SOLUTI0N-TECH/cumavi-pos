@@ -1,0 +1,5 @@
+# Superadmin on the Next.js runtime (every page rendered per request for the
+# CSP nonce). Site settings: Package directory = apps/superadmin.
+[build]
+  command = "pnpm --filter @cumavi-pos/superadmin build"
+  publish = ".next"
