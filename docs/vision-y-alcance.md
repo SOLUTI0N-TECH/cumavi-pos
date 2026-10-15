@@ -41,7 +41,12 @@ Aplicaciones:
 - **App POS** (Flutter, Android primero): toda la operación del negocio.
 - **Catálogo web** (Next.js): un link público por negocio (`/<slug>`) para
   ver productos y hacer pedidos sin cuenta.
-- **Backend** (NestJS + PostgreSQL): API para ambas, multi-negocio y
+- **Panel del negocio** (Next.js): la gestión del negocio desde la computadora,
+  dentro de la misma web del catálogo, en `/panel/<slug>`
+  ([alcance](paneles/panel-negocio.md)).
+- **Panel de plataforma** (Next.js): el superadmin de Cumavi para registros y
+  suscripciones ([alcance](paneles/panel-plataforma.md)).
+- **Backend** (NestJS + PostgreSQL): API para todas, multi-negocio y
   multi-sucursal.
 
 Módulos de la fase 1:
@@ -73,7 +78,6 @@ Módulos de la fase 1:
 | Planes y cobro de suscripción | B11 |
 | Promociones y fiado (crédito a clientes) | B11 (F8, F10 del roadmap móvil) |
 | Productos por peso o fracción (kg, metros) | Posterior; v1 usa cantidades enteras |
-| Panel web de administración para el negocio | Posterior; v1 es solo la app móvil |
 | Combos, fidelización por puntos | Posterior (existen en LaCase) |
 
 ## Principios

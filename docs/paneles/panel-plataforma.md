@@ -1,0 +1,215 @@
+# Panel de plataforma — superadmin (`apps/superadmin`)
+
+## 0. Ficha
+
+| | |
+|---|---|
+| App | `apps/superadmin` (Next.js), ver [arquitectura de los paneles](README.md) |
+| Usuarios | Equipo de Cumavi con fila en `super_admins` |
+| API | Solo `/v1/admin/*` (PLA-R1); ver [plataforma](../modulos/plataforma.md) |
+| Depende de | B1 (superadmin básico, **hecho**); B11 (planes y suscripciones) |
+| Estado | Planificado |
+
+## 1. Objetivo
+
+Que el equipo de Cumavi administre la plataforma: ver quién se registra,
+acompañar y dar de alta negocios, suspenderlos o reactivarlos, cobrar las
+suscripciones y entender cómo crece el uso. **No es el panel de un negocio**:
+desde aquí no se venden productos ni se ven las ventas de un negocio una por
+una.
+
+## 2. Acceso y seguridad
+
+- Se entra con la misma cuenta global de Cumavi (Firebase → `/v1/auth/firebase`).
+  Después, `GET /v1/admin/me` (pedido BP1, §7) devuelve el rol y los permisos de
+  plataforma; si el usuario no es superadmin ve "Sin acceso" y se cierra la
+  sesión.
+- **ADM-R1** El panel solo llama a `/v1/admin/*`. Los datos de un negocio que
+  muestra son los que exponen esos endpoints (perfil, métricas agregadas,
+  estado), nunca sus ventas, clientes o costos en detalle (PLA-R1).
+- **ADM-R2** Toda acción que cambia algo pide confirmación; suspender, desactivar
+  una cuenta y anular un cobro piden además un motivo, que queda en la
+  auditoría (PLA-R3).
+- **ADM-R3** Dominio propio (`admin.<dominio>`), separado de la web de las
+  tiendas y del panel del negocio, con `noindex`. Recomendado: protegerlo además con Cloudflare Access o una
+  lista de IPs, y entrar solo con Google (cuentas del equipo).
+- **ADM-R4** Los permisos de plataforma ocultan menús y botones igual que en el
+  panel del negocio; el servidor los valida igual.
+
+## 3. Mapa de navegación
+
+```
+/ingresar
+/                    Inicio (métricas de la plataforma)
+/negocios            Lista y detalle de negocios
+/negocios/nuevo      Registro asistido (A3)
+/suscripciones       Suscripciones, cobros y planes (B11)
+/usuarios            Cuentas de la plataforma
+/equipo              Superadmins, roles y permisos de plataforma
+/auditoria           Registro de acciones de superadmin
+/configuracion       Catálogos de la plataforma (posterior)
+```
+
+## 4. Secciones
+
+### 4.1 Inicio
+
+| Bloque | Qué muestra | Fase |
+|---|---|---|
+| Negocios | Totales por estado (activo, suspendido, cerrado), nuevos por semana (gráfico) | A1 |
+| Actividad | Negocios que vendieron en los últimos 7 y 30 días; últimos accesos | A2 |
+| Distribución | Por tipo de negocio y por departamento | A2 |
+| Uso | Ventas y pedidos en línea de toda la plataforma (cantidad y monto agregado), tiendas en línea habilitadas | A2 |
+| Suscripciones | Ingreso mensual recurrente, pruebas por vencer, cobros vencidos, altas y bajas del mes | A4 (B11) |
+
+### 4.2 Negocios
+
+| Pantalla | Qué hace | Permiso | API | Fase |
+|---|---|---|---|---|
+| Lista | Nombre, slug, tipo, departamento, dueño, estado, plan, fecha de registro, último acceso, ventas 30 días. Búsqueda (nombre, slug, NIT, celular del dueño), filtros (estado, tipo, departamento, plan, actividad), exportar CSV | `platform.businesses.view` | `GET /v1/admin/businesses?q&status` | A1 (filtros extra en A2) |
+| Detalle | Perfil (logo, NIT, ciudad), dueño con botón de WhatsApp, sucursales, cantidad de miembros, productos, ventas y pedidos de 30 días, link a la tienda en línea, plan y suscripción, historial de auditoría, notas internas | `platform.businesses.view` | `GET /v1/admin/businesses/{id}` | A1 (plan y notas después) |
+| Suspender / reactivar | Con motivo; avisa que corta el acceso de todos los miembros y oculta la tienda (PLA-R2) | `platform.businesses.manage` | `POST …/suspend`, `…/reactivate` | A1 |
+| Notas internas | Seguimiento comercial y de soporte ("llamar el lunes", "pidió capacitación") | `platform.businesses.manage` | Nuevo (§7) | A3 |
+| Plan | Cambiar plan, extender prueba, ver cobros del negocio | `platform.subscriptions.manage` | B11 | A4 |
+
+### 4.3 Registro asistido
+
+Para cuando el equipo da de alta a un negocio (en una visita o por WhatsApp)
+en lugar de que el dueño se registre solo desde la app.
+
+| Pantalla | Qué hace | Permiso | Fase |
+|---|---|---|---|
+| Nuevo negocio | Los mismos datos del registro de la app (pasos 3 y 4: nombre, tipo, departamento, ciudad, NIT, categorías, métodos de pago) más el celular del dueño | `platform.businesses.create` (nuevo) | A3 |
+| Invitación al dueño | Crea la invitación de dueño para ese celular y un link para enviarlo por WhatsApp; al entrar con ese celular, la persona queda como dueña | idem | A3 |
+| Solicitudes (opcional) | Si se decide revisar los registros antes de activarlos: lista de negocios en revisión, aprobar o rechazar | idem | Pregunta abierta (§9) |
+
+Necesita backend: crear un negocio sin dueño todavía, con una invitación de
+dueño pendiente (hoy `POST /v1/businesses` crea al usuario que llama como
+dueño, NEG-R3).
+
+### 4.4 Suscripciones (B11)
+
+| Pantalla | Qué hace | Permiso |
+|---|---|---|
+| Planes | Crear y editar planes: nombre, precio mensual y anual en Bs, límites (sucursales, miembros, productos, cajas), funciones (tienda en línea, reportes, compras), días de prueba, visible o no | `platform.plans.manage` |
+| Suscripciones | Una por negocio: plan, estado, periodo actual, próximo cobro; filtros por estado | `platform.subscriptions.view` |
+| Cobros | Generar el cobro del periodo, marcarlo pagado con método, referencia y foto del comprobante (QR o transferencia), anular con motivo; recordatorio por WhatsApp | `platform.subscriptions.manage` |
+| Acciones | Cambiar de plan, extender la prueba, dar meses de cortesía, cancelar | `platform.subscriptions.manage` |
+
+Estados propuestos de la suscripción:
+
+```mermaid
+stateDiagram-v2
+  [*] --> trialing : registro
+  trialing --> active : primer pago
+  trialing --> expired : vence la prueba sin pago
+  active --> past_due : cobro vencido
+  past_due --> active : pago
+  past_due --> expired : vence la gracia
+  active --> cancelled : cancela
+  expired --> active : pago
+```
+
+Reglas propuestas (se confirman con el modelo de precios):
+
+- **SUS-R1** Todo negocio tiene una suscripción; el registro la crea en prueba
+  con el plan por defecto.
+- **SUS-R2** El cobro es manual en v1 (QR o transferencia, confirmado por el
+  equipo); la pasarela de pago es posterior.
+- **SUS-R3** Al vencer la gracia (`expired`), el negocio pasa a modo limitado o
+  a suspendido según se decida; no se borra nada (como PLA-R2).
+- **SUS-R4** Los límites del plan los valida el servidor (ej. crear una sucursal
+  más de las permitidas → `planLimitReached`); los paneles y la app solo
+  muestran el aviso.
+- **SUS-R5** Un cambio de plan o de precio no cambia los cobros ya emitidos.
+
+Tablas propuestas: `plans` (código, nombre, precios, `limits jsonb`,
+`features jsonb`, `trial_days`, `is_public`), `subscriptions` (`business_id`,
+`plan_id`, `status`, `trial_ends_at`, `current_period_start/end`,
+`cancel_at`), `subscription_invoices` (número, periodo, monto, estado
+pending/paid/void, `due_date`, `paid_at`, método, referencia,
+`proof_file_id`), `business_notes`. Ya están reservadas en
+[modelo de datos](../modelo-de-datos.md) §12.
+
+### 4.5 Usuarios
+
+| Pantalla | Qué hace | Permiso | API | Fase |
+|---|---|---|---|---|
+| Lista | Búsqueda por nombre, celular o email; estado, último acceso, cantidad de negocios | `platform.users.view` | `GET /v1/admin/users?q` | A1 |
+| Detalle | Métodos de entrada (SMS, Google), membresías (negocio y rol), dispositivos, último acceso | `platform.users.view` | Ampliar `/v1/admin/users/{id}` | A2 |
+| Desactivar / reactivar | Con motivo (AUT-R4) | `platform.users.manage` | `PATCH /v1/admin/users/{id}` | A1 |
+| Cerrar sesiones | Revoca todas sus sesiones (familias de refresh) | `platform.users.manage` | Nuevo (§7) | A2 |
+
+### 4.6 Equipo de Cumavi
+
+Superadmins, roles de plataforma y sus permisos (`super_admin_roles`,
+`super_admin_permissions`). Agregar a una persona por celular o email de una
+cuenta existente. Permiso `platform.superadmins.manage`. Fase A2.
+
+### 4.7 Auditoría
+
+Todas las acciones de superadmin (PLA-R3): quién, qué, sobre qué negocio o
+usuario, motivo, fecha, IP; filtros por persona, acción, negocio y fechas.
+Permiso nuevo `platform.audit.view`. Fase A2.
+
+### 4.8 Configuración de la plataforma (posterior)
+
+Tipos de negocio y sus categorías sugeridas (NEG-R4), métodos de pago
+sugeridos, plantillas de rol, textos legales. Hoy viven en código; pasan a la
+base de datos solo si cambian seguido.
+
+## 5. Permisos de plataforma
+
+| Permiso | Existe | Uso |
+|---|---|---|
+| `platform.businesses.view` | ✔ | Lista y detalle de negocios |
+| `platform.businesses.manage` | ✔ | Suspender, reactivar, notas |
+| `platform.businesses.create` | nuevo | Registro asistido |
+| `platform.users.view` / `platform.users.manage` | ✔ | Usuarios |
+| `platform.superadmins.manage` | ✔ | Equipo de Cumavi |
+| `platform.metrics.view` | nuevo | Inicio |
+| `platform.audit.view` | nuevo | Auditoría |
+| `platform.plans.manage` | nuevo (B11) | Planes |
+| `platform.subscriptions.view` / `.manage` | nuevo (B11) | Suscripciones y cobros |
+
+## 6. Fases
+
+| Fase | Contenido | Backend | Tamaño |
+|---|---|---|---|
+| A1 | Login, inicio básico, negocios (lista, detalle, suspender, reactivar), usuarios (lista, desactivar) | B1 ✔ + BP1 | M |
+| A2 | Métricas completas, detalle de usuario, cerrar sesiones, equipo de Cumavi, auditoría | BP2–BP5 | M |
+| A3 | Registro asistido, notas internas, (solicitudes si se decide) | BP6–BP7 | M |
+| A4 | Planes, suscripciones, cobros manuales, límites | B11 | L |
+
+## 7. Lo que el panel necesita del backend
+
+| # | Pedido | Fase |
+|---|---|---|
+| BP1 | `GET /v1/admin/me` → `{user, role, permissions[]}` | A1 |
+| BP2 | Filtros y orden en `GET /v1/admin/businesses` (tipo, departamento, actividad, fecha de registro) y métricas por negocio (ya previstas en plataforma.md §2) | A1–A2 |
+| BP3 | `GET /v1/admin/metrics?from&to` (series y totales de la plataforma) | A2 |
+| BP4 | `GET /v1/admin/audit-logs` con filtros | A2 |
+| BP5 | `GET /v1/admin/users/{id}` con identidades, membresías y dispositivos; `POST /v1/admin/users/{id}/sign-out-all` | A2 |
+| BP6 | `POST /v1/admin/businesses` (registro asistido) con invitación de dueño | A3 |
+| BP7 | `GET/POST /v1/admin/businesses/{id}/notes` | A3 |
+| BP8 | Planes, suscripciones y cobros (`/v1/admin/plans`, `/subscriptions`, `/subscription-invoices`) y validación de límites | A4 (B11) |
+| BP9 | `CORS_ORIGINS` con el dominio del superadmin | A1 |
+
+## 8. Fuera de alcance
+
+- Entrar como un negocio para darle soporte (impersonar).
+- Moderación del marketplace (fase 2).
+- Pasarela de pago automática y facturación SIN de la suscripción.
+- Comparar negocios entre sí con datos de ventas en detalle.
+
+## 9. Preguntas abiertas
+
+- **Modelo de precios del SaaS** (gratis hasta N ventas, por sucursal, por
+  usuario): define los límites de los planes. Decidir antes de A4.
+- ¿Los registros desde la app quedan activos al instante o pasan por revisión?
+  Propuesta: activos al instante (la estrategia es sumar negocios) y el equipo
+  los acompaña desde la lista.
+- ¿Qué pasa al vencer la gracia: modo solo lectura o suspensión? Propuesta: solo
+  lectura (ve sus datos pero no vende) para no perder al cliente.
+- ¿Soporte con acceso a los datos del negocio con consentimiento del dueño?
+  Posterior; si se hace, con permiso explícito, tiempo limitado y auditoría.

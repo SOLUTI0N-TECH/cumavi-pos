@@ -1,0 +1,352 @@
+# Paneles web: negocio y plataforma
+
+Dos paneles de administración para Cumavi, construidos con el mismo estilo y la
+misma organización que la app POS y el catálogo web:
+
+| Panel | Para quién | Dónde vive | Alcance |
+|---|---|---|---|
+| **Panel del negocio** | Dueño y equipo de cada negocio | Dentro de la web (`apps/web`), en `/panel/<slug>` | [panel-negocio.md](panel-negocio.md) |
+| **Panel de plataforma** (superadmin) | Equipo de Cumavi: registro, suscripciones, soporte | App aparte (`apps/superadmin`), en `admin.<dominio>` | [panel-plataforma.md](panel-plataforma.md) |
+
+El backend (`cumavi-shop-backend`) lo construye otra persona; estos documentos
+dicen qué consume cada panel y qué endpoints faltan (sección "Lo que el panel
+necesita del backend" de cada documento).
+
+Última actualización: 2026-10-14.
+
+## 1. El sistema completo
+
+```mermaid
+flowchart LR
+  subgraph WEB["Web · apps/web"]
+    TIENDA["Tienda pública<br/>/&lt;slug&gt;"]
+    PANEL["Panel del negocio<br/>/panel/&lt;slug&gt;"]
+  end
+  POS["App POS<br/>apps/mobile"]
+  SUPER["Panel de plataforma<br/>apps/superadmin"]
+  API["API /v1<br/>cumavi-shop-backend"]
+  TIENDA -- "/v1/public/*" --> API
+  POS -- "rutas de negocio<br/>x-business-id, x-branch-id" --> API
+  PANEL -- "las mismas rutas de negocio" --> API
+  SUPER -- "/v1/admin/*" --> API
+```
+
+- La **tienda pública** es lo que ve el comprador (`/<slug>`). Se configura
+  desde la app POS o desde el panel ("Tienda en línea").
+- El **panel del negocio** está en la misma web que la tienda: el dueño entra
+  por `/panel/<slug>` o desde `/<slug>/admin`, y desde el panel tiene "Ver mi
+  tienda". Usa exactamente la misma API que la app POS; no necesita un backend
+  propio.
+- El **panel de plataforma** solo usa `/v1/admin/*` y vive aparte.
+
+## 2. Decisión: dónde vive cada panel
+
+**Panel del negocio dentro de `apps/web`, en el mismo dominio que las tiendas
+(`/panel/<slug>`).** Propuesta de Daniel, decidida el 2026-10-14.
+
+| A favor | Lo que se acepta a cambio |
+|---|---|
+| Una sola web para el negocio: su tienda y su panel en el mismo lugar | La tienda y el panel comparten origen: lo que corra en una página de tienda corre en el mismo origen que la sesión del panel. Se cubre con las reglas de §7 |
+| Una sola app, un solo despliegue, una sola configuración | Una publicación lleva la tienda y el panel juntos; un error en piezas compartidas (layout raíz, `proxy.ts`, estilos globales) afecta a los dos |
+| La tienda y el panel reutilizan componentes y tipos sin paquetes intermedios | La web deja la exportación estática **ahora** (en P0) y no en B7: la sesión del panel necesita route handlers |
+
+Las otras opciones evaluadas fueron una app aparte en `panel.<dominio>` y la
+misma app servida en un subdominio con `proxy.ts`. Ambas separan el origen.
+
+**Cuándo reconsiderar:** si las tiendas necesitan scripts de terceros (pixel de
+Facebook, Google Analytics, widgets de chat) o contenido con HTML, o al llegar
+el chat del marketplace (fase 2). En ese momento el panel se sirve desde un
+subdominio propio antes de habilitar esas funciones. El código no cambia: solo
+el dominio y `proxy.ts`.
+
+**Superadmin en una app aparte (`apps/superadmin`, `admin.<dominio>`).** Otro
+tipo de usuario y de permisos (PLA-R1), y se puede cerrar más (solo Google,
+Cloudflare Access o lista de IPs) sin tocar la web de los negocios.
+
+## 3. Tecnología
+
+La misma base que `apps/web`, más lo que pide un panel con muchas tablas y
+formularios:
+
+| Pieza | Elección | Por qué |
+|---|---|---|
+| Framework | **Next.js 16** (App Router) + React 19 + TypeScript estricto | Es la web actual; las route handlers guardan la sesión en una cookie segura (§6) |
+| Estilos | **Tailwind CSS v4** + `@cumavi-pos/design-tokens`, tipografía Outfit | El mismo look del POS |
+| Componentes | `packages/ui`: Radix UI (primitivos accesibles) + Tailwind, al estilo shadcn/ui; íconos `lucide-react`; toasts `sonner` | La web ya usa Radix, lucide y sonner; el superadmin los comparte |
+| Datos del servidor | **TanStack Query v5** | Cache, paginación, reintentos e invalidación al guardar; refresco con eventos del socket |
+| Tablas | **TanStack Table v8** (sin estilos propios) | Orden, selección, columnas visibles y paginación del servidor con nuestro diseño |
+| Formularios | react-hook-form + zod | Igual que la web |
+| Estado de la UI | zustand | Igual que la web (negocio y sucursal activos, preferencias) |
+| Textos | next-intl, `messages/es.json` con claves verificadas por TypeScript | Igual que la web |
+| Gráficos | Recharts con los colores de los tokens | Reportes e inicio |
+| Fechas | date-fns + `@date-fns/tz` (`America/La_Paz`) | "Hoy" en la zona del negocio (REP-R1) |
+| Tiempo real | socket.io-client | Bandeja de pedidos (`/v1/ws`, B7) |
+| Login | Firebase Auth (SDK web: SMS con reCAPTCHA y Google) | Igual que la app (D3) |
+| Tipos de la API | `openapi-typescript` desde el JSON de Swagger del backend | Los tipos no se escriben a mano y se regeneran con cada fase |
+| Pruebas | Vitest (dominio, mapeos, permisos, cliente HTTP); Playwright para un recorrido básico por panel | Igual que la web, más una prueba de punta a punta |
+| Monorepo | pnpm + Turborepo (ya existentes) | |
+
+Las librerías del panel (TanStack, Recharts, Firebase, socket.io) solo se
+importan desde código del panel, así no llegan a las páginas de la tienda
+(§7, PAN-S5).
+
+## 4. Estructura
+
+```
+apps/
+  mobile/          App POS (Flutter)
+  web/             Tienda pública + panel del negocio      ← el panel se agrega aquí
+  superadmin/      Panel de plataforma                     ← nuevo
+packages/
+  design-tokens/   Colores y radios del POS (+ los que faltan: violeta, dorado, espaciado)
+  mock-catalog/    Datos de demo compartidos
+  ui/              Componentes React compartidos           ← nuevo
+  api-client/      Cliente HTTP, sesión, errores y tipos de la API   ← nuevo
+```
+
+Dentro de `apps/web`, la tienda y el panel quedan separados por carpetas; cada
+feature mantiene `domain`, `data` y `presentation`, como hoy:
+
+```
+apps/web/
+  messages/es.json              Namespaces de la tienda y namespaces panel.*
+  src/
+    app/
+      layout.tsx                Raíz mínima: <html>, fuente, nada del panel ni de la tienda
+      (tienda)/                 Grupo de rutas: lo que existe hoy, mismas URLs
+        layout.tsx              Providers de la tienda
+        page.tsx                Directorio
+        [store]/…               Catálogo, producto, pedido
+      panel/                    Todo bajo /panel
+        layout.tsx              Providers del panel: sesión, TanStack Query, permisos
+        ingresar/               Login
+        page.tsx                Elegir negocio
+        cuenta/
+        [negocio]/              Layout con barra lateral; una carpeta por sección
+        api/session/            Route handlers: login, refresh, logout (§6)
+    features/<feature>/         Tienda (catalog, cart, ordering), sin cambios
+    panel/
+      features/<feature>/
+        domain/                 Entidades, reglas puras, interfaz del repositorio (+ tests)
+        data/                   mock-<x>-repository.ts, http-<x>-repository.ts, index.ts
+        presentation/           Componentes y hooks de TanStack Query
+      shared/                   Shell, permisos (can, <Can>), formatos de dinero y fecha
+    shared/                     Lo común a tienda y panel (lib)
+    proxy.ts                    Solo /panel/*: redirige a /panel/ingresar si no hay sesión
+```
+
+`/panel` es un segmento estático, así que Next lo resuelve antes que la ruta
+dinámica `[store]`; por eso `panel` y otras palabras quedan reservadas como slug
+(PAN-S7).
+
+### `packages/ui`
+
+- Los primitivos que hoy viven en `apps/web/src/shared/ui` (Button, Chip,
+  Dialog, StatusPill, EmptyState, QuantityStepper) se mudan aquí; la tienda, el
+  panel y el superadmin los importan del paquete, sin cambio visual.
+- Nuevos para los paneles: Input, Textarea, Select, Combobox, Checkbox, Switch,
+  RadioGroup, DateRangePicker, Tabs, DropdownMenu, Popover, Tooltip,
+  ConfirmDialog, Sheet (panel lateral), Card, StatCard, DataTable, Pagination,
+  Skeleton, PageHeader, AppShell (barra lateral y superior), FileDropzone con
+  orden de imágenes, MoneyInput (Bs), PhoneInput (+591), CommandPalette, y
+  envoltorios de gráficos.
+- Mismo lenguaje visual del POS: tinta `#292526` como color principal, fondo
+  `#F2F2F2`, superficies blancas, radios grandes (tarjetas 24 px, botones en
+  píldora), píldoras de estado. En escritorio se usa una densidad mayor
+  (controles de 40 px, tablas con divisores suaves). Solo tema claro en v1, como
+  la app.
+
+### `packages/api-client`
+
+- `fetch` con la base `/v1`, lectura del sobre `{ok, data}` y de las listas
+  `{items, total, page, limit}` o con cursor.
+- Errores tipados: `ApiError {status, code, message, details}` con los mismos
+  `code` que `FailureCode` de la app (D16); los textos de cada código en
+  `messages/es.json` (`errors.<code>`).
+- Encabezados `Authorization`, `x-business-id`, `x-branch-id`; UUID v7 e
+  `Idempotency-Key` en cada escritura.
+- Renovación del access token una sola vez para todas las pestañas (§6).
+- Tipos generados desde Swagger (`openapi-typescript`).
+- Lo usan el panel del negocio y el superadmin. La tienda sigue con sus propios
+  repositorios (`catalogRepository()`, `orderRepository()`), que en B7 pasan a
+  HTTP sobre este mismo cliente.
+
+## 5. Datos simulados primero, API después
+
+Igual que la app POS: **cada feature define su repositorio (la interfaz es el
+contrato) y tiene una implementación simulada y una HTTP**. Así los paneles
+avanzan sin esperar al backend y se conectan módulo por módulo cuando cada fase
+B está lista.
+
+- `data/index.ts` de cada feature elige la implementación:
+  `NEXT_PUBLIC_DATA_SOURCE=mock|api` para toda la app y
+  `NEXT_PUBLIC_MOCK_MODULES=purchases,reports` para dejar en simulado los
+  módulos que el backend todavía no tiene.
+- Los datos simulados salen de `packages/mock-catalog` (los mismos de la app y
+  la tienda) y viven en memoria del navegador.
+- Las interfaces siguen los endpoints de `docs/modulos/*`; cuando el backend
+  publica la fase, los tipos generados confirman o corrigen el contrato.
+- Hoy (B0 y B1 hechos) ya se pueden conectar de verdad: login, negocio, ajustes,
+  sucursales, cajas, roles (lectura) y el superadmin básico.
+
+## 6. Sesión y autenticación
+
+```mermaid
+sequenceDiagram
+  participant N as Navegador
+  participant F as Firebase
+  participant P as Web (route handler /panel/api/session)
+  participant A as API
+  N->>F: SMS o Google
+  F-->>N: idToken
+  N->>P: POST /panel/api/session {idToken}
+  P->>A: POST /v1/auth/firebase {idToken, device{platform: web}}
+  A-->>P: accessToken, refreshToken, user, memberships
+  P-->>N: Set-Cookie refresh (HttpOnly, Secure) + accessToken en el cuerpo
+  N->>A: Llamadas con Bearer accessToken (CORS)
+  N->>P: POST /panel/api/session/refresh (al vencer o al recargar la página)
+  P->>A: POST /v1/auth/refresh
+  A-->>P: nuevo par
+  P-->>N: nueva cookie + nuevo accessToken
+```
+
+- **El refresh token nunca es accesible desde JavaScript**: vive en una cookie
+  `HttpOnly`, `Secure`, `SameSite=Strict`, con `Path=/panel/api/session`. El
+  access token (15 min) vive solo en memoria de las páginas del panel. Las
+  páginas de la tienda nunca reciben la cookie.
+- Los route handlers de sesión solo aceptan `POST` con JSON y verifican que la
+  petición venga de una página del panel (`Origin` y `Sec-Fetch-Site`), para que
+  ni otro sitio ni una página de tienda puedan pedir un token (PAN-S4).
+- El navegador llama a la API directamente (subidas de fotos y socket incluidos);
+  solo el login, la renovación y el cierre pasan por la web.
+- **Varias pestañas:** la renovación usa la Web Locks API
+  (`navigator.locks`) para que una sola pestaña renueve y comparte el token
+  nuevo con `BroadcastChannel`. Sin esto, dos pestañas usarían el mismo refresh
+  y el backend revocaría toda la sesión (`refreshTokenReused`, AUT-R3). Se pide
+  además al backend una ventana de gracia corta (pedido BN3).
+- `proxy.ts` solo actúa en `/panel/*` y solo redirige a `/panel/ingresar` si no
+  hay sesión. Como la cookie del refresh no viaja fuera de `/panel/api/session`,
+  mira una cookie indicadora sin datos (`panel_signed_in=1`, `Path=/panel`,
+  `SameSite=Lax`) que se pone y se borra junto con la sesión. Es solo un
+  chequeo optimista: los permisos reales los decide la API.
+- Desarrollo: botón "Entrar como…" con `POST /v1/auth/dev` (celulares de demo
+  76543210–76543213) cuando la API tiene `DEV_AUTH_ENABLED`.
+- El superadmin usa el mismo flujo en su propio dominio, con su propia cookie, y
+  además `GET /v1/admin/me`.
+
+## 7. Tienda y panel en el mismo origen: reglas
+
+Estas reglas son la condición de la decisión de §2. Romper una de ellas obliga
+a mover el panel a un subdominio primero.
+
+- **PAN-S1** Las páginas de la tienda nunca muestran HTML escrito por un negocio
+  (`dangerouslySetInnerHTML`): descripciones y textos son texto plano que React
+  escapa. Hoy la web no usa HTML crudo en ninguna parte.
+- **PAN-S2** Sin scripts de terceros en las tiendas (pixel, analytics, chat).
+  Si un negocio pide medir campañas, se hace desde el servidor (por ejemplo la
+  Conversions API de Meta), no con un script en la página.
+- **PAN-S3** Content Security Policy estricta en toda la web: scripts solo
+  propios con nonce, `connect-src` limitado a la API y Firebase,
+  `frame-ancestors 'none'` en `/panel`.
+- **PAN-S4** Sesión protegida como dice §6 (cookie `HttpOnly` en
+  `/panel/api/session`, verificación de `Origin` y `Sec-Fetch-Site`).
+- **PAN-S5** El código del panel vive en `src/app/panel` y `src/panel`; una regla
+  de ESLint (`no-restricted-imports`) impide que la tienda lo importe. Las
+  librerías y los providers del panel se cargan solo en `panel/layout.tsx`. El
+  tamaño de las páginas de la tienda se revisa en el build de cada PR.
+- **PAN-S6** `/panel` lleva `noindex` y está bloqueado en `robots.txt`.
+- **PAN-S7** Slugs reservados para negocios: `panel`, `admin`, `api`,
+  `ingresar`, `cuenta`, `ayuda`, `soporte`, `tienda`, `tiendas`, `_next` y las
+  rutas propias de la web (pedido BN11).
+
+## 8. Contexto y permisos (panel del negocio)
+
+- El negocio va en la URL (`/panel/<slug>/…`); el panel busca su id en las
+  membresías y lo envía como `x-business-id`.
+- La sucursal activa se guarda por negocio (zustand con persistencia) y se
+  envía como `x-branch-id`.
+- `can('sale.cancel')` y `<Can permission="…">` leen los permisos de la
+  membresía; el dueño puede todo (ROL-R3); los permisos de sucursal se
+  comprueban contra la sucursal activa (ROL-R2). El menú declara el permiso de
+  cada entrada.
+- Una respuesta `permissionDenied`, `notAMember` o `businessSuspended` lleva a la
+  pantalla correspondiente; `branchForbidden` vuelve a pedir la sucursal.
+
+## 9. Calidad, CI y publicación
+
+- Mismas reglas que la app: textos en `messages/es.json`, pruebas de las
+  reglas puras, ningún botón muerto, estados vacíos, de carga y de error.
+- Pruebas: Vitest para dominio, mapeos de la API, permisos y la renovación de
+  sesión; Playwright con datos simulados para un recorrido por panel (entrar,
+  crear un producto, verlo en la lista; suspender un negocio en el superadmin).
+- CI: `web.yml` ya cubre la tienda y el panel (lint, tipos, pruebas y build);
+  se agrega `superadmin.yml` igual, que corre si cambia `apps/superadmin/**` o
+  `packages/**`.
+- Desarrollo: `pnpm dev` levanta la tienda y el panel en `localhost:3000`
+  (`/panel`); `pnpm dev:superadmin` en `localhost:3001`.
+- Publicación:
+  - **Web (tienda + panel):** el sitio actual de Netlify pasa al **runtime de
+    Next** en P0 (se quita `output: 'export'` de `next.config.ts`; el deploy deja
+    de subir `out/`). Las páginas de la tienda siguen generándose en el build
+    mientras el catálogo sea simulado.
+  - **Superadmin:** un sitio de Netlify propio con runtime de Next, en
+    `admin.<dominio>`.
+  - Variables: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_FIREBASE_*`,
+    `NEXT_PUBLIC_DATA_SOURCE`, `NEXT_PUBLIC_MOCK_MODULES`, `NEXT_PUBLIC_SITE_URL`
+    (y en el superadmin, `NEXT_PUBLIC_WEB_URL` para abrir la tienda o el panel de
+    un negocio).
+
+## 10. Roadmap de los paneles
+
+N = panel del negocio, A = panel de plataforma. Tamaños como en el
+[roadmap del backend](../backend-roadmap.md) (S ≈ 2–3 días, M ≈ 1 semana,
+L ≈ 2 semanas, una persona).
+
+| Fase | Contenido | Backend que necesita | Tamaño | Estado |
+|---|---|---|---|---|
+| P0 | Fundación: `packages/ui` (mudar los primitivos de la web y agregar los nuevos), `packages/api-client`; en la web, grupo `(tienda)`, `/panel` con su shell, quitar la exportación estática y pasar Netlify al runtime de Next, reglas de §7; `apps/superadmin` con su shell; login (dev y Firebase), sesión con cookie, permisos, interruptor mock/api, CI | B1 ✔ | L | Planificado |
+| A1 | Superadmin básico: inicio, negocios (lista, detalle, suspender, reactivar), usuarios | B1 ✔ + BP1 | M | Planificado |
+| N1 | Elegir negocio, perfil y ajustes, sucursales, cajas y horarios, roles en lectura; `/<slug>/admin` y "Ver mi tienda" | B1 ✔ | M | Planificado |
+| N2 | Categorías, productos con variantes y fotos, precios por sucursal, cambios masivos, etiquetas | B2 | L | Planificado |
+| N3 | Stock por sucursal, ingresos, ajustes, movimientos, transferencias | B3 | M | Planificado |
+| N4 | Métodos de pago; cajas abiertas e historial de cierres | B4 | M | Planificado |
+| N5 | Ventas (historial, detalle, comprobante, anular) e Inicio | B5 | M | Planificado |
+| N6 | Clientes | B6 | S | Planificado |
+| N7 | Tienda en línea y tablero de pedidos en tiempo real | B7 | M | Planificado |
+| N8 | Equipo (invitar, editar, suspender), roles con matriz de permisos, auditoría | B8 + BN6 | M | Planificado |
+| N9 | Proveedores, órdenes de compra, recepción, pagos, cuentas por pagar | B9 | L | Planificado |
+| N10 | Reportes con exportación, conteos de inventario, stock mínimo y reposición | B10 | L | Planificado |
+| A2 | Métricas, detalle de usuario, equipo de Cumavi, auditoría | BP2–BP5 | M | Planificado |
+| A3 | Registro asistido y notas internas | BP6–BP7 | M | Planificado |
+| A4 + N11 | Planes, suscripciones y cobros (superadmin) y "Plan y suscripción" (negocio) | B11 | L | Planificado |
+
+Orden sugerido: **P0 → A1 → N1** (se conectan a la API real desde el primer
+día) y después N2 en adelante con datos simulados, adelantándose al backend,
+conectando cada sección cuando su fase B está lista. A2 y A3 se intercalan
+cuando el backend agrega los endpoints de plataforma.
+
+## 11. Pedidos al backend (resumen)
+
+Detalle en [panel-negocio.md](panel-negocio.md) §7 y
+[panel-plataforma.md](panel-plataforma.md) §7. Lo más urgente, para P0, A1 y N1:
+
+1. `CORS_ORIGINS` con el dominio de la web y el del superadmin (y
+   `localhost:3000`, `localhost:3001`).
+2. `/v1/auth/firebase` con `device.platform = web` y sin `fcmToken`.
+3. Ventana de gracia al reusar un refresh token (BN3).
+4. Slugs reservados al registrar o editar un negocio (BN11).
+5. `GET /v1/admin/me` (BP1).
+6. Swagger JSON (`/docs-json`) disponible en desarrollo y staging para generar
+   los tipos.
+
+## 12. Decisiones abiertas
+
+| Tema | Propuesta | Cuándo decidir |
+|---|---|---|
+| Dominio público de la web y del superadmin | `<dominio>` para tiendas y panel, `admin.<dominio>` para el superadmin | Antes de publicar P0 |
+| Devoluciones y pagos "desde caja" en el panel | Solo en el POS en v1 | N5 / N9 |
+| Cajeros en el panel | Pueden entrar; ven lo que permite su rol | N1 |
+| Importar productos desde Excel | En el panel, con validación previa en el servidor | N2 (con B2) |
+| Revisión de registros nuevos | Activos al instante; el equipo acompaña | A3 |
+| Modelo de precios y qué pasa al vencer el pago | Por definir (ver plataforma) | Antes de A4 |
+| Entrar al panel con un QR desde la app | Después de la v1 | — |

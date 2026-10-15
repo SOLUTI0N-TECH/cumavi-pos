@@ -26,6 +26,11 @@
 | D20 | Cajero | Cierre ciego; no anula ni devuelve | Control de efectivo |
 | D21 | Dueño | Uno por negocio en v1 | Simplicidad |
 | D22 | Documentación | En español; `roadmap.md` de la app sigue en inglés | Respeta el archivo existente |
+| D23 | Paneles web | Panel del negocio dentro de la web (`apps/web`, `/panel/<slug>`), en el mismo dominio que las tiendas; superadmin en una app aparte (`apps/superadmin`, `admin.<dominio>`). Decidido el 2026-10-14 | Una sola web para el negocio y su tienda (propuesta de Daniel), con las reglas PAN-S1 a PAN-S7; el superadmin tiene otro tipo de usuario y se cierra más ([paneles](paneles/README.md) §2 y §7) |
+| D24 | Stack de los paneles | El de `apps/web` + TanStack Query y TanStack Table | Mismas convenciones; panel con muchas tablas y formularios |
+| D25 | Sesión en los paneles | Refresh token en cookie `HttpOnly` (route handlers de Next); access token en memoria | El refresh nunca queda al alcance de JavaScript |
+| D26 | Datos de los paneles | Repositorios con implementación simulada y HTTP, conectados módulo por módulo | Igual que la app; los paneles avanzan sin esperar al backend |
+| D27 | Panel del negocio | No vende, no cobra pedidos ni abre o cierra caja | Eso es del POS; el panel gestiona y controla |
 
 ## Decisiones abiertas
 
@@ -40,7 +45,8 @@
 | RLS en Postgres | Posterior, como defensa extra | Antes del marketplace |
 | Momento de pasar a R2/S3 | Antes del marketplace o al pasar ~20 GB | B11 |
 | Modelo de precios del SaaS | Por definir | Antes de B11 |
-| Hosting de la web sin exportación estática | Netlify con Next runtime o servidor Node | B7 |
+| Hosting de la web sin exportación estática | Netlify con runtime de Next; se adelanta a P0 de los paneles (D23) | P0 |
+| Mover el panel del negocio a un subdominio | Cuando las tiendas necesiten scripts de terceros o HTML, o al llegar el chat del marketplace | Antes de esas funciones |
 | Política de stock negativo en ventas offline | Aceptar y dejar alerta, o rechazar | Al diseñar offline |
 
 ## Riesgos
@@ -60,3 +66,9 @@
 | R11 | Sin tests (herencia de LaCase) | Tests de integración obligatorios para stock, caja, pagos, devoluciones y numeración |
 | R12 | La app asume datos locales (filtros, resúmenes, número de venta) | F20 y F23 mueven esa lógica al servidor de forma gradual |
 | R13 | El mock de la web y el seed del backend divergen | El seeder de demo del backend se alimenta de `packages/mock-catalog/catalog.json` |
+| R14 | Dos pestañas del panel renuevan la sesión a la vez y el backend revoca la familia (AUT-R3) | Renovación única con Web Locks + `BroadcastChannel`; ventana de gracia en el backend (BN3) |
+| R15 | Componentes duplicados entre la web y los paneles | `packages/ui` como única fuente de los componentes |
+| R16 | Exposición del panel de superadmin | Dominio propio, `noindex`, solo Google, Cloudflare Access o lista de IPs, auditoría de todo |
+| R17 | Tienda y panel del negocio en el mismo origen: un script en una página de tienda podría usar la sesión del panel | Reglas PAN-S1 a PAN-S7 (sin HTML ni scripts de terceros en tiendas, CSP con nonce, cookie `HttpOnly` en `/panel/api/session` con verificación de `Origin`); mover el panel a un subdominio antes de relajarlas |
+| R18 | Una publicación lleva tienda y panel juntos | CI con lint, tipos, pruebas y build; Netlify mantiene la versión anterior si el build falla; prueba de humo de la tienda y del panel en cada PR |
+| R19 | Un negocio toma un slug que choca con una ruta de la web (`panel`) | Slugs reservados en el backend (BN11) |

@@ -1,0 +1,310 @@
+# Panel del negocio (`apps/web`, `/panel`)
+
+## 0. Ficha
+
+| | |
+|---|---|
+| App | Dentro de la web (`apps/web`), rutas `/panel/…`; ver [arquitectura de los paneles](README.md) |
+| Usuarios | Dueño y miembros del negocio (principalmente Administrador y Encargado de sucursal) |
+| API | Las mismas rutas de negocio que usa la app POS (`x-business-id`, `x-branch-id`) |
+| Depende de | B1 (sesión, negocio, sucursales); cada sección se conecta cuando su fase del backend está lista |
+| Estado | Planificado |
+
+## 1. Objetivo
+
+Que el dueño y sus encargados **administren el negocio desde la computadora**:
+catálogo, stock, pedidos, ventas, caja, compras, clientes, equipo, tienda en
+línea y reportes. Hace lo mismo que la app POS en la gestión, y además lo que
+en un celular es incómodo: tablas grandes, cambios masivos, importar y
+exportar, reportes con gráficos, imprimir etiquetas y documentos.
+
+**La venta en mostrador sigue siendo de la app POS.** El panel no reemplaza al
+POS: no cobra, no abre ni cierra caja y no usa la impresora Bluetooth.
+
+## 2. Usuarios y acceso
+
+- Entra cualquier persona con una membresía activa en el negocio
+  (`/v1/me/memberships`). Inicia sesión igual que en la app: celular (SMS) o
+  Google, por Firebase.
+- Lo que ve cada uno depende de **sus permisos** (los mismos de
+  [roles](../modulos/roles.md)): un menú o botón sin permiso no se muestra, y el
+  servidor lo rechaza igual (D13).
+- Si tiene varios negocios, elige uno (o cambia desde el menú de la cuenta).
+- **PAN-R1** El negocio activo va en la URL (`/panel/<slug>/…`), así cada pestaña
+  puede trabajar en un negocio distinto y los links se pueden compartir dentro
+  del equipo.
+- **PAN-R2** La sucursal activa se elige en la barra superior y viaja como
+  `x-branch-id`. Solo aparecen las sucursales permitidas al miembro.
+  "Todas las sucursales" está disponible para quien tiene acceso a todas,
+  cuando el backend lo soporte (ver §7).
+- **PAN-R3** Los datos sensibles siguen las mismas reglas que en la API: el
+  costo y el margen solo aparecen con `product.view_cost` o
+  `report.financial`.
+- Un negocio suspendido muestra la pantalla "Negocio suspendido"
+  (`businessSuspended`), igual que la app.
+
+## 3. App POS y panel: quién hace qué
+
+| Tarea | App POS | Panel |
+|---|---|---|
+| Vender en mostrador, pago dividido, comprobante impreso | ✔ | — |
+| Abrir y cerrar caja, entradas y salidas de efectivo | ✔ | Solo consulta y control |
+| Cobrar un pedido en línea (crea la venta) | ✔ | — (botón "Cobrar en el POS") |
+| Escanear con la cámara, quitar fondo de fotos | ✔ | Lector de códigos USB |
+| Cambio rápido de usuario con PIN | ✔ | — |
+| Productos, variantes, fotos, categorías | ✔ | ✔ + cambios masivos, importar/exportar, etiquetas |
+| Ingresos, ajustes y transferencias de stock | ✔ | ✔ + vista por sucursal en una sola tabla |
+| Conteo de inventario con documento | — | ✔ (hoja imprimible y carga de conteo) |
+| Bandeja de pedidos y estados | ✔ | ✔ (tablero en tiempo real) |
+| Historial de ventas, anular | ✔ | ✔ |
+| Devoluciones | ✔ | Pregunta abierta (§10) |
+| Clientes, compras y proveedores | ✔ | ✔ |
+| Sucursales, cajas, métodos de pago, tienda en línea | ✔ | ✔ |
+| Equipo e invitaciones | ✔ | ✔ |
+| Editar roles y permisos | ✔ | ✔ (matriz completa) |
+| Reportes con gráficos y exportación a Excel/CSV | Resumen | ✔ |
+| Auditoría de acciones sensibles | — | ✔ |
+| Plan y suscripción del negocio | — | ✔ (B11) |
+
+## 4. Mapa de navegación
+
+```
+/panel/ingresar                      Login (celular o Google)
+/panel                               Elegir negocio (si hay varios)
+/panel/<slug>                        Inicio
+/panel/<slug>/pedidos                Bandeja y detalle de pedidos en línea
+/panel/<slug>/ventas                 Historial, detalle, comprobante
+/panel/<slug>/productos              Productos, detalle y formulario
+/panel/<slug>/productos/categorias   Categorías
+/panel/<slug>/inventario             Stock, ingresos, ajustes, movimientos
+/panel/<slug>/inventario/transferencias
+/panel/<slug>/inventario/conteos     (B10)
+/panel/<slug>/compras                Órdenes de compra, proveedores, cuentas por pagar
+/panel/<slug>/clientes
+/panel/<slug>/caja                   Cajas abiertas e historial de cierres
+/panel/<slug>/reportes               (B10)
+/panel/<slug>/tienda-en-linea
+/panel/<slug>/configuracion          Negocio, ajustes, sucursales y cajas, métodos de pago,
+                                     equipo, roles, plan, auditoría
+/panel/cuenta                        Mi perfil y mis negocios
+
+/<slug>/admin                        En la tienda: redirige a /panel/<slug>
+```
+
+Barra lateral agrupada (Operación · Catálogo · Gestión · Configuración), barra
+superior con negocio, sucursal, buscador global (`Ctrl + K`: productos,
+ventas por número, clientes, pedidos), "Ver mi tienda" (abre `/<slug>`) y
+campana de notificaciones.
+
+## 5. Secciones
+
+Cada tabla lista pantallas, permiso y API. La columna **Fase** indica cuándo
+se puede conectar a la API real; antes se construye con datos simulados (ver
+[README](README.md) §5).
+
+### 5.1 Inicio — B5 (completo con B10)
+
+| Bloque | Qué muestra | Permiso | API |
+|---|---|---|---|
+| Ventas del periodo | Hoy, 7 días, mes: ventas netas, cantidad, ticket promedio, comparación con el periodo anterior | `sale.view_all` | `/v1/sales/summary` |
+| Por sucursal y método | Barras por sucursal (si hay 2+) y por método de pago | `report.sales` | Reportes (B10) |
+| Margen | Margen bruto del periodo | `report.financial` | Reportes (B10) |
+| Pedidos por atender | Nuevos, confirmados y listos, con acceso a la bandeja | `order.view` | `/v1/orders?status` |
+| Cajas abiertas | Sucursal, caja, quién la abrió y desde cuándo | `cash.view_all_sessions` | `/v1/cash-sessions?status=open` |
+| Bajo stock | Las variantes más urgentes y acceso a la lista de reposición | `product.view` | `/v1/products/low-stock` |
+| Por pagar | Órdenes de compra que vencen esta semana (B9) | `purchase.view` | `/v1/payables` |
+
+### 5.2 Pedidos en línea — B7
+
+| Pantalla | Qué hace | Permiso | API |
+|---|---|---|---|
+| Tablero | Columnas Nuevo / Confirmado / Listo, en tiempo real (socket `order.created`, `order.updated`), aviso sonoro y del navegador | `order.view` | `/v1/orders`, WS `/v1/ws` |
+| Historial | Tabla con entregados y cancelados; filtros de estado, fecha, sucursal, origen (web o importado de WhatsApp) | `order.view` | `/v1/orders?status&from&to&cursor` |
+| Detalle | Cliente, líneas, total, método de pago elegido, recojo o envío, historial de estados, venta asociada | `order.view` | `/v1/orders/{id}` |
+| Acciones | Confirmar, marcar listo, cancelar con motivo, editar líneas (nuevo o confirmado), WhatsApp al cliente (mensaje prellenado), imprimir el pedido | `order.manage` | `POST /v1/orders/{id}/status`, `PATCH /v1/orders/{id}` |
+
+Cobrar un pedido crea una venta en una caja abierta, así que se hace en el POS
+(D18). El panel muestra el estado "Listo para cobrar en el POS".
+
+### 5.3 Ventas — B5
+
+| Pantalla | Qué hace | Permiso | API |
+|---|---|---|---|
+| Historial | Filtros de fecha, sucursal, caja, cajero, método, estado, cliente y número; totales del filtro; exportar CSV | `sale.view_own` / `sale.view_all` | `/v1/sales?…&cursor` |
+| Detalle | Líneas, descuento, pagos, cliente, cajero, sesión de caja, devoluciones, pedido de origen | idem | `/v1/sales/{id}` |
+| Comprobante | Ver, imprimir (A4 u 80 mm) y enviar por WhatsApp | `sale.view_own` | `/v1/sales/{id}/receipt` |
+| Anular | Con motivo, según las reglas del servidor (F5) | `sale.cancel` | `POST /v1/sales/{id}/cancel` |
+| Devoluciones | Lista de devoluciones | `sale.view_all` | `/v1/returns` |
+
+### 5.4 Productos y categorías — B2
+
+| Pantalla | Qué hace | Permiso | API |
+|---|---|---|---|
+| Lista | Foto, nombre, categoría, precio vigente, stock, variantes, en línea, estado. Búsqueda (nombre, valor de variante, SKU, código), filtros (categoría, nivel de stock, en línea, archivados) | `product.view` | `/v1/products?q&categoryId&stockLevel&includeArchived&page` |
+| Cambios masivos | Seleccionar varios: cambiar categoría, mostrar u ocultar en línea, archivar | `product.update` / `product.archive` | `PATCH /v1/products/{id}` (o un endpoint masivo, §7) |
+| Formulario | Datos, fotos (arrastrar, ordenar, borrar), opciones y valores, **editor de variantes en tabla** (precio, costo, SKU, código de barras, foto), sugerir SKU, stock inicial por sucursal al crear | `product.create` / `product.update`; costo con `product.view_cost` | `POST`/`PUT /v1/products`, `/images`, `/suggest-sku` |
+| Precios por sucursal | Tabla editable producto × sucursal | `product.branch_price` | `PUT /v1/branches/{id}/prices` |
+| Etiquetas | Imprimir etiquetas con código de barras (PDF, cantidad por variante) | `product.view` | Se generan en el navegador |
+| Importar / exportar | Plantilla Excel para cargar o actualizar productos; exportar el catálogo | `product.create` | Decisión abierta (§7) |
+| Categorías | Crear, renombrar, ordenar arrastrando, archivar y restaurar, con conteo de productos | `category.manage` | `/v1/categories`, `PUT /v1/categories/order` |
+
+### 5.5 Inventario — B3 (conteos y stock mínimo en B10)
+
+| Pantalla | Qué hace | Permiso | API |
+|---|---|---|---|
+| Stock | Una fila por variante; columnas por sucursal (con `stock.view_all_branches`) o solo la sucursal activa; filtros bajo stock y agotado | `product.view`, `stock.view_all_branches` | `/v1/products`, `/v1/stock?variantIds` |
+| Ingreso de mercadería | Varias líneas buscando o escaneando con lector USB, costo opcional, proveedor o nota | `stock.receive` | `POST /v1/stock-movements` (`kind: receipt`) |
+| Ajuste | Agregar, quitar o contar, con motivo | `stock.adjust` | `POST /v1/stock-movements` (`kind: adjustment`) |
+| Movimientos | Historial con filtros (producto, tipo, fechas) y link al documento de origen; exportar | `stock.movements_view` | `/v1/stock-movements?…&cursor` |
+| Transferencias | Crear, enviar, recibir (con faltantes), cancelar; entrantes y salientes | `stock.transfer_send` / `stock.transfer_receive` | `/v1/stock-transfers…` |
+| Conteos (B10) | Documento CI-0001: elegir alcance, imprimir hoja, cargar lo contado, revisar diferencias y aplicar | `stock.count` / `stock.count_apply` | B10 |
+| Stock mínimo y reposición (B10) | Editar mínimo por variante y sucursal; lista de reposición → orden de compra o WhatsApp al proveedor | `stock.adjust` | `PATCH /v1/stock/{variantId}/min` |
+
+### 5.6 Compras y proveedores — B9
+
+| Pantalla | Qué hace | Permiso | API |
+|---|---|---|---|
+| Proveedores | Lista, crear, editar, desactivar | `supplier.manage` | `/v1/suppliers` |
+| Órdenes de compra | Lista con filtros (estado, pago, proveedor, sucursal, fechas); formulario con líneas; confirmar; cancelar | `purchase.view` / `create` / `confirm` / `cancel` | `/v1/purchase-orders…` |
+| Recepción | Cantidades por línea (recepción parcial) | `purchase.receive` | `POST …/receipts` |
+| Pagos | Abonos con método y referencia | `purchase.pay` | `POST …/payments` |
+| Cuentas por pagar | Saldos por proveedor y vencimiento | `purchase.view` | `/v1/payables` |
+| Documento | PDF de la orden y envío por WhatsApp | `purchase.view` | En el navegador |
+
+"Pagar desde caja" necesita una sesión de caja abierta: en el panel solo se
+registran pagos que no salen del cajón (transferencia, QR) salvo que se elija
+una sesión abierta de la sucursal (pregunta abierta, §10).
+
+### 5.7 Clientes — B6
+
+| Pantalla | Qué hace | Permiso | API |
+|---|---|---|---|
+| Lista | Nombre, celular, documento, total gastado, compras, última compra; búsqueda; exportar | `customer.view` | `/v1/customers?q&page` |
+| Detalle | Datos, historial de ventas y pedidos, WhatsApp | `customer.view` (+ `sale.view_all`, `order.view`) | `/v1/customers/{id}`, `/sales`, `/orders` |
+| Crear, editar, borrar | Con las reglas CLI-R1 a CLI-R3 | `customer.manage` | `POST`/`PATCH`/`DELETE /v1/customers` |
+
+### 5.8 Caja — B4
+
+| Pantalla | Qué hace | Permiso | API |
+|---|---|---|---|
+| Cajas abiertas | En vivo: sucursal, caja, quién, desde cuándo, monto inicial, ventas por método y efectivo esperado | `cash.view_all_sessions` (+ `cash.view_expected`) | `/v1/cash-sessions?status=open`, `/summary` |
+| Historial de cierres | Esperado, contado y diferencia (resaltada); filtros de sucursal, caja, persona y fechas | `cash.view_all_sessions` | `/v1/cash-sessions?registerId&from&to&status` |
+| Detalle de sesión | Resumen congelado (`close_snapshot`), ventas, movimientos con foto del comprobante | idem | `/v1/cash-sessions/{id}`, `/movements` |
+
+### 5.9 Reportes — B10
+
+Filtros comunes: rango de fechas (en la zona del negocio, REP-R1), sucursal,
+agrupación (día, semana, mes). Todos se exportan a CSV y Excel.
+
+| Reporte | Permiso |
+|---|---|
+| Ventas por periodo, sucursal, método de pago, vendedor y categoría | `report.sales` |
+| Productos y variantes más vendidos (unidades y monto) | `report.sales` |
+| Margen bruto | `report.financial` |
+| Cierres de caja y diferencias | `report.sales` |
+| Valor del inventario por sucursal | `report.financial` |
+| Cuentas por pagar | `report.financial` |
+
+### 5.10 Tienda en línea — B7
+
+| Pantalla | Qué hace | Permiso | API |
+|---|---|---|---|
+| Configuración | Habilitar, frase, banner, WhatsApp, nota de envío, sucursal que despacha, pedidos fuera de horario, mostrar agotados | `store.settings` | `GET/PATCH /v1/online-store` |
+| Sucursales en línea | Vende en línea, recojo, envío y horario de cada sucursal | `branch.manage` | `PATCH /v1/branches/{id}`, `PUT …/opening-hours` |
+| Compartir | Link de la tienda, copiar, póster QR imprimible (A4 o A5), abrir la tienda | `store.settings` | En el navegador |
+| Productos en línea | Acceso a Productos filtrado por "en línea" | `product.update` | — |
+
+### 5.11 Configuración — B1, B4, B8 y B11
+
+| Pantalla | Qué hace | Permiso | API | Fase |
+|---|---|---|---|---|
+| Negocio | Nombre, tipo, departamento, ciudad, logo, NIT, slug (avisa que cambia el link de la tienda) | `business.update` | `GET/PATCH /v1/business` | B1 ✔ |
+| Ajustes | Actualización del costo, días para devolver, umbral de bajo stock, vender sin sesión de caja | `business.settings` | `/v1/business/settings` | B1 ✔ |
+| Sucursales y cajas | Lista, crear, editar, principal, activar o desactivar, horarios, cajas | `branch.manage`, `cash_register.manage` | `/v1/branches…`, `/v1/cash-registers/{id}` | B1 ✔ |
+| Métodos de pago | Crear, editar, ordenar, activar, imagen del QR, datos para la web, pide referencia | `payment_method.manage` | `/v1/payment-methods…` | B4 |
+| Equipo | Miembros, invitar por celular (link para WhatsApp), rol y sucursales, suspender, quitar, invitaciones pendientes | `member.*` | `/v1/members…` | B8 |
+| Roles | Lista; matriz de permisos agrupada por módulo, con alcance (negocio o sucursal) y marca de sensibles; crear desde plantilla; borrar | `role.manage` | `/v1/roles`, `/v1/permissions` | B8 (lectura con B1) |
+| Plan y suscripción | Plan actual, uso frente a límites, cobros y comprobantes | dueño | §7 | B11 |
+| Auditoría | Acciones sensibles (anulaciones, ajustes, cambios de rol y de equipo) con filtros | nuevo permiso, §7 | §7 | B8 |
+
+### 5.12 Cuenta y notificaciones
+
+- Mi perfil (nombre, avatar), mis negocios, cerrar sesión (`/v1/me`,
+  `/v1/auth/sign-out`).
+- Campana con la bandeja de notificaciones (`/v1/notifications`, B7).
+
+## 6. Comportamiento común
+
+- **Tablas:** paginación del servidor (página o cursor según el endpoint),
+  orden, columnas visibles, filtros que se guardan en la URL (un filtro se
+  puede compartir con un link).
+- **Formularios:** validación con las mismas reglas que el backend (largos,
+  celular boliviano, NIT); el error del servidor (`code`) se muestra en el
+  campo cuando trae `details.fields`.
+- **Escrituras:** UUID v7 y `Idempotency-Key` como la app; el botón se bloquea
+  mientras se guarda y un reintento no duplica.
+- **Formatos:** montos en Bs con 2 decimales, fechas en `America/La_Paz`
+  (o la zona del negocio), textos en `messages/es.json`.
+- **Estados vacíos, de carga y de error** en cada pantalla; nada de botones
+  muertos (misma regla que el roadmap de la app).
+- **Diseño:** escritorio primero (1280 px), usable en tablet; en celular se ve
+  bien pero el POS sigue siendo la herramienta del celular.
+
+## 7. Lo que el panel necesita del backend
+
+Además de los endpoints ya definidos en `docs/modulos/*`:
+
+| # | Pedido | Por qué | Fase |
+|---|---|---|---|
+| BN1 | `CORS_ORIGINS` con el dominio de la web | El navegador llama directo a la API | B1 |
+| BN2 | `device.platform = web` en `/auth/firebase` sin `fcmToken` | Sesión desde el navegador | B1 |
+| BN3 | Ventana de gracia corta (10–30 s) al reusar un refresh token, o aceptar que el panel serialice el refresh entre pestañas | Dos pestañas que refrescan a la vez no deben revocar toda la familia (AUT-R3) | B1 |
+| BN4 | Listados de ventas, pedidos, sesiones de caja y movimientos sin `x-branch-id` (todas las sucursales permitidas) o con `branchId` como filtro | Vista de todo el negocio para el dueño | B4–B7 |
+| BN5 | Resumen del dashboard por sucursal en una sola llamada | Inicio con varias sucursales | B5/B10 |
+| BN6 | `GET /v1/audit-logs` del negocio y permiso `audit.view` | Pantalla de auditoría | B8 |
+| BN7 | Cambios masivos de productos (`PATCH /v1/products` con ids) | Evitar N llamadas | B2 |
+| BN8 | Importar productos (Excel/CSV) con validación previa y reporte de errores | Decisión abierta "Importar productos desde Excel" | B2 o B10 |
+| BN9 | Exportaciones CSV/Excel de reportes generadas en el servidor | Volúmenes grandes | B10 |
+| BN10 | Plan, uso y cobros del negocio (`GET /v1/business/subscription`) | Pantalla de plan | B11 |
+| BN11 | Slugs reservados al registrar o editar un negocio (`panel`, `admin`, `api`, `ingresar`, `cuenta`, `ayuda`, `soporte`, `tienda`, `tiendas`, `_next`) → `slugTaken` o un código nuevo `slugReserved` | El panel vive en `/panel` dentro de la misma web que las tiendas (`/<slug>`) | B1 |
+
+## 8. Fuera de alcance (v1 del panel)
+
+- Vender, cobrar pedidos, abrir o cerrar caja desde el panel.
+- Varios negocios en una misma vista (consolidado entre negocios).
+- Promociones y fiado (B11, cuando existan en la API).
+- Facturación electrónica SIN.
+- Funcionamiento sin internet.
+- Editor visual de la tienda en línea (temas, colores).
+
+## 9. Criterios de aceptación (generales)
+
+- Dado un cajero sin `report.sales`, cuando entra al panel, entonces no ve
+  Reportes en el menú y `/panel/<slug>/reportes` muestra "Sin permiso".
+- Dado un encargado asignado solo a la sucursal A, cuando abre el selector de
+  sucursal, entonces solo aparece A.
+- Dado un usuario sin `product.view_cost`, cuando edita un producto, entonces el
+  formulario no muestra costo ni margen.
+- Cuando entra un pedido web, entonces aparece en el tablero en menos de 2 s sin
+  recargar.
+- Dadas dos pestañas abiertas, cuando vence el access token, entonces ambas
+  siguen funcionando y la sesión no se revoca.
+- Dado un negocio suspendido, cuando un miembro abre el panel, entonces ve
+  "Negocio suspendido".
+- Cuando alguien intenta registrar un negocio con el slug `panel`, entonces el
+  backend lo rechaza.
+- Dada una página de tienda, cuando se carga, entonces no descarga código del
+  panel ni recibe la cookie de sesión (README §7).
+
+## 10. Preguntas abiertas
+
+- ¿Las devoluciones se hacen también desde el panel? Necesitan una sesión de
+  caja para el reembolso en efectivo. Propuesta: v1 solo en el POS; en el panel,
+  consulta y anulación.
+- ¿Pagos a proveedores "desde caja" en el panel? Propuesta: solo pagos que no
+  son en efectivo, o elegir una sesión abierta de la sucursal.
+- ¿Pueden entrar al panel los cajeros? Propuesta: sí, verán solo lo que permite
+  su rol (pedidos, sus ventas, clientes).
+- Entrar al panel escaneando un QR desde la app (patrón `auth_sso_codes` de
+  LaCase): cómodo para dueños que solo usan el celular. Propuesta: después de
+  la v1.

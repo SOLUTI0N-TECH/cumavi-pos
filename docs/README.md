@@ -1,9 +1,10 @@
 # Documentación de Cumavi Shop
 
 Alcance funcional y técnico para arrancar el backend del POS de Cumavi Shop y
-conectar la app POS (`apps/mobile`) y el catálogo web (`apps/web`).
+conectar la app POS (`apps/mobile`), el catálogo web (`apps/web`) y los paneles
+web del negocio y de la plataforma.
 
-Última actualización: 2026-10-05.
+Última actualización: 2026-10-14.
 
 ## Cómo leer estos documentos
 
@@ -18,6 +19,9 @@ conectar la app POS (`apps/mobile`) y el catálogo web (`apps/web`).
    la fase 5 "Ajustes para el backend".
 7. [Reutilización de LaCase](reutilizacion-lacase.md) y
    [Decisiones y riesgos](decisiones-y-riesgos.md).
+8. [Paneles web](paneles/README.md): tecnología, arquitectura y roadmap del
+   [panel del negocio](paneles/panel-negocio.md) y del
+   [panel de plataforma](paneles/panel-plataforma.md) (superadmin).
 
 ## Módulos
 

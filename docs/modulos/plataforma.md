@@ -27,7 +27,8 @@ activarlos o suspenderlos, y más adelante cobrar planes.
 
 - Planes con límites (sucursales, usuarios, productos), periodo de prueba,
   facturación y cobro de suscripción.
-- Panel web de superadmin.
+- Panel web de superadmin → ahora planificado en
+  [panel de plataforma](../paneles/panel-plataforma.md) (fases A1–A4).
 - Moderación de contenido del marketplace.
 - Impersonar a un negocio para dar soporte.
 

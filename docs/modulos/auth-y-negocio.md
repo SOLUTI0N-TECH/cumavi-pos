@@ -51,7 +51,11 @@ negocio o sucursal y cerrar sesión de forma segura.
 - **NEG-R1** Nombre del negocio ≥ 3 caracteres (`businessNameTooShort`). NIT
   opcional, 5–15 dígitos (`invalidTaxId`).
 - **NEG-R2** El slug se genera del nombre (`illimani-store`), único en la
-  plataforma; si existe se agrega sufijo. Se puede editar (`slugTaken`).
+  plataforma; si existe se agrega sufijo. Se puede editar (`slugTaken`). No
+  puede ser una palabra reservada de la web (`panel`, `admin`, `api`,
+  `ingresar`, `cuenta`, `ayuda`, `soporte`, `tienda`, `tiendas`), porque el
+  panel del negocio vive en `/panel` junto a las tiendas (`/<slug>`); ver
+  [paneles](../paneles/README.md) §7.
 - **NEG-R3** El registro crea en una transacción: negocio, `business_settings`,
   sucursal principal (con departamento y ciudad del negocio), "Caja 1", los
   métodos de pago elegidos (al menos uno, `paymentMethodRequired`), las

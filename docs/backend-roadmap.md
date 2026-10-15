@@ -261,7 +261,8 @@ Detalle en [roadmap.md](roadmap.md), fase 5.
 ## Cambios que la web necesita (B7)
 
 - `catalogRepository()` y `orderRepository()` → HTTP.
-- Quitar la exportación estática; ISR o SSR.
+- Quitar la exportación estática; ISR o SSR. (Se adelanta a P0 de los
+  [paneles](paneles/README.md): el panel del negocio vive en la misma web.)
 - Horario y dirección por sucursal; selector de sucursal de retiro.
 - Métodos de pago con datos o QR.
 - Variantes con precio e id uuid.
