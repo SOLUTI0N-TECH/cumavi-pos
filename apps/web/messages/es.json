@@ -178,5 +178,134 @@
     "pickup": "Recojo en tienda",
     "delivery": "Envío a domicilio",
     "total": "Total"
+  },
+  "panel": {
+    "metadata": {
+      "title": "Panel del negocio",
+      "description": "Administra tu negocio en CUMAVI: catálogo, stock, pedidos, ventas y equipo."
+    },
+    "brand": "CUMAVI",
+    "brandTag": "Panel",
+    "loading": "Cargando tu panel…",
+    "unavailable": {
+      "title": "No pudimos abrir tu panel",
+      "message": "Revisa tu conexión a internet e intenta de nuevo.",
+      "retry": "Reintentar"
+    },
+    "signIn": {
+      "title": "Entra a tu panel",
+      "subtitle": "Usa la misma cuenta que en la app CUMAVI POS.",
+      "google": "Continuar con Google",
+      "or": "o",
+      "phoneLabel": "Celular",
+      "phoneHint": "8 dígitos, empieza en 6 o 7.",
+      "sendCode": "Enviar código por SMS",
+      "codeLabel": "Código de 6 dígitos",
+      "codeHint": "Te lo enviamos al {phone}.",
+      "verify": "Entrar",
+      "changePhone": "Cambiar número",
+      "invalidPhone": "Escribe un celular boliviano de 8 dígitos.",
+      "invalidCode": "El código tiene 6 dígitos.",
+      "devTitle": "Entrar con un celular de prueba",
+      "devHint": "Sin SMS: solo funciona con el backend en modo desarrollo.",
+      "mockHint": "Datos simulados: un celular que no es de las cuentas de abajo entra como una persona sin negocio.",
+      "devSubmit": "Entrar",
+      "demoTitle": "Cuentas de demostración",
+      "demoHint": "Datos simulados. Elige un rol para ver el panel como esa persona.",
+      "unavailable": "El inicio de sesión todavía no está configurado en este entorno."
+    },
+    "businesses": {
+      "title": "Tus negocios",
+      "subtitle": "Elige el negocio que quieres administrar.",
+      "owner": "Dueño",
+      "suspended": "Suspendido",
+      "emptyTitle": "Todavía no tienes un negocio",
+      "emptyMessage": "Registra tu negocio desde la app CUMAVI POS, o pide al dueño que te invite con tu celular."
+    },
+    "shell": {
+      "menu": "Menú",
+      "closeMenu": "Cerrar menú",
+      "viewStore": "Ver mi tienda",
+      "branch": "Sucursal",
+      "noBranches": "Sin sucursales",
+      "account": "Cuenta",
+      "myAccount": "Mi cuenta",
+      "switchBusiness": "Cambiar de negocio",
+      "signOut": "Cerrar sesión"
+    },
+    "nav": {
+      "groups": {
+        "operation": "Operación",
+        "catalog": "Catálogo",
+        "management": "Gestión",
+        "settings": "Configuración"
+      },
+      "items": {
+        "home": "Inicio",
+        "orders": "Pedidos",
+        "sales": "Ventas",
+        "cash": "Caja",
+        "products": "Productos",
+        "inventory": "Inventario",
+        "purchases": "Compras",
+        "customers": "Clientes",
+        "reports": "Reportes",
+        "onlineStore": "Tienda en línea",
+        "settings": "Configuración"
+      }
+    },
+    "home": {
+      "greeting": "Hola, {name}",
+      "subtitle": "{business} · {role}",
+      "businessTitle": "Tu negocio",
+      "storeLink": "Link de la tienda",
+      "status": {
+        "active": "Activo",
+        "suspended": "Suspendido",
+        "closed": "Cerrado"
+      },
+      "branchTitle": "Sucursal activa",
+      "allBranches": "Puedes usar todas las sucursales del negocio.",
+      "someBranches": "{count, plural, one {Puedes usar # sucursal.} other {Puedes usar # sucursales.}}",
+      "accessTitle": "Tu acceso",
+      "accessOwner": "Eres el dueño: tienes todos los permisos.",
+      "accessRole": "{count, plural, one {# permiso} other {# permisos}} con el rol {role}.",
+      "sectionsTitle": "Secciones que puedes ver",
+      "comingTitle": "Lo que viene",
+      "comingMessage": "Las secciones se activan a medida que el backend las publica: configuración del negocio, catálogo, inventario, caja, ventas, clientes, pedidos, equipo, compras y reportes."
+    },
+    "account": {
+      "title": "Mi cuenta",
+      "profile": "Perfil",
+      "name": "Nombre",
+      "phone": "Celular",
+      "email": "Email",
+      "empty": "—",
+      "businesses": "Tus negocios"
+    },
+    "access": {
+      "notMemberTitle": "No tienes acceso a este negocio",
+      "notMemberMessage": "Pide al dueño que te invite con tu celular, o elige otro de tus negocios.",
+      "suspendedTitle": "Negocio suspendido",
+      "suspendedMessage": "Este negocio está suspendido. Escribe al equipo de CUMAVI para reactivarlo.",
+      "backToBusinesses": "Ver mis negocios"
+    }
+  },
+  "errors": {
+    "unknown": "Algo salió mal. Intenta de nuevo.",
+    "networkError": "No hay conexión con el servidor. Revisa tu internet.",
+    "unauthenticated": "Tu sesión terminó. Vuelve a entrar.",
+    "refreshTokenInvalid": "Tu sesión terminó. Vuelve a entrar.",
+    "refreshTokenReused": "Por seguridad cerramos tu sesión. Vuelve a entrar.",
+    "userInactive": "Tu cuenta está desactivada.",
+    "verificationCodeInvalid": "El código no es correcto o ya venció.",
+    "invalidMobileNumber": "Escribe un celular boliviano de 8 dígitos.",
+    "permissionDenied": "Tu rol no permite hacer esto.",
+    "notAMember": "No eres parte de este negocio.",
+    "businessSuspended": "Este negocio está suspendido.",
+    "authUnavailable": "El inicio de sesión no está disponible ahora. Intenta en unos minutos.",
+    "tooManyRequests": "Demasiados intentos. Espera un momento.",
+    "validationFailed": "Revisa los datos marcados.",
+    "forbiddenOrigin": "Solicitud no permitida."
   }
 }

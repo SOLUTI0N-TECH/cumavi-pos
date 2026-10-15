@@ -9,6 +9,7 @@ export {
   createApiClient,
   type QueryValue,
   type RequestOptions,
+  withContext,
 } from './client';
 export { type ApiFailure, type ApiSuccess, type CursorPage, type Page, unwrapEnvelope } from './envelope';
 export { ApiError, type ApiErrorCode, isApiError, SESSION_ERROR_CODES } from './errors';

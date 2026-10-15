@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Outfit } from 'next/font/google';
-import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
-import { Toaster } from 'sonner';
 
 import './globals.css';
 
@@ -28,22 +26,17 @@ export const viewport: Viewport = {
   themeColor: '#292526',
 };
 
+/**
+ * Shared by the store (`(tienda)`) and the business panel (`panel`). Each area
+ * adds its own providers in its layout, so store pages never load panel code
+ * (docs/paneles/README.md §7, PAN-S5).
+ */
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
 
   return (
     <html lang={locale} className={outfit.variable}>
-      <body className="min-h-dvh">
-        <NextIntlClientProvider>
-          {children}
-          <Toaster
-            position="top-center"
-            toastOptions={{
-              className: '!rounded-xl !font-sans !text-[15px]',
-            }}
-          />
-        </NextIntlClientProvider>
-      </body>
+      <body className="min-h-dvh">{children}</body>
     </html>
   );
 }

@@ -5,12 +5,17 @@ Un solo repositorio para el punto de venta y el catálogo de pedidos:
 | Carpeta | Qué es | Tecnología |
 |---|---|---|
 | `apps/mobile` | App POS del dueño de la tienda: ventas, caja, inventario con variantes | Flutter 3.47.4 (fvm) |
-| `apps/web` | Catálogo público de cada tienda: el cliente arma su pedido sin cuenta | Next.js 16 + TypeScript |
+| `apps/web` | Catálogo público de cada tienda (el cliente arma su pedido sin cuenta) y panel del negocio en `/panel` | Next.js 16 + TypeScript |
+| `packages/ui` | Componentes React compartidos de las webs, con el estilo del POS | React + Tailwind |
+| `packages/api-client` | Cliente de la API: errores, idempotencia, sesión y rutas de sesión | TypeScript |
 | `packages/mock-catalog` | Tiendas y productos de demo (los mismos del POS) + fotos | JSON |
-| `packages/design-tokens` | Colores y radios del POS para la web | CSS |
+| `packages/design-tokens` | Colores, radios y tema de Tailwind del POS para la web | CSS |
 
-Todavía no hay backend: las dos apps usan datos simulados detrás de
-interfaces (repositorios), así conectar la API solo cambia la capa de datos.
+El backend (`cumavi-shop-backend`) se construye aparte. Las apps usan datos
+simulados detrás de interfaces (repositorios), así conectar la API solo cambia
+la capa de datos, módulo por módulo.
+
+Paneles de administración (negocio y plataforma): [`docs/paneles`](docs/paneles/README.md).
 
 Novedades y plan de funciones nuevas: [`docs/roadmap.md`](docs/roadmap.md).
 
@@ -24,7 +29,7 @@ Novedades y plan de funciones nuevas: [`docs/roadmap.md`](docs/roadmap.md).
 
 ```bash
 pnpm install            # dependencias de la web y los paquetes
-pnpm dev                # catálogo en http://localhost:3000
+pnpm dev                # catálogo en http://localhost:3000 y panel en /panel
 pnpm build              # build de producción de la web
 pnpm lint               # ESLint
 pnpm typecheck          # TypeScript
@@ -80,20 +85,31 @@ Cada URL incluye la tienda y cada tienda tiene zona y coordenadas. Es la base
 del catálogo de toda la ciudad: primero un link por tienda (esto), después
 un directorio con búsqueda entre tiendas y, al final, el mapa.
 
-## Publicar el catálogo
+## Publicar la web
 
 En línea en **https://cumavi-pos-catalogo.netlify.app** (Netlify, sitio
-`cumavi-pos-catalogo`). La web se exporta estática (`output: 'export'`), así
-que se sube ya compilada:
+`cumavi-pos-catalogo`). Desde que existe el panel del negocio la web ya no se
+exporta estática: corre con el runtime de Next en Netlify (las páginas de la
+tienda se siguen generando en el build; `/panel` se genera en cada visita).
+
+- Configuración del sitio: *Package directory* `apps/web` (lee
+  `apps/web/netlify.toml`).
+- Variables: las de `apps/web/.env.example` (`NEXT_PUBLIC_SITE_URL`,
+  `NEXT_PUBLIC_DATA_SOURCE`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_FIREBASE_*`).
+  `NEXT_PUBLIC_DEV_AUTH` nunca en `true` en producción.
 
 ```bash
 cd apps/web
-NEXT_PUBLIC_SITE_URL=https://cumavi-pos-catalogo.netlify.app pnpm build
-netlify deploy --prod --no-build --dir out --site 61028f07-9377-48bd-894c-a0cca39a5538
+netlify deploy --build --prod --site 61028f07-9377-48bd-894c-a0cca39a5538
 ```
 
-Cuando exista el backend (pedidos que lleguen al POS) se quita la exportación
-estática para tener rutas de servidor.
+## Panel del negocio (`/panel`)
+
+Alcance y arquitectura en [`docs/paneles`](docs/paneles/README.md). Con
+`NEXT_PUBLIC_DATA_SOURCE=mock` (por defecto) se entra con las cuentas de
+demostración de cada rol; con `api`, contra el backend (`NEXT_PUBLIC_API_URL`).
+El código del panel vive en `apps/web/src/panel` y `src/app/panel`, y la tienda
+nunca lo importa (regla de ESLint).
 
 ## App POS (`apps/mobile`)
 

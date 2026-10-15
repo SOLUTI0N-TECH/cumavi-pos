@@ -1,4 +1,6 @@
-# Static export of the catalog (`pnpm build` → out/). Deployed prebuilt:
-# netlify deploy --prod --no-build --dir out
+# Next.js runtime on Netlify: store pages are prerendered, /panel is rendered
+# per request (session route handlers, CSP nonce). Netlify installs its Next.js
+# adapter automatically. Site settings: Package directory = apps/web.
 [build]
-  publish = "out"
+  command = "pnpm --filter @cumavi-pos/web build"
+  publish = ".next"

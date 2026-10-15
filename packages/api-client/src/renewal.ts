@@ -54,7 +54,11 @@ export function createRenewalCoordinator<T>(
 
   async function renewAndShare(): Promise<T> {
     const value = await options.renew();
-    channel?.postMessage({ value });
+    try {
+      channel?.postMessage({ value });
+    } catch {
+      // Channel already closed (page leaving): other tabs will renew themselves.
+    }
     return value;
   }
 

@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+
+import { buildPanelCsp, originOf } from './csp';
+import { safeNextPath } from './session-routes';
+
+describe('buildPanelCsp', () => {
+  it('only runs scripts with the request nonce and blocks framing', () => {
+    const csp = buildPanelCsp({ nonce: 'abc', isDev: false, apiOrigin: 'https://api.cumavi.shop' });
+    expect(csp).toContain("script-src 'self' 'nonce-abc' 'strict-dynamic'");
+    expect(csp).not.toContain('unsafe-eval');
+    expect(csp).toContain("connect-src 'self' https://api.cumavi.shop https://*.googleapis.com");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain('upgrade-insecure-requests');
+  });
+
+  it('allows what the dev server needs, and http localhost APIs', () => {
+    const csp = buildPanelCsp({ nonce: 'abc', isDev: true, apiOrigin: 'http://localhost:3333' });
+    expect(csp).toContain("'unsafe-eval'");
+    expect(csp).toContain('ws:');
+    expect(csp).not.toContain('upgrade-insecure-requests');
+  });
+});
+
+describe('originOf', () => {
+  it('drops the path and tolerates bad values', () => {
+    expect(originOf('http://localhost:3333/v1')).toBe('http://localhost:3333');
+    expect(originOf('not a url')).toBeNull();
+    expect(originOf(undefined)).toBeNull();
+  });
+});
+
+describe('safeNextPath', () => {
+  it('only returns to panel pages', () => {
+    expect(safeNextPath('/panel/illimani-store/')).toBe('/panel/illimani-store/');
+    expect(safeNextPath('https://evil.test')).toBe('/panel/');
+    expect(safeNextPath('//evil.test/panel/')).toBe('/panel/');
+    expect(safeNextPath(null)).toBe('/panel/');
+  });
+});

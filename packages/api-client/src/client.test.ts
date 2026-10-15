@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { buildUrl, createApiClient } from './client';
+import { buildUrl, createApiClient, withContext } from './client';
 import { ApiError } from './errors';
 
 function json(status: number, body: unknown): Response {
@@ -114,5 +114,23 @@ describe('buildUrl', () => {
     expect(
       buildUrl('https://api.test/v1', 'stock', { variantIds: ['a', 'b'], q: '', cursor: null }),
     ).toBe('https://api.test/v1/stock?variantIds=a&variantIds=b');
+  });
+});
+
+describe('withContext', () => {
+  it('sends the fixed business and branch on every call', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async () => ok([]));
+    const api = withContext(
+      createApiClient({ baseUrl: 'https://api.test/v1', getAccessToken: () => 't', fetch }),
+      { businessId: 'b1', branchId: 'c1' },
+    );
+
+    await api.get('/orders');
+    await api.get('/orders', { context: { branchId: 'c2' } });
+
+    const first = new Headers(fetch.mock.calls[0]![1]!.headers);
+    const second = new Headers(fetch.mock.calls[1]![1]!.headers);
+    expect([first.get('x-business-id'), first.get('x-branch-id')]).toEqual(['b1', 'c1']);
+    expect([second.get('x-business-id'), second.get('x-branch-id')]).toEqual(['b1', 'c2']);
   });
 });

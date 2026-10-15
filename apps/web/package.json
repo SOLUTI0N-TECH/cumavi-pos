@@ -13,10 +13,13 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@cumavi-pos/api-client": "workspace:*",
     "@cumavi-pos/design-tokens": "workspace:*",
     "@cumavi-pos/mock-catalog": "workspace:*",
     "@cumavi-pos/ui": "workspace:*",
     "@hookform/resolvers": "^5.9.1",
+    "@tanstack/react-query": "^5.104.2",
+    "firebase": "^13.0.0",
     "lucide-react": "^1.48.0",
     "next": "16.3.6",
     "next-intl": "^4.14.7",

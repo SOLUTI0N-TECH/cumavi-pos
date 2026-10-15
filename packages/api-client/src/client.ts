@@ -155,3 +155,20 @@ async function toError(response: Response): Promise<ApiError> {
   }
   return new ApiError({ status: response.status, code: 'unknown', message: response.statusText });
 }
+
+/**
+ * Same client, acting on a fixed business and branch: what the panel hands to
+ * everything inside `/panel/<slug>`, so no request goes out without them.
+ */
+export function withContext(api: ApiClient, context: ApiContext): ApiClient {
+  const request: ApiClient['request'] = (method, path, options = {}) =>
+    api.request(method, path, { ...options, context: { ...context, ...options.context } });
+  return {
+    request,
+    get: (path, opts) => request('GET', path, opts),
+    post: (path, body, opts) => request('POST', path, { ...opts, body }),
+    put: (path, body, opts) => request('PUT', path, { ...opts, body }),
+    patch: (path, body, opts) => request('PATCH', path, { ...opts, body }),
+    delete: (path, opts) => request('DELETE', path, opts),
+  };
+}
