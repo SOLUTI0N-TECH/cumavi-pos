@@ -1,0 +1,22 @@
+{
+  "name": "@cumavi-pos/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Client of the CUMAVI API for the web apps: envelope, errors, idempotency, session renewal and session route handlers.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "generate:types": "node scripts/generate-types.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.1"
+  }
+}
