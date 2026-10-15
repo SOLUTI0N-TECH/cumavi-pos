@@ -25,7 +25,7 @@ describe('sectionsFor', () => {
   });
 
   it('keeps planned sections out of the menu', () => {
-    expect(sectionsFor(platformAdmin).map((section) => section.key)).toEqual(['home']);
+    expect(sectionsFor(platformAdmin).map((section) => section.key)).toEqual(['home', 'businesses', 'users']);
   });
 });
 

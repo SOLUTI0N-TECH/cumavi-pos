@@ -1,5 +1,8 @@
 import { apiUrl } from './security';
 
+/** Modules that move from mock data to the API one by one (docs/paneles/README.md §5). */
+export type AdminModule = 'session' | 'businesses' | 'users';
+
 export interface FirebaseWebConfig {
   apiKey: string;
   authDomain: string;
@@ -18,7 +21,17 @@ export const adminConfig = {
   firebase: firebaseConfig(),
 };
 
-export const usesMockData = adminConfig.dataSource === 'mock';
+const mockModules = new Set(
+  (process.env.NEXT_PUBLIC_MOCK_MODULES ?? '')
+    .split(',')
+    .map((module) => module.trim())
+    .filter(Boolean),
+);
+
+/** Whether a module reads demo data instead of the API. */
+export function usesMockData(module: AdminModule): boolean {
+  return adminConfig.dataSource === 'mock' || mockModules.has(module);
+}
 
 function firebaseConfig(): FirebaseWebConfig | null {
   const config = {

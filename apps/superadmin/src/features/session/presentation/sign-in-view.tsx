@@ -1,6 +1,5 @@
 'use client';
 
-import { isApiError } from '@cumavi-pos/api-client';
 import { Button, Field, fieldMessageId, Input } from '@cumavi-pos/ui';
 import { ChevronRight } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -10,6 +9,7 @@ import { type FormEvent, useEffect, useState } from 'react';
 import { adminConfig, usesMockData } from '@/shared/config';
 import { AdminBrand } from '@/shared/shell/admin-brand';
 import { safeNextPath } from '@/shared/session-routes';
+import { useErrorText } from '@/shared/use-error-text';
 import { idTokenFromGoogle, isCancelledPopup } from '../data/google-identity';
 import { DEMO_ADMINS } from '../data/mock-auth-repository';
 import { useSession } from './session-provider';
@@ -32,8 +32,9 @@ export function SignInView() {
     if (state.status === 'signedIn') router.replace(next);
   }, [state.status, next, router]);
 
-  const firebase = usesMockData ? null : adminConfig.firebase;
-  const devPhone = usesMockData || adminConfig.devAuth;
+  const mock = usesMockData('session');
+  const firebase = mock ? null : adminConfig.firebase;
+  const devPhone = mock || adminConfig.devAuth;
 
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
@@ -46,7 +47,7 @@ export function SignInView() {
           </header>
           {firebase && <GoogleSignIn />}
           {devPhone && <DevPhoneSignIn />}
-          {usesMockData && <DemoAdmins />}
+          {mock && <DemoAdmins />}
           {!firebase && !devPhone && (
             <p role="alert" className="text-center text-[15px] text-secondary">
               {t('unavailable')}
@@ -56,15 +57,6 @@ export function SignInView() {
       </div>
     </main>
   );
-}
-
-function useErrorText(): (error: unknown) => string {
-  const t = useTranslations('errors');
-  return (error) => {
-    const code = isApiError(error) ? error.code : 'unknown';
-    type ErrorKey = Parameters<typeof t>[0];
-    return t.has(code as ErrorKey) ? t(code as ErrorKey) : t('unknown');
-  };
 }
 
 function GoogleSignIn() {
@@ -133,7 +125,7 @@ function DevPhoneSignIn() {
     <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-bold">{t('devTitle')}</h2>
-        <p className="text-[13px] text-secondary">{usesMockData ? t('mockHint') : t('devHint')}</p>
+        <p className="text-[13px] text-secondary">{usesMockData('session') ? t('mockHint') : t('devHint')}</p>
       </div>
       <Field htmlFor="dev-phone" label={t('phoneLabel')} hint={t('phoneHint')} error={error ?? undefined}>
         <Input

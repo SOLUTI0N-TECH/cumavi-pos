@@ -3,3 +3,9 @@
 
 /* Shared components live in packages/ui: let Tailwind generate their classes. */
 @source "../../../../packages/ui/src";
+
+/* Thin horizontal scrollbar for chip rows. */
+.scroll-row {
+  scrollbar-width: thin;
+  scrollbar-color: var(--pos-border-soft) transparent;
+}

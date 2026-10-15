@@ -310,7 +310,7 @@ L ≈ 2 semanas, una persona).
 | Fase | Contenido | Backend que necesita | Tamaño | Estado |
 |---|---|---|---|---|
 | P0 | Fundación: `packages/ui` (mudar los primitivos de la web y agregar los nuevos), `packages/api-client`; en la web, grupo `(tienda)`, `/panel` con su shell, quitar la exportación estática y pasar Netlify al runtime de Next, reglas de §7; `apps/superadmin` con su shell; login (dev y Firebase), sesión con cookie, permisos, interruptor mock/api, CI | B1 ✔ | L | **Hecho** (2026-10-14) |
-| A1 | Superadmin básico: inicio, negocios (lista, detalle, suspender, reactivar), usuarios | B1 ✔ + BP1 | M | Planificado |
+| A1 | Superadmin básico: inicio, negocios (lista, detalle, suspender, reactivar), usuarios | B1 ✔ + BP1 | M | **Hecho** (2026-10-14, datos simulados) |
 | N1 | Elegir negocio, perfil y ajustes, sucursales, cajas y horarios, roles en lectura; `/<slug>/admin` y "Ver mi tienda" | B1 ✔ | M | Planificado |
 | N2 | Categorías, productos con variantes y fotos, precios por sucursal, cambios masivos, etiquetas | B2 | L | Planificado |
 | N3 | Stock por sucursal, ingresos, ajustes, movimientos, transferencias | B3 | M | Planificado |
@@ -359,6 +359,24 @@ cuando el backend agrega los endpoints de plataforma.
   usan): las rutas del panel terminan en `/`.
 - Pendiente de probar con servicios reales: Firebase (Google y SMS), la sesión
   contra el backend (B1) y el despliegue en Netlify con runtime de Next.
+
+### A1 tal como se construyó (2026-10-14)
+
+- Superadmin: `/negocios` (búsqueda, filtro por estado y página en la URL,
+  tabla en escritorio y tarjetas en celular), `/negocios/[id]` (datos, dueño
+  con WhatsApp, cifras agregadas, sucursales, suspender con motivo y
+  reactivar), `/usuarios` (búsqueda, filtro, desactivar con motivo y
+  reactivar) e Inicio con los totales por estado.
+- Datos simulados: 13 negocios y 10 cuentas, coherentes con las cuentas de
+  demostración del panel del negocio. Los contratos HTTP están en
+  [panel-plataforma.md](panel-plataforma.md) §7.1; falta probarlos contra el
+  backend (con `NEXT_PUBLIC_DATA_SOURCE=api` y, si hace falta,
+  `NEXT_PUBLIC_MOCK_MODULES=users`).
+- Nuevos componentes en `packages/ui`: Table, Pagination, SearchField y
+  Textarea. Los rubros y departamentos de la API viven en
+  `@cumavi-pos/api-client` (`BUSINESS_TYPES`, `DEPARTMENTS`); `hardware` y
+  `pets` todavía no existen en el enum de la app móvil.
+- El gráfico de registros por semana espera BP3 (A2).
 
 ## 11. Pedidos al backend (resumen)
 

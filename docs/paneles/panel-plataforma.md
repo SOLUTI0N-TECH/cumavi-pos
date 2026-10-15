@@ -8,7 +8,7 @@
 | Usuarios | Equipo de Cumavi con fila en `super_admins` |
 | API | Solo `/v1/admin/*` (PLA-R1); ver [plataforma](../modulos/plataforma.md) |
 | Depende de | B1 (superadmin básico, **hecho**); B11 (planes y suscripciones) |
-| Estado | Planificado |
+| Estado | P0 y A1 hechos con datos simulados (2026-10-14); A2–A4 planificados |
 
 ## 1. Objetivo
 
@@ -176,7 +176,7 @@ base de datos solo si cambian seguido.
 
 | Fase | Contenido | Backend | Tamaño |
 |---|---|---|---|
-| A1 | Login, inicio básico, negocios (lista, detalle, suspender, reactivar), usuarios (lista, desactivar) | B1 ✔ + BP1 | M |
+| A1 | Login, inicio básico, negocios (lista, detalle, suspender, reactivar), usuarios (lista, desactivar) | B1 ✔ + BP1 | M · **Hecho** (2026-10-14, datos simulados) |
 | A2 | Métricas completas, detalle de usuario, cerrar sesiones, equipo de Cumavi, auditoría | BP2–BP5 | M |
 | A3 | Registro asistido, notas internas, (solicitudes si se decide) | BP6–BP7 | M |
 | A4 | Planes, suscripciones, cobros manuales, límites | B11 | L |
@@ -194,6 +194,51 @@ base de datos solo si cambian seguido.
 | BP7 | `GET/POST /v1/admin/businesses/{id}/notes` | A3 |
 | BP8 | Planes, suscripciones y cobros (`/v1/admin/plans`, `/subscriptions`, `/subscription-invoices`) y validación de límites | A4 (B11) |
 | BP9 | `CORS_ORIGINS` con el dominio del superadmin | A1 |
+
+### 7.1 Contratos que usa A1 (propuestos)
+
+Así consume hoy el superadmin `/v1/admin/*` (tipos en
+`apps/superadmin/src/features/*/domain`). Si el backend responde distinto, se
+ajustan esos tipos y la implementación HTTP; las pantallas no cambian.
+
+`GET /v1/admin/businesses?q&status&page&limit` → `data = {items, total, page, limit}`,
+ordenados del más nuevo al más viejo. `q` busca en nombre, slug, NIT, ciudad y
+celular o nombre del dueño. Cada ítem:
+
+```json
+{ "id": "…", "slug": "ferreteria-el-tornillo", "name": "Ferretería El Tornillo",
+  "type": "hardware", "department": "santa_cruz", "city": "Santa Cruz de la Sierra",
+  "status": "active", "taxId": "4433221",
+  "owner": { "id": "…", "displayName": "Marco Antonio Rojas", "phone": "+59170011223", "email": null },
+  "createdAt": "2026-10-01T12:30:00Z",
+  "metrics": { "branches": 3, "members": 7, "products": 412,
+               "sales30d": { "count": 530, "amount": 96430.75 },
+               "lastActivityAt": "2026-10-14T19:12:00Z" } }
+```
+
+`GET /v1/admin/businesses/{id}` → lo mismo, más
+`branches: [{id, name, code, city, zone, isActive, isDefault}]`,
+`onlineStoreEnabled`, `suspendedAt` y `suspendedReason`. 404 `businessNotFound`.
+
+`POST /v1/admin/businesses/{id}/suspend` `{reason}` (mínimo 10 caracteres,
+ADM-R2) y `POST …/reactivate` `{}`: la respuesta no se usa (el panel vuelve a
+pedir el detalle).
+
+Inicio cuenta los negocios por estado con `limit=1` y el `total` de cada lista
+(`?status=active|suspended|closed`), hasta que exista BP3.
+
+`GET /v1/admin/users?q&status=active|inactive&page&limit` → página de:
+
+```json
+{ "id": "…", "displayName": "Carla Mamani", "phone": "+59176543211", "email": null,
+  "isActive": true, "signInMethods": ["phone", "google.com"],
+  "memberships": [{ "businessId": "…", "businessName": "Illimani Store",
+                    "roleName": "Encargado de sucursal", "isOwner": false }],
+  "createdAt": "…", "lastLoginAt": "…" }
+```
+
+`PATCH /v1/admin/users/{id}` `{isActive, reason?}` (`reason` obligatorio al
+desactivar). El panel no deja que un superadmin se desactive a sí mismo.
 
 ## 8. Fuera de alcance
 

@@ -24,7 +24,7 @@ export const NAV_GROUPS: readonly NavGroup[] = ['platform', 'team'];
 /** Menu of the superadmin, as mapped in docs/paneles/panel-plataforma.md §3. */
 export const NAV_SECTIONS: readonly NavSection[] = [
   { key: 'home', group: 'platform', href: '/', icon: House, anyOf: [], phase: 'P0', ready: true },
-  { key: 'businesses', group: 'platform', href: '/negocios', icon: Building2, anyOf: ['platform.businesses.view'], phase: 'A1', ready: false },
+  { key: 'businesses', group: 'platform', href: '/negocios', icon: Building2, anyOf: ['platform.businesses.view'], phase: 'A1', ready: true },
   {
     key: 'subscriptions',
     group: 'platform',
@@ -34,7 +34,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     phase: 'A4',
     ready: false,
   },
-  { key: 'users', group: 'platform', href: '/usuarios', icon: UserRound, anyOf: ['platform.users.view'], phase: 'A1', ready: false },
+  { key: 'users', group: 'platform', href: '/usuarios', icon: UserRound, anyOf: ['platform.users.view'], phase: 'A1', ready: true },
   { key: 'team', group: 'team', href: '/equipo', icon: ShieldCheck, anyOf: ['platform.superadmins.manage'], phase: 'A2', ready: false },
   { key: 'audit', group: 'team', href: '/auditoria', icon: ScrollText, anyOf: ['platform.audit.view'], phase: 'A2', ready: false },
 ];

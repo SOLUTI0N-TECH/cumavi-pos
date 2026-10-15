@@ -9,7 +9,7 @@ let instance: AuthRepository | undefined;
 
 /** The only place that decides between demo data and the API for the session. */
 export function authRepository(): AuthRepository {
-  instance ??= usesMockData ? new MockAuthRepository() : new HttpAuthRepository(adminConfig.apiUrl, installationId);
+  instance ??= usesMockData('session') ? new MockAuthRepository() : new HttpAuthRepository(adminConfig.apiUrl, installationId);
   return instance;
 }
 
