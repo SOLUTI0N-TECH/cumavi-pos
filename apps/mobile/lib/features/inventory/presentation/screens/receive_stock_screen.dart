@@ -83,7 +83,7 @@ class _ReceiveStockScreenState extends State<ReceiveStockScreen> {
     final ReceiveStockCubit cubit = context.read<ReceiveStockCubit>();
     final PickedProduct? picked = await ProductPickerSheet.show(
       context,
-      products: cubit.state.catalog,
+      search: cubit.searchProducts,
     );
     if (picked != null) cubit.addLine(picked.product, variant: picked.variant);
   }

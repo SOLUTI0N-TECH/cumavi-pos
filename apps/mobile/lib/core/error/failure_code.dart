@@ -34,7 +34,6 @@ enum FailureCode {
   categoryNameTaken,
   invalidSalePrice,
   negativeCostPrice,
-  costAbovePrice,
   negativeStock,
   incompleteVariantOptions,
   invalidSku,

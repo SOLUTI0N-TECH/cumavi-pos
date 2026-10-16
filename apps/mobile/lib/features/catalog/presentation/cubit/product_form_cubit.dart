@@ -118,6 +118,7 @@ class ProductFormCubit extends Cubit<ProductFormState> {
       stockQuantity: product.hasVariants ? 0 : product.stockQuantity,
       photo: main == null ? null : ProductPhoto(originalPath: main.path),
       mainImageId: main?.id,
+      uploadedMainImage: main,
       extraImages: product.images.skip(1).toList(),
       options: product.options,
       variants: product.variants,
@@ -167,15 +168,7 @@ class ProductFormCubit extends Cubit<ProductFormState> {
   /// variant without one its own (`CAL-004-ROJ-38`). Returns the product's
   /// SKU for the field, or `null` when it could not be made.
   Future<String?> generateSku() async {
-    final String categoryName =
-        state.categories
-            .where(
-              (ProductCategory category) => category.id == state.categoryId,
-            )
-            .firstOrNull
-            ?.name ??
-        '';
-    final Result<String> result = await _suggestSku(categoryName);
+    final Result<String> result = await _suggestSku(state.categoryId ?? '');
     final String? sku = result.valueOrNull;
     if (sku == null) return null;
     emit(
@@ -196,16 +189,20 @@ class ProductFormCubit extends Cubit<ProductFormState> {
   }
 
   /// Sets the codes of one variant; blank removes them.
+  /// Codes and own price of one variant; a blank price uses the product's.
   void variantCodesChanged(
     String variantId, {
     required String sku,
     required String barcode,
+    double? price,
   }) => _updateVariant(
     variantId,
-    (ProductVariant variant) => variant.withCodes(
-      sku: ProductCodeRules.normalizeOrNull(sku),
-      barcode: ProductCodeRules.normalizeOrNull(barcode),
-    ),
+    (ProductVariant variant) => variant
+        .withCodes(
+          sku: ProductCodeRules.normalizeOrNull(sku),
+          barcode: ProductCodeRules.normalizeOrNull(barcode),
+        )
+        .withPrice(price),
   );
 
   void salePriceChanged(double? price) =>
@@ -508,8 +505,10 @@ class ProductFormCubit extends Cubit<ProductFormState> {
   /// no stock and inherits the photo of the variants it grew from (see
   /// [_inheritedImageId]).
   void _setOptions(List<VariantOption> options) {
+    // By key: with the backend the id is the server's, the key is the
+    // combination of values.
     final Map<String, ProductVariant> previous = <String, ProductVariant>{
-      for (final ProductVariant variant in state.variants) variant.id: variant,
+      for (final ProductVariant variant in state.variants) variant.key: variant,
     };
 
     final List<ProductVariant> variants = <ProductVariant>[
@@ -542,6 +541,7 @@ class ProductFormCubit extends Cubit<ProductFormState> {
         imageId: existing.imageId,
         sku: existing.sku,
         barcode: existing.barcode,
+        price: existing.price,
       );
     }
     return ProductVariant.fromValues(

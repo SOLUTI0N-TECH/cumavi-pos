@@ -30,6 +30,18 @@ final class GetCategoryOverview
   Future<Result<List<CategoryOverview>>> call(NoParams input) async {
     final Result<List<ProductCategory>> categories = await _repository
         .getCategories(includeArchived: true);
+    // The backend counts them; the demo counts its products here.
+    if (categories
+        case Success<List<ProductCategory>>(:final List<ProductCategory> value)
+        when value.every((ProductCategory c) => c.productCount != null)) {
+      return Success<List<CategoryOverview>>(<CategoryOverview>[
+        for (final ProductCategory category in value)
+          CategoryOverview(
+            category: category,
+            productCount: category.productCount!,
+          ),
+      ]);
+    }
     final Result<List<Product>> products = await _repository.getProducts();
 
     return switch ((categories, products)) {

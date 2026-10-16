@@ -38,7 +38,10 @@ void main() {
     final InMemoryProductDataSource catalog = InMemoryProductDataSource(
       latency: Duration.zero,
     );
-    products = ProductRepositoryImpl(catalog);
+    products = ProductRepositoryImpl(
+      catalog,
+      recordInitialStock: (drafts) => inventory.recordMovements(drafts),
+    );
     inventory = InventoryRepositoryImpl(
       dataSource: InMemoryInventoryDataSource(
         products: catalog,
@@ -200,20 +203,15 @@ void main() {
   });
 
   test('a new product enters with an "Inventario inicial"', () async {
-    final Product created =
-        (await CreateProduct(
-              productRepository: products,
-              inventoryRepository: inventory,
-            )(
-              ProductDraft(
-                name: 'Taza de cerámica',
-                categoryId: CatalogSeedData.accessories.id,
-                salePrice: 35,
-                costPrice: 15,
-                stockQuantity: 6,
-              ),
-            ))
-            .valueOrNull!;
+    final Product created = (await CreateProduct(products)(
+      ProductDraft(
+        name: 'Taza de cerámica',
+        categoryId: CatalogSeedData.accessories.id,
+        salePrice: 35,
+        costPrice: 15,
+        stockQuantity: 6,
+      ),
+    )).valueOrNull!;
 
     expect(created.stockQuantity, 6);
     final StockMovement initial = (await movementsOf(created.id)).single;
@@ -298,7 +296,8 @@ void main() {
 
     test('ReceiveStockCubit merges lines and adds by code', () async {
       final ReceiveStockCubit cubit = ReceiveStockCubit(
-        getProducts: GetProducts(products),
+        getProduct: GetProduct(products),
+        getProductPage: GetProductPage(products),
         findProductByCode: FindProductByCode(products),
         receiveStock: ReceiveStock(inventory),
       );

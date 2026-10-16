@@ -12,6 +12,7 @@ import '../../../../core/utils/result.dart';
 import '../../../../core/widgets/app_search_field.dart';
 import '../../../../core/widgets/empty_state_view.dart';
 import '../../../../core/widgets/filter_chip_bar.dart';
+import '../../../../core/widgets/load_more_listener.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../domain/entities/product.dart';
@@ -347,34 +348,43 @@ class _InventoryList extends StatelessWidget {
       );
     }
 
-    return ListView(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.pageHorizontal,
-        0,
-        AppSpacing.pageHorizontal,
-        // Also clears the floating "Crear producto" button.
-        context.bottomNavClearance + 60,
-      ),
-      children: <Widget>[
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.xxl),
-          ),
-          child: Column(
-            children: <Widget>[
-              for (final Product product in state.products) ...<Widget>[
-                ProductListTile(
-                  product: product,
-                  onTap: () => onOpenProduct(product),
-                ),
-                if (product != state.products.last)
-                  const Divider(height: 1, color: AppColors.dividerSoft),
-              ],
-            ],
-          ),
+    return LoadMoreListener(
+      hasMore: state.hasMore,
+      onLoadMore: context.read<CatalogCubit>().loadMore,
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.pageHorizontal,
+          0,
+          AppSpacing.pageHorizontal,
+          // Also clears the floating "Crear producto" button.
+          context.bottomNavClearance + 60,
         ),
-      ],
+        children: <Widget>[
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.xxl),
+            ),
+            child: Column(
+              children: <Widget>[
+                for (final Product product in state.products) ...<Widget>[
+                  ProductListTile(
+                    product: product,
+                    onTap: () => onOpenProduct(product),
+                  ),
+                  if (product != state.products.last)
+                    const Divider(height: 1, color: AppColors.dividerSoft),
+                ],
+              ],
+            ),
+          ),
+          if (state.isLoadingMore)
+            const Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -133,7 +133,6 @@
   },
   "failureInvalidSalePrice": "El precio de venta debe ser mayor a 0.",
   "failureNegativeCostPrice": "El costo no puede ser negativo.",
-  "failureCostAbovePrice": "El costo no puede ser mayor al precio de venta.",
   "failureNegativeStock": "La cantidad no puede ser negativa.",
   "failureIncompleteVariantOptions": "Revisa las variantes: cada tipo necesita un nombre y al menos un valor, sin repetir.",
   "failureInsufficientStock": "No hay stock suficiente de {productName}.",
@@ -2168,5 +2167,38 @@
     }
   },
   "moreSwitchContext": "Cambiar de sucursal",
-  "moreSwitchContextHint": "Ventas, stock y caja son de cada sucursal"
+  "moreSwitchContextHint": "Ventas, stock y caja son de cada sucursal",
+  "catalogVariantPriceLabel": "Precio propio",
+  "catalogVariantPriceHelper": "Vacío: se vende al precio del producto.",
+  "catalogDetailMoreActions": "Más opciones",
+  "catalogArchiveProduct": "Archivar producto",
+  "catalogRestoreProduct": "Restaurar producto",
+  "catalogArchivedBanner": "Producto archivado: no aparece en las listas ni se puede vender.",
+  "catalogBranchPriceAction": "Precio en esta sucursal",
+  "catalogBranchPriceTitle": "Precio en {branch}",
+  "@catalogBranchPriceTitle": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogBranchPriceHelper": "Precio general: {price}",
+  "@catalogBranchPriceHelper": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogBranchPriceRemove": "Usar el precio general",
+  "catalogOtherBranchesTitle": "Stock en otras sucursales",
+  "catalogOtherBranchesUnits": "{count, plural, =1{1 unidad} other{{count} unidades}}",
+  "@catalogOtherBranchesUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

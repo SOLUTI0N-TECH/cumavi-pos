@@ -51,12 +51,14 @@ class ProductStockSection extends StatelessWidget {
       context,
       variant: variant,
       onScan: onScanBarcode,
+      productPrice: state.salePrice,
     );
     if (codes == null) return;
     cubit.variantCodesChanged(
       variant.id,
       sku: codes.sku,
       barcode: codes.barcode,
+      price: codes.price,
     );
   }
 

@@ -102,7 +102,6 @@ extension FailureMessages on Failure {
       FailureCode.categoryNameTaken => l10n.failureCategoryNameTaken,
       FailureCode.invalidSalePrice => l10n.failureInvalidSalePrice,
       FailureCode.negativeCostPrice => l10n.failureNegativeCostPrice,
-      FailureCode.costAbovePrice => l10n.failureCostAbovePrice,
       FailureCode.negativeStock => l10n.failureNegativeStock,
       FailureCode.incompleteVariantOptions =>
         l10n.failureIncompleteVariantOptions,

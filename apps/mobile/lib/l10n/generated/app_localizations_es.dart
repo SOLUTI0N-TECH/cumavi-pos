@@ -389,10 +389,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get failureNegativeCostPrice => 'El costo no puede ser negativo.';
 
   @override
-  String get failureCostAbovePrice =>
-      'El costo no puede ser mayor al precio de venta.';
-
-  @override
   String get failureNegativeStock => 'La cantidad no puede ser negativa.';
 
   @override
@@ -3129,4 +3125,54 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get moreSwitchContextHint =>
       'Ventas, stock y caja son de cada sucursal';
+
+  @override
+  String get catalogVariantPriceLabel => 'Precio propio';
+
+  @override
+  String get catalogVariantPriceHelper =>
+      'Vacío: se vende al precio del producto.';
+
+  @override
+  String get catalogDetailMoreActions => 'Más opciones';
+
+  @override
+  String get catalogArchiveProduct => 'Archivar producto';
+
+  @override
+  String get catalogRestoreProduct => 'Restaurar producto';
+
+  @override
+  String get catalogArchivedBanner =>
+      'Producto archivado: no aparece en las listas ni se puede vender.';
+
+  @override
+  String get catalogBranchPriceAction => 'Precio en esta sucursal';
+
+  @override
+  String catalogBranchPriceTitle(String branch) {
+    return 'Precio en $branch';
+  }
+
+  @override
+  String catalogBranchPriceHelper(String price) {
+    return 'Precio general: $price';
+  }
+
+  @override
+  String get catalogBranchPriceRemove => 'Usar el precio general';
+
+  @override
+  String get catalogOtherBranchesTitle => 'Stock en otras sucursales';
+
+  @override
+  String catalogOtherBranchesUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unidades',
+      one: '1 unidad',
+    );
+    return '$_temp0';
+  }
 }

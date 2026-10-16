@@ -1,59 +1,12 @@
-import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:cumavi_pos_mobile/core/error/exceptions.dart';
 import 'package:cumavi_pos_mobile/core/network/api_client.dart';
-import 'package:cumavi_pos_mobile/core/network/api_config.dart';
 import 'package:cumavi_pos_mobile/core/network/api_session.dart';
 import 'package:cumavi_pos_mobile/core/network/token_store.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-typedef Handler = ResponseBody Function(RequestOptions options);
-
-/// Answers requests with canned responses (recorded API envelopes).
-final class FakeAdapter implements HttpClientAdapter {
-  FakeAdapter(this.handler);
-
-  final Handler handler;
-  final List<RequestOptions> requests = <RequestOptions>[];
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    requests.add(options);
-    return handler(options);
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
-
-ResponseBody json(int status, Object body) => ResponseBody.fromString(
-  jsonEncode(body),
-  status,
-  headers: <String, List<String>>{
-    Headers.contentTypeHeader: <String>[Headers.jsonContentType],
-  },
-);
-
-Map<String, Object?> sessionDto(String access) => <String, Object?>{
-  'accessToken': access,
-  'accessTokenExpiresIn': 900,
-  'refreshToken': 'refresh-$access',
-  'user': <String, Object?>{'id': 'u1', 'displayName': 'Ana Choque'},
-  'memberships': <Object?>[],
-};
-
-Dio dioWith(FakeAdapter adapter, {bool validateAll = true}) => Dio(
-  BaseOptions(
-    baseUrl: ApiConfig.apiUrl('http://api.test'),
-    validateStatus: validateAll ? (_) => true : null,
-  ),
-)..httpClientAdapter = adapter;
+import '../../helpers/fake_api.dart';
 
 void main() {
   late InMemoryTokenStore store;

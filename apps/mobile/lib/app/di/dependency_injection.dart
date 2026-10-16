@@ -37,6 +37,7 @@ import '../../features/cash_register/domain/usecases/get_current_cash_session.da
 import '../../features/cash_register/domain/usecases/open_cash_session.dart';
 import '../../features/cash_register/presentation/cubit/cash_close_cubit.dart';
 import '../../features/cash_register/presentation/cubit/cash_register_cubit.dart';
+import '../../features/catalog/data/api/remote_product_repository.dart';
 import '../../features/catalog/data/datasources/in_memory_product_data_source.dart';
 import '../../features/catalog/data/datasources/product_data_source.dart';
 import '../../features/catalog/data/repositories/product_repository_impl.dart';
@@ -55,6 +56,7 @@ import '../../features/catalog/domain/usecases/get_low_stock_products.dart';
 import '../../features/catalog/domain/usecases/get_product.dart';
 import '../../features/catalog/domain/usecases/get_products.dart';
 import '../../features/catalog/domain/usecases/manage_categories.dart';
+import '../../features/catalog/domain/usecases/product_admin_usecases.dart';
 import '../../features/catalog/domain/usecases/remove_photo_background.dart';
 import '../../features/catalog/domain/usecases/suggest_sku.dart';
 import '../../features/catalog/domain/usecases/update_product.dart';
@@ -281,7 +283,16 @@ void _registerRepositories(DataMode dataMode) {
   }
   injector
     ..registerLazySingleton<ProductRepository>(
-      () => ProductRepositoryImpl(injector<ProductDataSource>()),
+      () => dataMode == DataMode.api
+          ? RemoteProductRepository(
+              client: injector<ApiClient>(),
+              session: injector<SessionRepository>(),
+            )
+          : ProductRepositoryImpl(
+              injector<ProductDataSource>(),
+              recordInitialStock: (drafts) =>
+                  injector<InventoryRepository>().recordMovements(drafts),
+            ),
     )
     ..registerLazySingleton<OrderRepository>(
       () => OrderRepositoryImpl(
@@ -355,6 +366,15 @@ void _registerUseCases() {
     ..registerLazySingleton<GetProducts>(
       () => GetProducts(injector<ProductRepository>()),
     )
+    ..registerLazySingleton<GetProductPage>(
+      () => GetProductPage(injector<ProductRepository>()),
+    )
+    ..registerLazySingleton<SetProductArchived>(
+      () => SetProductArchived(injector<ProductRepository>()),
+    )
+    ..registerLazySingleton<SetBranchPrice>(
+      () => SetBranchPrice(injector<ProductRepository>()),
+    )
     ..registerLazySingleton<GetCategories>(
       () => GetCategories(injector<ProductRepository>()),
     )
@@ -362,10 +382,7 @@ void _registerUseCases() {
       () => GetLowStockProducts(injector<ProductRepository>()),
     )
     ..registerLazySingleton<CreateProduct>(
-      () => CreateProduct(
-        productRepository: injector<ProductRepository>(),
-        inventoryRepository: injector<InventoryRepository>(),
-      ),
+      () => CreateProduct(injector<ProductRepository>()),
     )
     ..registerLazySingleton<ReceiveStock>(
       () => ReceiveStock(injector<InventoryRepository>()),
@@ -571,6 +588,7 @@ void _registerCubits() {
     ..registerFactory<CatalogCubit>(
       () => CatalogCubit(
         getProducts: injector<GetProducts>(),
+        getProductPage: injector<GetProductPage>(),
         getCategories: injector<GetCategories>(),
         findProductByCode: injector<FindProductByCode>(),
       ),
@@ -618,7 +636,7 @@ void _registerCubits() {
       () => OnlineStoreCubit(
         getStoreSettings: injector<GetStoreSettings>(),
         saveStoreSettings: injector<SaveStoreSettings>(),
-        getProducts: injector<GetProducts>(),
+        getProductPage: injector<GetProductPage>(),
         launcher: injector<ExternalLauncher>(),
       ),
     )
@@ -676,7 +694,8 @@ void _registerCubits() {
     )
     ..registerFactory<ReceiveStockCubit>(
       () => ReceiveStockCubit(
-        getProducts: injector<GetProducts>(),
+        getProduct: injector<GetProduct>(),
+        getProductPage: injector<GetProductPage>(),
         findProductByCode: injector<FindProductByCode>(),
         receiveStock: injector<ReceiveStock>(),
       ),
@@ -698,6 +717,8 @@ void _registerCubits() {
       (String productId, _) => ProductDetailCubit(
         getStockMovements: injector<GetStockMovements>(),
         getProduct: injector<GetProduct>(),
+        setProductArchived: injector<SetProductArchived>(),
+        setBranchPrice: injector<SetBranchPrice>(),
         productId: productId,
       ),
     )

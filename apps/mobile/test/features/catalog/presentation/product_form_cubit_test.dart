@@ -35,7 +35,10 @@ void main() {
     final InMemoryProductDataSource products = InMemoryProductDataSource(
       latency: Duration.zero,
     );
-    repository = ProductRepositoryImpl(products);
+    repository = ProductRepositoryImpl(
+      products,
+      recordInitialStock: (drafts) => inventory.recordMovements(drafts),
+    );
     inventory = InventoryRepositoryImpl(
       dataSource: InMemoryInventoryDataSource(
         products: products,
@@ -49,10 +52,7 @@ void main() {
     getCategories: GetCategories(repository),
     createCategory: CreateCategory(repository),
     getProduct: GetProduct(repository),
-    createProduct: CreateProduct(
-      productRepository: repository,
-      inventoryRepository: inventory,
-    ),
+    createProduct: CreateProduct(repository),
     updateProduct: UpdateProduct(repository),
     captureProductPhoto: const CaptureProductPhoto(DemoPhotoCapturer()),
     removePhotoBackground: const RemovePhotoBackground(

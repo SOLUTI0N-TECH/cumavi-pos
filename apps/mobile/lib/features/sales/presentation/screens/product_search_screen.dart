@@ -10,6 +10,7 @@ import '../../../../core/utils/money_formatter.dart';
 import '../../../../core/widgets/app_search_field.dart';
 import '../../../../core/widgets/empty_state_view.dart';
 import '../../../../core/widgets/filter_chip_bar.dart';
+import '../../../../core/widgets/load_more_listener.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../catalog/domain/entities/product.dart';
 import '../../../catalog/domain/entities/product_category.dart';
@@ -152,31 +153,35 @@ class _ProductSearchScreenState extends State<ProductSearchScreen> {
 
                   return BlocBuilder<CartCubit, CartState>(
                     builder: (BuildContext context, CartState cartState) {
-                      return GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.pageHorizontal,
-                          0,
-                          AppSpacing.pageHorizontal,
-                          AppSpacing.xxxl,
+                      return LoadMoreListener(
+                        hasMore: state.hasMore,
+                        onLoadMore: context.read<CatalogCubit>().loadMore,
+                        child: GridView.builder(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.pageHorizontal,
+                            0,
+                            AppSpacing.pageHorizontal,
+                            AppSpacing.xxxl,
+                          ),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisSpacing: AppSpacing.md,
+                                crossAxisSpacing: AppSpacing.md,
+                                mainAxisExtent: 248,
+                              ),
+                          itemCount: state.products.length,
+                          itemBuilder: (BuildContext context, int index) {
+                            final Product product = state.products[index];
+                            return ProductGridCard(
+                              product: product,
+                              quantityInCart: cartState.cart.quantityOf(
+                                product.id,
+                              ),
+                              onAdd: () => _addProduct(product),
+                            );
+                          },
                         ),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              mainAxisSpacing: AppSpacing.md,
-                              crossAxisSpacing: AppSpacing.md,
-                              mainAxisExtent: 248,
-                            ),
-                        itemCount: state.products.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          final Product product = state.products[index];
-                          return ProductGridCard(
-                            product: product,
-                            quantityInCart: cartState.cart.quantityOf(
-                              product.id,
-                            ),
-                            onAdd: () => _addProduct(product),
-                          );
-                        },
                       );
                     },
                   );

@@ -8,6 +8,7 @@ final class ProductCategory extends Equatable {
     required this.name,
     this.sortOrder = 0,
     this.isArchived = false,
+    this.productCount,
   });
 
   final String id;
@@ -20,15 +21,25 @@ final class ProductCategory extends Equatable {
   /// them, so history stays consistent. There is no hard delete.
   final bool isArchived;
 
+  /// Products in it, when the server counted them (`GET /categories`).
+  final int? productCount;
+
   ProductCategory copyWith({String? name, int? sortOrder, bool? isArchived}) {
     return ProductCategory(
       id: id,
       name: name ?? this.name,
       sortOrder: sortOrder ?? this.sortOrder,
       isArchived: isArchived ?? this.isArchived,
+      productCount: productCount,
     );
   }
 
   @override
-  List<Object?> get props => <Object?>[id, name, sortOrder, isArchived];
+  List<Object?> get props => <Object?>[
+    id,
+    name,
+    sortOrder,
+    isArchived,
+    productCount,
+  ];
 }

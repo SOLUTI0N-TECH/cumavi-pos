@@ -7,7 +7,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/services/external_launcher.dart';
 import '../../../../core/usecases/use_case.dart';
 import '../../../../core/utils/result.dart';
-import '../../../catalog/domain/entities/product.dart';
+import '../../../catalog/domain/repositories/product_repository.dart';
 import '../../../catalog/domain/usecases/get_products.dart';
 import '../../domain/entities/store_settings.dart';
 import '../../domain/usecases/store_settings_usecases.dart';
@@ -69,17 +69,17 @@ class OnlineStoreCubit extends Cubit<OnlineStoreState> {
   OnlineStoreCubit({
     required GetStoreSettings getStoreSettings,
     required SaveStoreSettings saveStoreSettings,
-    required GetProducts getProducts,
+    required GetProductPage getProductPage,
     required ExternalLauncher launcher,
   }) : _getStoreSettings = getStoreSettings,
        _launcher = launcher,
        _saveStoreSettings = saveStoreSettings,
-       _getProducts = getProducts,
+       _getProductPage = getProductPage,
        super(const OnlineStoreState());
 
   final GetStoreSettings _getStoreSettings;
   final SaveStoreSettings _saveStoreSettings;
-  final GetProducts _getProducts;
+  final GetProductPage _getProductPage;
   final ExternalLauncher _launcher;
 
   /// The store's public link, as saved.
@@ -102,11 +102,14 @@ class OnlineStoreCubit extends Cubit<OnlineStoreState> {
     final Result<StoreSettings> settings = await _getStoreSettings(
       const NoParams(),
     );
-    final Result<List<Product>> products = await _getProducts(
-      const ProductQuery(),
+    // Only the totals: one-item pages are enough.
+    final Result<ProductPage> online = await _getProductPage(
+      const ProductQuery(showOnline: true, pageSize: 1),
+    );
+    final Result<ProductPage> all = await _getProductPage(
+      const ProductQuery(pageSize: 1),
     );
     if (isClosed) return;
-    final List<Product> all = products.valueOrNull ?? const <Product>[];
     switch (settings) {
       case Success<StoreSettings>(:final StoreSettings value):
         emit(
@@ -114,8 +117,8 @@ class OnlineStoreCubit extends Cubit<OnlineStoreState> {
             status: OnlineStoreStatus.ready,
             saved: value,
             draft: value,
-            onlineProducts: all.where((Product p) => p.showOnline).length,
-            totalProducts: all.length,
+            onlineProducts: online.valueOrNull?.total ?? 0,
+            totalProducts: all.valueOrNull?.total ?? 0,
           ),
         );
       case Failed<StoreSettings>(:final failure):

@@ -27,7 +27,11 @@ final class CartLine extends Equatable {
   static String keyOf(String productId, String? variantId) =>
       variantId == null ? productId : '$productId#$variantId';
 
-  double get unitPrice => fixedUnitPrice ?? product.salePrice;
+  /// The order's price, the variant's own price or the product's.
+  double get unitPrice =>
+      fixedUnitPrice ??
+      variant?.priceOr(product.salePrice) ??
+      product.salePrice;
 
   double get lineTotal => unitPrice * quantity;
 

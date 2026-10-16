@@ -724,12 +724,6 @@ abstract class AppLocalizations {
   /// **'El costo no puede ser negativo.'**
   String get failureNegativeCostPrice;
 
-  /// No description provided for @failureCostAbovePrice.
-  ///
-  /// In es, this message translates to:
-  /// **'El costo no puede ser mayor al precio de venta.'**
-  String get failureCostAbovePrice;
-
   /// No description provided for @failureNegativeStock.
   ///
   /// In es, this message translates to:
@@ -5136,6 +5130,78 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ventas, stock y caja son de cada sucursal'**
   String get moreSwitchContextHint;
+
+  /// No description provided for @catalogVariantPriceLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio propio'**
+  String get catalogVariantPriceLabel;
+
+  /// No description provided for @catalogVariantPriceHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Vacío: se vende al precio del producto.'**
+  String get catalogVariantPriceHelper;
+
+  /// No description provided for @catalogDetailMoreActions.
+  ///
+  /// In es, this message translates to:
+  /// **'Más opciones'**
+  String get catalogDetailMoreActions;
+
+  /// No description provided for @catalogArchiveProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivar producto'**
+  String get catalogArchiveProduct;
+
+  /// No description provided for @catalogRestoreProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar producto'**
+  String get catalogRestoreProduct;
+
+  /// No description provided for @catalogArchivedBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto archivado: no aparece en las listas ni se puede vender.'**
+  String get catalogArchivedBanner;
+
+  /// No description provided for @catalogBranchPriceAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio en esta sucursal'**
+  String get catalogBranchPriceAction;
+
+  /// No description provided for @catalogBranchPriceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio en {branch}'**
+  String catalogBranchPriceTitle(String branch);
+
+  /// No description provided for @catalogBranchPriceHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio general: {price}'**
+  String catalogBranchPriceHelper(String price);
+
+  /// No description provided for @catalogBranchPriceRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar el precio general'**
+  String get catalogBranchPriceRemove;
+
+  /// No description provided for @catalogOtherBranchesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock en otras sucursales'**
+  String get catalogOtherBranchesTitle;
+
+  /// No description provided for @catalogOtherBranchesUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 unidad} other{{count} unidades}}'**
+  String catalogOtherBranchesUnits(int count);
 }
 
 class _AppLocalizationsDelegate
