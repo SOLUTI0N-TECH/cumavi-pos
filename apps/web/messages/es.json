@@ -336,7 +336,14 @@
       "invalidQuantity": "Usa números enteros, sin decimales.",
       "categoryNameInvalid": "Entre 2 y 30 caracteres.",
       "productCodeTaken": "Ese código ya lo usa otro producto del negocio.",
-      "categoryNameTaken": "Ya tienes una categoría con ese nombre (aunque esté archivada)."
+      "categoryNameTaken": "Ya tienes una categoría con ese nombre (aunque esté archivada).",
+      "invalidStockQuantity": "Usa números enteros mayores a 0.",
+      "insufficientStock": "No alcanza el stock.",
+      "noStockChange": "Es igual al stock actual.",
+      "adjustmentReasonRequired": "Elige el motivo.",
+      "emptyGoodsReceipt": "Agrega al menos un producto.",
+      "emptyStockLines": "Agrega al menos un producto.",
+      "transferDestinationRequired": "Elige la sucursal destino."
     },
     "catalogs": {
       "businessTypes": {
@@ -784,7 +791,9 @@
         "photoTooLarge": "Cada foto puede pesar hasta 5 MB.",
         "photoInvalidType": "Usa fotos JPG, PNG o WebP.",
         "archiveTitle": "Archivar {name}",
-        "archiveMessage": "Deja de venderse en el POS y desaparece de la tienda en línea. Sus ventas y movimientos se conservan, y puedes restaurarlo cuando quieras."
+        "archiveMessage": "Deja de venderse en el POS y desaparece de la tienda en línea. Sus ventas y movimientos se conservan, y puedes restaurarlo cuando quieras.",
+        "movements": "Movimientos",
+        "adjustStock": "Ajustar stock"
       },
       "branchPrices": {
         "title": "Precios por sucursal",
@@ -837,6 +846,236 @@
         "remove": "Quitar {name}",
         "preview": "Vista previa"
       }
+    },
+    "inventory": {
+      "title": "Inventario",
+      "tabsLabel": "Secciones del inventario",
+      "tabs": {
+        "stock": "Stock",
+        "movements": "Movimientos",
+        "transfers": "Transferencias"
+      },
+      "actions": {
+        "receive": "Ingreso",
+        "adjust": "Ajuste"
+      },
+      "stock": {
+        "count": "{count, plural, one {# producto o variante} other {# productos y variantes}}",
+        "searchLabel": "Buscar en el stock",
+        "searchPlaceholder": "Nombre, talla, color, SKU o código de barras",
+        "category": "Categoría",
+        "allCategories": "Todas las categorías",
+        "level": "Nivel de stock",
+        "levels": {
+          "all": "Todo",
+          "bajo": "Stock bajo",
+          "agotado": "Agotados"
+        },
+        "allBranches": "Ver todas las sucursales",
+        "emptyTitle": "Todavía no hay productos",
+        "emptyMessage": "Crea productos en Productos y aparecerán aquí con su stock.",
+        "emptyFiltered": "Nada coincide con la búsqueda o los filtros.",
+        "columns": {
+          "product": "Producto",
+          "code": "Código",
+          "total": "Total",
+          "stock": "Stock",
+          "stockIn": "Stock en {branch}"
+        },
+        "history": "Movimientos de {name}"
+      },
+      "picker": {
+        "label": "Buscar o escanear un producto",
+        "placeholder": "Escribe el nombre o escanea el código",
+        "scanHint": "Con un lector de códigos, escanea y se agrega solo.",
+        "noResults": "Ningún producto coincide.",
+        "notFound": "No encontramos el código {code}.",
+        "inStock": "{count} en stock"
+      },
+      "entry": {
+        "back": "Inventario",
+        "receipt": {
+          "title": "Ingreso de mercadería",
+          "description": "Registra lo que llegó del proveedor. Suma al stock de la sucursal.",
+          "noteLabel": "Proveedor, factura o nota",
+          "noteHint": "Opcional. Se guarda en cada movimiento.",
+          "submit": "Registrar ingreso"
+        },
+        "adjustment": {
+          "title": "Ajuste de stock",
+          "description": "Corrige el stock: agrega o quita unidades, o escribe lo que contaste.",
+          "noteLabel": "Nota",
+          "noteHint": "Opcional. Explica qué pasó.",
+          "submit": "Registrar ajuste"
+        },
+        "linesTitle": "Productos",
+        "emptyTitle": "Agrega al menos un producto",
+        "emptyMessage": "Búscalo por nombre o escanea su código.",
+        "summary": "{lines, plural, one {# producto} other {# productos}} · {units, plural, one {# unidad} other {# unidades}}",
+        "cost": "Costo total {amount}",
+        "columns": {
+          "product": "Producto",
+          "stock": "Stock actual",
+          "mode": "Acción",
+          "quantity": "Cantidad",
+          "unitCost": "Costo unit. (Bs)",
+          "reason": "Motivo",
+          "after": "Queda"
+        },
+        "modes": {
+          "add": "Agregar",
+          "remove": "Quitar",
+          "count": "Contar"
+        },
+        "reasons": {
+          "count": "Conteo",
+          "damage": "Dañado",
+          "loss": "Pérdida o robo",
+          "other": "Otro"
+        },
+        "chooseReason": "Elige el motivo",
+        "removeLine": "Quitar {name}",
+        "fixErrors": "Revisa las cantidades marcadas.",
+        "receiptSaved": "Ingreso registrado: {count, plural, one {# unidad} other {# unidades}}",
+        "adjustmentSaved": "Ajuste registrado",
+        "noBranchTitle": "Elige una sucursal",
+        "noBranchMessage": "El stock se mueve en una sucursal. Elige una arriba."
+      },
+      "movements": {
+        "description": "Cada cambio de stock en {branch}, con su motivo y quién lo hizo.",
+        "type": "Tipo",
+        "allTypes": "Todos los tipos",
+        "types": {
+          "initial": "Stock inicial",
+          "purchase": "Ingreso",
+          "adjustment": "Ajuste",
+          "sale": "Venta",
+          "cancellation": "Venta anulada",
+          "return": "Devolución",
+          "transfer_out": "Transferencia enviada",
+          "transfer_in": "Transferencia recibida"
+        },
+        "reasons": {
+          "count": "Conteo",
+          "damage": "Dañado",
+          "loss": "Pérdida o robo",
+          "other": "Otro",
+          "variant_removed": "Variante eliminada"
+        },
+        "from": "Desde",
+        "to": "Hasta",
+        "onlyVariant": "Solo {name}",
+        "clearVariant": "Ver todos los productos",
+        "emptyTitle": "Sin movimientos todavía",
+        "emptyMessage": "Los ingresos, ajustes, ventas y transferencias aparecen aquí.",
+        "emptyFiltered": "Ningún movimiento coincide con los filtros.",
+        "columns": {
+          "date": "Fecha",
+          "product": "Producto",
+          "variant": "Variante",
+          "type": "Tipo",
+          "delta": "Cantidad",
+          "after": "Queda",
+          "detail": "Detalle",
+          "user": "Persona"
+        },
+        "unitCost": "Costo {amount}",
+        "more": "Ver más",
+        "export": "Exportar CSV",
+        "exported": "Archivo descargado"
+      },
+      "transfers": {
+        "description": "Mercadería que sale de {branch} o que llega a ella.",
+        "waiting": "{count, plural, one {Tienes # transferencia por recibir} other {Tienes # transferencias por recibir}}",
+        "direction": "Dirección",
+        "directions": {
+          "all": "Todas",
+          "in": "Entrantes",
+          "out": "Salientes"
+        },
+        "status": "Estado",
+        "allStatuses": "Todos los estados",
+        "statuses": {
+          "draft": "Borrador",
+          "sent": "En camino",
+          "received": "Recibida",
+          "cancelled": "Cancelada"
+        },
+        "new": "Nueva transferencia",
+        "emptyTitle": "Sin transferencias",
+        "emptyMessage": "Mueve mercadería entre tus sucursales con «Nueva transferencia».",
+        "emptyFiltered": "Ninguna transferencia coincide con los filtros.",
+        "columns": {
+          "number": "Número",
+          "route": "Origen y destino",
+          "status": "Estado",
+          "units": "Unidades",
+          "date": "Fecha"
+        },
+        "to": "hacia",
+        "unitsSent": "{count, plural, one {# unidad} other {# unidades}}",
+        "unitsReceived": "{received} de {sent} recibidas{shortage, plural, =0 {} one { · falta #} other { · faltan #}}"
+      },
+      "transferForm": {
+        "back": "Transferencias",
+        "title": "Nueva transferencia",
+        "from": "Sale de {branch}",
+        "description": "El stock sale de esta sucursal al enviarla y entra en el destino cuando la reciben.",
+        "destination": "Destino",
+        "chooseDestination": "Elige la sucursal destino",
+        "noDestinations": "No hay otra sucursal activa a la cual enviar.",
+        "linesTitle": "Productos",
+        "emptyTitle": "Agrega al menos un producto",
+        "emptyMessage": "Búscalo por nombre o escanea su código.",
+        "note": "Nota",
+        "noteHint": "Opcional. La ve la sucursal que recibe.",
+        "summary": "{lines, plural, one {# producto} other {# productos}} · {units, plural, one {# unidad} other {# unidades}}",
+        "saveDraft": "Guardar borrador",
+        "send": "Crear y enviar",
+        "saved": "Borrador {number} guardado",
+        "sent": "Transferencia {number} enviada",
+        "fixErrors": "Elige el destino y revisa las cantidades.",
+        "noBranchTitle": "Elige una sucursal",
+        "noBranchMessage": "Una transferencia sale de la sucursal activa. Elige una arriba."
+      },
+      "transferDetail": {
+        "back": "Transferencias",
+        "to": "hacia",
+        "send": "Enviar",
+        "cancel": "Cancelar transferencia",
+        "sendTitle": "Enviar {number}",
+        "sendMessage": "Salen {count, plural, one {# unidad} other {# unidades}} del stock de {from} hacia {to}. Ya no se puede cancelar: {to} la recibe aunque falte algo.",
+        "sent": "Transferencia {number} enviada",
+        "cancelTitle": "Cancelar {number}",
+        "cancelMessage": "El borrador queda cancelado. El stock no cambia.",
+        "cancelled": "Transferencia {number} cancelada",
+        "inTransit": "En camino: {branch} debe confirmar lo que recibió.",
+        "switchToReceive": "Ir a {branch} para recibirla",
+        "createdBy": "Creada por",
+        "sentAt": "Enviada",
+        "receivedAt": "Recibida",
+        "note": "Nota",
+        "linesTitle": "Productos",
+        "unitsSent": "{count, plural, one {# unidad} other {# unidades}}",
+        "unitsReceived": "{received} de {sent} recibidas{shortage, plural, =0 {} one { · falta #} other { · faltan #}}",
+        "columns": {
+          "product": "Producto",
+          "sent": "Enviado",
+          "received": "Recibido",
+          "shortage": "Faltante"
+        },
+        "receiveTitle": "Recibir mercadería",
+        "receiveHint": "Escribe lo que llegó de cada producto. Lo que falte queda registrado como faltante.",
+        "receivedOf": "Recibido de {name}",
+        "invalidReceived": "Usa números enteros, sin pasar de lo enviado.",
+        "shortageWarning": "{count, plural, one {Falta # unidad: queda registrada como faltante.} other {Faltan # unidades: quedan registradas como faltante.}}",
+        "receiveNote": "Nota de recepción",
+        "receiveNoteHint": "Opcional, por ejemplo qué llegó dañado.",
+        "receive": "Confirmar recepción",
+        "received": "Transferencia {number} recibida",
+        "notFoundTitle": "No encontramos esta transferencia",
+        "notFoundMessage": "Puede que el link esté mal escrito o sea de otra sucursal."
+      }
     }
   },
   "errors": {
@@ -885,6 +1124,15 @@
     "categoryNotFound": "No encontramos esa categoría.",
     "categoryNameTaken": "Ya tienes una categoría con ese nombre (aunque esté archivada).",
     "categoryNameInvalid": "El nombre debe tener entre 2 y 30 caracteres.",
-    "variantNotFound": "No encontramos esa variante."
+    "variantNotFound": "No encontramos esa variante.",
+    "insufficientStock": "No hay stock suficiente. Revisa las cantidades marcadas.",
+    "noStockChange": "La cantidad contada es igual al stock actual.",
+    "invalidStockQuantity": "Las cantidades deben ser números enteros mayores a 0.",
+    "adjustmentReasonRequired": "Cada ajuste necesita un motivo.",
+    "emptyGoodsReceipt": "Agrega al menos un producto al ingreso.",
+    "emptyStockLines": "Agrega al menos un producto.",
+    "transferSameBranch": "El destino debe ser otra sucursal.",
+    "invalidTransferTransition": "Esta transferencia ya cambió de estado. Recarga para verla.",
+    "transferNotFound": "No encontramos esa transferencia."
   }
 }

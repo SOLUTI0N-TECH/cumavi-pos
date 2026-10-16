@@ -313,7 +313,7 @@ L ≈ 2 semanas, una persona).
 | A1 | Superadmin básico: inicio, negocios (lista, detalle, suspender, reactivar), usuarios | B1 ✔ + BP1 | M | **Hecho** (2026-10-14, datos simulados) |
 | N1 | Elegir negocio, perfil y ajustes, sucursales, cajas y horarios, roles en lectura; `/<slug>/admin` y "Ver mi tienda" | B1 ✔ | M | **Hecho** (2026-10-14, datos simulados) |
 | N2 | Categorías, productos con variantes y fotos, precios por sucursal, cambios masivos, etiquetas | B2 | L | **Hecho** (2026-10-16, datos simulados) |
-| N3 | Stock por sucursal, ingresos, ajustes, movimientos, transferencias | B3 | M | Planificado |
+| N3 | Stock por sucursal, ingresos, ajustes, movimientos, transferencias | B3 | M | **Hecho** (2026-10-16, datos simulados) |
 | N4 | Métodos de pago; cajas abiertas e historial de cierres | B4 | M | Planificado |
 | N5 | Ventas (historial, detalle, comprobante, anular) e Inicio | B5 | M | Planificado |
 | N6 | Clientes | B6 | S | Planificado |
@@ -436,6 +436,38 @@ cuando el backend agrega los endpoints de plataforma.
   `panel/shared/use-list-params.ts`.
 - Contratos de B2 que usa el panel: [panel-negocio.md](panel-negocio.md) §7.2.
   Importar desde Excel (BN8) sigue abierto.
+
+### N3 tal como se construyó (2026-10-16)
+
+- **Stock** en `/panel/<slug>/inventario/`: una fila por variante (o producto
+  simple) con el stock de la sucursal activa y su nivel; con
+  `stock.view_all_branches`, "Ver todas las sucursales" muestra una columna
+  por sucursal y el total. Búsqueda, categoría y nivel de stock en la URL;
+  cada fila lleva a sus movimientos.
+- **Ingreso de mercadería** (`/inventario/ingreso/`, `stock.receive`) y
+  **Ajuste** (`/inventario/ajuste/`, `stock.adjust`) en la sucursal activa:
+  buscador que también recibe un lector de códigos USB (código exacto +
+  Enter agrega la línea; escanear otra vez suma una unidad), cantidad, costo
+  unitario en el ingreso (con `product.view_cost`), acción agregar, quitar o
+  contar con motivo en el ajuste, y la columna "Queda". Reglas INV-R1, INV-R4
+  e INV-R5 en el formulario; cada intento lleva su `Idempotency-Key` y un
+  `insufficientStock` del servidor marca las líneas con el stock disponible.
+- **Movimientos** (`/inventario/movimientos/`, `stock.movements_view`):
+  historial de la sucursal con tipo, fechas, producto o variante, "Ver más"
+  por cursor, link a la transferencia de origen y exportar CSV. El detalle
+  del producto tiene un botón "Movimientos".
+- **Transferencias** (`/inventario/transferencias/`): entrantes y salientes,
+  aviso de las que esperan recepción, nueva transferencia (borrador o crear y
+  enviar), detalle con enviar y cancelar en el origen y recibir con
+  cantidades por línea en el destino (el faltante queda en la línea,
+  INV-R7). Si el miembro también trabaja en el destino, el detalle ofrece
+  cambiar a esa sucursal para recibir.
+- Los datos simulados de inventario comparten el stock del catálogo
+  simulado (Productos e Inventario siempre coinciden) y traen un historial
+  de un mes cuyo último `stockAfter` es el stock de hoy. Por eso
+  `NEXT_PUBLIC_MOCK_MODULES` debe simular `catalog` e `inventory` juntos.
+- Contratos de B3: [panel-negocio.md](panel-negocio.md) §7.3, con los pedidos
+  BN13 (lista de stock por variante) y BN14 (sucursales destino).
 
 ## 11. Pedidos al backend (resumen)
 

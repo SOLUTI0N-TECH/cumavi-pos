@@ -18,4 +18,14 @@ export const panelKeys = {
     ['panel', businessId, 'products', 'detail', branchId, productId] as const,
   branchPrices: (businessId: string, productId: string) =>
     ['panel', businessId, 'products', 'branch-prices', productId] as const,
+  /** Stock, movements and transfers; any stock change refreshes all of it (and products). */
+  inventory: (businessId: string) => ['panel', businessId, 'inventory'] as const,
+  stock: (businessId: string, branchId: string | null, query: object) =>
+    ['panel', businessId, 'inventory', 'stock', branchId, query] as const,
+  movements: (businessId: string, branchId: string | null, query: object) =>
+    ['panel', businessId, 'inventory', 'movements', branchId, query] as const,
+  transfers: (businessId: string, branchId: string | null, query: object) =>
+    ['panel', businessId, 'inventory', 'transfers', branchId, query] as const,
+  transfer: (businessId: string, transferId: string) =>
+    ['panel', businessId, 'inventory', 'transfer', transferId] as const,
 };

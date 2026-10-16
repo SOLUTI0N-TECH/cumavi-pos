@@ -62,7 +62,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     icon: Boxes,
     anyOf: ['stock.movements_view', 'stock.receive', 'stock.adjust', 'stock.view_all_branches'],
     phase: 'N3',
-    ready: false,
+    ready: true,
   },
   { key: 'purchases', group: 'management', path: 'compras', icon: Truck, anyOf: ['purchase.view'], phase: 'N9', ready: false },
   { key: 'customers', group: 'management', path: 'clientes', icon: Users, anyOf: ['customer.view'], phase: 'N6', ready: false },

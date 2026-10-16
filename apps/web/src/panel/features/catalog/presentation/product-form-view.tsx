@@ -14,7 +14,7 @@ import {
   Switch,
   Textarea,
 } from '@cumavi-pos/ui';
-import { Archive, ArchiveRestore, ArrowLeft, PackageX, Sparkles, Tag } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, History, PackageX, Sparkles, Tag } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -220,6 +220,15 @@ function ProductEditor({ product, categories }: { product: Product | null; categ
         </div>
         {!creating && (
           <div className="flex flex-wrap gap-2">
+            {can('stock.movements_view') && (
+              <Link
+                href={`/panel/${business.slug}/inventario/movimientos/?producto=${product.id}&etiqueta=${encodeURIComponent(product.name)}`}
+                className={buttonClasses('secondary', 'sm')}
+              >
+                <History className="size-4" />
+                {t('movements')}
+              </Link>
+            )}
             <Link href={`${productsHref}etiquetas/?ids=${product.id}`} className={buttonClasses('secondary', 'sm')}>
               <Tag className="size-4" />
               {t('printLabels')}
@@ -399,7 +408,14 @@ function ProductEditor({ product, categories }: { product: Product | null; categ
             {creating ? (
               <InitialStockCard draft={draft} onChange={change} errors={errors} />
             ) : (
-              <p className="text-sm text-secondary">{t('stockReadOnly')}</p>
+              <p className="text-sm text-secondary">
+                {t('stockReadOnly')}{' '}
+                {can('stock.adjust') && (
+                  <Link href={`/panel/${business.slug}/inventario/ajuste/`} className="font-semibold text-primary hover:underline">
+                    {t('adjustStock')}
+                  </Link>
+                )}
+              </p>
             )}
           </div>
 

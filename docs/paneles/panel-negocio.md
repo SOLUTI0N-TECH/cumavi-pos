@@ -268,6 +268,8 @@ Además de los endpoints ya definidos en `docs/modulos/*`:
 | BN10 | Plan, uso y cobros del negocio (`GET /v1/business/subscription`) | Pantalla de plan | B11 |
 | BN11 | Slugs reservados al registrar o editar un negocio (`panel`, `admin`, `api`, `ingresar`, `cuenta`, `ayuda`, `soporte`, `tienda`, `tiendas`, `_next`) → `slugTaken` o un código nuevo `slugReserved` | El panel vive en `/panel` dentro de la misma web que las tiendas (`/<slug>`) | B1 |
 | BN12 | El detalle del producto trae `branchPrices: [{branchId, variantId, price}]` de las sucursales del miembro, y los ítems de la lista traen `stockLevel` con el umbral del negocio | Precios por sucursal y filtro de stock sin llamadas extra | B2 |
+| BN13 | `GET /v1/stock?q&categoryId&stockLevel&allBranches&page&limit` → una fila por variante con `{productId, productName, variantId, variantLabel, categoryId, sku, barcode, imageUrl, unitCost?, stock, stockLevel, stockByBranch?}` | Pantalla de stock y buscador de los formularios de inventario sin pedir cada producto | B3 |
+| BN14 | Quien tiene `stock.transfer_send` necesita ver las sucursales activas del negocio (id y nombre) aunque no trabaje en ellas, para elegir el destino | Hoy `GET /v1/branches` sin `branch.manage` devuelve solo las del miembro | B3 |
 
 ### 7.1 Contratos que usa N1 (propuestos sobre B1)
 
@@ -343,6 +345,36 @@ sucursal).
   `negativeCostPrice`, `incompleteVariantOptions`, `invalidSku`,
   `invalidBarcode`, `categoryNotFound`, `categoryNameTaken`,
   `categoryNameInvalid`, `variantNotFound`.
+
+### 7.3 Contratos que usa N3 (propuestos sobre B3)
+
+Tipos en `apps/web/src/panel/features/inventory/domain`. Todas las rutas
+mandan la sucursal activa (`x-branch-id`).
+
+- `GET /v1/stock?…` (BN13) para la pantalla de stock y para buscar o
+  escanear productos en los formularios. `stockByBranch` solo con
+  `allBranches=true` y `stock.view_all_branches`.
+- `POST /v1/stock-movements` con `Idempotency-Key`:
+  `{kind: receipt | adjustment, note?, lines: [{id, variantId, delta? | countedQuantity?, reason?, unitCost?}]}`
+  → los movimientos creados. Un producto simple usa el id de su variante
+  por defecto.
+- `GET /v1/stock-movements?productId&variantId&type&from&to&cursor&limit` →
+  `{items: [{id, type, productId, productName, variantId, variantLabel, delta, stockAfter, reason, note, unitCost?, sourceId, sourceNumber, userName, createdAt}], nextCursor}`.
+  `from` y `to` son fechas `YYYY-MM-DD` de Bolivia, inclusivas;
+  `sourceNumber` es el número del documento (`V-000123`, `TR-0001`).
+- `GET /v1/stock-transfers?status&direction=in|out` y
+  `GET /v1/stock-transfers/{id}` →
+  `{id, number, status, fromBranchId, toBranchId, note, lines: [{variantId, productId, productName, variantLabel, sku, quantitySent, quantityReceived}], createdBy, createdAt, sentAt, receivedAt, receivedBy}`.
+  Los borradores de otra sucursal no se listan en el destino.
+- `POST /v1/stock-transfers` (`{toBranchId, note?, lines: [{variantId, quantity}]}`),
+  `/send`, `/cancel` y `/receive` (`{lines: [{variantId, quantityReceived}], note?}`),
+  cada uno → la transferencia actualizada.
+- Códigos de error que el panel muestra: `insufficientStock` (con
+  `details: [{variantId, available, requested}]`), `noStockChange`,
+  `invalidStockQuantity`, `adjustmentReasonRequired`, `emptyGoodsReceipt`,
+  `transferSameBranch`, `invalidTransferTransition`, `variantNotFound` y dos
+  nuevos propuestos: `emptyStockLines` (ajuste o transferencia sin líneas) y
+  `transferNotFound` (404).
 
 ## 8. Fuera de alcance (v1 del panel)
 

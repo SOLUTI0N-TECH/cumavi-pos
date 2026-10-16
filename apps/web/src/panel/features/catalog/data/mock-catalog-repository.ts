@@ -23,7 +23,7 @@ import { type CatalogState, demoCatalog, type StoredProduct } from './demo-catal
 // API (productos.md §4, categorias.md §4). The low-stock threshold is the
 // default of business_settings.
 
-const LOW_STOCK_THRESHOLD = 5;
+export const LOW_STOCK_THRESHOLD = 5;
 const states = new Map<string, CatalogState>();
 let counter = 0;
 
@@ -34,6 +34,11 @@ function stateOf(businessId: string): CatalogState {
     states.set(businessId, state);
   }
   return state;
+}
+
+/** Demo catalog of a business, shared with the inventory mock (stock lives here). */
+export function mockCatalogState(businessId: string): CatalogState {
+  return stateOf(businessId);
 }
 
 /** Replaces the demo data of a business, for tests. */
