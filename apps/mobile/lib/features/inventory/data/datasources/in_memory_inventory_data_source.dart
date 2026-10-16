@@ -1,3 +1,4 @@
+import '../../../../core/error/exceptions.dart';
 import '../../../catalog/data/datasources/catalog_seed_data.dart';
 import '../../../catalog/data/datasources/in_memory_product_data_source.dart';
 import '../../../catalog/domain/entities/product.dart';
@@ -13,6 +14,9 @@ abstract interface class InventoryDataSource {
   });
 
   Future<List<StockMovement>> fetchMovements();
+
+  /// Current stock of the product, or of its variant.
+  Future<int> stockOf(String productId, {String? variantId});
 }
 
 /// Mock ledger kept in memory, seeded with the initial stock of the demo
@@ -76,6 +80,20 @@ final class InMemoryInventoryDataSource implements InventoryDataSource {
   Future<List<StockMovement>> fetchMovements() async {
     await Future<void>.delayed(_latency);
     return List<StockMovement>.unmodifiable(_movements);
+  }
+
+  @override
+  Future<int> stockOf(String productId, {String? variantId}) async {
+    final Product? product = (await _products.fetchProducts())
+        .where((Product product) => product.id == productId)
+        .firstOrNull;
+    final ProductVariant? variant = variantId == null
+        ? null
+        : product?.variantById(variantId);
+    if (product == null || (variantId != null && variant == null)) {
+      throw const DataSourceException(FailureCode.productNotFound);
+    }
+    return variant?.stockQuantity ?? product.stockQuantity;
   }
 
   static const String _owner = 'Carla Mamani';

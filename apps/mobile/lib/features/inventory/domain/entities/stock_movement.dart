@@ -19,6 +19,12 @@ enum StockMovementType {
 
   /// A customer returned units (feature 5).
   saleReturn,
+
+  /// Units sent to another branch.
+  transferOut,
+
+  /// Units received from another branch.
+  transferIn,
 }
 
 /// Reason of an [StockMovementType.adjustment]; required for them.
@@ -166,4 +172,16 @@ final class StockMovementQuery extends Equatable {
     from,
     limit,
   ];
+}
+
+/// A page of the history; [nextCursor] continues it.
+final class StockMovementPage {
+  const StockMovementPage({required this.items, this.nextCursor});
+
+  final List<StockMovement> items;
+
+  /// `null` on the last page.
+  final String? nextCursor;
+
+  bool get hasMore => nextCursor != null;
 }

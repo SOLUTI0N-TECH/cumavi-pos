@@ -2200,5 +2200,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "inventoryTypeTransferOut": "Transferencia enviada",
+  "inventoryTypeTransferIn": "Transferencia recibida",
+  "inventoryFilterTransfers": "Transferencias"
 }

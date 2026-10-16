@@ -58,6 +58,7 @@ final class ReceiveStockState extends Equatable {
   const ReceiveStockState({
     this.status = ReceiveStockStatus.loading,
     this.lines = const <ReceiptLine>[],
+    this.supplierName = '',
     this.note = '',
     this.failure,
   });
@@ -65,7 +66,9 @@ final class ReceiveStockState extends Equatable {
   final ReceiveStockStatus status;
   final List<ReceiptLine> lines;
 
-  /// Supplier or remark.
+  final String supplierName;
+
+  /// Any remark about the receipt.
   final String note;
   final Failure? failure;
 
@@ -80,17 +83,25 @@ final class ReceiveStockState extends Equatable {
   ReceiveStockState copyWith({
     ReceiveStockStatus? status,
     List<ReceiptLine>? lines,
+    String? supplierName,
     String? note,
     Failure? failure,
   }) => ReceiveStockState(
     status: status ?? this.status,
     lines: lines ?? this.lines,
+    supplierName: supplierName ?? this.supplierName,
     note: note ?? this.note,
     failure: failure,
   );
 
   @override
-  List<Object?> get props => <Object?>[status, lines, note, failure];
+  List<Object?> get props => <Object?>[
+    status,
+    lines,
+    supplierName,
+    note,
+    failure,
+  ];
 }
 
 /// "Ingreso de mercadería": several products received at once.
@@ -188,6 +199,9 @@ class ReceiveStockCubit extends Cubit<ReceiveStockState> {
     state.copyWith(lines: <ReceiptLine>[...state.lines]..removeAt(index)),
   );
 
+  void supplierChanged(String supplierName) =>
+      emit(state.copyWith(supplierName: supplierName));
+
   void noteChanged(String note) => emit(state.copyWith(note: note));
 
   Future<void> submit() async {
@@ -195,6 +209,7 @@ class ReceiveStockCubit extends Cubit<ReceiveStockState> {
     emit(state.copyWith(status: ReceiveStockStatus.saving));
     final Result<List<StockMovement>> result = await _receiveStock(
       GoodsReceipt(
+        supplierName: state.supplierName,
         note: state.note,
         lines: <ReceivingLine>[
           for (final ReceiptLine line in state.lines)

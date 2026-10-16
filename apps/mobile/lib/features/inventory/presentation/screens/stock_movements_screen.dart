@@ -7,6 +7,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/empty_state_view.dart';
 import '../../../../core/widgets/filter_chip_bar.dart';
+import '../../../../core/widgets/load_more_listener.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../cubit/stock_movements_cubit.dart';
 import '../widgets/stock_movement_tile.dart';
@@ -75,6 +76,8 @@ class _StockMovementsScreenState extends State<StockMovementsScreen> {
                           MovementFilter.adjustments =>
                             l10n.inventoryFilterAdjustments,
                           MovementFilter.sales => l10n.inventoryFilterSales,
+                          MovementFilter.transfers =>
+                            l10n.inventoryFilterTransfers,
                           MovementFilter.initial => l10n.inventoryTypeInitial,
                         },
                       ),
@@ -125,35 +128,44 @@ class _StockMovementsScreenState extends State<StockMovementsScreen> {
         ),
       );
     }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.pageHorizontal,
-        0,
-        AppSpacing.pageHorizontal,
-        AppSpacing.xxl,
-      ),
-      children: <Widget>[
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Column(
-              children: <Widget>[
-                for (int i = 0; i < state.movements.length; i++) ...<Widget>[
-                  if (i > 0) const Divider(height: 1),
-                  StockMovementTile(
-                    movement: state.movements[i],
-                    showProduct: widget.productName == null,
-                  ),
+    return LoadMoreListener(
+      hasMore: state.hasMore,
+      onLoadMore: context.read<StockMovementsCubit>().loadMore,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.pageHorizontal,
+          0,
+          AppSpacing.pageHorizontal,
+          AppSpacing.xxl,
+        ),
+        children: <Widget>[
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Column(
+                children: <Widget>[
+                  for (int i = 0; i < state.movements.length; i++) ...<Widget>[
+                    if (i > 0) const Divider(height: 1),
+                    StockMovementTile(
+                      movement: state.movements[i],
+                      showProduct: widget.productName == null,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
-        ),
-      ],
+          if (state.isLoadingMore)
+            const Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+        ],
+      ),
     );
   }
 }

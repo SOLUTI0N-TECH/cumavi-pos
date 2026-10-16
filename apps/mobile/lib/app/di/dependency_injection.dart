@@ -69,6 +69,7 @@ import '../../features/catalog/presentation/scanner/demo_barcode_camera.dart';
 import '../../features/catalog/presentation/scanner/mobile_scanner_camera.dart';
 import '../../features/dashboard/domain/usecases/get_dashboard_snapshot.dart';
 import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import '../../features/inventory/data/api/remote_inventory_repository.dart';
 import '../../features/inventory/data/datasources/in_memory_inventory_data_source.dart';
 import '../../features/inventory/data/repositories/inventory_repository_impl.dart';
 import '../../features/inventory/domain/repositories/inventory_repository.dart';
@@ -309,10 +310,12 @@ void _registerRepositories(DataMode dataMode) {
       ),
     )
     ..registerLazySingleton<InventoryRepository>(
-      () => InventoryRepositoryImpl(
-        dataSource: injector<InventoryDataSource>(),
-        sessionRepository: injector<SessionRepository>(),
-      ),
+      () => dataMode == DataMode.api
+          ? RemoteInventoryRepository(client: injector<ApiClient>())
+          : InventoryRepositoryImpl(
+              dataSource: injector<InventoryDataSource>(),
+              sessionRepository: injector<SessionRepository>(),
+            ),
     )
     ..registerLazySingleton<SalesRepository>(
       () => SalesRepositoryImpl(
@@ -388,10 +391,7 @@ void _registerUseCases() {
       () => ReceiveStock(injector<InventoryRepository>()),
     )
     ..registerLazySingleton<AdjustStock>(
-      () => AdjustStock(
-        inventoryRepository: injector<InventoryRepository>(),
-        productRepository: injector<ProductRepository>(),
-      ),
+      () => AdjustStock(injector<InventoryRepository>()),
     )
     // Online orders and store.
     ..registerLazySingleton<GetOrders>(
@@ -443,6 +443,9 @@ void _registerUseCases() {
     )
     ..registerLazySingleton<GetStockMovements>(
       () => GetStockMovements(injector<InventoryRepository>()),
+    )
+    ..registerLazySingleton<GetStockMovementPage>(
+      () => GetStockMovementPage(injector<InventoryRepository>()),
     )
     ..registerLazySingleton<FindProductByCode>(
       () => FindProductByCode(injector<ProductRepository>()),
@@ -709,7 +712,7 @@ void _registerCubits() {
     )
     ..registerFactoryParam<StockMovementsCubit, String?, void>(
       (String? productId, _) => StockMovementsCubit(
-        getStockMovements: injector<GetStockMovements>(),
+        getStockMovementPage: injector<GetStockMovementPage>(),
         productId: productId,
       ),
     )

@@ -17,6 +17,8 @@ extension StockMovementTypeView on StockMovementType {
     StockMovementType.sale => l10n.inventoryTypeSale,
     StockMovementType.cancellation => l10n.inventoryTypeCancellation,
     StockMovementType.saleReturn => l10n.inventoryTypeReturn,
+    StockMovementType.transferOut => l10n.inventoryTypeTransferOut,
+    StockMovementType.transferIn => l10n.inventoryTypeTransferIn,
   };
 
   IconData get icon => switch (this) {
@@ -26,6 +28,8 @@ extension StockMovementTypeView on StockMovementType {
     StockMovementType.sale => Icons.shopping_bag_outlined,
     StockMovementType.cancellation => Icons.undo_rounded,
     StockMovementType.saleReturn => Icons.assignment_return_outlined,
+    StockMovementType.transferOut => Icons.local_shipping_outlined,
+    StockMovementType.transferIn => Icons.call_received_rounded,
   };
 }
 

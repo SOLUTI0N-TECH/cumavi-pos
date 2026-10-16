@@ -90,7 +90,7 @@ class FakeSalesRepository implements SalesRepository {
       Success<DailySalesSummary>(DailySalesSummary.empty(moment));
 }
 
-class FakeInventoryRepository implements InventoryRepository {
+class FakeInventoryRepository extends Fake implements InventoryRepository {
   List<StockMovementDraft> drafts = <StockMovementDraft>[];
 
   @override

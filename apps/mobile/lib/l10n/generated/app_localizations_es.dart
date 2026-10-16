@@ -3175,4 +3175,13 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get inventoryTypeTransferOut => 'Transferencia enviada';
+
+  @override
+  String get inventoryTypeTransferIn => 'Transferencia recibida';
+
+  @override
+  String get inventoryFilterTransfers => 'Transferencias';
 }

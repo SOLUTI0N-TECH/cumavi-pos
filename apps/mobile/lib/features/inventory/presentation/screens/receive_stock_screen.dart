@@ -46,6 +46,7 @@ class ReceiveStockScreen extends StatefulWidget {
 }
 
 class _ReceiveStockScreenState extends State<ReceiveStockScreen> {
+  final TextEditingController _supplier = TextEditingController();
   final TextEditingController _note = TextEditingController();
 
   @override
@@ -66,6 +67,7 @@ class _ReceiveStockScreenState extends State<ReceiveStockScreen> {
 
   @override
   void dispose() {
+    _supplier.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -222,13 +224,23 @@ class _ReceiveStockScreenState extends State<ReceiveStockScreen> {
                               label: l10n.inventorySupplierLabel,
                               optionalText: l10n.catalogProductFormOptional,
                               child: TextField(
+                                controller: _supplier,
+                                onChanged: cubit.supplierChanged,
+                                textCapitalization: TextCapitalization.words,
+                                decoration: InputDecoration(
+                                  hintText: l10n.inventorySupplierHint,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            LabeledField(
+                              label: l10n.inventoryNoteLabel,
+                              optionalText: l10n.catalogProductFormOptional,
+                              child: TextField(
                                 controller: _note,
                                 onChanged: cubit.noteChanged,
                                 textCapitalization:
                                     TextCapitalization.sentences,
-                                decoration: InputDecoration(
-                                  hintText: l10n.inventorySupplierHint,
-                                ),
                               ),
                             ),
                           ],

@@ -5202,6 +5202,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{1 unidad} other{{count} unidades}}'**
   String catalogOtherBranchesUnits(int count);
+
+  /// No description provided for @inventoryTypeTransferOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia enviada'**
+  String get inventoryTypeTransferOut;
+
+  /// No description provided for @inventoryTypeTransferIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia recibida'**
+  String get inventoryTypeTransferIn;
+
+  /// No description provided for @inventoryFilterTransfers.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencias'**
+  String get inventoryFilterTransfers;
 }
 
 class _AppLocalizationsDelegate
