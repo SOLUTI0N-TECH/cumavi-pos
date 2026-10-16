@@ -24,6 +24,8 @@ final class SalesHistoryState extends Equatable {
     this.methods = const <PaymentMethod>[],
     this.numberQuery = '',
     this.sales = const <Sale>[],
+    this.nextCursor,
+    this.isLoadingMore = false,
     this.failure,
   });
 
@@ -45,7 +47,13 @@ final class SalesHistoryState extends Equatable {
 
   /// Newest first.
   final List<Sale> sales;
+
+  /// Continues the list; `null` once it is all loaded.
+  final String? nextCursor;
+  final bool isLoadingMore;
   final Failure? failure;
+
+  bool get hasMore => nextCursor != null;
 
   /// The number to look for, or `null` when the search has no digits.
   int? get searchedNumber =>
@@ -69,6 +77,8 @@ final class SalesHistoryState extends Equatable {
     String? numberQuery,
     List<PaymentMethod>? methods,
     List<Sale>? sales,
+    String? Function()? nextCursor,
+    bool? isLoadingMore,
     Failure? failure,
   }) => SalesHistoryState(
     status: status ?? this.status,
@@ -79,6 +89,8 @@ final class SalesHistoryState extends Equatable {
     methods: methods ?? this.methods,
     numberQuery: numberQuery ?? this.numberQuery,
     sales: sales ?? this.sales,
+    nextCursor: nextCursor == null ? this.nextCursor : nextCursor(),
+    isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     failure: failure,
   );
 
@@ -93,6 +105,7 @@ final class SalesHistoryState extends Equatable {
         methods: methods,
         numberQuery: numberQuery,
         sales: sales,
+        nextCursor: nextCursor,
         failure: failure,
       );
 
@@ -106,6 +119,8 @@ final class SalesHistoryState extends Equatable {
     methods,
     numberQuery,
     sales,
+    nextCursor,
+    isLoadingMore,
     failure,
   ];
 }
@@ -113,15 +128,15 @@ final class SalesHistoryState extends Equatable {
 /// "Historial de ventas": past sales by period, payment method or number.
 class SalesHistoryCubit extends Cubit<SalesHistoryState> {
   SalesHistoryCubit({
-    required GetSales getSales,
+    required GetSalePage getSalePage,
     required GetPaymentMethods getPaymentMethods,
     DateTime Function()? clock,
-  }) : _getSales = getSales,
+  }) : _getSalePage = getSalePage,
        _getPaymentMethods = getPaymentMethods,
        _clock = clock ?? DateTime.now,
        super(const SalesHistoryState());
 
-  final GetSales _getSales;
+  final GetSalePage _getSalePage;
   final GetPaymentMethods _getPaymentMethods;
   final DateTime Function() _clock;
 
@@ -159,16 +174,50 @@ class SalesHistoryCubit extends Cubit<SalesHistoryState> {
     return _search();
   }
 
+  /// Next page, appended (the list asks for it near the end).
+  Future<void> loadMore() async {
+    if (!state.hasMore || state.isLoadingMore) return;
+    final SaleQuery query = _query();
+    emit(state.copyWith(isLoadingMore: true));
+    final Result<SalePage> result = await _getSalePage((
+      query: query,
+      cursor: state.nextCursor,
+    ));
+    if (query != _query() || isClosed) return;
+    switch (result) {
+      case Success<SalePage>(:final SalePage value):
+        emit(
+          state.copyWith(
+            sales: <Sale>[...state.sales, ...value.items],
+            nextCursor: () => value.nextCursor,
+            isLoadingMore: false,
+          ),
+        );
+      case Failed<SalePage>(:final failure):
+        emit(state.copyWith(isLoadingMore: false, failure: failure));
+    }
+  }
+
   Future<void> _search() async {
     final SaleQuery query = _query();
     emit(state.copyWith(status: SalesHistoryStatus.loading));
-    final Result<List<Sale>> result = await _getSales(query);
+    final Result<SalePage> result = await _getSalePage((
+      query: query,
+      cursor: null,
+    ));
     // A newer filter may have been picked while this one was loading.
     if (query != _query()) return;
     switch (result) {
-      case Success<List<Sale>>(:final List<Sale> value):
-        emit(state.copyWith(status: SalesHistoryStatus.ready, sales: value));
-      case Failed<List<Sale>>(:final failure):
+      case Success<SalePage>(:final SalePage value):
+        emit(
+          state.copyWith(
+            status: SalesHistoryStatus.ready,
+            sales: value.items,
+            nextCursor: () => value.nextCursor,
+            isLoadingMore: false,
+          ),
+        );
+      case Failed<SalePage>(:final failure):
         emit(
           state.copyWith(status: SalesHistoryStatus.failure, failure: failure),
         );

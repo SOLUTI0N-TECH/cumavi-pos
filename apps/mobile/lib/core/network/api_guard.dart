@@ -58,14 +58,29 @@ const Set<FailureCode> _unexpected = <FailureCode>{
 /// The [Failure] subtype for an API error, by its code.
 Failure failureFromApi(DataSourceException error) {
   final FailureCode code = error.code;
+  final Map<String, Object?>? details = error.details;
+  final String? detail = error.detail ?? _productOf(details);
   if (_unexpected.contains(code)) return UnexpectedFailure(code);
   if (code == FailureCode.notFound || code.name.endsWith('NotFound')) {
-    return NotFoundFailure(code, detail: error.detail);
+    return NotFoundFailure(code, detail: detail, details: details);
   }
   if (_conflicts.contains(code)) {
-    return ConflictFailure(code, detail: error.detail);
+    return ConflictFailure(code, detail: detail, details: details);
   }
-  return ValidationFailure(code, detail: error.detail);
+  return ValidationFailure(code, detail: detail, details: details);
+}
+
+/// "Polera básica · Negra · M" of the first line of an error about lines
+/// (`insufficientStock`), for its message.
+String? _productOf(Map<String, Object?>? details) {
+  final Object? lines = details?['lines'];
+  if (lines is! List<Object?> || lines.isEmpty) return null;
+  final Object? line = lines.first;
+  if (line is! Map<String, Object?>) return null;
+  final Object? name = line['productName'];
+  if (name is! String) return null;
+  final Object? variant = line['variantLabel'];
+  return variant is String ? '$name · $variant' : name;
 }
 
 /// Runs an API call and turns its [DataSourceException] into a [Failed].

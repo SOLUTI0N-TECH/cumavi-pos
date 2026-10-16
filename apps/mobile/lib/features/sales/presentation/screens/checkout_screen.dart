@@ -15,6 +15,7 @@ import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/selectable_tile.dart';
 import '../../../../core/widgets/tinted_banner.dart';
 import '../../../cash_register/presentation/widgets/quick_amount_selector.dart';
+import '../../domain/entities/cart.dart';
 import '../../domain/entities/sale.dart';
 import '../cubit/checkout_cubit.dart';
 import '../cubit/checkout_state.dart';
@@ -26,10 +27,14 @@ class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({
     required this.onBack,
     required this.onCompleted,
+    this.onCartChanged,
     super.key,
   });
 
   final VoidCallback onBack;
+
+  /// The store changed some prices: the sale screen's cart takes them.
+  final ValueChanged<Cart>? onCartChanged;
 
   /// Called with the registered sale so the caller can show the receipt.
   final void Function(Sale sale) onCompleted;
@@ -75,6 +80,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       body: SafeArea(
         child: BlocConsumer<CheckoutCubit, CheckoutState>(
           listener: (BuildContext context, CheckoutState state) {
+            if (state.updatedPrices > 0) widget.onCartChanged?.call(state.cart);
             if (state.status == CheckoutStatus.completed &&
                 state.sale != null) {
               widget.onCompleted(state.sale!);

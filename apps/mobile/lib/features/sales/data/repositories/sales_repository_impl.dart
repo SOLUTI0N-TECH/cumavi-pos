@@ -4,12 +4,15 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/utils/result.dart';
 import '../../../auth/domain/repositories/session_repository.dart';
 import '../../../inventory/domain/entities/stock_movement.dart';
+import '../../domain/entities/cart.dart';
+import '../../domain/entities/cart_line.dart';
 import '../../domain/entities/daily_sales_summary.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_draft.dart';
 import '../../domain/entities/sale_line.dart';
 import '../../domain/entities/sale_payment.dart';
 import '../../domain/entities/sale_query.dart';
+import '../../domain/entities/sale_quote.dart';
 import '../../domain/entities/sale_return.dart';
 import '../../domain/repositories/sales_repository.dart';
 import '../datasources/sales_data_source.dart';
@@ -45,6 +48,49 @@ final class SalesRepositoryImpl implements SalesRepository {
     )) {
       throw DataSourceException(failure.code, detail: failure.detail);
     }
+  }
+
+  /// Sales per history page.
+  static const int pageSize = 50;
+
+  /// The demo prices do not move: the cart's own.
+  @override
+  Future<Result<SaleQuote>> quote(Cart cart) async => Success<SaleQuote>(
+    SaleQuote(
+      subtotal: cart.subtotal,
+      discount: cart.discount,
+      total: cart.total,
+      lines: <QuotedLine>[
+        for (final CartLine line in cart.lines)
+          QuotedLine(
+            productId: line.product.id,
+            variantId: line.variant?.id,
+            unitPrice: line.unitPrice,
+            stock: line.availableStock,
+          ),
+      ],
+    ),
+  );
+
+  /// Pages of [pageSize]; the cursor is the offset of the next one.
+  @override
+  Future<Result<SalePage>> getSalePage(
+    SaleQuery query, {
+    String? cursor,
+  }) async {
+    final Result<List<Sale>> all = await getSales(query);
+    if (all case Failed<List<Sale>>(:final Failure failure)) {
+      return Failed<SalePage>(failure);
+    }
+    final List<Sale> sales = all.valueOrNull!;
+    final int start = int.tryParse(cursor ?? '') ?? 0;
+    final int end = start + pageSize;
+    return Success<SalePage>(
+      SalePage(
+        items: sales.skip(start).take(pageSize).toList(),
+        nextCursor: end < sales.length ? '$end' : null,
+      ),
+    );
   }
 
   @override

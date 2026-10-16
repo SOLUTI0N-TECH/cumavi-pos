@@ -49,6 +49,9 @@ class CartCubit extends Cubit<CartState> {
     emit(state.copyWith(cart: state.cart.applyDiscount(amount)));
   }
 
+  /// The same cart priced again by the store (from the checkout).
+  void replaceCart(Cart cart) => emit(state.copyWith(cart: cart));
+
   /// Empties the cart for the next sale.
   Future<void> startNewSale() async => clear();
 

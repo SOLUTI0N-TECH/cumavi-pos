@@ -11,6 +11,9 @@ import 'package:cumavi_pos_mobile/features/sales/domain/entities/cart.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_draft.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_payment.dart';
+import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_quote.dart';
+import 'package:cumavi_pos_mobile/features/sales/domain/repositories/sales_repository.dart';
+import 'package:cumavi_pos_mobile/features/sales/domain/usecases/get_sales.dart';
 import 'package:cumavi_pos_mobile/features/sales/presentation/cubit/checkout_cubit.dart';
 import 'package:cumavi_pos_mobile/features/sales/presentation/cubit/checkout_state.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +34,53 @@ final class _Register implements UseCase<Sale, SaleDraft> {
         discount: 0,
         payments: input.payments,
         cashierName: 'Carla',
+      ),
+    );
+  }
+}
+
+/// Quotes every line at [price].
+final class _QuotingRepository extends Fake implements SalesRepository {
+  _QuotingRepository(this.price);
+
+  final double price;
+
+  @override
+  Future<Result<SaleQuote>> quote(Cart cart) async => Success<SaleQuote>(
+    SaleQuote(
+      subtotal: 0,
+      discount: 0,
+      total: 0,
+      lines: <QuotedLine>[
+        for (final line in cart.lines)
+          QuotedLine(productId: line.product.id, unitPrice: price),
+      ],
+    ),
+  );
+}
+
+/// Refuses the first sale with `priceChanged` at [current].
+final class _PriceMoved implements UseCase<Sale, SaleDraft> {
+  _PriceMoved(this.current);
+
+  final double current;
+  int calls = 0;
+
+  @override
+  Future<Result<Sale>> call(SaleDraft input) async {
+    calls++;
+    return Failed<Sale>(
+      ConflictFailure(
+        FailureCode.priceChanged,
+        details: <String, Object?>{
+          'lines': <Object?>[
+            <String, Object?>{
+              'productId': 'p',
+              'expected': 168,
+              'current': current,
+            },
+          ],
+        },
       ),
     );
   }
@@ -122,5 +172,44 @@ void main() {
 
     expect(cubit.state.isSplit, isFalse);
     expect(cubit.state.payments.single.amount, 168);
+  });
+
+  test('opening it takes the store prices and tells it', () async {
+    final CheckoutCubit quoted = CheckoutCubit(
+      registerSale: register,
+      getPaymentMethods: GetPaymentMethods(
+        InMemoryPaymentMethodRepository(latency: Duration.zero),
+      ),
+      quoteSale: QuoteSale(_QuotingRepository(180)),
+      cart: const Cart.empty().addProduct(_shoes),
+    );
+    await quoted.load();
+
+    expect(quoted.state.updatedPrices, 1);
+    expect(quoted.state.total, 180);
+    expect(quoted.state.payments.single.amount, 180);
+    await quoted.close();
+  });
+
+  test('a price that moved at confirming is shown to confirm again', () async {
+    final _PriceMoved moved = _PriceMoved(175);
+    final CheckoutCubit refused = CheckoutCubit(
+      registerSale: moved,
+      getPaymentMethods: GetPaymentMethods(
+        InMemoryPaymentMethodRepository(latency: Duration.zero),
+      ),
+      cart: const Cart.empty().addProduct(_shoes),
+    );
+    await refused.load();
+
+    await refused.confirm();
+
+    expect(moved.calls, 1);
+    expect(refused.state.status, CheckoutStatus.failure);
+    expect(refused.state.failure?.code, FailureCode.priceChanged);
+    expect(refused.state.total, 175);
+    expect(refused.state.updatedPrices, 1);
+    expect(refused.state.canConfirm, isTrue);
+    await refused.close();
   });
 }

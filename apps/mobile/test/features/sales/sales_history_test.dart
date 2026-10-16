@@ -38,7 +38,7 @@ void main() {
   });
 
   SalesHistoryCubit buildCubit() => SalesHistoryCubit(
-    getSales: GetSales(repository),
+    getSalePage: GetSalePage(repository),
     getPaymentMethods: GetPaymentMethods(
       InMemoryPaymentMethodRepository(latency: Duration.zero),
     ),
@@ -132,7 +132,12 @@ void main() {
       expect(cubit.state.sales, hasLength(6));
 
       await cubit.periodSelected(SalesPeriod.last7Days);
+      // A page of 50 first, then the rest as the list scrolls.
+      expect(cubit.state.sales, hasLength(50));
+      expect(cubit.state.hasMore, isTrue);
+      await cubit.loadMore();
       expect(cubit.state.sales, hasLength(18 + 45));
+      expect(cubit.state.hasMore, isFalse);
       expect(cubit.state.days, hasLength(7));
       await cubit.close();
     });
@@ -164,6 +169,7 @@ void main() {
       );
 
       await cubit.paymentMethodSelected(null);
+      await cubit.loadMore();
       expect(cubit.state.sales, hasLength(18 + 45));
       await cubit.close();
     });

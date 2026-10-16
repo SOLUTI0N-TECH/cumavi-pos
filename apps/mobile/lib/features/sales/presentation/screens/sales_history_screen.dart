@@ -12,6 +12,7 @@ import '../../../../core/utils/money_formatter.dart';
 import '../../../../core/widgets/app_search_field.dart';
 import '../../../../core/widgets/empty_state_view.dart';
 import '../../../../core/widgets/filter_chip_bar.dart';
+import '../../../../core/widgets/load_more_listener.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_line.dart';
@@ -252,41 +253,45 @@ class _HistoryBody extends StatelessWidget {
         ? l10n.salesHistoryPeriodYesterday
         : DateFormatter.longDate(day);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.pageHorizontal,
-        0,
-        AppSpacing.pageHorizontal,
-        AppSpacing.xxl,
-      ),
-      children: <Widget>[
-        for (final SalesDay day in state.days) ...<Widget>[
-          _DayHeader(label: dayLabel(day.date), day: day),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-            ),
-            child: Column(
-              children: <Widget>[
-                for (int i = 0; i < day.sales.length; i++) ...<Widget>[
-                  if (i > 0)
-                    const Divider(
-                      height: 1,
-                      indent: AppSpacing.lg,
-                      endIndent: AppSpacing.lg,
+    return LoadMoreListener(
+      hasMore: state.hasMore,
+      onLoadMore: context.read<SalesHistoryCubit>().loadMore,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.pageHorizontal,
+          0,
+          AppSpacing.pageHorizontal,
+          AppSpacing.xxl,
+        ),
+        children: <Widget>[
+          for (final SalesDay day in state.days) ...<Widget>[
+            _DayHeader(label: dayLabel(day.date), day: day),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+              ),
+              child: Column(
+                children: <Widget>[
+                  for (int i = 0; i < day.sales.length; i++) ...<Widget>[
+                    if (i > 0)
+                      const Divider(
+                        height: 1,
+                        indent: AppSpacing.lg,
+                        endIndent: AppSpacing.lg,
+                      ),
+                    _SaleRow(
+                      sale: day.sales[i],
+                      onTap: () => onOpenSale(day.sales[i]),
                     ),
-                  _SaleRow(
-                    sale: day.sales[i],
-                    onTap: () => onOpenSale(day.sales[i]),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.lg),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

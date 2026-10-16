@@ -1,12 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/domain/payment_method.dart';
+import '../../../../core/error/failure.dart';
 import '../../../../core/usecases/use_case.dart';
 import '../../../../core/utils/result.dart';
 import '../../../payment_methods/domain/usecases/payment_method_usecases.dart';
 import '../../domain/entities/cart.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_draft.dart';
+import '../../domain/entities/sale_quote.dart';
+import '../../domain/usecases/get_sales.dart';
 import 'checkout_state.dart';
 
 /// Payment step: one or several payments, the cash received and the
@@ -18,8 +21,10 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     required GetPaymentMethods getPaymentMethods,
     required Cart cart,
     PaymentMethod? paymentMethod,
+    QuoteSale? quoteSale,
   }) : _registerSale = registerSale,
        _getPaymentMethods = getPaymentMethods,
+       _quoteSale = quoteSale,
        _initialMethod = paymentMethod,
        super(
          CheckoutState(
@@ -36,6 +41,10 @@ class CheckoutCubit extends Cubit<CheckoutState> {
 
   final UseCase<Sale, SaleDraft> _registerSale;
   final GetPaymentMethods _getPaymentMethods;
+
+  /// Prices the cart as the store does now; `null` keeps the cart's prices
+  /// (an online order is charged at its agreed prices).
+  final QuoteSale? _quoteSale;
 
   /// The order's method, kept when the business still has it.
   final PaymentMethod? _initialMethod;
@@ -61,6 +70,44 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         ],
       ),
     );
+    await _quote();
+  }
+
+  /// Takes the store's current prices before charging.
+  Future<void> _quote() async {
+    final QuoteSale? quote = _quoteSale;
+    if (quote == null) return;
+    final Result<SaleQuote> result = await quote(state.cart);
+    if (isClosed) return;
+    if (result case Success<SaleQuote>(:final SaleQuote value)) {
+      _applyPrices(value.prices);
+    }
+  }
+
+  /// Updates the cart to [prices]; the payment starts again for the new
+  /// total, and the screen tells how many products changed.
+  bool _applyPrices(Map<String, double> prices, {Failure? failure}) {
+    final (Cart cart, int changed) = state.cart.withPrices(prices);
+    if (changed == 0) return false;
+    emit(
+      CheckoutState(
+        cart: cart,
+        methods: state.methods,
+        payments: <PaymentEntry>[
+          PaymentEntry(
+            key: _nextKey++,
+            method: state.payments.first.method,
+            amount: cart.total,
+          ),
+        ],
+        updatedPrices: changed,
+        status: failure == null
+            ? CheckoutStatus.editing
+            : CheckoutStatus.failure,
+        failure: failure,
+      ),
+    );
+    return true;
   }
 
   /// Single payment: pays it all with [method].
@@ -145,6 +192,17 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     switch (result) {
       case Success<Sale>(:final Sale value):
         emit(state.copyWith(status: CheckoutStatus.completed, sale: value));
+      case Failed<Sale>(:final failure)
+          when failure.code == FailureCode.priceChanged:
+        // A price moved since the quote: show the new ones and confirm again.
+        if (!_applyPrices(
+          SaleQuote.pricesFromDetails(failure.details),
+          failure: failure,
+        )) {
+          emit(
+            state.copyWith(status: CheckoutStatus.failure, failure: failure),
+          );
+        }
       case Failed<Sale>(:final failure):
         emit(state.copyWith(status: CheckoutStatus.failure, failure: failure));
     }

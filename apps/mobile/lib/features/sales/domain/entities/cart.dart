@@ -108,6 +108,23 @@ final class Cart extends Equatable {
 
   Cart clear() => const Cart.empty();
 
+  /// Same cart with the prices the store quotes now ([CartLine.key] →
+  /// price), and how many lines changed.
+  (Cart, int) withPrices(Map<String, double> prices) {
+    int changed = 0;
+    final List<CartLine> updated = <CartLine>[];
+    for (final CartLine line in lines) {
+      final double? price = prices[line.key];
+      if (price != null && (price - line.unitPrice).abs() >= 0.005) {
+        changed++;
+        updated.add(line.copyWith(fixedUnitPrice: price));
+      } else {
+        updated.add(line);
+      }
+    }
+    return (changed == 0 ? this : copyWith(lines: updated), changed);
+  }
+
   int _indexOf(String lineKey) =>
       lines.indexWhere((CartLine line) => line.key == lineKey);
 

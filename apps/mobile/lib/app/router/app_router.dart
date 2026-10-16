@@ -783,6 +783,7 @@ List<RouteBase> _salesRoutes() {
           create: (_) => injector<CheckoutCubit>(param1: cartCubit.state.cart),
           child: CheckoutScreen(
             onBack: () => context.pop(),
+            onCartChanged: cartCubit.replaceCart,
             onCompleted: (Sale sale) {
               cartCubit.clear();
               unawaited(context.read<DashboardCubit>().load());

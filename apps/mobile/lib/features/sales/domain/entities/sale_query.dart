@@ -33,3 +33,15 @@ final class SaleQuery extends Equatable {
   @override
   List<Object?> get props => <Object?>[from, to, paymentMethod, number];
 }
+
+/// A page of the sales history; [nextCursor] continues it.
+final class SalePage {
+  const SalePage({required this.items, this.nextCursor});
+
+  final List<Sale> items;
+
+  /// `null` on the last page.
+  final String? nextCursor;
+
+  bool get hasMore => nextCursor != null;
+}

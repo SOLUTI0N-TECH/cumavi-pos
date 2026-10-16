@@ -103,6 +103,7 @@ import '../../features/payment_methods/data/remote_payment_method_repository.dar
 import '../../features/payment_methods/domain/repositories/payment_method_repository.dart';
 import '../../features/payment_methods/domain/usecases/payment_method_usecases.dart';
 import '../../features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
+import '../../features/sales/data/api/remote_sales_repository.dart';
 import '../../features/sales/data/datasources/in_memory_sales_data_source.dart';
 import '../../features/sales/data/datasources/sales_data_source.dart';
 import '../../features/sales/data/repositories/sales_repository_impl.dart';
@@ -352,12 +353,14 @@ void _registerRepositories(DataMode dataMode) {
             ),
     )
     ..registerLazySingleton<SalesRepository>(
-      () => SalesRepositoryImpl(
-        dataSource: injector<SalesDataSource>(),
-        sessionRepository: injector<SessionRepository>(),
-        recordStock: (drafts) =>
-            injector<InventoryRepository>().recordMovements(drafts),
-      ),
+      () => dataMode == DataMode.api
+          ? RemoteSalesRepository(client: injector<ApiClient>())
+          : SalesRepositoryImpl(
+              dataSource: injector<SalesDataSource>(),
+              sessionRepository: injector<SessionRepository>(),
+              recordStock: (drafts) =>
+                  injector<InventoryRepository>().recordMovements(drafts),
+            ),
     )
     ..registerLazySingleton<CashRegisterRepository>(
       () => dataMode == DataMode.api
@@ -568,6 +571,12 @@ void _registerUseCases() {
     ..registerLazySingleton<GetSales>(
       () => GetSales(injector<SalesRepository>()),
     )
+    ..registerLazySingleton<GetSalePage>(
+      () => GetSalePage(injector<SalesRepository>()),
+    )
+    ..registerLazySingleton<QuoteSale>(
+      () => QuoteSale(injector<SalesRepository>()),
+    )
     ..registerLazySingleton<GetSale>(() => GetSale(injector<SalesRepository>()))
     ..registerLazySingleton<CancelSale>(
       () => CancelSale(
@@ -739,7 +748,7 @@ void _registerCubits() {
     )
     ..registerFactory<SalesHistoryCubit>(
       () => SalesHistoryCubit(
-        getSales: injector<GetSales>(),
+        getSalePage: injector<GetSalePage>(),
         getPaymentMethods: injector<GetPaymentMethods>(),
       ),
     )
@@ -882,6 +891,7 @@ void _registerCubits() {
       (Cart cart, _) => CheckoutCubit(
         registerSale: injector<RegisterSale>(),
         getPaymentMethods: injector<GetPaymentMethods>(),
+        quoteSale: injector<QuoteSale>(),
         cart: cart,
       ),
     );
