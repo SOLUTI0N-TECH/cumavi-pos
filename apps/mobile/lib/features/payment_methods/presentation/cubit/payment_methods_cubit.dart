@@ -8,9 +8,6 @@ import '../../../catalog/domain/services/photo_capturer.dart';
 import '../../domain/repositories/payment_method_repository.dart';
 import '../../domain/usecases/payment_method_usecases.dart';
 
-/// Takes or picks a photo; resolves with its path, or `null` if cancelled.
-typedef PickImage = Future<Result<String?>> Function(PhotoSource source);
-
 enum PaymentMethodsStatus { loading, ready, failure }
 
 final class PaymentMethodsState extends Equatable {

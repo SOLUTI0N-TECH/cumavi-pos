@@ -3571,4 +3571,123 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accountCashRegistersHint => 'Las cajas de esta sucursal';
+
+  @override
+  String get failureInvalidCashMovementAmount =>
+      'Ingresa un monto mayor a cero.';
+
+  @override
+  String get cashMovementReasonChangeFund => 'Fondo de cambio';
+
+  @override
+  String get cashMovementReasonExpense => 'Gasto';
+
+  @override
+  String get cashMovementReasonWithdrawal => 'Retiro';
+
+  @override
+  String get cashMovementReasonSupplierPayment => 'Pago a proveedor';
+
+  @override
+  String get cashMovementReasonOther => 'Otro';
+
+  @override
+  String get cashMovementsTitle => 'Entradas y salidas';
+
+  @override
+  String get cashMovementsRecordTitle => 'Registrar entrada o salida';
+
+  @override
+  String get cashMovementsIn => 'Entrada';
+
+  @override
+  String get cashMovementsOut => 'Salida';
+
+  @override
+  String get cashMovementsReasonLabel => 'Motivo';
+
+  @override
+  String get cashMovementsAmountLabel => 'Monto';
+
+  @override
+  String get cashMovementsDescriptionLabel => 'Detalle';
+
+  @override
+  String get cashMovementsDescriptionHint =>
+      'Ej.: bolsas, almuerzo, depósito al banco';
+
+  @override
+  String get cashMovementsAddPhoto => 'Foto del comprobante';
+
+  @override
+  String get cashMovementsChangePhoto => 'Cambiar foto';
+
+  @override
+  String get cashMovementsPhotoTitle => 'Foto del comprobante';
+
+  @override
+  String get cashMovementsPhotoSubtitle =>
+      'La factura o el recibo de la entrada o salida';
+
+  @override
+  String cashMovementsInSaved(String amount) {
+    return 'Entrada de $amount registrada';
+  }
+
+  @override
+  String cashMovementsOutSaved(String amount) {
+    return 'Salida de $amount registrada';
+  }
+
+  @override
+  String get cashMovementsEmptyTitle => 'Sin entradas ni salidas';
+
+  @override
+  String get cashMovementsEmptyMessage =>
+      'Registra aquí el dinero que pones o sacas de la caja fuera de una venta.';
+
+  @override
+  String get cashMovementsLoadFailed =>
+      'No pudimos cargar los movimientos de caja';
+
+  @override
+  String get cashRegisterActionMovements => 'Entradas y salidas';
+
+  @override
+  String get cashSessionsTitle => 'Historial de cierres';
+
+  @override
+  String get cashSessionsLoadFailed => 'No pudimos cargar los cierres';
+
+  @override
+  String get cashSessionsEmptyTitle => 'Todavía no hay cierres';
+
+  @override
+  String get cashSessionsEmptyMessage =>
+      'Cada caja cerrada aparecerá aquí con su diferencia.';
+
+  @override
+  String cashSessionsOpenedBy(String name) {
+    return 'Abierta por $name';
+  }
+
+  @override
+  String cashSessionsClosedBy(String name) {
+    return 'Cerrada por $name';
+  }
+
+  @override
+  String get cashSessionsOpen => 'Abierta';
+
+  @override
+  String get cashSessionsBalanced => 'Cuadró';
+
+  @override
+  String get cashSessionsOpenedLabel => 'Apertura';
+
+  @override
+  String get cashSessionsClosedLabel => 'Cierre';
+
+  @override
+  String get accountCashSessionsHint => 'Cierres de caja y sus diferencias';
 }

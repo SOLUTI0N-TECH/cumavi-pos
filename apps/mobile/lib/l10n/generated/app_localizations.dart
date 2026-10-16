@@ -5796,6 +5796,216 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Las cajas de esta sucursal'**
   String get accountCashRegistersHint;
+
+  /// No description provided for @failureInvalidCashMovementAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa un monto mayor a cero.'**
+  String get failureInvalidCashMovementAmount;
+
+  /// No description provided for @cashMovementReasonChangeFund.
+  ///
+  /// In es, this message translates to:
+  /// **'Fondo de cambio'**
+  String get cashMovementReasonChangeFund;
+
+  /// No description provided for @cashMovementReasonExpense.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto'**
+  String get cashMovementReasonExpense;
+
+  /// No description provided for @cashMovementReasonWithdrawal.
+  ///
+  /// In es, this message translates to:
+  /// **'Retiro'**
+  String get cashMovementReasonWithdrawal;
+
+  /// No description provided for @cashMovementReasonSupplierPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago a proveedor'**
+  String get cashMovementReasonSupplierPayment;
+
+  /// No description provided for @cashMovementReasonOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro'**
+  String get cashMovementReasonOther;
+
+  /// No description provided for @cashMovementsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Entradas y salidas'**
+  String get cashMovementsTitle;
+
+  /// No description provided for @cashMovementsRecordTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar entrada o salida'**
+  String get cashMovementsRecordTitle;
+
+  /// No description provided for @cashMovementsIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrada'**
+  String get cashMovementsIn;
+
+  /// No description provided for @cashMovementsOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Salida'**
+  String get cashMovementsOut;
+
+  /// No description provided for @cashMovementsReasonLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo'**
+  String get cashMovementsReasonLabel;
+
+  /// No description provided for @cashMovementsAmountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto'**
+  String get cashMovementsAmountLabel;
+
+  /// No description provided for @cashMovementsDescriptionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle'**
+  String get cashMovementsDescriptionLabel;
+
+  /// No description provided for @cashMovementsDescriptionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: bolsas, almuerzo, depósito al banco'**
+  String get cashMovementsDescriptionHint;
+
+  /// No description provided for @cashMovementsAddPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto del comprobante'**
+  String get cashMovementsAddPhoto;
+
+  /// No description provided for @cashMovementsChangePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get cashMovementsChangePhoto;
+
+  /// No description provided for @cashMovementsPhotoTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto del comprobante'**
+  String get cashMovementsPhotoTitle;
+
+  /// No description provided for @cashMovementsPhotoSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La factura o el recibo de la entrada o salida'**
+  String get cashMovementsPhotoSubtitle;
+
+  /// No description provided for @cashMovementsInSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrada de {amount} registrada'**
+  String cashMovementsInSaved(String amount);
+
+  /// No description provided for @cashMovementsOutSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Salida de {amount} registrada'**
+  String cashMovementsOutSaved(String amount);
+
+  /// No description provided for @cashMovementsEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin entradas ni salidas'**
+  String get cashMovementsEmptyTitle;
+
+  /// No description provided for @cashMovementsEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Registra aquí el dinero que pones o sacas de la caja fuera de una venta.'**
+  String get cashMovementsEmptyMessage;
+
+  /// No description provided for @cashMovementsLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los movimientos de caja'**
+  String get cashMovementsLoadFailed;
+
+  /// No description provided for @cashRegisterActionMovements.
+  ///
+  /// In es, this message translates to:
+  /// **'Entradas y salidas'**
+  String get cashRegisterActionMovements;
+
+  /// No description provided for @cashSessionsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de cierres'**
+  String get cashSessionsTitle;
+
+  /// No description provided for @cashSessionsLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los cierres'**
+  String get cashSessionsLoadFailed;
+
+  /// No description provided for @cashSessionsEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay cierres'**
+  String get cashSessionsEmptyTitle;
+
+  /// No description provided for @cashSessionsEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada caja cerrada aparecerá aquí con su diferencia.'**
+  String get cashSessionsEmptyMessage;
+
+  /// No description provided for @cashSessionsOpenedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierta por {name}'**
+  String cashSessionsOpenedBy(String name);
+
+  /// No description provided for @cashSessionsClosedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrada por {name}'**
+  String cashSessionsClosedBy(String name);
+
+  /// No description provided for @cashSessionsOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierta'**
+  String get cashSessionsOpen;
+
+  /// No description provided for @cashSessionsBalanced.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuadró'**
+  String get cashSessionsBalanced;
+
+  /// No description provided for @cashSessionsOpenedLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Apertura'**
+  String get cashSessionsOpenedLabel;
+
+  /// No description provided for @cashSessionsClosedLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cierre'**
+  String get cashSessionsClosedLabel;
+
+  /// No description provided for @accountCashSessionsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cierres de caja y sus diferencias'**
+  String get accountCashSessionsHint;
 }
 
 class _AppLocalizationsDelegate

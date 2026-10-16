@@ -18,6 +18,7 @@ class SalesTabScreen extends StatefulWidget {
     required this.onOpenCatalog,
     required this.onCheckout,
     required this.onCloseCashRegister,
+    required this.onOpenCashMovements,
     this.onScan,
     super.key,
   });
@@ -25,6 +26,9 @@ class SalesTabScreen extends StatefulWidget {
   final void Function({String? categoryId}) onOpenCatalog;
   final VoidCallback onCheckout;
   final VoidCallback onCloseCashRegister;
+
+  /// "Entradas y salidas" of the open drawer.
+  final VoidCallback onOpenCashMovements;
   final ScanCode? onScan;
 
   @override
@@ -45,11 +49,14 @@ class _SalesTabScreenState extends State<SalesTabScreen> {
     final CashAction? action = await CashActionsSheet.show(
       context,
       actions: <CashAction>{
+        if (session.can('cash.movement')) CashAction.movements,
         if (session.can('cash.close')) CashAction.close,
         if (cash.state.canSwitchRegister) CashAction.switchRegister,
       },
     );
     switch (action) {
+      case CashAction.movements:
+        widget.onOpenCashMovements();
       case CashAction.close:
         widget.onCloseCashRegister();
       case CashAction.switchRegister:

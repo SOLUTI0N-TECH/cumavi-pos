@@ -8,6 +8,7 @@ import '../../../auth/domain/repositories/session_repository.dart';
 import '../../../payment_methods/data/remote_payment_method_repository.dart';
 import '../../../sales/domain/entities/daily_sales_summary.dart';
 import '../../domain/entities/cash_close_summary.dart';
+import '../../domain/entities/cash_movement.dart';
 import '../../domain/entities/cash_register.dart';
 import '../../domain/entities/cash_session.dart';
 import '../../domain/repositories/cash_register_repository.dart';
@@ -140,6 +141,82 @@ final class RemoteCashRegisterRepository implements CashRegisterRepository {
     return register(data);
   });
 
+  @override
+  Future<Result<CashMovement>> recordMovement(CashMovementDraft draft) =>
+      guardApi(() async {
+        final CashSession open = await _open();
+        // The receipt's photo goes first; the movement points at it.
+        final String? photoPath = draft.photoPath;
+        final String? photoFileId = photoPath == null
+            ? null
+            : (await _client.upload(
+                '/cash-movements/photos',
+                filePath: photoPath,
+              ) as Json).str('id');
+        final String id = ApiClient.newId();
+        final Json data = await _client.post(
+          '/cash-sessions/${open.id}/movements',
+          body: <String, Object?>{
+            'id': id,
+            'type': draft.type.apiName,
+            'amount': draft.amount,
+            'reason': draft.reason.name,
+            'description': ?draft.description,
+            'photoFileId': ?photoFileId,
+          },
+          idempotencyKey: id,
+        ) as Json;
+        return movement(data);
+      });
+
+  @override
+  Future<Result<List<CashMovement>>> getMovements() => guardApi(() async {
+    final CashSession? open = await _current();
+    if (open == null) return const <CashMovement>[];
+    final Object? data = await _client.get(
+      '/cash-sessions/${open.id}/movements',
+    );
+    return <CashMovement>[
+      for (final Json item in jsonList(data)) movement(item),
+    ];
+  });
+
+  @override
+  Future<Result<CashSessionPage>> getSessionPage({String? cursor}) =>
+      guardApi(() async {
+        final Json data = await _client.get(
+          '/cash-sessions',
+          query: <String, Object?>{'cursor': cursor, 'limit': 20},
+        ) as Json;
+        return CashSessionPage(
+          items: <CashSession>[
+            for (final Json item in data.list('items')) session(item),
+          ],
+          nextCursor: data.strOrNull('nextCursor'),
+        );
+      });
+
+  @override
+  Future<Result<CashSession>> getSession(String id) => guardApi(
+    () async => session(await _client.get('/cash-sessions/$id') as Json),
+  );
+
+  /// `CashMovementDto` → [CashMovement].
+  static CashMovement movement(Json json) => CashMovement(
+    id: json.str('id'),
+    type: json.str('type') == 'in'
+        ? CashMovementType.cashIn
+        : CashMovementType.cashOut,
+    amount: json.number('amount'),
+    reason:
+        CashMovementReason.values.asNameMap()[json.str('reason')] ??
+        CashMovementReason.other,
+    description: json.strOrNull('description'),
+    photoUrl: json.strOrNull('photoUrl'),
+    userName: json.str('userName'),
+    createdAt: json.date('createdAt'),
+  );
+
   /// `CashRegisterDto` → [CashRegister].
   static CashRegister register(Json json) {
     final Json? open = json.objOrNull('openSession');
@@ -172,17 +249,45 @@ final class RemoteCashRegisterRepository implements CashRegisterRepository {
     expectedAmount: json.numberOrNull('expectedAmount'),
     difference: json.numberOrNull('difference'),
     closingNote: json.strOrNull('closingNote'),
+    snapshot: switch (json.objOrNull('snapshot')) {
+      final Json snapshot => CashSnapshot(
+        sales: _sales(
+          date: json.date('openedAt'),
+          sales: snapshot.obj('sales'),
+          refunds: snapshot.obj('refunds'),
+        ),
+        cashIn: snapshot.numberOrNull('cashIn') ?? 0,
+        cashOut: snapshot.numberOrNull('cashOut') ?? 0,
+      ),
+      null => null,
+    },
   );
 
   /// `CashSummaryDto` → [CashCloseSummary]. The server lists sales and
   /// refunds apart; the app's totals are net of refunds.
   static CashCloseSummary summary(Json json) {
     final CashSession open = session(json.obj('session'));
-    final Json sales = json.obj('sales');
-    final Json refunds = json.obj('refunds');
-    final Map<PaymentMethod, double> sold = _byMethod(sales);
+    return CashCloseSummary(
+      session: open,
+      sales: _sales(
+        date: open.openedAt,
+        sales: json.obj('sales'),
+        refunds: json.obj('refunds'),
+      ),
+      cashIn: json.numberOrNull('cashIn') ?? 0,
+      cashOut: json.numberOrNull('cashOut') ?? 0,
+      expectedAmount: json.numberOrNull('expectedAmount'),
+    );
+  }
+
+  /// Sales and refunds by method as a [DailySalesSummary] net of refunds.
+  static DailySalesSummary _sales({
+    required DateTime date,
+    required Json sales,
+    required Json refunds,
+  }) {
     final Map<PaymentMethod, double> refunded = _byMethod(refunds);
-    final Map<PaymentMethod, double> net = <PaymentMethod, double>{...sold};
+    final Map<PaymentMethod, double> net = _byMethod(sales);
     refunded.forEach((PaymentMethod method, double amount) {
       net.update(
         method,
@@ -190,19 +295,13 @@ final class RemoteCashRegisterRepository implements CashRegisterRepository {
         ifAbsent: () => -amount,
       );
     });
-    return CashCloseSummary(
-      session: open,
-      sales: DailySalesSummary(
-        date: open.openedAt,
-        saleCount: sales.integer('count'),
-        soldUnits: 0,
-        totalsByMethod: net,
-        refundCount: refunds.integer('count'),
-        refundsByMethod: refunded,
-      ),
-      cashIn: json.numberOrNull('cashIn') ?? 0,
-      cashOut: json.numberOrNull('cashOut') ?? 0,
-      expectedAmount: json.numberOrNull('expectedAmount'),
+    return DailySalesSummary(
+      date: date,
+      saleCount: sales.integer('count'),
+      soldUnits: 0,
+      totalsByMethod: net,
+      refundCount: refunds.integer('count'),
+      refundsByMethod: refunded,
     );
   }
 

@@ -6,6 +6,7 @@ import '../../../auth/domain/repositories/session_repository.dart';
 import '../../../sales/domain/entities/daily_sales_summary.dart';
 import '../../../sales/domain/repositories/sales_repository.dart';
 import '../../domain/entities/cash_close_summary.dart';
+import '../../domain/entities/cash_movement.dart';
 import '../../domain/entities/cash_register.dart';
 import '../../domain/entities/cash_session.dart';
 import '../../domain/repositories/cash_register_repository.dart';
@@ -26,6 +27,9 @@ final class CashRegisterRepositoryImpl implements CashRegisterRepository {
   final CashRegisterDataSource _dataSource;
   final SessionRepository _sessionRepository;
   final SalesRepository _salesRepository;
+
+  /// Sessions per history page.
+  static const int pageSize = 20;
 
   String get _branchId => _sessionRepository.activeBranch?.id ?? 'branch-1';
 
@@ -68,32 +72,37 @@ final class CashRegisterRepositoryImpl implements CashRegisterRepository {
 
   @override
   Future<Result<CashCloseSummary>> getCloseSummary() => guardApi(() async {
-    final (CashSession session, DailySalesSummary sales, double expected) =
-        await _report();
-    return CashCloseSummary(
-      session: session,
-      sales: sales,
-      expectedAmount: _sessionRepository.can('cash.view_expected')
-          ? expected
-          : null,
-    );
+    final CashCloseSummary report = await _report();
+    return _sessionRepository.can('cash.view_expected')
+        ? report
+        : CashCloseSummary(
+            session: report.session,
+            sales: report.sales,
+            cashIn: report.cashIn,
+            cashOut: report.cashOut,
+          );
   });
 
   @override
   Future<Result<CashSession>> closeSession(CloseCashSessionInput input) =>
       guardApi(() async {
-        final (CashSession session, _, double expected) = await _report();
+        final CashCloseSummary report = await _report();
         return _dataSource.closeSession(
-          session.id,
+          report.session.id,
           countedAmount: input.countedAmount,
-          expectedAmount: expected,
+          expectedAmount: report.expectedAmount!,
           closedByName: _sessionRepository.currentCashierName,
+          snapshot: CashSnapshot(
+            sales: report.sales,
+            cashIn: report.cashIn,
+            cashOut: report.cashOut,
+          ),
           note: input.note,
         );
       });
 
-  /// The open session, its sales and the cash it should hold.
-  Future<(CashSession, DailySalesSummary, double)> _report() async {
+  /// The open session's report, always with the expected cash.
+  Future<CashCloseSummary> _report() async {
     final CashSession? session = await _current();
     if (session == null) {
       throw const DataSourceException(FailureCode.cashSessionNotOpen);
@@ -104,8 +113,72 @@ final class CashRegisterRepositoryImpl implements CashRegisterRepository {
       Failed<DailySalesSummary>(:final Failure failure) =>
         throw DataSourceException(failure.code),
     };
-    return (session, sales, session.openingAmount + sales.cashTotal);
+    double cashIn = 0;
+    double cashOut = 0;
+    for (final CashMovement movement in await _dataSource.fetchMovements(
+      session.id,
+    )) {
+      if (movement.type == CashMovementType.cashIn) {
+        cashIn += movement.amount;
+      } else {
+        cashOut += movement.amount;
+      }
+    }
+    return CashCloseSummary(
+      session: session,
+      sales: sales,
+      cashIn: cashIn,
+      cashOut: cashOut,
+      expectedAmount:
+          session.openingAmount + sales.cashTotal + cashIn - cashOut,
+    );
   }
+
+  @override
+  Future<Result<CashMovement>> recordMovement(CashMovementDraft draft) =>
+      guardApi(() async {
+        final CashCloseSummary report = await _report();
+        final double available = report.expectedAmount!;
+        if (draft.type == CashMovementType.cashOut &&
+            draft.amount > available + 0.001) {
+          throw DataSourceException(
+            FailureCode.insufficientCash,
+            detail: available.toStringAsFixed(2),
+          );
+        }
+        return _dataSource.insertMovement(
+          report.session.id,
+          draft,
+          userName: _sessionRepository.currentCashierName,
+        );
+      });
+
+  @override
+  Future<Result<List<CashMovement>>> getMovements() => guardApi(() async {
+    final CashSession? session = await _current();
+    return session == null
+        ? const <CashMovement>[]
+        : _dataSource.fetchMovements(session.id);
+  });
+
+  /// Pages of [pageSize]; the cursor is the offset of the next one.
+  @override
+  Future<Result<CashSessionPage>> getSessionPage({String? cursor}) =>
+      guardApi(() async {
+        final List<CashSession> sessions = await _dataSource.fetchSessions(
+          _branchId,
+        );
+        final int start = int.tryParse(cursor ?? '') ?? 0;
+        final int end = start + pageSize;
+        return CashSessionPage(
+          items: sessions.skip(start).take(pageSize).toList(),
+          nextCursor: end < sessions.length ? '$end' : null,
+        );
+      });
+
+  @override
+  Future<Result<CashSession>> getSession(String id) =>
+      guardApi(() => _dataSource.fetchSession(id));
 
   @override
   Future<Result<CashRegister>> createRegister(String name) => guardApi(

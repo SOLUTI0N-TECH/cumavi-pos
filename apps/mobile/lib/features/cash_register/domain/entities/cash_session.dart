@@ -1,5 +1,31 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../sales/domain/entities/daily_sales_summary.dart';
+
+/// What a session moved, frozen when it closed: its sales and refunds by
+/// method, and the cash put in and taken out.
+final class CashSnapshot extends Equatable {
+  const CashSnapshot({required this.sales, this.cashIn = 0, this.cashOut = 0});
+
+  /// Net of refunds, like the close report.
+  final DailySalesSummary sales;
+  final double cashIn;
+  final double cashOut;
+
+  @override
+  List<Object?> get props => <Object?>[sales, cashIn, cashOut];
+}
+
+/// A page of the closes history; [nextCursor] continues it.
+final class CashSessionPage {
+  const CashSessionPage({required this.items, this.nextCursor});
+
+  final List<CashSession> items;
+  final String? nextCursor;
+
+  bool get hasMore => nextCursor != null;
+}
+
 /// A cash drawer shift of one register. It stays open from the moment it is
 /// opened until someone closes it; the close keeps what was expected and
 /// the difference with the count.
@@ -17,6 +43,7 @@ final class CashSession extends Equatable {
     this.expectedAmount,
     this.difference,
     this.closingNote,
+    this.snapshot,
   });
 
   final String id;
@@ -42,6 +69,9 @@ final class CashSession extends Equatable {
   final double? difference;
   final String? closingNote;
 
+  /// Set once it is closed.
+  final CashSnapshot? snapshot;
+
   bool get isOpen => closedAt == null;
 
   Duration get elapsed => (closedAt ?? DateTime.now()).difference(openedAt);
@@ -52,6 +82,7 @@ final class CashSession extends Equatable {
     required String closedByName,
     double? expectedAmount,
     String? closingNote,
+    CashSnapshot? snapshot,
   }) {
     return CashSession(
       id: id,
@@ -68,6 +99,7 @@ final class CashSession extends Equatable {
           ? null
           : countedAmount - expectedAmount,
       closingNote: closingNote,
+      snapshot: snapshot,
     );
   }
 
@@ -85,5 +117,6 @@ final class CashSession extends Equatable {
     expectedAmount,
     difference,
     closingNote,
+    snapshot,
   ];
 }

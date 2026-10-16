@@ -27,6 +27,9 @@ abstract final class AppRoutes {
   static const String saleDetail = '/sales/history/:id';
   static const String saleReturn = '/sales/history/:id/return';
   static const String cashRegisterClose = '/cash-register/close';
+  static const String cashMovements = '/cash-register/movements';
+  static const String cashSessions = '/cash-register/sessions';
+  static const String cashSessionDetail = '/cash-register/sessions/:id';
   static const String more = '/more';
   static const String moreBusiness = '/more/business';
   static const String paymentMethods = '/more/payment-methods';
@@ -87,6 +90,9 @@ abstract final class AppRoutes {
         ? null
         : <String, String>{'product': productId},
   ).toString();
+
+  static String cashSessionDetailPath(String sessionId) =>
+      '/cash-register/sessions/$sessionId';
 
   static String transferDetailPath(String transferId) =>
       '/transfers/$transferId';

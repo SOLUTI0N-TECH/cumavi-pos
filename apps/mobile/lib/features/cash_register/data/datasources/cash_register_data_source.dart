@@ -1,3 +1,4 @@
+import '../../domain/entities/cash_movement.dart';
 import '../../domain/entities/cash_register.dart';
 import '../../domain/entities/cash_session.dart';
 
@@ -19,8 +20,23 @@ abstract interface class CashRegisterDataSource {
     required double countedAmount,
     required double expectedAmount,
     required String closedByName,
+    required CashSnapshot snapshot,
     String? note,
   });
+
+  Future<CashMovement> insertMovement(
+    String sessionId,
+    CashMovementDraft draft, {
+    required String userName,
+  });
+
+  /// Oldest first.
+  Future<List<CashMovement>> fetchMovements(String sessionId);
+
+  /// Sessions of [branchId], newest first.
+  Future<List<CashSession>> fetchSessions(String branchId);
+
+  Future<CashSession> fetchSession(String id);
 
   Future<CashRegister> insertRegister({
     required String branchId,

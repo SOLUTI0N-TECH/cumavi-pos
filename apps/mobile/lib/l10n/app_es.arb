@@ -2417,5 +2417,68 @@
   "cashRegistersSaved": "Caja guardada",
   "cashRegistersLoadFailed": "No pudimos cargar las cajas",
   "cashRegistersInactive": "Desactivada",
-  "accountCashRegistersHint": "Las cajas de esta sucursal"
+  "accountCashRegistersHint": "Las cajas de esta sucursal",
+  "failureInvalidCashMovementAmount": "Ingresa un monto mayor a cero.",
+  "cashMovementReasonChangeFund": "Fondo de cambio",
+  "cashMovementReasonExpense": "Gasto",
+  "cashMovementReasonWithdrawal": "Retiro",
+  "cashMovementReasonSupplierPayment": "Pago a proveedor",
+  "cashMovementReasonOther": "Otro",
+  "cashMovementsTitle": "Entradas y salidas",
+  "cashMovementsRecordTitle": "Registrar entrada o salida",
+  "cashMovementsIn": "Entrada",
+  "cashMovementsOut": "Salida",
+  "cashMovementsReasonLabel": "Motivo",
+  "cashMovementsAmountLabel": "Monto",
+  "cashMovementsDescriptionLabel": "Detalle",
+  "cashMovementsDescriptionHint": "Ej.: bolsas, almuerzo, depósito al banco",
+  "cashMovementsAddPhoto": "Foto del comprobante",
+  "cashMovementsChangePhoto": "Cambiar foto",
+  "cashMovementsPhotoTitle": "Foto del comprobante",
+  "cashMovementsPhotoSubtitle": "La factura o el recibo de la entrada o salida",
+  "cashMovementsInSaved": "Entrada de {amount} registrada",
+  "@cashMovementsInSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashMovementsOutSaved": "Salida de {amount} registrada",
+  "@cashMovementsOutSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashMovementsEmptyTitle": "Sin entradas ni salidas",
+  "cashMovementsEmptyMessage": "Registra aquí el dinero que pones o sacas de la caja fuera de una venta.",
+  "cashMovementsLoadFailed": "No pudimos cargar los movimientos de caja",
+  "cashRegisterActionMovements": "Entradas y salidas",
+  "cashSessionsTitle": "Historial de cierres",
+  "cashSessionsLoadFailed": "No pudimos cargar los cierres",
+  "cashSessionsEmptyTitle": "Todavía no hay cierres",
+  "cashSessionsEmptyMessage": "Cada caja cerrada aparecerá aquí con su diferencia.",
+  "cashSessionsOpenedBy": "Abierta por {name}",
+  "@cashSessionsOpenedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashSessionsClosedBy": "Cerrada por {name}",
+  "@cashSessionsClosedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashSessionsOpen": "Abierta",
+  "cashSessionsBalanced": "Cuadró",
+  "cashSessionsOpenedLabel": "Apertura",
+  "cashSessionsClosedLabel": "Cierre",
+  "accountCashSessionsHint": "Cierres de caja y sus diferencias"
 }

@@ -1,5 +1,8 @@
+import '../../../../core/domain/payment_method.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/utils/text_normalizer.dart';
+import '../../../sales/domain/entities/daily_sales_summary.dart';
+import '../../domain/entities/cash_movement.dart';
 import '../../domain/entities/cash_register.dart';
 import '../../domain/entities/cash_session.dart';
 import 'cash_register_data_source.dart';
@@ -16,7 +19,10 @@ final class InMemoryCashRegisterDataSource implements CashRegisterDataSource {
     CashSession? initialSession,
     DateTime? now,
   }) : _latency = latency ?? const Duration(milliseconds: 220) {
-    _sessions.add(initialSession ?? _seedSession(now ?? DateTime.now()));
+    final DateTime today = now ?? DateTime.now();
+    _sessions
+      ..addAll(_seedHistory(today))
+      ..add(initialSession ?? _seedSession(today));
   }
 
   final Duration _latency;
@@ -26,6 +32,7 @@ final class InMemoryCashRegisterDataSource implements CashRegisterDataSource {
     _Register(id: 'register-3', branchId: 'branch-2', name: 'Caja 1'),
   ];
   final List<CashSession> _sessions = <CashSession>[];
+  final List<(String, CashMovement)> _movements = <(String, CashMovement)>[];
   int _sequence = 1;
 
   @override
@@ -75,6 +82,7 @@ final class InMemoryCashRegisterDataSource implements CashRegisterDataSource {
     required double countedAmount,
     required double expectedAmount,
     required String closedByName,
+    required CashSnapshot snapshot,
     String? note,
   }) async {
     await _simulateLatency();
@@ -94,9 +102,66 @@ final class InMemoryCashRegisterDataSource implements CashRegisterDataSource {
       expectedAmount: expectedAmount,
       closedByName: closedByName,
       closingNote: note,
+      snapshot: snapshot,
     );
     _sessions[index] = closed;
     return closed;
+  }
+
+  @override
+  Future<CashMovement> insertMovement(
+    String sessionId,
+    CashMovementDraft draft, {
+    required String userName,
+  }) async {
+    await _simulateLatency();
+    final CashMovement movement = CashMovement(
+      id: 'cash-move-${_movements.length + 1}',
+      type: draft.type,
+      amount: draft.amount,
+      reason: draft.reason,
+      description: draft.description,
+      // The demo shows the photo from the phone itself.
+      photoUrl: draft.photoPath,
+      userName: userName,
+      createdAt: DateTime.now(),
+    );
+    _movements.add((sessionId, movement));
+    return movement;
+  }
+
+  @override
+  Future<List<CashMovement>> fetchMovements(String sessionId) async {
+    await _simulateLatency();
+    return <CashMovement>[
+      for (final (String session, CashMovement movement) in _movements)
+        if (session == sessionId) movement,
+    ];
+  }
+
+  @override
+  Future<List<CashSession>> fetchSessions(String branchId) async {
+    await _simulateLatency();
+    final Set<String> registers = <String>{
+      for (final _Register r in _registers)
+        if (r.branchId == branchId) r.id,
+    };
+    return _sessions
+        .where((CashSession s) => registers.contains(s.cashRegisterId))
+        .toList()
+      ..sort(
+        (CashSession a, CashSession b) => b.openedAt.compareTo(a.openedAt),
+      );
+  }
+
+  @override
+  Future<CashSession> fetchSession(String id) async {
+    await _simulateLatency();
+    return _sessions.firstWhere(
+      (CashSession session) => session.id == id,
+      orElse: () =>
+          throw const DataSourceException(FailureCode.cashSessionNotFound),
+    );
   }
 
   @override
@@ -176,6 +241,74 @@ final class InMemoryCashRegisterDataSource implements CashRegisterDataSource {
   }
 
   Future<void> _simulateLatency() => Future<void>.delayed(_latency);
+
+  /// Two closes of the last days for the history: one short by Bs 10.
+  static List<CashSession> _seedHistory(DateTime now) {
+    DateTime day(int ago, int hour, [int minute = 0]) =>
+        DateTime(now.year, now.month, now.day - ago, hour, minute);
+    CashSession closed({
+      required String id,
+      required String registerId,
+      required String registerName,
+      required int daysAgo,
+      required double cash,
+      required double qr,
+      required double counted,
+      double cashOut = 0,
+      String? note,
+    }) {
+      final double expected = 200 + cash - cashOut;
+      return CashSession(
+        id: id,
+        cashRegisterId: registerId,
+        cashRegisterName: registerName,
+        openedAt: day(daysAgo, 8, 30),
+        openingAmount: 200,
+        openedByName: 'Carla Mamani',
+        closedAt: day(daysAgo, 20, 15),
+        closedByName: 'Carla Mamani',
+        countedAmount: counted,
+        expectedAmount: expected,
+        difference: counted - expected,
+        closingNote: note,
+        snapshot: CashSnapshot(
+          sales: DailySalesSummary(
+            date: day(daysAgo, 8, 30),
+            saleCount: 12,
+            soldUnits: 0,
+            totalsByMethod: <PaymentMethod, double>{
+              DemoPaymentMethods.cash: cash,
+              DemoPaymentMethods.qr: qr,
+            },
+          ),
+          cashOut: cashOut,
+        ),
+      );
+    }
+
+    return <CashSession>[
+      closed(
+        id: 'cash-seed-2',
+        registerId: 'register-2',
+        registerName: 'Caja 2',
+        daysAgo: 2,
+        cash: 640,
+        qr: 380,
+        counted: 840,
+      ),
+      closed(
+        id: 'cash-seed-1',
+        registerId: 'register-1',
+        registerName: 'Caja 1',
+        daysAgo: 1,
+        cash: 1310,
+        qr: 520,
+        cashOut: 60,
+        counted: 1440,
+        note: 'Faltan 10: cambio mal dado',
+      ),
+    ];
+  }
 
   static CashSession _seedSession(DateTime now) {
     final DateTime usualOpening = DateTime(now.year, now.month, now.day, 8, 30);

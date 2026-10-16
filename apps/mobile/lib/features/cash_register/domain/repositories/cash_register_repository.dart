@@ -1,5 +1,6 @@
 import '../../../../core/utils/result.dart';
 import '../entities/cash_close_summary.dart';
+import '../entities/cash_movement.dart';
 import '../entities/cash_register.dart';
 import '../entities/cash_session.dart';
 
@@ -36,6 +37,18 @@ abstract interface class CashRegisterRepository {
   Future<Result<CashCloseSummary>> getCloseSummary();
 
   Future<Result<CashSession>> closeSession(CloseCashSessionInput input);
+
+  /// Puts money in or takes it out of the open session's drawer
+  /// (`insufficientCash` when more goes out than it holds).
+  Future<Result<CashMovement>> recordMovement(CashMovementDraft draft);
+
+  /// Movements of the open session, oldest first.
+  Future<Result<List<CashMovement>>> getMovements();
+
+  /// The branch's sessions, newest first (`cash.view_all_sessions`).
+  Future<Result<CashSessionPage>> getSessionPage({String? cursor});
+
+  Future<Result<CashSession>> getSession(String id);
 
   Future<Result<CashRegister>> createRegister(String name);
 

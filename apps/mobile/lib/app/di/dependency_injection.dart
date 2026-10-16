@@ -32,14 +32,17 @@ import '../../features/cash_register/data/datasources/cash_register_data_source.
 import '../../features/cash_register/data/datasources/in_memory_cash_register_data_source.dart';
 import '../../features/cash_register/data/repositories/cash_register_repository_impl.dart';
 import '../../features/cash_register/domain/repositories/cash_register_repository.dart';
+import '../../features/cash_register/domain/usecases/cash_movement_usecases.dart';
 import '../../features/cash_register/domain/usecases/cash_register_usecases.dart';
 import '../../features/cash_register/domain/usecases/close_cash_session.dart';
 import '../../features/cash_register/domain/usecases/get_cash_close_summary.dart';
 import '../../features/cash_register/domain/usecases/get_current_cash_session.dart';
 import '../../features/cash_register/domain/usecases/open_cash_session.dart';
 import '../../features/cash_register/presentation/cubit/cash_close_cubit.dart';
+import '../../features/cash_register/presentation/cubit/cash_movements_cubit.dart';
 import '../../features/cash_register/presentation/cubit/cash_register_cubit.dart';
 import '../../features/cash_register/presentation/cubit/cash_registers_cubit.dart';
+import '../../features/cash_register/presentation/cubit/cash_sessions_cubit.dart';
 import '../../features/catalog/data/api/remote_product_repository.dart';
 import '../../features/catalog/data/datasources/in_memory_product_data_source.dart';
 import '../../features/catalog/data/datasources/product_data_source.dart';
@@ -614,6 +617,18 @@ void _registerUseCases() {
     ..registerLazySingleton<SelectCashRegister>(
       () => SelectCashRegister(injector<CashRegisterRepository>()),
     )
+    ..registerLazySingleton<RecordCashMovement>(
+      () => RecordCashMovement(injector<CashRegisterRepository>()),
+    )
+    ..registerLazySingleton<GetCashMovements>(
+      () => GetCashMovements(injector<CashRegisterRepository>()),
+    )
+    ..registerLazySingleton<GetCashSessionPage>(
+      () => GetCashSessionPage(injector<CashRegisterRepository>()),
+    )
+    ..registerLazySingleton<GetCashSession>(
+      () => GetCashSession(injector<CashRegisterRepository>()),
+    )
     ..registerLazySingleton<CreateCashRegister>(
       () => CreateCashRegister(injector<CashRegisterRepository>()),
     )
@@ -798,6 +813,23 @@ void _registerCubits() {
         getProduct: injector<GetProduct>(),
         adjustStock: injector<AdjustStock>(),
         productId: productId,
+      ),
+    )
+    ..registerFactory<CashMovementsCubit>(
+      () => CashMovementsCubit(
+        getCashMovements: injector<GetCashMovements>(),
+        recordCashMovement: injector<RecordCashMovement>(),
+        pickImage: injector<PickBusinessLogo>().call,
+      ),
+    )
+    ..registerFactory<CashSessionsCubit>(
+      () =>
+          CashSessionsCubit(getCashSessionPage: injector<GetCashSessionPage>()),
+    )
+    ..registerFactoryParam<CashSessionDetailCubit, String, void>(
+      (String sessionId, _) => CashSessionDetailCubit(
+        getCashSession: injector<GetCashSession>(),
+        sessionId: sessionId,
       ),
     )
     ..registerFactory<CashRegistersCubit>(

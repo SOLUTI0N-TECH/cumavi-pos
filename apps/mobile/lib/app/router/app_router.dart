@@ -24,10 +24,15 @@ import '../../features/auth/presentation/screens/context_selector_screen.dart';
 import '../../features/auth/presentation/screens/register_account_screen.dart';
 import '../../features/auth/presentation/screens/sales_setup_screen.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
+import '../../features/cash_register/domain/entities/cash_session.dart';
 import '../../features/cash_register/presentation/cubit/cash_close_cubit.dart';
+import '../../features/cash_register/presentation/cubit/cash_movements_cubit.dart';
 import '../../features/cash_register/presentation/cubit/cash_register_cubit.dart';
 import '../../features/cash_register/presentation/cubit/cash_registers_cubit.dart';
+import '../../features/cash_register/presentation/cubit/cash_sessions_cubit.dart';
+import '../../features/cash_register/presentation/screens/cash_movements_screen.dart';
 import '../../features/cash_register/presentation/screens/cash_registers_screen.dart';
+import '../../features/cash_register/presentation/screens/cash_sessions_screen.dart';
 import '../../features/cash_register/presentation/screens/close_cash_session_screen.dart';
 import '../../features/catalog/data/datasources/catalog_seed_data.dart';
 import '../../features/catalog/domain/entities/product.dart';
@@ -193,6 +198,50 @@ GoRouter createAppRouter({SessionRedirect? redirect}) {
                 ),
               ),
             ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.cashMovements,
+        builder: (BuildContext context, GoRouterState state) {
+          return BlocProvider<CashMovementsCubit>(
+            create: (_) => injector<CashMovementsCubit>(),
+            child: CashMovementsScreen(
+              cashRegisterName: context
+                  .read<CashRegisterCubit>()
+                  .state
+                  .session
+                  ?.cashRegisterName,
+              onBack: () {
+                // What the drawer should hold changed.
+                unawaited(context.read<DashboardCubit>().load());
+                context.pop();
+              },
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.cashSessions,
+        builder: (BuildContext context, GoRouterState state) {
+          return BlocProvider<CashSessionsCubit>(
+            create: (_) => injector<CashSessionsCubit>(),
+            child: CashSessionsScreen(
+              onBack: () => context.pop(),
+              onOpenSession: (CashSession session) =>
+                  context.push(AppRoutes.cashSessionDetailPath(session.id)),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.cashSessionDetail,
+        builder: (BuildContext context, GoRouterState state) {
+          return BlocProvider<CashSessionDetailCubit>(
+            create: (_) => injector<CashSessionDetailCubit>(
+              param1: state.pathParameters['id'],
+            ),
+            child: CashSessionDetailScreen(onBack: () => context.pop()),
           );
         },
       ),
@@ -635,6 +684,8 @@ StatefulShellRoute _mainShell() {
                   onCheckout: () => context.push(AppRoutes.salesCheckout),
                   onCloseCashRegister: () =>
                       context.push(AppRoutes.cashRegisterClose),
+                  onOpenCashMovements: () =>
+                      context.push(AppRoutes.cashMovements),
                   onScan: () => _scan(context, ScanPurpose.sell),
                 ),
               );
@@ -874,6 +925,7 @@ List<RouteBase> _accountRoutes() {
             onOpenOrders: () => context.push(AppRoutes.orders),
             onOpenPaymentMethods: () => context.push(AppRoutes.paymentMethods),
             onOpenCashRegisters: () => context.push(AppRoutes.cashRegisters),
+            onOpenCashSessions: () => context.push(AppRoutes.cashSessions),
             onOpenTransfers: _canTransfer(context)
                 ? () => context.push(AppRoutes.transfers)
                 : null,
