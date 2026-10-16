@@ -46,6 +46,10 @@ enum FailureCode {
   adjustmentReasonRequired,
   noStockChange,
   emptyGoodsReceipt,
+
+  // Transfers
+  transferDestinationRequired,
+  emptyTransfer,
   cameraPermissionDenied,
   cameraUnavailable,
   backgroundRemovalFailed,

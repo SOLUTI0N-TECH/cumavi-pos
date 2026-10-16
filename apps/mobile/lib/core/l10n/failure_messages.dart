@@ -126,6 +126,9 @@ extension FailureMessages on Failure {
         l10n.failureAdjustmentReasonRequired,
       FailureCode.noStockChange => l10n.failureNoStockChange,
       FailureCode.emptyGoodsReceipt => l10n.failureEmptyGoodsReceipt,
+      FailureCode.transferDestinationRequired =>
+        l10n.failureTransferDestinationRequired,
+      FailureCode.emptyTransfer => l10n.failureEmptyTransfer,
       FailureCode.cameraPermissionDenied => l10n.failureCameraPermissionDenied,
       FailureCode.cameraUnavailable => l10n.failureCameraUnavailable,
       FailureCode.backgroundRemovalFailed =>

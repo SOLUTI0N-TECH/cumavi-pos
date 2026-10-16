@@ -2203,5 +2203,154 @@
   },
   "inventoryTypeTransferOut": "Transferencia enviada",
   "inventoryTypeTransferIn": "Transferencia recibida",
-  "inventoryFilterTransfers": "Transferencias"
+  "inventoryFilterTransfers": "Transferencias",
+  "failureTransferDestinationRequired": "Elige la sucursal de destino.",
+  "failureEmptyTransfer": "Agrega al menos un producto a la transferencia.",
+  "transfersTitle": "Transferencias",
+  "transfersSubtitle": "Stock entre tus sucursales",
+  "transfersIncoming": "Por recibir",
+  "transfersOutgoing": "Enviadas",
+  "transfersNew": "Nueva transferencia",
+  "transfersLoadFailed": "No pudimos cargar las transferencias",
+  "transfersEmptyIncomingTitle": "Nada por recibir",
+  "transfersEmptyIncomingMessage": "Cuando otra sucursal te envíe productos, aparecerán aquí.",
+  "transfersEmptyOutgoingTitle": "Sin transferencias enviadas",
+  "transfersEmptyOutgoingMessage": "Envía productos a otra sucursal con «Nueva transferencia».",
+  "transfersFrom": "Desde {branch}",
+  "@transfersFrom": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "transfersTo": "Hacia {branch}",
+  "@transfersTo": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "transfersUnits": "{count, plural, =1{1 unidad} other{{count} unidades}}",
+  "@transfersUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferStatusDraft": "Borrador",
+  "transferStatusSent": "En camino",
+  "transferStatusReceived": "Recibida",
+  "transferStatusCancelled": "Cancelada",
+  "transferFormTitle": "Nueva transferencia",
+  "transferFormDestination": "Sucursal de destino",
+  "transferFormNoDestinations": "No hay otra sucursal activa a la que enviar.",
+  "transferFormAddProduct": "Agregar producto",
+  "transferFormEmptyTitle": "Agrega productos",
+  "transferFormEmptyMessage": "Elige los productos y las unidades que vas a enviar.",
+  "transferFormAvailable": "{count, plural, =1{1 disponible} other{{count} disponibles}}",
+  "@transferFormAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferFormSend": "Crear y enviar",
+  "transferFormSendUnits": "{count, plural, =1{Enviar 1 unidad} other{Enviar {count} unidades}}",
+  "@transferFormSendUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferFormSaveDraft": "Guardar como borrador",
+  "transferFormSent": "Transferencia {number} enviada",
+  "@transferFormSent": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "transferFormDrafted": "Transferencia {number} guardada como borrador",
+  "@transferFormDrafted": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "transferDetailRoute": "{from} → {to}",
+  "@transferDetailRoute": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "transferDetailCreated": "Creada",
+  "transferDetailSentAt": "Enviada",
+  "transferDetailReceivedAt": "Recibida",
+  "transferDetailLinesTitle": "Productos",
+  "transferDetailSentUnits": "{count, plural, =1{1 enviada} other{{count} enviadas}}",
+  "@transferDetailSentUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDetailReceivedUnits": "{count, plural, =1{1 recibida} other{{count} recibidas}}",
+  "@transferDetailReceivedUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDetailShortage": "{count, plural, =1{falta 1} other{faltan {count}}}",
+  "@transferDetailShortage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDetailShortageTotal": "{count, plural, =1{Faltó 1 unidad en el camino} other{Faltaron {count} unidades en el camino}}",
+  "@transferDetailShortageTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDetailReceiveHint": "Cuenta lo que llegó y ajusta cada producto; lo que falte queda registrado como faltante.",
+  "transferDetailReceive": "{count, plural, =1{Recibir 1 unidad} other{Recibir {count} unidades}}",
+  "@transferDetailReceive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDetailReceivedDone": "Transferencia recibida: el stock ya está en esta sucursal",
+  "transferDetailSend": "Enviar ahora",
+  "transferDetailCancel": "Cancelar transferencia",
+  "transferDetailCancelConfirm": "¿Cancelar la transferencia {number}? No se moverá stock.",
+  "@transferDetailCancelConfirm": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "transferDetailCancelled": "Transferencia cancelada",
+  "accountTransfersHint": "Envía y recibe stock entre sucursales"
 }

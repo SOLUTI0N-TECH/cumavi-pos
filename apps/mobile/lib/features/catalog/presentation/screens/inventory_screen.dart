@@ -34,6 +34,7 @@ class InventoryScreen extends StatefulWidget {
     this.onScan,
     this.onCreateWithBarcode,
     this.onReceiveStock,
+    this.onOpenTransfers,
     super.key,
   });
 
@@ -49,6 +50,9 @@ class InventoryScreen extends StatefulWidget {
 
   /// "Ingreso de mercadería"; without it the header has no button.
   final VoidCallback? onReceiveStock;
+
+  /// "Transferencias" between branches.
+  final VoidCallback? onOpenTransfers;
 
   @override
   State<InventoryScreen> createState() => _InventoryScreenState();
@@ -121,13 +125,36 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       child: ScreenHeader(
                         title: l10n.catalogInventoryTitle,
                         subtitleWidget: _InventorySubtitle(state: state),
-                        trailing: switch (widget.onReceiveStock) {
-                          final VoidCallback receive => IconButton.filledTonal(
-                            tooltip: l10n.inventoryReceiveTitle,
-                            onPressed: receive,
-                            icon: const Icon(Icons.move_to_inbox_rounded),
-                          ),
-                          null => null,
+                        trailing: switch ((
+                          widget.onOpenTransfers,
+                          widget.onReceiveStock,
+                        )) {
+                          (null, null) => null,
+                          (
+                            final VoidCallback? transfers,
+                            final VoidCallback? receive,
+                          ) =>
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                if (transfers != null)
+                                  IconButton.filledTonal(
+                                    tooltip: l10n.transfersTitle,
+                                    onPressed: transfers,
+                                    icon: const Icon(
+                                      Icons.local_shipping_outlined,
+                                    ),
+                                  ),
+                                if (receive != null)
+                                  IconButton.filledTonal(
+                                    tooltip: l10n.inventoryReceiveTitle,
+                                    onPressed: receive,
+                                    icon: const Icon(
+                                      Icons.move_to_inbox_rounded,
+                                    ),
+                                  ),
+                              ],
+                            ),
                         },
                       ),
                     ),

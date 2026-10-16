@@ -28,6 +28,7 @@ class MoreScreen extends StatelessWidget {
     required this.onOpenSalesHistory,
     required this.onOpenStockMovements,
     required this.onOpenOrders,
+    this.onOpenTransfers,
     required this.onOpenOnlineStore,
     required this.onSignedOut,
     this.onSwitchContext,
@@ -42,6 +43,9 @@ class MoreScreen extends StatelessWidget {
   final VoidCallback onOpenCategories;
   final VoidCallback onOpenSalesHistory;
   final VoidCallback onOpenStockMovements;
+
+  /// "Transferencias" between branches.
+  final VoidCallback? onOpenTransfers;
   final VoidCallback onOpenOrders;
   final VoidCallback onOpenOnlineStore;
 
@@ -154,6 +158,15 @@ class MoreScreen extends StatelessWidget {
                   title: l10n.inventoryMovementsTitle,
                   subtitle: l10n.accountOperationMovementsHint,
                   onTap: onOpenStockMovements,
+                ),
+              if (onOpenTransfers != null &&
+                  (session.can('stock.transfer_send') ||
+                      session.can('stock.transfer_receive')))
+                _MenuTile(
+                  icon: Icons.local_shipping_outlined,
+                  title: l10n.transfersTitle,
+                  subtitle: l10n.accountTransfersHint,
+                  onTap: onOpenTransfers!,
                 ),
               if (session.can('category.manage'))
                 _MenuTile(

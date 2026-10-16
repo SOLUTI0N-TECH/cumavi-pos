@@ -120,6 +120,13 @@ import '../../features/sales/presentation/cubit/return_sale_cubit.dart';
 import '../../features/sales/presentation/cubit/sale_detail_cubit.dart';
 import '../../features/sales/presentation/cubit/sales_history_cubit.dart';
 import '../../features/sales/presentation/cubit/share_receipt_cubit.dart';
+import '../../features/transfers/data/api/remote_transfer_repository.dart';
+import '../../features/transfers/data/repositories/in_memory_transfer_repository.dart';
+import '../../features/transfers/domain/repositories/transfer_repository.dart';
+import '../../features/transfers/domain/usecases/transfer_usecases.dart';
+import '../../features/transfers/presentation/cubit/transfer_detail_cubit.dart';
+import '../../features/transfers/presentation/cubit/transfer_form_cubit.dart';
+import '../../features/transfers/presentation/cubit/transfers_cubit.dart';
 
 /// Service locator of the app.
 final GetIt injector = GetIt.instance;
@@ -317,6 +324,18 @@ void _registerRepositories(DataMode dataMode) {
               sessionRepository: injector<SessionRepository>(),
             ),
     )
+    ..registerLazySingleton<TransferRepository>(
+      () => dataMode == DataMode.api
+          ? RemoteTransferRepository(
+              client: injector<ApiClient>(),
+              session: injector<SessionRepository>(),
+            )
+          : InMemoryTransferRepository(
+              session: injector<SessionRepository>(),
+              products: injector<ProductRepository>(),
+              inventory: injector<InventoryRepository>(),
+            ),
+    )
     ..registerLazySingleton<SalesRepository>(
       () => SalesRepositoryImpl(
         dataSource: injector<SalesDataSource>(),
@@ -446,6 +465,27 @@ void _registerUseCases() {
     )
     ..registerLazySingleton<GetStockMovementPage>(
       () => GetStockMovementPage(injector<InventoryRepository>()),
+    )
+    ..registerLazySingleton<GetTransfers>(
+      () => GetTransfers(injector<TransferRepository>()),
+    )
+    ..registerLazySingleton<GetTransfer>(
+      () => GetTransfer(injector<TransferRepository>()),
+    )
+    ..registerLazySingleton<GetTransferDestinations>(
+      () => GetTransferDestinations(injector<TransferRepository>()),
+    )
+    ..registerLazySingleton<CreateTransfer>(
+      () => CreateTransfer(injector<TransferRepository>()),
+    )
+    ..registerLazySingleton<SendTransfer>(
+      () => SendTransfer(injector<TransferRepository>()),
+    )
+    ..registerLazySingleton<ReceiveTransfer>(
+      () => ReceiveTransfer(injector<TransferRepository>()),
+    )
+    ..registerLazySingleton<CancelTransfer>(
+      () => CancelTransfer(injector<TransferRepository>()),
     )
     ..registerLazySingleton<FindProductByCode>(
       () => FindProductByCode(injector<ProductRepository>()),
@@ -708,6 +748,26 @@ void _registerCubits() {
         getProduct: injector<GetProduct>(),
         adjustStock: injector<AdjustStock>(),
         productId: productId,
+      ),
+    )
+    ..registerFactory<TransfersCubit>(
+      () => TransfersCubit(getTransfers: injector<GetTransfers>()),
+    )
+    ..registerFactory<TransferFormCubit>(
+      () => TransferFormCubit(
+        getDestinations: injector<GetTransferDestinations>(),
+        getProductPage: injector<GetProductPage>(),
+        createTransfer: injector<CreateTransfer>(),
+        sendTransfer: injector<SendTransfer>(),
+      ),
+    )
+    ..registerFactoryParam<TransferDetailCubit, String, void>(
+      (String transferId, _) => TransferDetailCubit(
+        transferId: transferId,
+        getTransfer: injector<GetTransfer>(),
+        sendTransfer: injector<SendTransfer>(),
+        receiveTransfer: injector<ReceiveTransfer>(),
+        cancelTransfer: injector<CancelTransfer>(),
       ),
     )
     ..registerFactoryParam<StockMovementsCubit, String?, void>(

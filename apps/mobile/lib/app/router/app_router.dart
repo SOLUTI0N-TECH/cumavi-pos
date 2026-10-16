@@ -10,6 +10,7 @@ import '../../features/account/presentation/cubit/business_settings_cubit.dart';
 import '../../features/account/presentation/cubit/sign_out_cubit.dart';
 import '../../features/account/presentation/screens/business_settings_screen.dart';
 import '../../features/account/presentation/screens/more_screen.dart';
+import '../../features/auth/domain/entities/session_info.dart';
 import '../../features/auth/domain/repositories/session_repository.dart';
 import '../../features/auth/presentation/cubit/change_password_cubit.dart';
 import '../../features/auth/presentation/cubit/context_selector_cubit.dart';
@@ -77,6 +78,13 @@ import '../../features/sales/presentation/screens/sale_detail_screen.dart';
 import '../../features/sales/presentation/screens/sales_history_screen.dart';
 import '../../features/sales/presentation/screens/sales_tab_screen.dart';
 import '../../features/shell/presentation/screens/main_shell_screen.dart';
+import '../../features/transfers/domain/entities/stock_transfer.dart';
+import '../../features/transfers/presentation/cubit/transfer_detail_cubit.dart';
+import '../../features/transfers/presentation/cubit/transfer_form_cubit.dart';
+import '../../features/transfers/presentation/cubit/transfers_cubit.dart';
+import '../../features/transfers/presentation/screens/transfer_detail_screen.dart';
+import '../../features/transfers/presentation/screens/transfer_form_screen.dart';
+import '../../features/transfers/presentation/screens/transfers_screen.dart';
 import '../di/dependency_injection.dart';
 import 'app_routes.dart';
 import 'session_redirect.dart';
@@ -406,7 +414,79 @@ List<RouteBase> _stockRoutes() {
         );
       },
     ),
+    ..._transferRoutes(),
   ];
+}
+
+/// Transfers between branches: the list, a new one and one in detail.
+List<RouteBase> _transferRoutes() {
+  return <RouteBase>[
+    GoRoute(
+      path: AppRoutes.transfers,
+      builder: (BuildContext context, GoRouterState state) {
+        return BlocProvider<TransfersCubit>(
+          create: (_) => injector<TransfersCubit>(),
+          child: Builder(
+            builder: (BuildContext innerContext) => TransfersScreen(
+              onBack: () => innerContext.pop(),
+              onNewTransfer:
+                  innerContext.read<SessionCubit>().state.can(
+                    'stock.transfer_send',
+                  )
+                  ? () async {
+                      await innerContext.push<void>(AppRoutes.transferNew);
+                      if (innerContext.mounted) {
+                        unawaited(innerContext.read<TransfersCubit>().load());
+                      }
+                    }
+                  : null,
+              onOpenTransfer: (StockTransfer transfer) async {
+                await innerContext.push<void>(
+                  AppRoutes.transferDetailPath(transfer.id),
+                );
+                if (innerContext.mounted) {
+                  unawaited(innerContext.read<TransfersCubit>().load());
+                }
+              },
+            ),
+          ),
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.transferNew,
+      builder: (BuildContext context, GoRouterState state) {
+        return BlocProvider<TransferFormCubit>(
+          create: (_) => injector<TransferFormCubit>(),
+          child: TransferFormScreen(
+            onClose: () => context.pop(),
+            // The new transfer opens in place of the form.
+            onSaved: (StockTransfer transfer) => context.pushReplacement(
+              AppRoutes.transferDetailPath(transfer.id),
+            ),
+          ),
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.transferDetail,
+      builder: (BuildContext context, GoRouterState state) {
+        return BlocProvider<TransferDetailCubit>(
+          create: (_) =>
+              injector<TransferDetailCubit>(param1: state.pathParameters['id']),
+          child: TransferDetailScreen(onBack: () => context.pop()),
+        );
+      },
+    ),
+  ];
+}
+
+/// Sends or receives transfers, with more than one branch to move to.
+bool _canTransfer(BuildContext context) {
+  final SessionInfo session = context.read<SessionCubit>().state;
+  return (session.membership?.branches.length ?? 0) > 1 &&
+      (session.can('stock.transfer_send') ||
+          session.can('stock.transfer_receive'));
 }
 
 /// Opens the scanner; resolves with the code, or `null` if it was closed.
@@ -586,6 +666,16 @@ StatefulShellRoute _mainShell() {
                         unawaited(innerContext.read<DashboardCubit>().load());
                       }
                     },
+                    onOpenTransfers: _canTransfer(innerContext)
+                        ? () async {
+                            await innerContext.push<void>(AppRoutes.transfers);
+                            if (innerContext.mounted) {
+                              unawaited(
+                                innerContext.read<CatalogCubit>().load(),
+                              );
+                            }
+                          }
+                        : null,
                     onCreateWithBarcode: (String barcode) async {
                       await innerContext.push<void>(
                         Uri(
@@ -776,6 +866,9 @@ List<RouteBase> _accountRoutes() {
             onOpenStockMovements: () =>
                 context.push(AppRoutes.stockMovementsPath()),
             onOpenOrders: () => context.push(AppRoutes.orders),
+            onOpenTransfers: _canTransfer(context)
+                ? () => context.push(AppRoutes.transfers)
+                : null,
             onOpenOnlineStore: () => context.push(AppRoutes.onlineStore),
             onSwitchContext: () => context.push(AppRoutes.selectContext),
             onSignedOut: () async {

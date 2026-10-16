@@ -5220,6 +5220,294 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Transferencias'**
   String get inventoryFilterTransfers;
+
+  /// No description provided for @failureTransferDestinationRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la sucursal de destino.'**
+  String get failureTransferDestinationRequired;
+
+  /// No description provided for @failureEmptyTransfer.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega al menos un producto a la transferencia.'**
+  String get failureEmptyTransfer;
+
+  /// No description provided for @transfersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencias'**
+  String get transfersTitle;
+
+  /// No description provided for @transfersSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock entre tus sucursales'**
+  String get transfersSubtitle;
+
+  /// No description provided for @transfersIncoming.
+  ///
+  /// In es, this message translates to:
+  /// **'Por recibir'**
+  String get transfersIncoming;
+
+  /// No description provided for @transfersOutgoing.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviadas'**
+  String get transfersOutgoing;
+
+  /// No description provided for @transfersNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva transferencia'**
+  String get transfersNew;
+
+  /// No description provided for @transfersLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar las transferencias'**
+  String get transfersLoadFailed;
+
+  /// No description provided for @transfersEmptyIncomingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada por recibir'**
+  String get transfersEmptyIncomingTitle;
+
+  /// No description provided for @transfersEmptyIncomingMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando otra sucursal te envíe productos, aparecerán aquí.'**
+  String get transfersEmptyIncomingMessage;
+
+  /// No description provided for @transfersEmptyOutgoingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin transferencias enviadas'**
+  String get transfersEmptyOutgoingTitle;
+
+  /// No description provided for @transfersEmptyOutgoingMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Envía productos a otra sucursal con «Nueva transferencia».'**
+  String get transfersEmptyOutgoingMessage;
+
+  /// No description provided for @transfersFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde {branch}'**
+  String transfersFrom(String branch);
+
+  /// No description provided for @transfersTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacia {branch}'**
+  String transfersTo(String branch);
+
+  /// No description provided for @transfersUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 unidad} other{{count} unidades}}'**
+  String transfersUnits(int count);
+
+  /// No description provided for @transferStatusDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador'**
+  String get transferStatusDraft;
+
+  /// No description provided for @transferStatusSent.
+  ///
+  /// In es, this message translates to:
+  /// **'En camino'**
+  String get transferStatusSent;
+
+  /// No description provided for @transferStatusReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibida'**
+  String get transferStatusReceived;
+
+  /// No description provided for @transferStatusCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelada'**
+  String get transferStatusCancelled;
+
+  /// No description provided for @transferFormTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva transferencia'**
+  String get transferFormTitle;
+
+  /// No description provided for @transferFormDestination.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursal de destino'**
+  String get transferFormDestination;
+
+  /// No description provided for @transferFormNoDestinations.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay otra sucursal activa a la que enviar.'**
+  String get transferFormNoDestinations;
+
+  /// No description provided for @transferFormAddProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar producto'**
+  String get transferFormAddProduct;
+
+  /// No description provided for @transferFormEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega productos'**
+  String get transferFormEmptyTitle;
+
+  /// No description provided for @transferFormEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige los productos y las unidades que vas a enviar.'**
+  String get transferFormEmptyMessage;
+
+  /// No description provided for @transferFormAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 disponible} other{{count} disponibles}}'**
+  String transferFormAvailable(int count);
+
+  /// No description provided for @transferFormSend.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear y enviar'**
+  String get transferFormSend;
+
+  /// No description provided for @transferFormSendUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Enviar 1 unidad} other{Enviar {count} unidades}}'**
+  String transferFormSendUnits(int count);
+
+  /// No description provided for @transferFormSaveDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar como borrador'**
+  String get transferFormSaveDraft;
+
+  /// No description provided for @transferFormSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia {number} enviada'**
+  String transferFormSent(String number);
+
+  /// No description provided for @transferFormDrafted.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia {number} guardada como borrador'**
+  String transferFormDrafted(String number);
+
+  /// No description provided for @transferDetailRoute.
+  ///
+  /// In es, this message translates to:
+  /// **'{from} → {to}'**
+  String transferDetailRoute(String from, String to);
+
+  /// No description provided for @transferDetailCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Creada'**
+  String get transferDetailCreated;
+
+  /// No description provided for @transferDetailSentAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviada'**
+  String get transferDetailSentAt;
+
+  /// No description provided for @transferDetailReceivedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibida'**
+  String get transferDetailReceivedAt;
+
+  /// No description provided for @transferDetailLinesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get transferDetailLinesTitle;
+
+  /// No description provided for @transferDetailSentUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 enviada} other{{count} enviadas}}'**
+  String transferDetailSentUnits(int count);
+
+  /// No description provided for @transferDetailReceivedUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 recibida} other{{count} recibidas}}'**
+  String transferDetailReceivedUnits(int count);
+
+  /// No description provided for @transferDetailShortage.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{falta 1} other{faltan {count}}}'**
+  String transferDetailShortage(int count);
+
+  /// No description provided for @transferDetailShortageTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Faltó 1 unidad en el camino} other{Faltaron {count} unidades en el camino}}'**
+  String transferDetailShortageTotal(int count);
+
+  /// No description provided for @transferDetailReceiveHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta lo que llegó y ajusta cada producto; lo que falte queda registrado como faltante.'**
+  String get transferDetailReceiveHint;
+
+  /// No description provided for @transferDetailReceive.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Recibir 1 unidad} other{Recibir {count} unidades}}'**
+  String transferDetailReceive(int count);
+
+  /// No description provided for @transferDetailReceivedDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia recibida: el stock ya está en esta sucursal'**
+  String get transferDetailReceivedDone;
+
+  /// No description provided for @transferDetailSend.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar ahora'**
+  String get transferDetailSend;
+
+  /// No description provided for @transferDetailCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar transferencia'**
+  String get transferDetailCancel;
+
+  /// No description provided for @transferDetailCancelConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cancelar la transferencia {number}? No se moverá stock.'**
+  String transferDetailCancelConfirm(String number);
+
+  /// No description provided for @transferDetailCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia cancelada'**
+  String get transferDetailCancelled;
+
+  /// No description provided for @accountTransfersHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Envía y recibe stock entre sucursales'**
+  String get accountTransfersHint;
 }
 
 class _AppLocalizationsDelegate

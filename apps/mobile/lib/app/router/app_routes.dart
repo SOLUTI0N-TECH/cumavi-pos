@@ -46,6 +46,9 @@ abstract final class AppRoutes {
   static const String productAdjustStock = '/inventory/product/:id/adjust';
   static const String receiveStock = '/inventory/receive';
   static const String stockMovements = '/inventory/movements';
+  static const String transfers = '/transfers';
+  static const String transferNew = '/transfers/new';
+  static const String transferDetail = '/transfers/:id';
 
   static String saleDetailPath(String saleId) => '/sales/history/$saleId';
 
@@ -82,6 +85,9 @@ abstract final class AppRoutes {
         ? null
         : <String, String>{'product': productId},
   ).toString();
+
+  static String transferDetailPath(String transferId) =>
+      '/transfers/$transferId';
 
   static String productEditPhotoPath(String productId) =>
       '${productEditPath(productId)}/photo';

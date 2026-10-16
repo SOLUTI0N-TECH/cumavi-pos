@@ -3184,4 +3184,232 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inventoryFilterTransfers => 'Transferencias';
+
+  @override
+  String get failureTransferDestinationRequired =>
+      'Elige la sucursal de destino.';
+
+  @override
+  String get failureEmptyTransfer =>
+      'Agrega al menos un producto a la transferencia.';
+
+  @override
+  String get transfersTitle => 'Transferencias';
+
+  @override
+  String get transfersSubtitle => 'Stock entre tus sucursales';
+
+  @override
+  String get transfersIncoming => 'Por recibir';
+
+  @override
+  String get transfersOutgoing => 'Enviadas';
+
+  @override
+  String get transfersNew => 'Nueva transferencia';
+
+  @override
+  String get transfersLoadFailed => 'No pudimos cargar las transferencias';
+
+  @override
+  String get transfersEmptyIncomingTitle => 'Nada por recibir';
+
+  @override
+  String get transfersEmptyIncomingMessage =>
+      'Cuando otra sucursal te envíe productos, aparecerán aquí.';
+
+  @override
+  String get transfersEmptyOutgoingTitle => 'Sin transferencias enviadas';
+
+  @override
+  String get transfersEmptyOutgoingMessage =>
+      'Envía productos a otra sucursal con «Nueva transferencia».';
+
+  @override
+  String transfersFrom(String branch) {
+    return 'Desde $branch';
+  }
+
+  @override
+  String transfersTo(String branch) {
+    return 'Hacia $branch';
+  }
+
+  @override
+  String transfersUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unidades',
+      one: '1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferStatusDraft => 'Borrador';
+
+  @override
+  String get transferStatusSent => 'En camino';
+
+  @override
+  String get transferStatusReceived => 'Recibida';
+
+  @override
+  String get transferStatusCancelled => 'Cancelada';
+
+  @override
+  String get transferFormTitle => 'Nueva transferencia';
+
+  @override
+  String get transferFormDestination => 'Sucursal de destino';
+
+  @override
+  String get transferFormNoDestinations =>
+      'No hay otra sucursal activa a la que enviar.';
+
+  @override
+  String get transferFormAddProduct => 'Agregar producto';
+
+  @override
+  String get transferFormEmptyTitle => 'Agrega productos';
+
+  @override
+  String get transferFormEmptyMessage =>
+      'Elige los productos y las unidades que vas a enviar.';
+
+  @override
+  String transferFormAvailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count disponibles',
+      one: '1 disponible',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferFormSend => 'Crear y enviar';
+
+  @override
+  String transferFormSendUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enviar $count unidades',
+      one: 'Enviar 1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferFormSaveDraft => 'Guardar como borrador';
+
+  @override
+  String transferFormSent(String number) {
+    return 'Transferencia $number enviada';
+  }
+
+  @override
+  String transferFormDrafted(String number) {
+    return 'Transferencia $number guardada como borrador';
+  }
+
+  @override
+  String transferDetailRoute(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get transferDetailCreated => 'Creada';
+
+  @override
+  String get transferDetailSentAt => 'Enviada';
+
+  @override
+  String get transferDetailReceivedAt => 'Recibida';
+
+  @override
+  String get transferDetailLinesTitle => 'Productos';
+
+  @override
+  String transferDetailSentUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enviadas',
+      one: '1 enviada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transferDetailReceivedUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recibidas',
+      one: '1 recibida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transferDetailShortage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'faltan $count',
+      one: 'falta 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transferDetailShortageTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltaron $count unidades en el camino',
+      one: 'Faltó 1 unidad en el camino',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferDetailReceiveHint =>
+      'Cuenta lo que llegó y ajusta cada producto; lo que falte queda registrado como faltante.';
+
+  @override
+  String transferDetailReceive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Recibir $count unidades',
+      one: 'Recibir 1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferDetailReceivedDone =>
+      'Transferencia recibida: el stock ya está en esta sucursal';
+
+  @override
+  String get transferDetailSend => 'Enviar ahora';
+
+  @override
+  String get transferDetailCancel => 'Cancelar transferencia';
+
+  @override
+  String transferDetailCancelConfirm(String number) {
+    return '¿Cancelar la transferencia $number? No se moverá stock.';
+  }
+
+  @override
+  String get transferDetailCancelled => 'Transferencia cancelada';
+
+  @override
+  String get accountTransfersHint => 'Envía y recibe stock entre sucursales';
 }
