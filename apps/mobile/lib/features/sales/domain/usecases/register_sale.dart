@@ -16,13 +16,18 @@ final class RegisterSale implements UseCase<Sale, SaleDraft> {
     required SalesRepository salesRepository,
     required CashRegisterRepository cashRegisterRepository,
     DateTime Function()? clock,
+    bool Function()? allowSaleWithoutSession,
   }) : _salesRepository = salesRepository,
        _cashRegisterRepository = cashRegisterRepository,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now,
+       _allowSaleWithoutSession = allowSaleWithoutSession ?? (() => false);
 
   final SalesRepository _salesRepository;
   final CashRegisterRepository _cashRegisterRepository;
   final DateTime Function() _clock;
+
+  /// The business lets sell with no drawer open (`allowSaleWithoutSession`).
+  final bool Function() _allowSaleWithoutSession;
 
   @override
   Future<Result<Sale>> call(SaleDraft input) async {
@@ -42,14 +47,16 @@ final class RegisterSale implements UseCase<Sale, SaleDraft> {
       case Success<CashSession?>(:final CashSession? value):
         session = value;
     }
-    if (session == null || !session.isOpen) {
+    final bool open = session != null && session.isOpen;
+    if (!open && !_allowSaleWithoutSession()) {
       return const Failed<Sale>(
         ConflictFailure(FailureCode.cashSessionRequired),
       );
     }
 
+    // Without a drawer the sale counts for no register.
     return _salesRepository.registerSale(
-      input.copyWith(cashSessionId: session.id, soldAt: _clock()),
+      input.copyWith(cashSessionId: open ? session.id : null, soldAt: _clock()),
     );
   }
 }

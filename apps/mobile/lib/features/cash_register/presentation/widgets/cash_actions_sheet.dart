@@ -6,7 +6,7 @@ import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/widgets/selectable_tile.dart';
 
 /// What can be done with the open drawer from Ventas.
-enum CashAction { movements, close, switchRegister }
+enum CashAction { open, movements, close, switchRegister }
 
 /// The open drawer's menu; only the actions the user may do are listed.
 abstract final class CashActionsSheet {
@@ -27,6 +27,7 @@ abstract final class CashActionsSheet {
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: SelectableTile(
                   label: switch (action) {
+                    CashAction.open => l10n.cashRegisterActionOpen,
                     CashAction.movements => l10n.cashRegisterActionMovements,
                     CashAction.close => l10n.cashRegisterActionClose,
                     CashAction.switchRegister => l10n.cashRegisterActionSwitch,
@@ -37,6 +38,7 @@ abstract final class CashActionsSheet {
                     _ => null,
                   },
                   icon: switch (action) {
+                    CashAction.open => Icons.lock_open_rounded,
                     CashAction.movements => Icons.swap_vert_rounded,
                     CashAction.close => Icons.lock_outline_rounded,
                     CashAction.switchRegister => Icons.swap_horiz_rounded,

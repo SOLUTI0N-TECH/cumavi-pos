@@ -89,6 +89,7 @@ extension FailureMessages on Failure {
       FailureCode.paymentMethodRequired => l10n.failurePaymentMethodRequired,
       FailureCode.invalidCashMovementAmount =>
         l10n.failureInvalidCashMovementAmount,
+      FailureCode.invalidSettingValue => l10n.failureInvalidSettingValue,
       FailureCode.cashRegisterNameInvalid =>
         l10n.failureCashRegisterNameInvalid,
       FailureCode.paymentMethodNameInvalid =>

@@ -13,12 +13,16 @@ import '../repositories/sales_repository.dart';
 /// Rules shared by the detail screen (to offer the actions) and the use
 /// cases (to enforce them).
 abstract final class SaleCorrectionRules {
-  /// Days after the sale a customer can still return units.
-  static const int returnWindowDays = 30;
+  /// Days to return units unless the business sets its own.
+  static const int defaultReturnWindowDays = 30;
 
   /// A sale can be cancelled while the cash session it happened in is open,
   /// so the drawer can still give the money back and the close is right.
-  static Failure? cancelBlocker(Sale sale, CashSession? session) {
+  static Failure? cancelBlocker(
+    Sale sale,
+    CashSession? session, {
+    DateTime? now,
+  }) {
     if (sale.isCancelled) {
       return const ConflictFailure(FailureCode.saleAlreadyCancelled);
     }
@@ -28,11 +32,8 @@ abstract final class SaleCorrectionRules {
     final bool inOpenSession = switch (sale.cashSessionId) {
       // Charged in a known session: it must be the open one.
       final String sessionId => session?.id == sessionId && session!.isOpen,
-      // Older demo sales: made since the open session started.
-      null =>
-        session != null &&
-            session.isOpen &&
-            !sale.createdAt.isBefore(session.openedAt),
+      // Sold without a drawer: only the same local day.
+      null => _sameDay(sale.createdAt, now ?? DateTime.now()),
     };
     if (!inOpenSession) {
       return const ConflictFailure(FailureCode.saleCancelWindowClosed);
@@ -40,14 +41,18 @@ abstract final class SaleCorrectionRules {
     return null;
   }
 
-  static Failure? returnBlocker(Sale sale, DateTime now) {
+  static Failure? returnBlocker(
+    Sale sale,
+    DateTime now, {
+    int windowDays = defaultReturnWindowDays,
+  }) {
     if (sale.isCancelled) {
       return const ConflictFailure(FailureCode.saleAlreadyCancelled);
     }
     final DateTime lastDay = DateTime(
       sale.createdAt.year,
       sale.createdAt.month,
-      sale.createdAt.day + returnWindowDays + 1,
+      sale.createdAt.day + windowDays + 1,
     );
     if (!now.isBefore(lastDay)) {
       return const ConflictFailure(FailureCode.returnWindowClosed);
@@ -60,6 +65,9 @@ abstract final class SaleCorrectionRules {
     }
     return null;
   }
+
+  static bool _sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
 
   /// Methods the money can go back by: those the sale was paid with, or
   /// [cash] (the business's cash method).
@@ -120,6 +128,7 @@ final class CancelSale implements UseCase<Sale, SaleCancellationRequest> {
     final Failure? blocker = SaleCorrectionRules.cancelBlocker(
       sale,
       sessionResult.valueOrNull,
+      now: DateTime.now(),
     );
     if (blocker != null) return Failed<Sale>(blocker);
 
@@ -163,13 +172,20 @@ final class RegisterReturn implements UseCase<SaleReturn, SaleReturnRequest> {
     required SalesRepository salesRepository,
     required CashRegisterRepository cashRegisterRepository,
     DateTime Function()? clock,
+    int Function()? returnWindowDays,
   }) : _salesRepository = salesRepository,
        _cashRegisterRepository = cashRegisterRepository,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now,
+       _returnWindowDays =
+           returnWindowDays ??
+           (() => SaleCorrectionRules.defaultReturnWindowDays);
 
   final SalesRepository _salesRepository;
   final CashRegisterRepository _cashRegisterRepository;
   final DateTime Function() _clock;
+
+  /// The business's return window.
+  final int Function() _returnWindowDays;
 
   @override
   Future<Result<SaleReturn>> call(SaleReturnRequest input) async {
@@ -209,7 +225,11 @@ final class RegisterReturn implements UseCase<SaleReturn, SaleReturnRequest> {
       return Failed<SaleReturn>(failure);
     }
     final Sale sale = saleResult.valueOrNull!;
-    final Failure? blocker = SaleCorrectionRules.returnBlocker(sale, _clock());
+    final Failure? blocker = SaleCorrectionRules.returnBlocker(
+      sale,
+      _clock(),
+      windowDays: _returnWindowDays(),
+    );
     if (blocker != null) return Failed<SaleReturn>(blocker);
     if (!SaleCorrectionRules.canRefundBy(sale, input.refundMethod)) {
       return const Failed<SaleReturn>(

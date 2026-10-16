@@ -3959,7 +3959,7 @@ abstract class AppLocalizations {
   /// No description provided for @failureReturnWindowClosed.
   ///
   /// In es, this message translates to:
-  /// **'Pasaron más de 30 días desde la venta: ya no se puede devolver.'**
+  /// **'Ya pasó el plazo para devolver esta venta.'**
   String get failureReturnWindowClosed;
 
   /// No description provided for @failureReturnQuantityExceeded.
@@ -6108,6 +6108,144 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tel. {phone}'**
   String receiptPhone(String phone);
+
+  /// No description provided for @failureInvalidSettingValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa los valores: los días van de 0 a 365 y el stock de 0 a 100.000.'**
+  String get failureInvalidSettingValue;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes del negocio'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglas que siguen todas las sucursales'**
+  String get settingsSubtitle;
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes guardados'**
+  String get settingsSaved;
+
+  /// No description provided for @settingsReturnDaysTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Días para devolver'**
+  String get settingsReturnDaysTitle;
+
+  /// No description provided for @settingsReturnDaysCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta cuántos días después de la venta se aceptan devoluciones. 0 = solo el mismo día.'**
+  String get settingsReturnDaysCaption;
+
+  /// No description provided for @settingsDaysSuffix.
+  ///
+  /// In es, this message translates to:
+  /// **'días'**
+  String get settingsDaysSuffix;
+
+  /// No description provided for @settingsLowStockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisar stock bajo desde'**
+  String get settingsLowStockTitle;
+
+  /// No description provided for @settingsLowStockCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'Con estas unidades o menos, el producto aparece como \"Stock bajo\".'**
+  String get settingsLowStockCaption;
+
+  /// No description provided for @settingsUnitsSuffix.
+  ///
+  /// In es, this message translates to:
+  /// **'unidades'**
+  String get settingsUnitsSuffix;
+
+  /// No description provided for @settingsSaleWithoutDrawerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Vender sin caja abierta'**
+  String get settingsSaleWithoutDrawerTitle;
+
+  /// No description provided for @settingsSaleWithoutDrawerCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'Permite cobrar sin abrir caja. Esas ventas no suman a ninguna caja y solo se anulan el mismo día.'**
+  String get settingsSaleWithoutDrawerCaption;
+
+  /// No description provided for @settingsCostModeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo al ingresar mercadería'**
+  String get settingsCostModeTitle;
+
+  /// No description provided for @settingsCostModeLast.
+  ///
+  /// In es, this message translates to:
+  /// **'Último'**
+  String get settingsCostModeLast;
+
+  /// No description provided for @settingsCostModeAverage.
+  ///
+  /// In es, this message translates to:
+  /// **'Promedio'**
+  String get settingsCostModeAverage;
+
+  /// No description provided for @settingsCostModeManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Manual'**
+  String get settingsCostModeManual;
+
+  /// No description provided for @settingsCostModeLastCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'El costo del producto pasa a ser el último que pagaste.'**
+  String get settingsCostModeLastCaption;
+
+  /// No description provided for @settingsCostModeAverageCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'El costo se promedia con el stock de todas las sucursales.'**
+  String get settingsCostModeAverageCaption;
+
+  /// No description provided for @settingsCostModeManualCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'Los ingresos no cambian el costo: lo editas tú en el producto.'**
+  String get settingsCostModeManualCaption;
+
+  /// No description provided for @accountSettingsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Devoluciones, stock bajo, venta sin caja y costo'**
+  String get accountSettingsHint;
+
+  /// No description provided for @salesWithoutDrawerStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin caja'**
+  String get salesWithoutDrawerStatus;
+
+  /// No description provided for @salesWithoutDrawerBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Vendiendo sin caja: estas ventas no suman a ninguna caja.'**
+  String get salesWithoutDrawerBanner;
+
+  /// No description provided for @cashRegisterActionOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir caja'**
+  String get cashRegisterActionOpen;
 }
 
 class _AppLocalizationsDelegate

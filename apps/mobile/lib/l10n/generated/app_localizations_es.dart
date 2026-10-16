@@ -2390,7 +2390,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get failureReturnWindowClosed =>
-      'Pasaron más de 30 días desde la venta: ya no se puede devolver.';
+      'Ya pasó el plazo para devolver esta venta.';
 
   @override
   String get failureReturnQuantityExceeded =>
@@ -3761,4 +3761,82 @@ class AppLocalizationsEs extends AppLocalizations {
   String receiptPhone(String phone) {
     return 'Tel. $phone';
   }
+
+  @override
+  String get failureInvalidSettingValue =>
+      'Revisa los valores: los días van de 0 a 365 y el stock de 0 a 100.000.';
+
+  @override
+  String get settingsTitle => 'Ajustes del negocio';
+
+  @override
+  String get settingsSubtitle => 'Reglas que siguen todas las sucursales';
+
+  @override
+  String get settingsSaved => 'Ajustes guardados';
+
+  @override
+  String get settingsReturnDaysTitle => 'Días para devolver';
+
+  @override
+  String get settingsReturnDaysCaption =>
+      'Hasta cuántos días después de la venta se aceptan devoluciones. 0 = solo el mismo día.';
+
+  @override
+  String get settingsDaysSuffix => 'días';
+
+  @override
+  String get settingsLowStockTitle => 'Avisar stock bajo desde';
+
+  @override
+  String get settingsLowStockCaption =>
+      'Con estas unidades o menos, el producto aparece como \"Stock bajo\".';
+
+  @override
+  String get settingsUnitsSuffix => 'unidades';
+
+  @override
+  String get settingsSaleWithoutDrawerTitle => 'Vender sin caja abierta';
+
+  @override
+  String get settingsSaleWithoutDrawerCaption =>
+      'Permite cobrar sin abrir caja. Esas ventas no suman a ninguna caja y solo se anulan el mismo día.';
+
+  @override
+  String get settingsCostModeTitle => 'Costo al ingresar mercadería';
+
+  @override
+  String get settingsCostModeLast => 'Último';
+
+  @override
+  String get settingsCostModeAverage => 'Promedio';
+
+  @override
+  String get settingsCostModeManual => 'Manual';
+
+  @override
+  String get settingsCostModeLastCaption =>
+      'El costo del producto pasa a ser el último que pagaste.';
+
+  @override
+  String get settingsCostModeAverageCaption =>
+      'El costo se promedia con el stock de todas las sucursales.';
+
+  @override
+  String get settingsCostModeManualCaption =>
+      'Los ingresos no cambian el costo: lo editas tú en el producto.';
+
+  @override
+  String get accountSettingsHint =>
+      'Devoluciones, stock bajo, venta sin caja y costo';
+
+  @override
+  String get salesWithoutDrawerStatus => 'Sin caja';
+
+  @override
+  String get salesWithoutDrawerBanner =>
+      'Vendiendo sin caja: estas ventas no suman a ninguna caja.';
+
+  @override
+  String get cashRegisterActionOpen => 'Abrir caja';
 }

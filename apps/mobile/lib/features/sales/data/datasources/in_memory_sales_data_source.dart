@@ -266,6 +266,8 @@ final class InMemorySalesDataSource implements SalesDataSource {
           id: id,
           number: sales.length + 1,
           createdAt: todayStart.add(Duration(minutes: 9 * index)),
+          // Charged in the demo drawer, open since the morning.
+          cashSessionId: 'cash-1',
           lines: <SaleLine>[sold],
           discount: 0,
           payments: index == 7

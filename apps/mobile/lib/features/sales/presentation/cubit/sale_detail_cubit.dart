@@ -18,6 +18,7 @@ final class SaleDetailState extends Equatable {
     this.sale,
     this.session,
     this.checkedAt,
+    this.returnWindowDays = SaleCorrectionRules.defaultReturnWindowDays,
     this.cancelling = false,
     this.failure,
   });
@@ -29,15 +30,19 @@ final class SaleDetailState extends Equatable {
   /// cancelled.
   final CashSession? session;
 
-  /// When the sale was read, for the 30-day return window.
+  /// When the sale was read, for the return window.
   final DateTime? checkedAt;
+
+  /// The business's return window.
+  final int returnWindowDays;
   final bool cancelling;
   final Failure? failure;
 
   bool get canCancel {
     final Sale? sale = this.sale;
     return sale != null &&
-        SaleCorrectionRules.cancelBlocker(sale, session) == null;
+        SaleCorrectionRules.cancelBlocker(sale, session, now: checkedAt) ==
+            null;
   }
 
   bool get canReturn {
@@ -45,7 +50,12 @@ final class SaleDetailState extends Equatable {
     final DateTime? checkedAt = this.checkedAt;
     return sale != null &&
         checkedAt != null &&
-        SaleCorrectionRules.returnBlocker(sale, checkedAt) == null;
+        SaleCorrectionRules.returnBlocker(
+              sale,
+              checkedAt,
+              windowDays: returnWindowDays,
+            ) ==
+            null;
   }
 
   @override
@@ -54,6 +64,7 @@ final class SaleDetailState extends Equatable {
     sale,
     session,
     checkedAt,
+    returnWindowDays,
     cancelling,
     failure,
   ];
@@ -68,7 +79,11 @@ class SaleDetailCubit extends Cubit<SaleDetailState> {
     required CancelSale cancelSale,
     required String saleId,
     DateTime Function()? clock,
-  }) : _getSale = getSale,
+    int Function()? returnWindowDays,
+  }) : _returnWindowDays =
+           returnWindowDays ??
+           (() => SaleCorrectionRules.defaultReturnWindowDays),
+       _getSale = getSale,
        _getCurrentCashSession = getCurrentCashSession,
        _cancelSale = cancelSale,
        _saleId = saleId,
@@ -80,6 +95,7 @@ class SaleDetailCubit extends Cubit<SaleDetailState> {
   final CancelSale _cancelSale;
   final String _saleId;
   final DateTime Function() _clock;
+  final int Function() _returnWindowDays;
 
   /// Also called after a return, to show it.
   Future<void> load() async {
@@ -96,6 +112,7 @@ class SaleDetailCubit extends Cubit<SaleDetailState> {
             sale: value,
             session: session.valueOrNull,
             checkedAt: _clock(),
+            returnWindowDays: _returnWindowDays(),
           ),
         );
       case Failed<Sale>(:final failure):
@@ -117,6 +134,7 @@ class SaleDetailCubit extends Cubit<SaleDetailState> {
         sale: state.sale,
         session: state.session,
         checkedAt: state.checkedAt,
+        returnWindowDays: state.returnWindowDays,
         cancelling: true,
       ),
     );

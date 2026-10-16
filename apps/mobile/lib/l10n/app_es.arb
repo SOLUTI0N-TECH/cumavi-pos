@@ -1674,7 +1674,7 @@
   "failureSaleAlreadyCancelled": "Esta venta ya fue anulada.",
   "failureSaleHasReturns": "Esta venta ya tiene devoluciones: registra otra devolución en lugar de anularla.",
   "failureSaleCancelWindowClosed": "Solo puedes anular ventas de la caja abierta. Para ventas anteriores registra una devolución.",
-  "failureReturnWindowClosed": "Pasaron más de 30 días desde la venta: ya no se puede devolver.",
+  "failureReturnWindowClosed": "Ya pasó el plazo para devolver esta venta.",
   "failureReturnQuantityExceeded": "No puedes devolver más unidades de las que quedan en la venta.",
   "failureInvalidRefundMethod": "El reembolso se hace con el mismo método de la venta o en efectivo.",
   "failureEmptyReturn": "Elige al menos una unidad para devolver.",
@@ -2542,5 +2542,28 @@
         "type": "String"
       }
     }
-  }
+  },
+  "failureInvalidSettingValue": "Revisa los valores: los días van de 0 a 365 y el stock de 0 a 100.000.",
+  "settingsTitle": "Ajustes del negocio",
+  "settingsSubtitle": "Reglas que siguen todas las sucursales",
+  "settingsSaved": "Ajustes guardados",
+  "settingsReturnDaysTitle": "Días para devolver",
+  "settingsReturnDaysCaption": "Hasta cuántos días después de la venta se aceptan devoluciones. 0 = solo el mismo día.",
+  "settingsDaysSuffix": "días",
+  "settingsLowStockTitle": "Avisar stock bajo desde",
+  "settingsLowStockCaption": "Con estas unidades o menos, el producto aparece como \"Stock bajo\".",
+  "settingsUnitsSuffix": "unidades",
+  "settingsSaleWithoutDrawerTitle": "Vender sin caja abierta",
+  "settingsSaleWithoutDrawerCaption": "Permite cobrar sin abrir caja. Esas ventas no suman a ninguna caja y solo se anulan el mismo día.",
+  "settingsCostModeTitle": "Costo al ingresar mercadería",
+  "settingsCostModeLast": "Último",
+  "settingsCostModeAverage": "Promedio",
+  "settingsCostModeManual": "Manual",
+  "settingsCostModeLastCaption": "El costo del producto pasa a ser el último que pagaste.",
+  "settingsCostModeAverageCaption": "El costo se promedia con el stock de todas las sucursales.",
+  "settingsCostModeManualCaption": "Los ingresos no cambian el costo: lo editas tú en el producto.",
+  "accountSettingsHint": "Devoluciones, stock bajo, venta sin caja y costo",
+  "salesWithoutDrawerStatus": "Sin caja",
+  "salesWithoutDrawerBanner": "Vendiendo sin caja: estas ventas no suman a ninguna caja.",
+  "cashRegisterActionOpen": "Abrir caja"
 }

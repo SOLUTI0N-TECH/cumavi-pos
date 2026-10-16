@@ -7,6 +7,7 @@ import '../core/network/api_session.dart';
 import '../core/theme/app_theme.dart';
 import '../features/auth/domain/repositories/session_repository.dart';
 import '../features/auth/presentation/cubit/session_cubit.dart';
+import '../features/business_rules/presentation/business_rules_cubit.dart';
 import '../features/cash_register/presentation/cubit/cash_register_cubit.dart';
 import '../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../features/orders/presentation/cubit/orders_badge_cubit.dart';
@@ -46,6 +47,9 @@ class _CumaviPosAppState extends State<CumaviPosApp> {
         BlocProvider<CartCubit>(create: (_) => injector<CartCubit>()),
         BlocProvider<CashRegisterCubit>(
           create: (_) => injector<CashRegisterCubit>(),
+        ),
+        BlocProvider<BusinessRulesCubit>(
+          create: (_) => injector<BusinessRulesCubit>()..load(),
         ),
         BlocProvider<DashboardCubit>(create: (_) => injector<DashboardCubit>()),
         BlocProvider<OrdersBadgeCubit>(

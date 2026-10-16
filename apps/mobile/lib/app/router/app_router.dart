@@ -24,6 +24,8 @@ import '../../features/auth/presentation/screens/context_selector_screen.dart';
 import '../../features/auth/presentation/screens/register_account_screen.dart';
 import '../../features/auth/presentation/screens/sales_setup_screen.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
+import '../../features/business_rules/presentation/business_rules_cubit.dart';
+import '../../features/business_rules/presentation/business_rules_screen.dart';
 import '../../features/cash_register/domain/entities/cash_session.dart';
 import '../../features/cash_register/presentation/cubit/cash_close_cubit.dart';
 import '../../features/cash_register/presentation/cubit/cash_movements_cubit.dart';
@@ -137,6 +139,7 @@ GoRouter createAppRouter({SessionRedirect? redirect}) {
               onDone: () async {
                 // Cart, cash and figures belong to the previous branch.
                 context.read<CartCubit>().clear();
+                unawaited(context.read<BusinessRulesCubit>().load());
                 await context.read<CashRegisterCubit>().load();
                 if (!context.mounted) return;
                 await context.read<DashboardCubit>().load();
@@ -922,6 +925,7 @@ List<RouteBase> _accountRoutes() {
             onOpenOrders: () => context.push(AppRoutes.orders),
             onOpenPaymentMethods: () => context.push(AppRoutes.paymentMethods),
             onOpenCashRegisters: () => context.push(AppRoutes.cashRegisters),
+            onOpenBusinessRules: () => context.push(AppRoutes.businessRules),
             onOpenCashSessions: () => context.push(AppRoutes.cashSessions),
             onOpenTransfers: _canTransfer(context)
                 ? () => context.push(AppRoutes.transfers)
@@ -936,6 +940,11 @@ List<RouteBase> _accountRoutes() {
           ),
         );
       },
+    ),
+    GoRoute(
+      path: AppRoutes.businessRules,
+      builder: (BuildContext context, GoRouterState state) =>
+          BusinessRulesScreen(onBack: () => context.pop()),
     ),
     GoRoute(
       path: AppRoutes.cashRegisters,

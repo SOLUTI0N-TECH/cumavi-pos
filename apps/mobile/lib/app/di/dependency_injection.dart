@@ -27,6 +27,9 @@ import '../../features/auth/presentation/cubit/context_selector_cubit.dart';
 import '../../features/auth/presentation/cubit/registration_cubit.dart';
 import '../../features/auth/presentation/cubit/session_cubit.dart';
 import '../../features/auth/presentation/cubit/sign_in_cubit.dart';
+import '../../features/business_rules/data/business_rules_repositories.dart';
+import '../../features/business_rules/domain/business_rules.dart';
+import '../../features/business_rules/presentation/business_rules_cubit.dart';
 import '../../features/cash_register/data/api/remote_cash_register_repository.dart';
 import '../../features/cash_register/data/datasources/cash_register_data_source.dart';
 import '../../features/cash_register/data/datasources/in_memory_cash_register_data_source.dart';
@@ -335,6 +338,11 @@ void _registerRepositories(DataMode dataMode) {
               sessionRepository: injector<SessionRepository>(),
             ),
     )
+    ..registerLazySingleton<BusinessRulesRepository>(
+      () => dataMode == DataMode.api
+          ? RemoteBusinessRulesRepository(client: injector<ApiClient>())
+          : InMemoryBusinessRulesRepository(),
+    )
     ..registerLazySingleton<PaymentMethodRepository>(
       () => dataMode == DataMode.api
           ? RemotePaymentMethodRepository(client: injector<ApiClient>())
@@ -492,6 +500,12 @@ void _registerUseCases() {
     ..registerLazySingleton<GetStockMovementPage>(
       () => GetStockMovementPage(injector<InventoryRepository>()),
     )
+    ..registerLazySingleton<GetBusinessRules>(
+      () => GetBusinessRules(injector<BusinessRulesRepository>()),
+    )
+    ..registerLazySingleton<SaveBusinessRules>(
+      () => SaveBusinessRules(injector<BusinessRulesRepository>()),
+    )
     ..registerLazySingleton<GetPaymentMethods>(
       () => GetPaymentMethods(injector<PaymentMethodRepository>()),
     )
@@ -566,6 +580,8 @@ void _registerUseCases() {
       () => RegisterSale(
         salesRepository: injector<SalesRepository>(),
         cashRegisterRepository: injector<CashRegisterRepository>(),
+        allowSaleWithoutSession: () =>
+            injector<BusinessRulesRepository>().current.allowSaleWithoutSession,
       ),
     )
     ..registerLazySingleton<GetSales>(
@@ -591,6 +607,8 @@ void _registerUseCases() {
       () => RegisterReturn(
         salesRepository: injector<SalesRepository>(),
         cashRegisterRepository: injector<CashRegisterRepository>(),
+        returnWindowDays: () =>
+            injector<BusinessRulesRepository>().current.returnWindowDays,
       ),
     )
     ..registerLazySingleton<GetDailySalesSummary>(
@@ -660,6 +678,12 @@ void _registerCubits() {
       () => SessionCubit(injector<GetSessionInfo>()),
     )
     ..registerLazySingleton<CartCubit>(CartCubit.new)
+    ..registerLazySingleton<BusinessRulesCubit>(
+      () => BusinessRulesCubit(
+        getBusinessRules: injector<GetBusinessRules>(),
+        saveBusinessRules: injector<SaveBusinessRules>(),
+      ),
+    )
     ..registerLazySingleton<CashRegisterCubit>(
       () => CashRegisterCubit(
         getCashRegisters: injector<GetCashRegisters>(),
@@ -760,6 +784,8 @@ void _registerCubits() {
         getSale: injector<GetSale>(),
         getCurrentCashSession: injector<GetCurrentCashSession>(),
         cancelSale: injector<CancelSale>(),
+        returnWindowDays: () =>
+            injector<BusinessRulesRepository>().current.returnWindowDays,
         saleId: saleId,
       ),
     )
