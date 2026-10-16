@@ -4,11 +4,13 @@ import '../../domain/entities/sale_return.dart';
 
 /// Storage contract for sales.
 abstract interface class SalesDataSource {
-  Future<Sale> insertSale(SaleDraft draft, {required String cashierName});
+  Future<Sale> insertSale(
+    String id,
+    SaleDraft draft, {
+    required String cashierName,
+  });
 
   Future<List<Sale>> fetchSales();
-
-  Future<int> fetchNextSaleNumber();
 
   Future<Sale> cancelSale(
     String saleId, {

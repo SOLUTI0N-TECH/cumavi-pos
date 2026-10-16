@@ -5,7 +5,9 @@ import '../entities/sale_draft.dart';
 import '../entities/sale_query.dart';
 import '../entities/sale_return.dart';
 
-/// Stores sales and answers the aggregations the app needs.
+/// Stores sales and answers the aggregations the app needs. The store
+/// numbers each sale and moves the stock: selling takes the units out,
+/// cancelling and restocked returns put them back.
 abstract interface class SalesRepository {
   Future<Result<Sale>> registerSale(SaleDraft draft);
 
@@ -19,9 +21,6 @@ abstract interface class SalesRepository {
 
   /// Stores a return of some units; it gets the next return number.
   Future<Result<SaleReturn>> registerReturn(SaleReturnDraft draft);
-
-  /// Number the next sale will get, used by the sale screen header.
-  Future<Result<int>> getNextSaleNumber();
 
   Future<Result<DailySalesSummary>> getDailySummary(DateTime date);
 

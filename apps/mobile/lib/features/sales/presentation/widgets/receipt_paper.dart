@@ -14,6 +14,8 @@ import '../../../auth/domain/entities/business_profile.dart';
 import '../../domain/entities/receipt.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_line.dart';
+import '../../domain/entities/sale_payment.dart';
+import '../view_data/payment_label.dart';
 
 /// Printed-receipt layout: store header, items, totals and payment.
 ///
@@ -322,10 +324,13 @@ class _ReceiptTotals extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 6),
-        KeyValueRow(
-          label: sale.paymentMethod.localizedName(l10n),
-          value: MoneyFormatter.format(sale.amountReceived),
-        ),
+        for (final SalePayment payment in sale.payments) ...<Widget>[
+          KeyValueRow(
+            label: paymentLabel(payment, l10n),
+            value: MoneyFormatter.format(payment.received),
+          ),
+          const SizedBox(height: 4),
+        ],
         if (sale.change > 0) ...<Widget>[
           const SizedBox(height: 6),
           KeyValueRow(

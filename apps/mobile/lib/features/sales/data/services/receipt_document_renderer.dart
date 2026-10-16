@@ -10,6 +10,8 @@ import '../../../../core/utils/money_formatter.dart';
 import '../../domain/entities/receipt.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_line.dart';
+import '../../domain/entities/sale_payment.dart';
+import '../../presentation/view_data/payment_label.dart';
 import 'receipt_text_builder.dart';
 
 /// Renders the receipt as a PDF (80 mm roll) and, from that same PDF, as a
@@ -178,10 +180,11 @@ final class _ReceiptLayout {
             ],
           ),
           pw.SizedBox(height: 3),
-          _pair(
-            sale.paymentMethod.localizedName(l10n),
-            MoneyFormatter.format(sale.amountReceived),
-          ),
+          for (final SalePayment payment in sale.payments)
+            _pair(
+              paymentLabel(payment, l10n),
+              MoneyFormatter.format(payment.received),
+            ),
           if (sale.change > 0)
             _pair(l10n.receiptChangeLabel, MoneyFormatter.format(sale.change)),
           _divider(),

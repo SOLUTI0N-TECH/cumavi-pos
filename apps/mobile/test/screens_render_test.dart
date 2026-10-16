@@ -28,6 +28,7 @@ import 'package:cumavi_pos_mobile/features/sales/domain/entities/cart.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/receipt.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_line.dart';
+import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_payment.dart';
 import 'package:cumavi_pos_mobile/features/sales/presentation/cubit/cart_cubit.dart';
 import 'package:cumavi_pos_mobile/features/sales/presentation/cubit/checkout_cubit.dart';
 import 'package:cumavi_pos_mobile/features/sales/presentation/screens/checkout_screen.dart';
@@ -103,12 +104,14 @@ void main() {
       createdAt: DateTime(2026, 9, 17, 11, 24),
       lines: const <SaleLine>[
         SaleLine(
+          id: 'sale-1-0',
           productId: 'p-001',
           productName: 'Zapatillas urbanas rojas',
           unitPrice: 450,
           quantity: 1,
         ),
         SaleLine(
+          id: 'sale-1-1',
           productId: 'p-003',
           productName: 'Polera estampada Original',
           unitPrice: 89,
@@ -116,8 +119,13 @@ void main() {
         ),
       ],
       discount: 0,
-      paymentMethod: DemoPaymentMethods.cash,
-      amountReceived: 700,
+      payments: const <SalePayment>[
+        SalePayment(
+          method: DemoPaymentMethods.cash,
+          amount: 628,
+          tendered: 700,
+        ),
+      ],
       cashierName: 'Carla Mamani',
     );
   }
@@ -246,11 +254,7 @@ void main() {
 
     await pumpScreen(
       tester,
-      CheckoutScreen(
-        saleNumberLabel: '#0019',
-        onBack: () {},
-        onCompleted: (_) {},
-      ),
+      CheckoutScreen(onBack: () {}, onCompleted: (_) {}),
       providers: <AnyBlocProvider>[
         BlocProvider<CheckoutCubit>(
           create: (_) => injector<CheckoutCubit>(param1: cart),
@@ -260,6 +264,34 @@ void main() {
 
     expect(find.text('Total a cobrar'), findsOneWidget);
     expect(find.text('Efectivo'), findsOneWidget);
+    expect(find.text('Cambio a devolver'), findsOneWidget);
+  });
+
+  testWidgets('checkout splits the payment and shows what is left', (
+    WidgetTester tester,
+  ) async {
+    final Cart cart = buildCartWithProducts();
+    await pumpScreen(
+      tester,
+      CheckoutScreen(onBack: () {}, onCompleted: (_) {}),
+      providers: <AnyBlocProvider>[
+        BlocProvider<CheckoutCubit>(
+          create: (_) => injector<CheckoutCubit>(param1: cart),
+        ),
+      ],
+    );
+
+    await tester.tap(find.text('Agregar otro pago'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pagos'), findsOneWidget);
+    expect(find.text('Los pagos cubren el total'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Monto').last, '1');
+    await tester.pump();
+    expect(find.textContaining('Falta'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Quitar este pago').last);
+    await tester.pumpAndSettle();
     expect(find.text('Cambio a devolver'), findsOneWidget);
   });
 

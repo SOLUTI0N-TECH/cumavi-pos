@@ -19,8 +19,10 @@ import '../../../auth/presentation/cubit/session_cubit.dart';
 import '../../domain/entities/receipt.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_line.dart';
+import '../../domain/entities/sale_payment.dart';
 import '../../domain/entities/sale_return.dart';
 import '../cubit/sale_detail_cubit.dart';
+import '../view_data/payment_label.dart';
 
 /// A past sale: what was sold, the payment and who sold it, with its
 /// receipt one tap away (to view, print or share it again). While allowed,
@@ -160,7 +162,6 @@ class _SaleDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final bool isCash = sale.paymentMethod.isCash;
     final SaleCancellation? cancellation = sale.cancellation;
 
     return ListView(
@@ -237,11 +238,15 @@ class _SaleDetails extends StatelessWidget {
         _Card(
           title: l10n.saleDetailPayment,
           children: <Widget>[
-            KeyValueRow(
-              label: l10n.saleDetailMethod,
-              value: sale.paymentMethod.localizedName(l10n),
-            ),
-            if (isCash) ...<Widget>[
+            for (final (int i, SalePayment payment)
+                in sale.payments.indexed) ...<Widget>[
+              if (i > 0) const SizedBox(height: AppSpacing.sm),
+              KeyValueRow(
+                label: paymentLabel(payment, l10n),
+                value: MoneyFormatter.format(payment.amount),
+              ),
+            ],
+            if (sale.change > 0) ...<Widget>[
               const SizedBox(height: AppSpacing.sm),
               KeyValueRow(
                 label: l10n.saleDetailReceived,

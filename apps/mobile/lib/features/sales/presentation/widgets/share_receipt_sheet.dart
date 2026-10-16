@@ -275,7 +275,9 @@ class _ReceiptPreviewRow extends StatelessWidget {
                 Text(
                   l10n.salesShareSheetReceiptSummary(
                     MoneyFormatter.format(receipt.sale.total),
-                    receipt.sale.paymentMethod.localizedName(l10n),
+                    receipt.sale.isSplit
+                        ? l10n.salesSplitPayment
+                        : receipt.sale.paymentMethod.localizedName(l10n),
                     l10n.itemCount(receipt.sale.itemCount),
                   ),
                   style: AppTextStyles.caption,

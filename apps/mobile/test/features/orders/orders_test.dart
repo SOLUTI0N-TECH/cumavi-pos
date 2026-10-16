@@ -16,6 +16,7 @@ import 'package:cumavi_pos_mobile/features/orders/domain/usecases/order_usecases
 import 'package:cumavi_pos_mobile/features/orders/presentation/cubit/orders_badge_cubit.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_draft.dart';
+import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_payment.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 
@@ -205,8 +206,12 @@ void main() {
       final Sale sale = (await injector<CheckoutOrder>(param1: ready.id)(
         SaleDraft(
           cart: checkout.cart,
-          paymentMethod: DemoPaymentMethods.qr,
-          amountReceived: checkout.cart.total,
+          payments: <SalePayment>[
+            SalePayment(
+              method: DemoPaymentMethods.qr,
+              amount: checkout.cart.total,
+            ),
+          ],
         ),
       )).valueOrNull!;
 
@@ -228,8 +233,12 @@ void main() {
           await injector<CheckoutOrder>(param1: ready.id)(
             SaleDraft(
               cart: checkout.cart,
-              paymentMethod: DemoPaymentMethods.qr,
-              amountReceived: checkout.cart.total,
+              payments: <SalePayment>[
+                SalePayment(
+                  method: DemoPaymentMethods.qr,
+                  amount: checkout.cart.total,
+                ),
+              ],
             ),
           );
       expect(again.failureOrNull?.code, FailureCode.invalidOrderTransition);
@@ -245,8 +254,13 @@ void main() {
       final Sale sale = (await injector<CheckoutOrder>(param1: ready.id)(
         SaleDraft(
           cart: checkout.cart,
-          paymentMethod: DemoPaymentMethods.cash,
-          amountReceived: 500,
+          payments: <SalePayment>[
+            SalePayment(
+              method: DemoPaymentMethods.cash,
+              amount: checkout.cart.total,
+              tendered: 500,
+            ),
+          ],
         ),
       )).valueOrNull!;
 

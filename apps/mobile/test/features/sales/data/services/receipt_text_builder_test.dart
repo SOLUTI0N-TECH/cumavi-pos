@@ -8,6 +8,7 @@ import 'package:cumavi_pos_mobile/features/sales/domain/entities/receipt.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/receipt_options.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_line.dart';
+import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_payment.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -25,6 +26,7 @@ void main() {
       createdAt: DateTime(2026, 9, 18, 16, 5),
       lines: const <SaleLine>[
         SaleLine(
+          id: 'l-0',
           productId: 'p-001',
           productName: 'Zapatillas urbanas',
           unitPrice: 450,
@@ -33,6 +35,7 @@ void main() {
           variantLabel: 'Azul · 40',
         ),
         SaleLine(
+          id: 'l-1',
           productId: 'p-001',
           productName: 'Zapatillas urbanas',
           unitPrice: 450,
@@ -41,6 +44,7 @@ void main() {
           variantLabel: 'Rojo · 38',
         ),
         SaleLine(
+          id: 'l-2',
           productId: 'p-006',
           productName: 'Lentes de sol clásicos',
           unitPrice: 120,
@@ -48,8 +52,13 @@ void main() {
         ),
       ],
       discount: 0,
-      paymentMethod: DemoPaymentMethods.cash,
-      amountReceived: 1500,
+      payments: const <SalePayment>[
+        SalePayment(
+          method: DemoPaymentMethods.cash,
+          amount: 1470,
+          tendered: 1500,
+        ),
+      ],
       cashierName: 'Carla Mamani',
     ),
   );

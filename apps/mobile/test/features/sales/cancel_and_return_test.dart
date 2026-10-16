@@ -16,6 +16,7 @@ import 'package:cumavi_pos_mobile/features/sales/domain/entities/daily_sales_sum
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/receipt.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_line.dart';
+import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_payment.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_return.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/repositories/sales_repository.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/usecases/cancel_and_return.dart';
@@ -66,12 +67,25 @@ void main() {
       number: 1,
       createdAt: _epoch,
       lines: <SaleLine>[
-        SaleLine(productId: 'a', productName: 'A', unitPrice: 100, quantity: 1),
-        SaleLine(productId: 'b', productName: 'B', unitPrice: 25, quantity: 2),
+        SaleLine(
+          id: 's-0',
+          productId: 'a',
+          productName: 'A',
+          unitPrice: 100,
+          quantity: 1,
+        ),
+        SaleLine(
+          id: 's-1',
+          productId: 'b',
+          productName: 'B',
+          unitPrice: 25,
+          quantity: 2,
+        ),
       ],
       discount: 10,
-      paymentMethod: DemoPaymentMethods.cash,
-      amountReceived: 140,
+      payments: const <SalePayment>[
+        SalePayment(method: DemoPaymentMethods.cash, amount: 140),
+      ],
       cashierName: 'Carla',
     );
 
@@ -94,7 +108,7 @@ void main() {
             saleId: 's',
             lines: <SaleReturnLine>[
               SaleReturnLine(
-                lineIndex: 1,
+                saleLineId: 's-1',
                 productId: 'b',
                 productName: 'B',
                 quantity: 1,
@@ -233,7 +247,6 @@ void main() {
       () async {
         final RegisterReturn late = RegisterReturn(
           salesRepository: injector<SalesRepository>(),
-          inventoryRepository: injector<InventoryRepository>(),
           cashRegisterRepository: injector<CashRegisterRepository>(),
           clock: () => DateTime.now().add(const Duration(days: 40)),
         );

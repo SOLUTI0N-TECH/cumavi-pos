@@ -923,8 +923,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get salesCheckoutTitle => 'Cobrar venta';
 
   @override
-  String salesCheckoutSubtitle(String number, String items) {
-    return 'Venta $number · $items';
+  String salesCheckoutSubtitle(String items) {
+    return 'Nueva venta · $items';
   }
 
   @override
@@ -3690,4 +3690,65 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accountCashSessionsHint => 'Cierres de caja y sus diferencias';
+
+  @override
+  String get salesNewSale => 'Nueva venta';
+
+  @override
+  String get salesCheckoutAddPayment => 'Agregar otro pago';
+
+  @override
+  String get salesCheckoutPaymentsTitle => 'Pagos';
+
+  @override
+  String get salesCheckoutPaymentAmount => 'Monto';
+
+  @override
+  String get salesCheckoutReceivedShort => 'Recibido';
+
+  @override
+  String get salesCheckoutReference => 'Referencia';
+
+  @override
+  String get salesCheckoutReferenceHint => 'N.º de transferencia o voucher';
+
+  @override
+  String get salesCheckoutRemovePayment => 'Quitar este pago';
+
+  @override
+  String get salesCheckoutPaymentsBalanced => 'Los pagos cubren el total';
+
+  @override
+  String salesCheckoutPaymentsMissing(String amount) {
+    return 'Falta $amount';
+  }
+
+  @override
+  String salesCheckoutPaymentsOver(String amount) {
+    return 'Sobra $amount';
+  }
+
+  @override
+  String salesCheckoutChangeShort(String amount) {
+    return 'Cambio $amount';
+  }
+
+  @override
+  String salesCheckoutPricesUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Actualizamos el precio de $count productos',
+      one: 'Actualizamos el precio de 1 producto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String receiptReferenceLabel(String reference) {
+    return 'Ref. $reference';
+  }
+
+  @override
+  String get salesSplitPayment => 'Pago dividido';
 }

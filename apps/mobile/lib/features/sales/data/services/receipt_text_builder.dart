@@ -4,6 +4,8 @@ import '../../../../core/utils/money_formatter.dart';
 import '../../domain/entities/receipt.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_line.dart';
+import '../../domain/entities/sale_payment.dart';
+import '../../presentation/view_data/payment_label.dart';
 
 /// Texts of a receipt outside the app: the plain-text receipt for messaging
 /// apps (`*text*` renders bold in WhatsApp and reads fine in an email), the
@@ -59,10 +61,11 @@ final class ReceiptTextBuilder {
         '*${receipt.totalLabel(_l10n)}: '
         '${MoneyFormatter.format(sale.total)}*',
       )
-      ..writeln(
-        '${sale.paymentMethod.localizedName(_l10n)}: '
-        '${MoneyFormatter.format(sale.amountReceived)}',
-      );
+      ..writeAll(<String>[
+        for (final SalePayment payment in sale.payments)
+          '${paymentLabel(payment, _l10n)}: '
+              '${MoneyFormatter.format(payment.received)}\n',
+      ]);
     if (sale.change > 0) {
       buffer.writeln(
         '${_l10n.receiptChangeLabel}: ${MoneyFormatter.format(sale.change)}',

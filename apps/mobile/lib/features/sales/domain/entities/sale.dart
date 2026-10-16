@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/domain/payment_method.dart';
 import 'sale_line.dart';
+import 'sale_payment.dart';
 import 'sale_return.dart';
 
 /// Where the sale was made (`sales.channel`).
@@ -18,8 +19,7 @@ final class Sale extends Equatable {
     required this.createdAt,
     required this.lines,
     required this.discount,
-    required this.paymentMethod,
-    required this.amountReceived,
+    required this.payments,
     required this.cashierName,
     this.cancellation,
     this.returns = const <SaleReturn>[],
@@ -27,19 +27,21 @@ final class Sale extends Equatable {
     this.channel = SaleChannel.pos,
     this.orderId,
     this.orderNumber,
+    this.cashSessionId,
+    this.displayNumber,
+    this.serverStatus,
   });
 
   final String id;
 
-  /// Sequential number shown to the customer (`#0019`).
+  /// Sequential number of the branch, shown to the customer (`#0019`).
   final int number;
   final DateTime createdAt;
   final List<SaleLine> lines;
   final double discount;
-  final PaymentMethod paymentMethod;
 
-  /// Money handed over by the customer; equals [total] for non-cash payments.
-  final double amountReceived;
+  /// How it was paid; several methods add up to [total].
+  final List<SalePayment> payments;
   final String cashierName;
 
   /// Set when the whole sale was cancelled ("Anulada").
@@ -56,6 +58,15 @@ final class Sale extends Equatable {
   final String? orderId;
   final int? orderNumber;
 
+  /// The drawer session it was charged in.
+  final String? cashSessionId;
+
+  /// As the server writes it (`#0019`); [formattedNumber] otherwise.
+  final String? displayNumber;
+
+  /// As the server reports it; worked out from the returns otherwise.
+  final SaleStatus? serverStatus;
+
   int get itemCount =>
       lines.fold(0, (int total, SaleLine line) => total + line.quantity);
 
@@ -65,16 +76,39 @@ final class Sale extends Equatable {
   double get total =>
       (subtotal - discount).clamp(0, double.infinity) + deliveryFee;
 
-  /// Change to give back, never negative.
-  double get change => (amountReceived - total).clamp(0, double.infinity);
+  /// The method that paid the most of it (its icon in lists).
+  PaymentMethod get paymentMethod => payments.isEmpty
+      ? DemoPaymentMethods.cash
+      : payments
+            .reduce(
+              (SalePayment a, SalePayment b) => b.amount > a.amount ? b : a,
+            )
+            .method;
+
+  /// Paid by more than one method.
+  bool get isSplit => payments.length > 1;
+
+  /// Money handed over by the customer.
+  double get amountReceived =>
+      payments.fold(0, (double sum, SalePayment p) => sum + p.received);
+
+  /// Change given back, never negative.
+  double get change =>
+      payments.fold(0, (double sum, SalePayment p) => sum + p.change);
+
+  /// Whether [method] paid part of it (by id: sales keep a copy).
+  bool paidWith(PaymentMethod method) =>
+      payments.any((SalePayment p) => p.method.id == method.id);
 
   /// `#0019`
-  String get formattedNumber => '#${number.toString().padLeft(4, '0')}';
+  String get formattedNumber =>
+      displayNumber ?? '#${number.toString().padLeft(4, '0')}';
 
   bool get isCancelled => cancellation != null;
 
   SaleStatus get status {
     if (isCancelled) return SaleStatus.cancelled;
+    if (serverStatus case final SaleStatus status) return status;
     final int returned = returns.fold(
       0,
       (int sum, SaleReturn saleReturn) => sum + saleReturn.units,
@@ -92,6 +126,7 @@ final class Sale extends Equatable {
 
   /// Units of line [index] that can still be returned.
   int returnableQuantity(int index) =>
+      lines[index].returnable ??
       lines[index].quantity - returnedQuantity(index);
 
   double get refundedTotal => returns.fold(
@@ -100,8 +135,9 @@ final class Sale extends Equatable {
   );
 
   /// What line [index] finally cost: its total minus its share of the
-  /// sale's discount.
+  /// sale's discount (as the server prorated it, when it did).
   double lineNetTotal(int index) {
+    if (lines[index].netTotal case final double net) return net;
     final double lineTotal = lines[index].total;
     if (discount <= 0 || subtotal <= 0) return lineTotal;
     return _round(lineTotal - discount * lineTotal / subtotal);
@@ -109,7 +145,8 @@ final class Sale extends Equatable {
 
   /// Money to refund for [quantity] more units of line [index]. The last
   /// units refund exactly what is left of the line, so rounding never makes
-  /// the refunds add up to more (or less) than was paid.
+  /// the refunds add up to more (or less) than was paid. The server has
+  /// the final word; this is what the return screen shows before saving.
   double refundFor(int index, int quantity) {
     final int remaining = returnableQuantity(index);
     if (quantity <= 0 || remaining <= 0) return 0;
@@ -122,7 +159,7 @@ final class Sale extends Equatable {
 
   Iterable<SaleReturnLine> _returnedLines(int index) => returns
       .expand((SaleReturn saleReturn) => saleReturn.lines)
-      .where((SaleReturnLine line) => line.lineIndex == index);
+      .where((SaleReturnLine line) => line.saleLineId == lines[index].id);
 
   static double _round(double amount) => (amount * 100).roundToDouble() / 100;
 
@@ -133,8 +170,7 @@ final class Sale extends Equatable {
         createdAt: createdAt,
         lines: lines,
         discount: discount,
-        paymentMethod: paymentMethod,
-        amountReceived: amountReceived,
+        payments: payments,
         cashierName: cashierName,
         cancellation: cancellation ?? this.cancellation,
         returns: returns ?? this.returns,
@@ -142,6 +178,12 @@ final class Sale extends Equatable {
         channel: channel,
         orderId: orderId,
         orderNumber: orderNumber,
+        cashSessionId: cashSessionId,
+        displayNumber: displayNumber,
+        // A local change: the status is worked out again.
+        serverStatus: cancellation == null && returns == null
+            ? serverStatus
+            : null,
       );
 
   @override
@@ -151,8 +193,7 @@ final class Sale extends Equatable {
     createdAt,
     lines,
     discount,
-    paymentMethod,
-    amountReceived,
+    payments,
     cashierName,
     cancellation,
     returns,
@@ -160,5 +201,8 @@ final class Sale extends Equatable {
     channel,
     orderId,
     orderNumber,
+    cashSessionId,
+    displayNumber,
+    serverStatus,
   ];
 }

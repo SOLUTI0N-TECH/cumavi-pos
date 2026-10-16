@@ -3,6 +3,7 @@ import 'package:cumavi_pos_mobile/features/sales/domain/entities/receipt.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/receipt_options.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_line.dart';
+import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_payment.dart';
 
 /// Sale #19: two lines, cash payment with change.
 final Sale sampleSale = Sale(
@@ -11,12 +12,14 @@ final Sale sampleSale = Sale(
   createdAt: DateTime(2026, 9, 17, 11, 24),
   lines: const <SaleLine>[
     SaleLine(
+      id: 'sale-19-0',
       productId: 'p-1',
       productName: 'Zapatillas urbanas rojas',
       unitPrice: 450,
       quantity: 1,
     ),
     SaleLine(
+      id: 'sale-19-1',
       productId: 'p-2',
       productName: 'Medias deportivas',
       unitPrice: 25,
@@ -24,8 +27,9 @@ final Sale sampleSale = Sale(
     ),
   ],
   discount: 0,
-  paymentMethod: DemoPaymentMethods.cash,
-  amountReceived: 600,
+  payments: const <SalePayment>[
+    SalePayment(method: DemoPaymentMethods.cash, amount: 500, tendered: 600),
+  ],
   cashierName: 'Carla Mamani',
 );
 

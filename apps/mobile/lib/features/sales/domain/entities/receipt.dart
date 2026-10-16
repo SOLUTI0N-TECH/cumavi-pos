@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../auth/domain/entities/business_profile.dart';
 import 'sale.dart';
 import 'sale_line.dart';
+import 'sale_payment.dart';
 import 'sale_return.dart';
 
 /// Stamp printed over a receipt that is not a plain sale.
@@ -25,8 +26,9 @@ final class Receipt extends Equatable {
            number: refund.number,
            createdAt: refund.createdAt,
            lines: <SaleLine>[
-             for (final SaleReturnLine line in refund.lines)
+             for (final (int i, SaleReturnLine line) in refund.lines.indexed)
                SaleLine(
+                 id: '${refund.id}-$i',
                  productId: line.productId,
                  productName: line.productName,
                  variantId: line.variantId,
@@ -36,8 +38,9 @@ final class Receipt extends Equatable {
                ),
            ],
            discount: 0,
-           paymentMethod: refund.refundMethod,
-           amountReceived: refund.amount,
+           payments: <SalePayment>[
+             SalePayment(method: refund.refundMethod, amount: refund.amount),
+           ],
            cashierName: refund.cashierName,
          ),
          business: business,

@@ -25,6 +25,7 @@ import 'package:cumavi_pos_mobile/features/inventory/presentation/cubit/stock_mo
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/cart.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_draft.dart';
+import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_payment.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/usecases/register_sale.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -247,8 +248,9 @@ void main() {
     final Sale sale = (await injector<RegisterSale>()(
       SaleDraft(
         cart: const Cart.empty().addProduct(cap, quantity: 2),
-        paymentMethod: DemoPaymentMethods.qr,
-        amountReceived: 130,
+        payments: const <SalePayment>[
+          SalePayment(method: DemoPaymentMethods.qr, amount: 130),
+        ],
       ),
     )).valueOrNull!;
 

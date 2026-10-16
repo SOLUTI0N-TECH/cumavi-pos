@@ -17,6 +17,8 @@ import '../../../auth/presentation/cubit/session_cubit.dart';
 import '../../domain/entities/receipt.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_line.dart';
+import '../../domain/entities/sale_payment.dart';
+import '../view_data/payment_label.dart';
 import '../view_data/payment_method_view_data.dart';
 import '../widgets/print_receipt_sheet.dart';
 import '../widgets/share_receipt_sheet.dart';
@@ -167,7 +169,9 @@ class _SaleDetailCard extends StatelessWidget {
                 ),
               ),
               StatusPill(
-                label: sale.paymentMethod.localizedName(l10n),
+                label: sale.isSplit
+                    ? l10n.salesSplitPayment
+                    : sale.paymentMethod.localizedName(l10n),
                 icon: sale.paymentMethod.icon,
                 background: sale.paymentMethod.tintSurface,
                 foreground: sale.paymentMethod.tintColor,
@@ -191,10 +195,19 @@ class _SaleDetailCard extends StatelessWidget {
             valueStyle: AppTextStyles.amountMd,
           ),
           const SizedBox(height: AppSpacing.sm),
-          KeyValueRow(
-            label: l10n.salesCompletedReceivedLabel,
-            value: MoneyFormatter.format(sale.amountReceived),
-          ),
+          if (sale.isSplit)
+            for (final SalePayment payment in sale.payments) ...<Widget>[
+              KeyValueRow(
+                label: paymentLabel(payment, l10n),
+                value: MoneyFormatter.format(payment.received),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ]
+          else
+            KeyValueRow(
+              label: l10n.salesCompletedReceivedLabel,
+              value: MoneyFormatter.format(sale.amountReceived),
+            ),
           if (sale.change > 0) ...<Widget>[
             const SizedBox(height: AppSpacing.sm),
             KeyValueRow(

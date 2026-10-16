@@ -349,14 +349,9 @@ List<RouteBase> _orderRoutes() {
             paymentMethod: method,
           ),
           child: CheckoutScreen(
-            saleNumberLabel: context
-                .read<CartCubit>()
-                .state
-                .formattedSaleNumber,
             onBack: () => context.pop(),
             onCompleted: (Sale sale) {
               unawaited(context.read<DashboardCubit>().load());
-              unawaited(context.read<CartCubit>().loadSaleNumber());
               context.pushReplacement(
                 AppRoutes.orderCompletedPath(checkout.order.id),
                 extra: sale,
@@ -787,7 +782,6 @@ List<RouteBase> _salesRoutes() {
         return BlocProvider<CheckoutCubit>(
           create: (_) => injector<CheckoutCubit>(param1: cartCubit.state.cart),
           child: CheckoutScreen(
-            saleNumberLabel: cartCubit.state.formattedSaleNumber,
             onBack: () => context.pop(),
             onCompleted: (Sale sale) {
               cartCubit.clear();

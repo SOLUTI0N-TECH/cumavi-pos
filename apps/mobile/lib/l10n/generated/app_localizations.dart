@@ -1633,8 +1633,8 @@ abstract class AppLocalizations {
   /// No description provided for @salesCheckoutSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Venta {number} · {items}'**
-  String salesCheckoutSubtitle(String number, String items);
+  /// **'Nueva venta · {items}'**
+  String salesCheckoutSubtitle(String items);
 
   /// No description provided for @salesCheckoutTotalLabel.
   ///
@@ -6006,6 +6006,96 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cierres de caja y sus diferencias'**
   String get accountCashSessionsHint;
+
+  /// No description provided for @salesNewSale.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva venta'**
+  String get salesNewSale;
+
+  /// No description provided for @salesCheckoutAddPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar otro pago'**
+  String get salesCheckoutAddPayment;
+
+  /// No description provided for @salesCheckoutPaymentsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagos'**
+  String get salesCheckoutPaymentsTitle;
+
+  /// No description provided for @salesCheckoutPaymentAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto'**
+  String get salesCheckoutPaymentAmount;
+
+  /// No description provided for @salesCheckoutReceivedShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibido'**
+  String get salesCheckoutReceivedShort;
+
+  /// No description provided for @salesCheckoutReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Referencia'**
+  String get salesCheckoutReference;
+
+  /// No description provided for @salesCheckoutReferenceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'N.º de transferencia o voucher'**
+  String get salesCheckoutReferenceHint;
+
+  /// No description provided for @salesCheckoutRemovePayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar este pago'**
+  String get salesCheckoutRemovePayment;
+
+  /// No description provided for @salesCheckoutPaymentsBalanced.
+  ///
+  /// In es, this message translates to:
+  /// **'Los pagos cubren el total'**
+  String get salesCheckoutPaymentsBalanced;
+
+  /// No description provided for @salesCheckoutPaymentsMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta {amount}'**
+  String salesCheckoutPaymentsMissing(String amount);
+
+  /// No description provided for @salesCheckoutPaymentsOver.
+  ///
+  /// In es, this message translates to:
+  /// **'Sobra {amount}'**
+  String salesCheckoutPaymentsOver(String amount);
+
+  /// No description provided for @salesCheckoutChangeShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio {amount}'**
+  String salesCheckoutChangeShort(String amount);
+
+  /// No description provided for @salesCheckoutPricesUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Actualizamos el precio de 1 producto} other{Actualizamos el precio de {count} productos}}'**
+  String salesCheckoutPricesUpdated(int count);
+
+  /// No description provided for @receiptReferenceLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Ref. {reference}'**
+  String receiptReferenceLabel(String reference);
+
+  /// No description provided for @salesSplitPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago dividido'**
+  String get salesSplitPayment;
 }
 
 class _AppLocalizationsDelegate

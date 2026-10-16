@@ -8,7 +8,6 @@ import '../../../cash_register/presentation/cubit/cash_register_state.dart';
 import '../../../cash_register/presentation/views/open_cash_session_view.dart';
 import '../../../cash_register/presentation/widgets/cash_actions_sheet.dart';
 import '../../../catalog/presentation/scanner/barcode_camera.dart';
-import '../cubit/cart_cubit.dart';
 import '../views/sale_view.dart';
 
 /// Ventas tab. With the drawer closed it asks to open it; once open it shows
@@ -40,7 +39,6 @@ class _SalesTabScreenState extends State<SalesTabScreen> {
   void initState() {
     super.initState();
     context.read<CashRegisterCubit>().load();
-    context.read<CartCubit>().loadSaleNumber();
   }
 
   Future<void> _manageCashRegister() async {

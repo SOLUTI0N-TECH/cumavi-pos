@@ -118,7 +118,6 @@ import '../../features/sales/domain/services/receipt_printer.dart';
 import '../../features/sales/domain/services/receipt_sharer.dart';
 import '../../features/sales/domain/usecases/cancel_and_return.dart';
 import '../../features/sales/domain/usecases/get_daily_sales_summary.dart';
-import '../../features/sales/domain/usecases/get_next_sale_number.dart';
 import '../../features/sales/domain/usecases/get_paired_printers.dart';
 import '../../features/sales/domain/usecases/get_sales.dart';
 import '../../features/sales/domain/usecases/print_receipt.dart';
@@ -356,6 +355,8 @@ void _registerRepositories(DataMode dataMode) {
       () => SalesRepositoryImpl(
         dataSource: injector<SalesDataSource>(),
         sessionRepository: injector<SessionRepository>(),
+        recordStock: (drafts) =>
+            injector<InventoryRepository>().recordMovements(drafts),
       ),
     )
     ..registerLazySingleton<CashRegisterRepository>(
@@ -561,7 +562,6 @@ void _registerUseCases() {
     ..registerLazySingleton<RegisterSale>(
       () => RegisterSale(
         salesRepository: injector<SalesRepository>(),
-        inventoryRepository: injector<InventoryRepository>(),
         cashRegisterRepository: injector<CashRegisterRepository>(),
       ),
     )
@@ -572,22 +572,17 @@ void _registerUseCases() {
     ..registerLazySingleton<CancelSale>(
       () => CancelSale(
         salesRepository: injector<SalesRepository>(),
-        inventoryRepository: injector<InventoryRepository>(),
         cashRegisterRepository: injector<CashRegisterRepository>(),
       ),
     )
     ..registerLazySingleton<RegisterReturn>(
       () => RegisterReturn(
         salesRepository: injector<SalesRepository>(),
-        inventoryRepository: injector<InventoryRepository>(),
         cashRegisterRepository: injector<CashRegisterRepository>(),
       ),
     )
     ..registerLazySingleton<GetDailySalesSummary>(
       () => GetDailySalesSummary(injector<SalesRepository>()),
-    )
-    ..registerLazySingleton<GetNextSaleNumber>(
-      () => GetNextSaleNumber(injector<SalesRepository>()),
     )
     ..registerLazySingleton<GetPairedPrinters>(
       () => GetPairedPrinters(injector<ReceiptPrinter>()),
@@ -652,9 +647,7 @@ void _registerCubits() {
     ..registerLazySingleton<SessionCubit>(
       () => SessionCubit(injector<GetSessionInfo>()),
     )
-    ..registerLazySingleton<CartCubit>(
-      () => CartCubit(injector<GetNextSaleNumber>()),
-    )
+    ..registerLazySingleton<CartCubit>(CartCubit.new)
     ..registerLazySingleton<CashRegisterCubit>(
       () => CashRegisterCubit(
         getCashRegisters: injector<GetCashRegisters>(),

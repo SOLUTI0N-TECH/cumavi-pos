@@ -5,10 +5,6 @@ import 'package:cumavi_pos_mobile/features/cash_register/data/datasources/in_mem
 import 'package:cumavi_pos_mobile/features/cash_register/data/repositories/cash_register_repository_impl.dart';
 import 'package:cumavi_pos_mobile/features/cash_register/domain/repositories/cash_register_repository.dart';
 import 'package:cumavi_pos_mobile/features/cash_register/domain/usecases/get_current_cash_session.dart';
-import 'package:cumavi_pos_mobile/features/catalog/data/datasources/in_memory_product_data_source.dart';
-import 'package:cumavi_pos_mobile/features/inventory/data/datasources/in_memory_inventory_data_source.dart';
-import 'package:cumavi_pos_mobile/features/inventory/data/repositories/inventory_repository_impl.dart';
-import 'package:cumavi_pos_mobile/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:cumavi_pos_mobile/features/payment_methods/data/in_memory_payment_method_repository.dart';
 import 'package:cumavi_pos_mobile/features/payment_methods/domain/usecases/payment_method_usecases.dart';
 import 'package:cumavi_pos_mobile/features/sales/data/datasources/in_memory_sales_data_source.dart';
@@ -79,7 +75,6 @@ void main() {
       // Newest first, so numbers go down.
       expect(all.first.number, 121);
       expect(all.last.number, 1);
-      expect((await repository.getNextSaleNumber()).valueOrNull, 122);
     });
   });
 
@@ -99,7 +94,7 @@ void main() {
     expect(
       qr.every(
         (Sale sale) =>
-            sale.paymentMethod == DemoPaymentMethods.qr &&
+            sale.paidWith(DemoPaymentMethods.qr) &&
             !sale.createdAt.isBefore(today),
       ),
       isTrue,
@@ -194,19 +189,11 @@ void main() {
         sessionRepository: InMemorySessionStore(),
         salesRepository: repository,
       );
-      final InventoryRepository inventory = InventoryRepositoryImpl(
-        dataSource: InMemoryInventoryDataSource(
-          products: InMemoryProductDataSource(latency: Duration.zero),
-          latency: Duration.zero,
-        ),
-        sessionRepository: InMemorySessionStore(),
-      );
       return SaleDetailCubit(
         getSale: GetSale(repository),
         getCurrentCashSession: GetCurrentCashSession(cash),
         cancelSale: CancelSale(
           salesRepository: repository,
-          inventoryRepository: inventory,
           cashRegisterRepository: cash,
         ),
         saleId: saleId,

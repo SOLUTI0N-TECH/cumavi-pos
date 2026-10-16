@@ -534,13 +534,9 @@
   "salesSearchNoResultsMessage": "Prueba con otro nombre o cambia de categoría.",
   "salesSearchViewSaleButton": "Ver venta",
   "salesCheckoutTitle": "Cobrar venta",
-  "salesCheckoutSubtitle": "Venta {number} · {items}",
+  "salesCheckoutSubtitle": "Nueva venta · {items}",
   "@salesCheckoutSubtitle": {
     "placeholders": {
-      "number": {
-        "type": "String",
-        "example": "#0019"
-      },
       "items": {
         "type": "String",
         "example": "3 artículos"
@@ -2480,5 +2476,55 @@
   "cashSessionsBalanced": "Cuadró",
   "cashSessionsOpenedLabel": "Apertura",
   "cashSessionsClosedLabel": "Cierre",
-  "accountCashSessionsHint": "Cierres de caja y sus diferencias"
+  "accountCashSessionsHint": "Cierres de caja y sus diferencias",
+  "salesNewSale": "Nueva venta",
+  "salesCheckoutAddPayment": "Agregar otro pago",
+  "salesCheckoutPaymentsTitle": "Pagos",
+  "salesCheckoutPaymentAmount": "Monto",
+  "salesCheckoutReceivedShort": "Recibido",
+  "salesCheckoutReference": "Referencia",
+  "salesCheckoutReferenceHint": "N.º de transferencia o voucher",
+  "salesCheckoutRemovePayment": "Quitar este pago",
+  "salesCheckoutPaymentsBalanced": "Los pagos cubren el total",
+  "salesCheckoutPaymentsMissing": "Falta {amount}",
+  "@salesCheckoutPaymentsMissing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salesCheckoutPaymentsOver": "Sobra {amount}",
+  "@salesCheckoutPaymentsOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salesCheckoutChangeShort": "Cambio {amount}",
+  "@salesCheckoutChangeShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salesCheckoutPricesUpdated": "{count, plural, =1{Actualizamos el precio de 1 producto} other{Actualizamos el precio de {count} productos}}",
+  "@salesCheckoutPricesUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptReferenceLabel": "Ref. {reference}",
+  "@receiptReferenceLabel": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "salesSplitPayment": "Pago dividido"
 }

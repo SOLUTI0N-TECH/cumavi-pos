@@ -86,9 +86,7 @@ class SaleView extends StatelessWidget {
                     ),
                     child: ScreenHeader(
                       title: l10n.salesSaleTitle,
-                      subtitle: state.nextSaleNumber == null
-                          ? null
-                          : l10n.salesSaleNumber(state.formattedSaleNumber),
+                      subtitle: l10n.salesNewSale,
                       trailing: StatusPill(
                         label: switch (cashRegisterName) {
                           final String name when name.isNotEmpty =>
