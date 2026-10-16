@@ -53,7 +53,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   { key: 'home', group: 'operation', path: '', icon: House, anyOf: [], phase: 'P0', ready: true },
   { key: 'orders', group: 'operation', path: 'pedidos', icon: ClipboardList, anyOf: ['order.view'], phase: 'N7', ready: false },
   { key: 'sales', group: 'operation', path: 'ventas', icon: Receipt, anyOf: ['sale.view_own', 'sale.view_all'], phase: 'N5', ready: false },
-  { key: 'cash', group: 'operation', path: 'caja', icon: Wallet, anyOf: ['cash.view_all_sessions'], phase: 'N4', ready: false },
+  { key: 'cash', group: 'operation', path: 'caja', icon: Wallet, anyOf: ['cash.view_all_sessions'], phase: 'N4', ready: true },
   { key: 'products', group: 'catalog', path: 'productos', icon: Package, anyOf: ['product.view'], phase: 'N2', ready: true },
   {
     key: 'inventory',

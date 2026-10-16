@@ -28,4 +28,11 @@ export const panelKeys = {
     ['panel', businessId, 'inventory', 'transfers', branchId, query] as const,
   transfer: (businessId: string, transferId: string) =>
     ['panel', businessId, 'inventory', 'transfer', transferId] as const,
+  paymentMethods: (businessId: string) => ['panel', businessId, 'payment-methods'] as const,
+  /** Cash sessions per branch: open ones refresh on their own, history and detail on demand. */
+  cash: (businessId: string) => ['panel', businessId, 'cash'] as const,
+  openSessions: (businessId: string, branchId: string) => ['panel', businessId, 'cash', 'open', branchId] as const,
+  cashSessions: (businessId: string, branchId: string | null, query: object) =>
+    ['panel', businessId, 'cash', 'sessions', branchId, query] as const,
+  cashSession: (businessId: string, sessionId: string) => ['panel', businessId, 'cash', 'session', sessionId] as const,
 };

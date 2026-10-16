@@ -20,9 +20,9 @@ export function useBranches() {
   return useQuery({ queryKey: panelKeys.branches(businessId), queryFn: () => repository.list() });
 }
 
-export function useBranch(id: string) {
+export function useBranch(id: string, { enabled = true }: { enabled?: boolean } = {}) {
   const { repository, businessId } = useRepository();
-  return useQuery({ queryKey: panelKeys.branch(businessId, id), queryFn: () => repository.get(id) });
+  return useQuery({ queryKey: panelKeys.branch(businessId, id), queryFn: () => repository.get(id), enabled: enabled && Boolean(id) });
 }
 
 /** Mutations of branches and their cash registers; each refreshes the list and the detail. */

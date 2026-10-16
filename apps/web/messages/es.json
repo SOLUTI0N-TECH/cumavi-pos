@@ -343,7 +343,9 @@
       "adjustmentReasonRequired": "Elige el motivo.",
       "emptyGoodsReceipt": "Agrega al menos un producto.",
       "emptyStockLines": "Agrega al menos un producto.",
-      "transferDestinationRequired": "Elige la sucursal destino."
+      "transferDestinationRequired": "Elige la sucursal destino.",
+      "paymentMethodNameInvalid": "Entre 2 y 40 caracteres.",
+      "paymentMethodNameTaken": "Ya tienes un método con ese nombre."
     },
     "catalogs": {
       "businessTypes": {
@@ -384,7 +386,8 @@
         "business": "Negocio",
         "preferences": "Ajustes",
         "branches": "Sucursales y cajas",
-        "roles": "Roles y permisos"
+        "roles": "Roles y permisos",
+        "paymentMethods": "Métodos de pago"
       },
       "tabsLabel": "Secciones de configuración"
     },
@@ -1076,6 +1079,131 @@
         "notFoundTitle": "No encontramos esta transferencia",
         "notFoundMessage": "Puede que el link esté mal escrito o sea de otra sucursal."
       }
+    },
+    "paymentMethods": {
+      "description": "Cómo te pagan. Se usan igual en el POS, en la caja y en la tienda en línea. El orden de esta lista es el que ve el cajero.",
+      "new": "Nuevo método",
+      "newTitle": "Nuevo método de pago",
+      "editTitle": "Editar {name}",
+      "emptyTitle": "Sin métodos de pago",
+      "emptyMessage": "Crea el primero para poder cobrar.",
+      "types": {
+        "cash": "Efectivo",
+        "qr": "QR",
+        "card": "Tarjeta",
+        "bank_transfer": "Transferencia bancaria",
+        "other": "Otro"
+      },
+      "online": "En la tienda",
+      "reference": "Pide referencia",
+      "hasQr": "Con QR",
+      "moveUp": "Subir {name}",
+      "moveDown": "Bajar {name}",
+      "edit": "Editar {name}",
+      "active": "{name} activo",
+      "activated": "{name} activado",
+      "deactivated": "{name} desactivado",
+      "name": "Nombre",
+      "namePlaceholder": "Ej. QR Banco Unión, Tigo Money",
+      "type": "Tipo",
+      "typeHint": "Define el ícono y cómo se cuenta en la caja. No se puede cambiar después.",
+      "cashTypeHint": "El efectivo es el único que suma al efectivo esperado de la caja.",
+      "details": "Datos para el cliente",
+      "detailsHint": "Opcional. La tienda en línea los muestra al pagar: cuenta bancaria, número de celular…",
+      "qr": "Imagen del QR",
+      "qrHint": "El QR fijo de tu banco, en JPG, PNG o WebP de hasta 2 MB. La tienda lo muestra al pagar.",
+      "qrAlt": "QR de {name}",
+      "qrUpload": "Subir QR",
+      "qrChange": "Cambiar QR",
+      "qrRemove": "Quitar QR",
+      "qrInvalidType": "Usa una imagen JPG, PNG o WebP.",
+      "qrTooLarge": "La imagen puede pesar hasta 2 MB.",
+      "showOnline": "Ofrecer en la tienda en línea",
+      "showOnlineHint": "Los clientes pueden elegirlo al hacer su pedido.",
+      "requiresReference": "Pedir número de transacción",
+      "requiresReferenceHint": "El cajero debe anotar la referencia del pago al cobrar.",
+      "created": "{name} creado",
+      "saved": "Cambios guardados"
+    },
+    "cash": {
+      "title": "Caja",
+      "tabsLabel": "Secciones de caja",
+      "tabs": {
+        "open": "Abiertas",
+        "history": "Historial"
+      },
+      "exact": "Cuadra",
+      "surplus": "sobrante",
+      "shortage": "faltante",
+      "open": {
+        "description": "Las cajas abiertas ahora mismo. Se actualiza solo cada 30 segundos.",
+        "noneTitle": "Ninguna caja abierta",
+        "noneMessage": "Cuando alguien abra caja en el POS, la verás aquí.",
+        "openPill": "Abierta",
+        "openedBy": "Abrió {name} {time}",
+        "detail": "Ver detalle",
+        "opening": "Monto inicial",
+        "sales": "{count, plural, =0 {Sin ventas} one {# venta} other {# ventas}}",
+        "expected": "Efectivo esperado",
+        "cashIn": "Entradas {amount}",
+        "cashOut": "Salidas {amount}",
+        "refunds": "Devoluciones {amount}"
+      },
+      "history": {
+        "description": "Cierres de caja de {branch}: lo esperado, lo contado y la diferencia.",
+        "register": "Caja",
+        "allRegisters": "Todas las cajas",
+        "from": "Desde",
+        "to": "Hasta",
+        "onlyDifference": "Solo con diferencia",
+        "emptyTitle": "Todavía no hay cierres",
+        "emptyMessage": "Cada vez que se cierre una caja en el POS aparecerá aquí.",
+        "emptyFiltered": "Ningún cierre coincide con los filtros.",
+        "columns": {
+          "date": "Fecha",
+          "register": "Caja",
+          "people": "Personas",
+          "sales": "Ventas",
+          "expected": "Esperado",
+          "counted": "Contado",
+          "difference": "Diferencia"
+        },
+        "openedAndClosed": "Abrió {opened} · cerró {closed}",
+        "totals": "{count, plural, one {# cierre} other {# cierres}}",
+        "more": "Ver más"
+      },
+      "detail": {
+        "back": "Caja",
+        "closedPill": "Cerrada",
+        "opened": "Abrió {name} el {date}",
+        "closed": "cerró {name} el {date}",
+        "cashTitle": "Efectivo",
+        "liveHint": "En vivo: cambia con cada venta, entrada o salida.",
+        "snapshotHint": "Resumen guardado al cerrar; ya no cambia.",
+        "opening": "Monto inicial",
+        "expected": "Esperado",
+        "counted": "Contado",
+        "difference": "Diferencia",
+        "formula": "Esperado = inicial {opening} + ventas en efectivo {sales} − devoluciones en efectivo {refunds} + entradas {cashIn} − salidas {cashOut}",
+        "salesTitle": "{count, plural, =0 {Sin ventas} one {# venta} other {# ventas}}",
+        "refundsTitle": "{count, plural, one {# devolución} other {# devoluciones}}",
+        "noSales": "Todavía no hay ventas en esta sesión.",
+        "operations": "{count, plural, one {# operación} other {# operaciones}}",
+        "countsInCash": "suma al efectivo",
+        "movementsTitle": "Entradas y salidas",
+        "movementsHint": "Movimientos de efectivo registrados en el POS.",
+        "noMovements": "Sin entradas ni salidas.",
+        "reasons": {
+          "change_fund": "Fondo de cambio",
+          "expense": "Gasto",
+          "withdrawal": "Retiro",
+          "supplier_payment": "Pago a proveedor",
+          "other": "Otro"
+        },
+        "receipt": "Ver comprobante",
+        "notFoundTitle": "No encontramos esta sesión de caja",
+        "notFoundMessage": "Puede que el link esté mal escrito o sea de otra sucursal."
+      }
     }
   },
   "errors": {
@@ -1133,6 +1261,12 @@
     "emptyStockLines": "Agrega al menos un producto.",
     "transferSameBranch": "El destino debe ser otra sucursal.",
     "invalidTransferTransition": "Esta transferencia ya cambió de estado. Recarga para verla.",
-    "transferNotFound": "No encontramos esa transferencia."
+    "transferNotFound": "No encontramos esa transferencia.",
+    "paymentMethodNotFound": "No encontramos ese método de pago.",
+    "paymentMethodNameTaken": "Ya tienes un método de pago con ese nombre.",
+    "paymentMethodNameInvalid": "El nombre debe tener entre 2 y 40 caracteres.",
+    "paymentMethodRequired": "Necesitas al menos un método de pago activo.",
+    "cashMethodExists": "El negocio ya tiene su método de efectivo.",
+    "cashSessionNotFound": "No encontramos esa sesión de caja."
   }
 }

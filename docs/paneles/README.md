@@ -314,7 +314,7 @@ L ≈ 2 semanas, una persona).
 | N1 | Elegir negocio, perfil y ajustes, sucursales, cajas y horarios, roles en lectura; `/<slug>/admin` y "Ver mi tienda" | B1 ✔ | M | **Hecho** (2026-10-14, datos simulados) |
 | N2 | Categorías, productos con variantes y fotos, precios por sucursal, cambios masivos, etiquetas | B2 | L | **Hecho** (2026-10-16, datos simulados) |
 | N3 | Stock por sucursal, ingresos, ajustes, movimientos, transferencias | B3 | M | **Hecho** (2026-10-16, datos simulados) |
-| N4 | Métodos de pago; cajas abiertas e historial de cierres | B4 | M | Planificado |
+| N4 | Métodos de pago; cajas abiertas e historial de cierres | B4 | M | **Hecho** (2026-10-16, datos simulados) |
 | N5 | Ventas (historial, detalle, comprobante, anular) e Inicio | B5 | M | Planificado |
 | N6 | Clientes | B6 | S | Planificado |
 | N7 | Tienda en línea y tablero de pedidos en tiempo real | B7 | M | Planificado |
@@ -468,6 +468,36 @@ cuando el backend agrega los endpoints de plataforma.
   `NEXT_PUBLIC_MOCK_MODULES` debe simular `catalog` e `inventory` juntos.
 - Contratos de B3: [panel-negocio.md](panel-negocio.md) §7.3, con los pedidos
   BN13 (lista de stock por variante) y BN14 (sucursales destino).
+
+### N4 tal como se construyó (2026-10-16)
+
+- **Métodos de pago** en Configuración (`/configuracion/metodos-de-pago/`,
+  `payment_method.manage`): lista en el orden del POS (flechas para
+  ordenar), activar o desactivar sin dejar el negocio sin un método activo
+  (PAG-R2), crear y editar con tipo (el efectivo es único y no se crea),
+  datos para el cliente, imagen del QR (JPG, PNG o WebP de 2 MB), ofrecer en
+  la tienda y pedir referencia.
+- **Caja → Abiertas** (`/caja/`, `cash.view_all_sessions`): las cajas
+  abiertas de todas las sucursales donde el miembro vigila la caja,
+  agrupadas por sucursal y actualizadas cada 30 segundos: quién abrió y
+  cuándo, monto inicial, ventas por método, entradas, salidas y el efectivo
+  esperado solo con `cash.view_expected`.
+- **Caja → Historial** (`/caja/historial/`): cierres de la sucursal activa con
+  esperado, contado y diferencia (cuadra, faltante o sobrante; hasta Bs 10 en
+  amarillo, más en rojo), filtros por caja, fechas y "solo con diferencia",
+  totales y "Ver más".
+- **Detalle de sesión** (`/caja/sesiones/<id>/`): resumen en vivo o el
+  congelado al cerrar, la fórmula del esperado (CAJ-R4) con los montos,
+  ventas y devoluciones por método y las entradas y salidas con su
+  comprobante.
+- El panel solo mira la caja: abrir, registrar entradas o salidas y cerrar se
+  hacen en el POS.
+- Datos simulados: tres semanas de cierres por caja (la mayoría cuadran,
+  algunos con faltante) y las dos cajas abiertas hoy que también muestra
+  Configuración → Sucursales. Métodos de pago y caja se simulan juntos (módulo
+  `cash`).
+- Contratos de B4: [panel-negocio.md](panel-negocio.md) §7.4, con el pedido
+  BN15.
 
 ## 11. Pedidos al backend (resumen)
 

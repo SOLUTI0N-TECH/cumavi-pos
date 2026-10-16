@@ -270,6 +270,7 @@ Además de los endpoints ya definidos en `docs/modulos/*`:
 | BN12 | El detalle del producto trae `branchPrices: [{branchId, variantId, price}]` de las sucursales del miembro, y los ítems de la lista traen `stockLevel` con el umbral del negocio | Precios por sucursal y filtro de stock sin llamadas extra | B2 |
 | BN13 | `GET /v1/stock?q&categoryId&stockLevel&allBranches&page&limit` → una fila por variante con `{productId, productName, variantId, variantLabel, categoryId, sku, barcode, imageUrl, unitCost?, stock, stockLevel, stockByBranch?}` | Pantalla de stock y buscador de los formularios de inventario sin pedir cada producto | B3 |
 | BN14 | Quien tiene `stock.transfer_send` necesita ver las sucursales activas del negocio (id y nombre) aunque no trabaje en ellas, para elegir el destino | Hoy `GET /v1/branches` sin `branch.manage` devuelve solo las del miembro | B3 |
+| BN15 | `GET /v1/cash-sessions` con el filtro `withDifference` y cada ítem con `branchId`, `cashRegisterName`, `openedBy`, `closedBy` y el resumen (`summary` con `sales.total` y `refunds.total`) | Historial de cierres con totales sin pedir cada sesión | B4 |
 
 ### 7.1 Contratos que usa N1 (propuestos sobre B1)
 
@@ -375,6 +376,33 @@ mandan la sucursal activa (`x-branch-id`).
   `transferSameBranch`, `invalidTransferTransition`, `variantNotFound` y dos
   nuevos propuestos: `emptyStockLines` (ajuste o transferencia sin líneas) y
   `transferNotFound` (404).
+
+### 7.4 Contratos que usa N4 (propuestos sobre B4)
+
+Tipos en `apps/web/src/panel/features/{payment-methods,cash}/domain`.
+
+- `GET /v1/payment-methods?includeInactive=true` →
+  `[{id, name, type, isCash, isActive, showOnline, requiresReference, details, qrUrl, sortOrder}]`.
+  `POST {name, type, showOnline, requiresReference, details}`,
+  `PATCH /{id}` con esos campos (menos `type`), `isActive` y `qrFileId: null`
+  para quitar el QR, `PUT /order {ids}` con todos los ids y
+  `POST /{id}/qr` (multipart, `file`) → el método actualizado.
+- `GET /v1/cash-sessions?status&registerId&from&to&withDifference&cursor&limit`
+  (con `x-branch-id`) → `{items: [CashSession], nextCursor}`, donde
+  `CashSession = {id, branchId, cashRegisterId, cashRegisterName, status, openedAt, openedBy, openingAmount, closedAt, closedBy, countedAmount, expectedAmount, difference, note, summary}`.
+  `from` y `to` filtran por el día de apertura en Bolivia.
+- `GET /v1/cash-sessions/{id}/summary` →
+  `{sales: {count, total, byMethod: [{methodId, name, type, isCash, amount, count}]}, refunds: {…igual}, cashIn, cashOut, expectedAmount?}`
+  para las sesiones abiertas (el panel la pide por cada caja abierta, cada
+  30 segundos).
+- `GET /v1/cash-sessions/{id}` y `GET /v1/cash-sessions/{id}/movements` →
+  `[{id, type: in | out, amount, reason: change_fund | expense | withdrawal | supplier_payment | other, description, photoUrl, userName, createdAt}]`.
+  El panel manda la sucursal de la sesión, aunque no sea la activa.
+- Códigos de error que el panel muestra: `paymentMethodNotFound`,
+  `paymentMethodNameTaken`, `paymentMethodRequired` y tres nuevos propuestos:
+  `paymentMethodNameInvalid` (nombre de 2 a 40 caracteres),
+  `cashMethodExists` (PAG-R2, crear un segundo método de efectivo) y
+  `cashSessionNotFound` (404).
 
 ## 8. Fuera de alcance (v1 del panel)
 
