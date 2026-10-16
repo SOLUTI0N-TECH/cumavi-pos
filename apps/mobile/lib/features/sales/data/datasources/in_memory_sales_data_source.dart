@@ -195,13 +195,13 @@ final class InMemorySalesDataSource implements SalesDataSource {
     }
 
     const List<PaymentMethod> pastMethods = <PaymentMethod>[
-      PaymentMethod.cash,
-      PaymentMethod.qr,
-      PaymentMethod.cash,
-      PaymentMethod.card,
-      PaymentMethod.bankTransfer,
-      PaymentMethod.qr,
-      PaymentMethod.cash,
+      DemoPaymentMethods.cash,
+      DemoPaymentMethods.qr,
+      DemoPaymentMethods.cash,
+      DemoPaymentMethods.card,
+      DemoPaymentMethods.bankTransfer,
+      DemoPaymentMethods.qr,
+      DemoPaymentMethods.cash,
     ];
     for (int daysAgo = 14; daysAgo >= 1; daysAgo--) {
       final DateTime dayStart = today
@@ -231,7 +231,7 @@ final class InMemorySalesDataSource implements SalesDataSource {
             discount: discount,
             paymentMethod: method,
             // Cash is usually paid with a round bill.
-            amountReceived: method == PaymentMethod.cash
+            amountReceived: method == DemoPaymentMethods.cash
                 ? ((total / 50).ceil() * 50).toDouble()
                 : total,
             cashierName: _cashier,
@@ -243,12 +243,12 @@ final class InMemorySalesDataSource implements SalesDataSource {
     _addDemoCorrections(sales, today);
 
     const List<PaymentMethod> todayMethods = <PaymentMethod>[
-      PaymentMethod.cash,
-      PaymentMethod.qr,
-      PaymentMethod.cash,
-      PaymentMethod.card,
-      PaymentMethod.cash,
-      PaymentMethod.qr,
+      DemoPaymentMethods.cash,
+      DemoPaymentMethods.qr,
+      DemoPaymentMethods.cash,
+      DemoPaymentMethods.card,
+      DemoPaymentMethods.cash,
+      DemoPaymentMethods.qr,
     ];
     final DateTime todayStart = today.add(
       const Duration(hours: 8, minutes: 45),
@@ -264,7 +264,7 @@ final class InMemorySalesDataSource implements SalesDataSource {
           lines: <SaleLine>[sold],
           discount: 0,
           paymentMethod: method,
-          amountReceived: method == PaymentMethod.cash
+          amountReceived: method == DemoPaymentMethods.cash
               ? sold.total + 20
               : sold.total,
           cashierName: _cashier,
@@ -314,7 +314,7 @@ final class InMemorySalesDataSource implements SalesDataSource {
               restock: false,
             ),
           ],
-          refundMethod: PaymentMethod.cash,
+          refundMethod: DemoPaymentMethods.cash,
           reason: 'Costura fallada',
           createdAt: at(2, 11),
           cashierName: _cashier,

@@ -28,9 +28,9 @@ final class RegistrationState extends Equatable {
     this.department = BoliviaDepartment.laPaz,
     this.logoPath,
     this.selectedCategories = const <String>{},
-    this.acceptedPaymentMethods = const <PaymentMethod>{
-      PaymentMethod.cash,
-      PaymentMethod.qr,
+    this.acceptedPaymentMethods = const <PaymentMethodType>{
+      PaymentMethodType.cash,
+      PaymentMethodType.qr,
     },
     this.taxId = '',
     this.failure,
@@ -53,7 +53,7 @@ final class RegistrationState extends Equatable {
 
   // Step 4 — how they sell.
   final Set<String> selectedCategories;
-  final Set<PaymentMethod> acceptedPaymentMethods;
+  final Set<PaymentMethodType> acceptedPaymentMethods;
   final String taxId;
 
   final Failure? failure;
@@ -92,7 +92,7 @@ final class RegistrationState extends Equatable {
     BoliviaDepartment? department,
     String? logoPath,
     Set<String>? selectedCategories,
-    Set<PaymentMethod>? acceptedPaymentMethods,
+    Set<PaymentMethodType>? acceptedPaymentMethods,
     String? taxId,
     Failure? failure,
   }) {

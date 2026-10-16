@@ -20,9 +20,6 @@ abstract final class StoreSettingsRules {
     if (!settings.pickupEnabled && !settings.deliveryEnabled) {
       return const ValidationFailure(FailureCode.onlineFulfillmentRequired);
     }
-    if (settings.onlinePaymentMethods.isEmpty) {
-      return const ValidationFailure(FailureCode.onlinePaymentMethodRequired);
-    }
     return checkOpeningHours(settings.openingHours);
   }
 

@@ -205,7 +205,7 @@ void main() {
       final Sale sale = (await injector<CheckoutOrder>(param1: ready.id)(
         SaleDraft(
           cart: checkout.cart,
-          paymentMethod: PaymentMethod.qr,
+          paymentMethod: DemoPaymentMethods.qr,
           amountReceived: checkout.cart.total,
         ),
       )).valueOrNull!;
@@ -228,7 +228,7 @@ void main() {
           await injector<CheckoutOrder>(param1: ready.id)(
             SaleDraft(
               cart: checkout.cart,
-              paymentMethod: PaymentMethod.qr,
+              paymentMethod: DemoPaymentMethods.qr,
               amountReceived: checkout.cart.total,
             ),
           );
@@ -245,7 +245,7 @@ void main() {
       final Sale sale = (await injector<CheckoutOrder>(param1: ready.id)(
         SaleDraft(
           cart: checkout.cart,
-          paymentMethod: PaymentMethod.cash,
+          paymentMethod: DemoPaymentMethods.cash,
           amountReceived: 500,
         ),
       )).valueOrNull!;

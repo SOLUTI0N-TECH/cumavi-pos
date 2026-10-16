@@ -16,6 +16,7 @@ enum FailureCode {
   businessNameTooShort,
   salesCategoryRequired,
   paymentMethodRequired,
+  paymentMethodNameInvalid,
   businessProfileRequired,
   invalidTaxId,
 

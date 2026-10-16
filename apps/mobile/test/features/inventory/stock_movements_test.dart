@@ -247,7 +247,7 @@ void main() {
     final Sale sale = (await injector<RegisterSale>()(
       SaleDraft(
         cart: const Cart.empty().addProduct(cap, quantity: 2),
-        paymentMethod: PaymentMethod.qr,
+        paymentMethod: DemoPaymentMethods.qr,
         amountReceived: 130,
       ),
     )).valueOrNull!;

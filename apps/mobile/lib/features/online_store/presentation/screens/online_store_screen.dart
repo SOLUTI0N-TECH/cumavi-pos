@@ -431,11 +431,17 @@ class _OnlineStoreScreenState extends State<OnlineStoreScreen> {
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
               children: <Widget>[
-                for (final PaymentMethod method in PaymentMethod.values)
+                for (final PaymentMethod method in state.paymentMethods)
                   FilterChip(
                     label: Text(method.localizedName(l10n)),
-                    selected: settings.onlinePaymentMethods.contains(method),
-                    onSelected: (_) => _cubit.paymentMethodToggled(method),
+                    selected: method.showOnline,
+                    onSelected: (_) async {
+                      final Failure? failure = await _cubit
+                          .paymentMethodToggled(method);
+                      if (failure != null && context.mounted) {
+                        _toast(failure.localizedMessage(l10n));
+                      }
+                    },
                   ),
               ],
             ),

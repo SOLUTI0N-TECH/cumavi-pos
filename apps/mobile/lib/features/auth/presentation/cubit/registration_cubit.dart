@@ -105,8 +105,8 @@ class RegistrationCubit extends Cubit<RegistrationState> {
     emit(state.copyWith(selectedCategories: updated));
   }
 
-  void paymentMethodToggled(PaymentMethod method) {
-    final Set<PaymentMethod> updated = Set<PaymentMethod>.of(
+  void paymentMethodToggled(PaymentMethodType method) {
+    final Set<PaymentMethodType> updated = Set<PaymentMethodType>.of(
       state.acceptedPaymentMethods,
     );
     if (!updated.remove(method)) updated.add(method);

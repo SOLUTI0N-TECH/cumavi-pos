@@ -144,11 +144,15 @@ final class SalesRepositoryImpl implements SalesRepository {
           .where((SaleReturn refund) => inPeriod(refund.createdAt))
           .toList();
 
+      // Sales keep a copy of their method: group them by its id.
+      final Map<String, PaymentMethod> byId = <String, PaymentMethod>{};
+      PaymentMethod keyOf(PaymentMethod method) =>
+          byId.putIfAbsent(method.id, () => method);
       final Map<PaymentMethod, double> totals = <PaymentMethod, double>{};
       int soldUnits = 0;
       for (final Sale sale in sales) {
         totals.update(
-          sale.paymentMethod,
+          keyOf(sale.paymentMethod),
           (double current) => current + sale.total,
           ifAbsent: () => sale.total,
         );
@@ -157,12 +161,12 @@ final class SalesRepositoryImpl implements SalesRepository {
       final Map<PaymentMethod, double> refunded = <PaymentMethod, double>{};
       for (final SaleReturn refund in refunds) {
         refunded.update(
-          refund.refundMethod,
+          keyOf(refund.refundMethod),
           (double current) => current + refund.amount,
           ifAbsent: () => refund.amount,
         );
         totals.update(
-          refund.refundMethod,
+          keyOf(refund.refundMethod),
           (double current) => current - refund.amount,
           ifAbsent: () => -refund.amount,
         );

@@ -186,7 +186,7 @@ void main() {
           ),
           setup: SalesSetup(
             categoryNames: <String>['ropa', 'Electrónica', 'Hogar'],
-            acceptedPaymentMethods: <PaymentMethod>{PaymentMethod.cash},
+            acceptedPaymentMethods: <PaymentMethodType>{PaymentMethodType.cash},
           ),
         ),
       );

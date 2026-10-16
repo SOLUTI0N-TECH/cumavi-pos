@@ -13,6 +13,7 @@ import 'package:cumavi_pos_mobile/features/orders/domain/entities/order.dart';
 import 'package:cumavi_pos_mobile/features/orders/domain/entities/order_requests.dart';
 import 'package:cumavi_pos_mobile/features/orders/domain/repositories/order_repository.dart';
 import 'package:cumavi_pos_mobile/features/orders/domain/usecases/import_order.dart';
+import 'package:cumavi_pos_mobile/features/payment_methods/domain/usecases/payment_method_usecases.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 
@@ -36,7 +37,7 @@ void main() {
       address: 'Av. Arce #10',
       note: 'Después de las 6',
     ),
-    paymentMethod: PaymentMethod.qr,
+    paymentMethod: DemoPaymentMethods.qr,
     lines: <OrderLine>[
       OrderLine(
         productId: productId,
@@ -68,7 +69,7 @@ void main() {
       expect(payload.order.customer.name, 'Ana Pérez');
       expect(payload.order.lines.single.variantLabel, 'Rojo · 40');
       expect(payload.order.fulfillment, Fulfillment.delivery);
-      expect(payload.order.paymentMethod, PaymentMethod.qr);
+      expect(payload.order.paymentMethod, DemoPaymentMethods.qr);
     });
 
     test('reads what the web catalog writes', () {
@@ -184,11 +185,6 @@ void main() {
       expect(settings.slug, 'illimani-store');
       expect(settings.isEnabled, isTrue);
       expect(settings.rangesFor(7), isEmpty);
-      expect(settings.onlinePaymentMethods, <PaymentMethod>[
-        PaymentMethod.cash,
-        PaymentMethod.qr,
-        PaymentMethod.bankTransfer,
-      ]);
     });
 
     test('checks WhatsApp, fulfillment and payments', () async {
@@ -205,10 +201,6 @@ void main() {
           settings.copyWith(pickupEnabled: false, deliveryEnabled: false),
         ),
         FailureCode.onlineFulfillmentRequired,
-      );
-      expect(
-        await save(settings.copyWith(onlinePaymentMethods: <PaymentMethod>[])),
-        FailureCode.onlinePaymentMethodRequired,
       );
       final Result<StoreSettings> saved = await injector<SaveStoreSettings>()(
         settings.copyWith(whatsapp: '+591 7111 2233', tagline: '  Hola  '),
@@ -235,6 +227,40 @@ void main() {
       await cubit.close();
     });
 
+    test('the store offers the methods shown online, at least one', () async {
+      final OnlineStoreCubit cubit = injector<OnlineStoreCubit>();
+      await cubit.load();
+      List<String> offered() => <String>[
+        for (final PaymentMethod m in cubit.state.paymentMethods)
+          if (m.showOnline) m.name,
+      ];
+      expect(offered(), <String>['Efectivo', 'QR', 'Transferencia']);
+
+      expect(await cubit.paymentMethodToggled(DemoPaymentMethods.card), isNull);
+      expect(offered(), <String>['Efectivo', 'QR', 'Tarjeta', 'Transferencia']);
+      final List<PaymentMethod> stored = (await injector<GetPaymentMethods>()(
+        false,
+      )).valueOrNull!;
+      expect(stored.firstWhere((PaymentMethod m) => m.isCash).showOnline, true);
+      expect(
+        stored.firstWhere((PaymentMethod m) => m.name == 'Tarjeta').showOnline,
+        isTrue,
+      );
+
+      for (final PaymentMethod m in List<PaymentMethod>.of(
+        cubit.state.paymentMethods,
+      ).skip(1)) {
+        await cubit.paymentMethodToggled(m);
+      }
+      expect(offered(), <String>['Efectivo']);
+      expect(
+        (await cubit.paymentMethodToggled(cubit.state.paymentMethods.first))
+            ?.code,
+        FailureCode.onlinePaymentMethodRequired,
+      );
+      await cubit.close();
+    });
+
     test('the screen cubit edits a draft and saves it', () async {
       final OnlineStoreCubit cubit = injector<OnlineStoreCubit>();
       await cubit.load();
@@ -244,18 +270,10 @@ void main() {
         'https://cumavi-pos-catalogo.netlify.app/illimani-store',
       );
 
-      cubit
-        ..paymentMethodToggled(PaymentMethod.card)
-        ..dayHoursChanged(7, const <OpeningHoursRange>[
-          OpeningHoursRange(weekday: 7, opensAt: 10 * 60, closesAt: 14 * 60),
-        ]);
-      expect(cubit.state.hasChanges, isTrue);
-      expect(cubit.state.draft!.onlinePaymentMethods, <PaymentMethod>[
-        PaymentMethod.cash,
-        PaymentMethod.qr,
-        PaymentMethod.card,
-        PaymentMethod.bankTransfer,
+      cubit.dayHoursChanged(7, const <OpeningHoursRange>[
+        OpeningHoursRange(weekday: 7, opensAt: 10 * 60, closesAt: 14 * 60),
       ]);
+      expect(cubit.state.hasChanges, isTrue);
 
       expect(await cubit.save(), isNull);
       expect(cubit.state.hasChanges, isFalse);

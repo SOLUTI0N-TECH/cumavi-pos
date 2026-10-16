@@ -1,4 +1,3 @@
-import '../../../core/domain/payment_method.dart';
 import '../../../core/utils/result.dart';
 import '../../auth/domain/repositories/session_repository.dart';
 import '../domain/entities/store_settings.dart';
@@ -40,11 +39,6 @@ final class InMemoryStoreSettingsRepository implements StoreSettingsRepository {
     whatsapp: '76543210',
     deliveryNote: 'Envíos en el día dentro de la ciudad.',
     deliveryEnabled: true,
-    onlinePaymentMethods: const <PaymentMethod>[
-      PaymentMethod.cash,
-      PaymentMethod.qr,
-      PaymentMethod.bankTransfer,
-    ],
     openingHours: <OpeningHoursRange>[
       for (int day = 1; day <= 6; day++)
         OpeningHoursRange(weekday: day, opensAt: 9 * 60, closesAt: 20 * 60),

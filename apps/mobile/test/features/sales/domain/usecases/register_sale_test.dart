@@ -161,7 +161,7 @@ void main() {
       final Result<Sale> result = await useCase(
         SaleDraft(
           cart: const Cart.empty().addProduct(_product),
-          paymentMethod: PaymentMethod.cash,
+          paymentMethod: DemoPaymentMethods.cash,
           amountReceived: 500,
         ),
       );
@@ -200,7 +200,7 @@ void main() {
             variant: blackM,
             quantity: 2,
           ),
-          paymentMethod: PaymentMethod.qr,
+          paymentMethod: DemoPaymentMethods.qr,
           amountReceived: 900,
         ),
       );
@@ -220,7 +220,7 @@ void main() {
       final Result<Sale> result = await useCase(
         SaleDraft(
           cart: const Cart.empty().addProduct(_product),
-          paymentMethod: PaymentMethod.cash,
+          paymentMethod: DemoPaymentMethods.cash,
           amountReceived: 450,
         ),
       );
@@ -239,7 +239,7 @@ void main() {
       final Result<Sale> result = await useCase(
         const SaleDraft(
           cart: Cart.empty(),
-          paymentMethod: PaymentMethod.cash,
+          paymentMethod: DemoPaymentMethods.cash,
           amountReceived: 0,
         ),
       );
@@ -257,7 +257,7 @@ void main() {
       final Result<Sale> result = await useCase(
         SaleDraft(
           cart: const Cart.empty().addProduct(_product),
-          paymentMethod: PaymentMethod.cash,
+          paymentMethod: DemoPaymentMethods.cash,
           amountReceived: 100,
         ),
       );

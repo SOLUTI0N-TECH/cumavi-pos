@@ -3412,4 +3412,80 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accountTransfersHint => 'Envía y recibe stock entre sucursales';
+
+  @override
+  String get paymentMethodOther => 'Otro';
+
+  @override
+  String get failurePaymentMethodNameInvalid =>
+      'El nombre del método debe tener entre 2 y 40 caracteres.';
+
+  @override
+  String get paymentMethodsTitle => 'Métodos de pago';
+
+  @override
+  String get paymentMethodsSubtitle =>
+      'Arrastra para elegir el orden en el cobro';
+
+  @override
+  String get paymentMethodsAddTitle => 'Agregar método';
+
+  @override
+  String get paymentMethodsEditTitle => 'Editar método';
+
+  @override
+  String get paymentMethodsLoadFailed =>
+      'No pudimos cargar los métodos de pago';
+
+  @override
+  String get paymentMethodsInactiveTitle => 'Desactivados';
+
+  @override
+  String get paymentMethodsOnlineTag => 'en la tienda';
+
+  @override
+  String get paymentMethodsReferenceTag => 'pide referencia';
+
+  @override
+  String get paymentMethodsTypeLabel => 'Tipo';
+
+  @override
+  String get paymentMethodsNameLabel => 'Nombre';
+
+  @override
+  String get paymentMethodsNameHint => 'Ej.: QR Banco Unión';
+
+  @override
+  String get paymentMethodsDetailsLabel => 'Datos para el cliente';
+
+  @override
+  String get paymentMethodsDetailsHint =>
+      'Cuenta, titular o lo que necesite para pagar';
+
+  @override
+  String get paymentMethodsShowOnline => 'Mostrar en la tienda en línea';
+
+  @override
+  String get paymentMethodsRequiresReference => 'Pide referencia';
+
+  @override
+  String get paymentMethodsRequiresReferenceHint =>
+      'Al cobrar hay que anotar el número de la transferencia o del voucher.';
+
+  @override
+  String get paymentMethodsSaved => 'Método de pago guardado';
+
+  @override
+  String get paymentMethodsQrTitle => 'Imagen del QR';
+
+  @override
+  String get paymentMethodsQrSubtitle =>
+      'La foto del QR que escanean tus clientes';
+
+  @override
+  String get paymentMethodsQrSaved => 'QR guardado';
+
+  @override
+  String get accountPaymentMethodsHint =>
+      'Efectivo, QR, tarjeta y el orden del cobro';
 }

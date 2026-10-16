@@ -116,7 +116,7 @@ void main() {
         ),
       ],
       discount: 0,
-      paymentMethod: PaymentMethod.cash,
+      paymentMethod: DemoPaymentMethods.cash,
       amountReceived: 700,
       cashierName: 'Carla Mamani',
     );

@@ -220,7 +220,10 @@ class _ReturnSaleScreenState extends State<ReturnSaleScreen> {
                 showSelectedIcon: false,
                 segments: <ButtonSegment<PaymentMethod>>[
                   for (final PaymentMethod method
-                      in SaleCorrectionRules.refundMethodsFor(sale))
+                      in SaleCorrectionRules.refundMethodsFor(
+                        sale,
+                        cash: state.cashMethod,
+                      ))
                     ButtonSegment<PaymentMethod>(
                       value: method,
                       label: Text(method.localizedName(l10n)),

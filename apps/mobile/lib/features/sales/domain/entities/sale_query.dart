@@ -22,7 +22,7 @@ final class SaleQuery extends Equatable {
     final DateTime? to = this.to;
     return (from == null || !createdAt.isBefore(from)) &&
         (to == null || createdAt.isBefore(to)) &&
-        (paymentMethod == null || method == paymentMethod) &&
+        (paymentMethod == null || method.id == paymentMethod!.id) &&
         (number == null || saleNumber == number);
   }
 

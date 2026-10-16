@@ -60,6 +60,9 @@ import '../../features/orders/presentation/cubit/orders_inbox_cubit.dart';
 import '../../features/orders/presentation/screens/import_order_screen.dart';
 import '../../features/orders/presentation/screens/order_detail_screen.dart';
 import '../../features/orders/presentation/screens/orders_inbox_screen.dart';
+import '../../features/payment_methods/domain/usecases/payment_method_usecases.dart';
+import '../../features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
+import '../../features/payment_methods/presentation/screens/payment_methods_screen.dart';
 import '../../features/sales/domain/entities/receipt.dart';
 import '../../features/sales/domain/entities/sale.dart';
 import '../../features/sales/presentation/cubit/cart_cubit.dart';
@@ -290,6 +293,7 @@ List<RouteBase> _orderRoutes() {
         return BlocProvider<CheckoutCubit>(
           create: (_) => CheckoutCubit(
             registerSale: injector<CheckoutOrder>(param1: checkout.order.id),
+            getPaymentMethods: injector<GetPaymentMethods>(),
             cart: checkout.cart,
             paymentMethod: method,
           ),
@@ -866,6 +870,7 @@ List<RouteBase> _accountRoutes() {
             onOpenStockMovements: () =>
                 context.push(AppRoutes.stockMovementsPath()),
             onOpenOrders: () => context.push(AppRoutes.orders),
+            onOpenPaymentMethods: () => context.push(AppRoutes.paymentMethods),
             onOpenTransfers: _canTransfer(context)
                 ? () => context.push(AppRoutes.transfers)
                 : null,
@@ -877,6 +882,15 @@ List<RouteBase> _accountRoutes() {
               if (context.mounted) context.go(AppRoutes.signIn);
             },
           ),
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.paymentMethods,
+      builder: (BuildContext context, GoRouterState state) {
+        return BlocProvider<PaymentMethodsCubit>(
+          create: (_) => injector<PaymentMethodsCubit>(),
+          child: PaymentMethodsScreen(onBack: () => context.pop()),
         );
       },
     ),

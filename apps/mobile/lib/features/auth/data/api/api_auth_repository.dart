@@ -78,7 +78,7 @@ final class ApiAuthRepository implements AuthRepository {
           'taxId': registration.setup.taxId!.trim(),
         'categoryNames': registration.setup.categoryNames,
         'paymentMethods': <String>[
-          for (final PaymentMethod method
+          for (final PaymentMethodType method
               in registration.setup.acceptedPaymentMethods)
             _paymentType(method),
         ],
@@ -197,10 +197,11 @@ final class ApiAuthRepository implements AuthRepository {
     return file.str('id');
   }
 
-  static String _paymentType(PaymentMethod method) => switch (method) {
-    PaymentMethod.cash => 'cash',
-    PaymentMethod.qr => 'qr',
-    PaymentMethod.card => 'card',
-    PaymentMethod.bankTransfer => 'bank_transfer',
+  static String _paymentType(PaymentMethodType method) => switch (method) {
+    PaymentMethodType.cash => 'cash',
+    PaymentMethodType.qr => 'qr',
+    PaymentMethodType.card => 'card',
+    PaymentMethodType.bankTransfer => 'bank_transfer',
+    PaymentMethodType.other => 'other',
   };
 }

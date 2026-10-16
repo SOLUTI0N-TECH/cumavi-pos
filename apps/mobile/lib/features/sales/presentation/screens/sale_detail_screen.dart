@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/domain/payment_method.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -161,7 +160,7 @@ class _SaleDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final bool isCash = sale.paymentMethod == PaymentMethod.cash;
+    final bool isCash = sale.paymentMethod.isCash;
     final SaleCancellation? cancellation = sale.cancellation;
 
     return ListView(

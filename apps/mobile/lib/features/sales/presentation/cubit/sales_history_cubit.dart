@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/domain/payment_method.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/utils/result.dart';
+import '../../../payment_methods/domain/usecases/payment_method_usecases.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_query.dart';
 import '../../domain/entities/sales_day.dart';
@@ -20,6 +21,7 @@ final class SalesHistoryState extends Equatable {
     this.customFrom,
     this.customTo,
     this.paymentMethod,
+    this.methods = const <PaymentMethod>[],
     this.numberQuery = '',
     this.sales = const <Sale>[],
     this.failure,
@@ -34,6 +36,9 @@ final class SalesHistoryState extends Equatable {
 
   /// `null` shows every method.
   final PaymentMethod? paymentMethod;
+
+  /// Methods of the business to filter by (also the inactive ones).
+  final List<PaymentMethod> methods;
 
   /// Sale number typed in the search, as typed (`#141`, `0141`…).
   final String numberQuery;
@@ -62,6 +67,7 @@ final class SalesHistoryState extends Equatable {
     DateTime? customFrom,
     DateTime? customTo,
     String? numberQuery,
+    List<PaymentMethod>? methods,
     List<Sale>? sales,
     Failure? failure,
   }) => SalesHistoryState(
@@ -70,6 +76,7 @@ final class SalesHistoryState extends Equatable {
     customFrom: customFrom ?? this.customFrom,
     customTo: customTo ?? this.customTo,
     paymentMethod: paymentMethod,
+    methods: methods ?? this.methods,
     numberQuery: numberQuery ?? this.numberQuery,
     sales: sales ?? this.sales,
     failure: failure,
@@ -83,6 +90,7 @@ final class SalesHistoryState extends Equatable {
         customFrom: customFrom,
         customTo: customTo,
         paymentMethod: method,
+        methods: methods,
         numberQuery: numberQuery,
         sales: sales,
         failure: failure,
@@ -95,6 +103,7 @@ final class SalesHistoryState extends Equatable {
     customFrom,
     customTo,
     paymentMethod,
+    methods,
     numberQuery,
     sales,
     failure,
@@ -103,15 +112,25 @@ final class SalesHistoryState extends Equatable {
 
 /// "Historial de ventas": past sales by period, payment method or number.
 class SalesHistoryCubit extends Cubit<SalesHistoryState> {
-  SalesHistoryCubit({required GetSales getSales, DateTime Function()? clock})
-    : _getSales = getSales,
-      _clock = clock ?? DateTime.now,
-      super(const SalesHistoryState());
+  SalesHistoryCubit({
+    required GetSales getSales,
+    required GetPaymentMethods getPaymentMethods,
+    DateTime Function()? clock,
+  }) : _getSales = getSales,
+       _getPaymentMethods = getPaymentMethods,
+       _clock = clock ?? DateTime.now,
+       super(const SalesHistoryState());
 
   final GetSales _getSales;
+  final GetPaymentMethods _getPaymentMethods;
   final DateTime Function() _clock;
 
-  Future<void> load() => _search();
+  Future<void> load() async {
+    final List<PaymentMethod>? methods = (await _getPaymentMethods(true))
+        .valueOrNull;
+    if (methods != null && !isClosed) emit(state.copyWith(methods: methods));
+    await _search();
+  }
 
   Future<void> periodSelected(SalesPeriod period) {
     emit(state.copyWith(period: period));

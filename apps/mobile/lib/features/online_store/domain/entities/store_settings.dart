@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../../core/domain/payment_method.dart';
-
 /// One opening range of a weekday: `Lunes 09:00–13:00`. A day can have
 /// several ranges (`branch_opening_hours`).
 final class OpeningHoursRange extends Equatable {
@@ -44,7 +42,6 @@ final class StoreSettings extends Equatable {
     this.deliveryEnabled = false,
     this.acceptOutsideHours = false,
     this.showOutOfStock = true,
-    this.onlinePaymentMethods = const <PaymentMethod>[PaymentMethod.cash],
     this.openingHours = const <OpeningHoursRange>[],
   });
 
@@ -67,8 +64,6 @@ final class StoreSettings extends Equatable {
   final bool acceptOutsideHours;
   final bool showOutOfStock;
 
-  /// Methods offered at the web checkout (`payment_methods.show_online`).
-  final List<PaymentMethod> onlinePaymentMethods;
   final List<OpeningHoursRange> openingHours;
 
   /// Ranges of [weekday], earliest first.
@@ -97,7 +92,6 @@ final class StoreSettings extends Equatable {
     bool? deliveryEnabled,
     bool? acceptOutsideHours,
     bool? showOutOfStock,
-    List<PaymentMethod>? onlinePaymentMethods,
     List<OpeningHoursRange>? openingHours,
   }) => StoreSettings(
     isEnabled: isEnabled ?? this.isEnabled,
@@ -109,7 +103,6 @@ final class StoreSettings extends Equatable {
     deliveryEnabled: deliveryEnabled ?? this.deliveryEnabled,
     acceptOutsideHours: acceptOutsideHours ?? this.acceptOutsideHours,
     showOutOfStock: showOutOfStock ?? this.showOutOfStock,
-    onlinePaymentMethods: onlinePaymentMethods ?? this.onlinePaymentMethods,
     openingHours: openingHours ?? this.openingHours,
   );
 
@@ -124,7 +117,6 @@ final class StoreSettings extends Equatable {
     deliveryEnabled,
     acceptOutsideHours,
     showOutOfStock,
-    onlinePaymentMethods,
     openingHours,
   ];
 }

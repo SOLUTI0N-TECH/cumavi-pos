@@ -5508,6 +5508,144 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Envía y recibe stock entre sucursales'**
   String get accountTransfersHint;
+
+  /// No description provided for @paymentMethodOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro'**
+  String get paymentMethodOther;
+
+  /// No description provided for @failurePaymentMethodNameInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre del método debe tener entre 2 y 40 caracteres.'**
+  String get failurePaymentMethodNameInvalid;
+
+  /// No description provided for @paymentMethodsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Métodos de pago'**
+  String get paymentMethodsTitle;
+
+  /// No description provided for @paymentMethodsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastra para elegir el orden en el cobro'**
+  String get paymentMethodsSubtitle;
+
+  /// No description provided for @paymentMethodsAddTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar método'**
+  String get paymentMethodsAddTitle;
+
+  /// No description provided for @paymentMethodsEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar método'**
+  String get paymentMethodsEditTitle;
+
+  /// No description provided for @paymentMethodsLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los métodos de pago'**
+  String get paymentMethodsLoadFailed;
+
+  /// No description provided for @paymentMethodsInactiveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivados'**
+  String get paymentMethodsInactiveTitle;
+
+  /// No description provided for @paymentMethodsOnlineTag.
+  ///
+  /// In es, this message translates to:
+  /// **'en la tienda'**
+  String get paymentMethodsOnlineTag;
+
+  /// No description provided for @paymentMethodsReferenceTag.
+  ///
+  /// In es, this message translates to:
+  /// **'pide referencia'**
+  String get paymentMethodsReferenceTag;
+
+  /// No description provided for @paymentMethodsTypeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get paymentMethodsTypeLabel;
+
+  /// No description provided for @paymentMethodsNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get paymentMethodsNameLabel;
+
+  /// No description provided for @paymentMethodsNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: QR Banco Unión'**
+  String get paymentMethodsNameHint;
+
+  /// No description provided for @paymentMethodsDetailsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos para el cliente'**
+  String get paymentMethodsDetailsLabel;
+
+  /// No description provided for @paymentMethodsDetailsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta, titular o lo que necesite para pagar'**
+  String get paymentMethodsDetailsHint;
+
+  /// No description provided for @paymentMethodsShowOnline.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar en la tienda en línea'**
+  String get paymentMethodsShowOnline;
+
+  /// No description provided for @paymentMethodsRequiresReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Pide referencia'**
+  String get paymentMethodsRequiresReference;
+
+  /// No description provided for @paymentMethodsRequiresReferenceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Al cobrar hay que anotar el número de la transferencia o del voucher.'**
+  String get paymentMethodsRequiresReferenceHint;
+
+  /// No description provided for @paymentMethodsSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Método de pago guardado'**
+  String get paymentMethodsSaved;
+
+  /// No description provided for @paymentMethodsQrTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Imagen del QR'**
+  String get paymentMethodsQrTitle;
+
+  /// No description provided for @paymentMethodsQrSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La foto del QR que escanean tus clientes'**
+  String get paymentMethodsQrSubtitle;
+
+  /// No description provided for @paymentMethodsQrSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'QR guardado'**
+  String get paymentMethodsQrSaved;
+
+  /// No description provided for @accountPaymentMethodsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo, QR, tarjeta y el orden del cobro'**
+  String get accountPaymentMethodsHint;
 }
 
 class _AppLocalizationsDelegate

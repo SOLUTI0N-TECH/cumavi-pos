@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/domain/payment_method.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/utils/result.dart';
+import '../../../payment_methods/domain/usecases/payment_method_usecases.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_return.dart';
 import '../../domain/usecases/cancel_and_return.dart';
@@ -18,6 +19,7 @@ final class ReturnSaleState extends Equatable {
     this.quantities = const <int, int>{},
     this.restock = const <int, bool>{},
     this.refundMethod,
+    this.cashMethod,
     this.reason = '',
     this.saved,
     this.failure,
@@ -32,6 +34,9 @@ final class ReturnSaleState extends Equatable {
   /// Whether each line's units go back to stock (on unless turned off).
   final Map<int, bool> restock;
   final PaymentMethod? refundMethod;
+
+  /// The business's cash method, the other way to give money back.
+  final PaymentMethod? cashMethod;
   final String reason;
 
   /// The stored return, once saved.
@@ -77,6 +82,7 @@ final class ReturnSaleState extends Equatable {
     quantities: quantities ?? this.quantities,
     restock: restock ?? this.restock,
     refundMethod: refundMethod ?? this.refundMethod,
+    cashMethod: cashMethod,
     reason: reason ?? this.reason,
     saved: saved ?? this.saved,
     failure: failure,
@@ -89,6 +95,7 @@ final class ReturnSaleState extends Equatable {
     quantities,
     restock,
     refundMethod,
+    cashMethod,
     reason,
     saved,
     failure,
@@ -101,23 +108,30 @@ class ReturnSaleCubit extends Cubit<ReturnSaleState> {
   ReturnSaleCubit({
     required GetSale getSale,
     required RegisterReturn registerReturn,
+    required GetPaymentMethods getPaymentMethods,
     required String saleId,
   }) : _getSale = getSale,
+       _getPaymentMethods = getPaymentMethods,
        _registerReturn = registerReturn,
        _saleId = saleId,
        super(const ReturnSaleState());
 
   final GetSale _getSale;
+  final GetPaymentMethods _getPaymentMethods;
   final RegisterReturn _registerReturn;
   final String _saleId;
 
   Future<void> load() async {
+    final PaymentMethod? cash = (await _getPaymentMethods(false)).valueOrNull
+        ?.where((PaymentMethod method) => method.isCash)
+        .firstOrNull;
     switch (await _getSale(_saleId)) {
       case Success<Sale>(:final Sale value):
         emit(
           ReturnSaleState(
             status: ReturnSaleStatus.editing,
             sale: value,
+            cashMethod: cash,
             // The money usually goes back the way it came.
             refundMethod: value.paymentMethod,
           ),

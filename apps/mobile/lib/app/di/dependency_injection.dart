@@ -92,6 +92,11 @@ import '../../features/orders/presentation/cubit/import_order_cubit.dart';
 import '../../features/orders/presentation/cubit/order_detail_cubit.dart';
 import '../../features/orders/presentation/cubit/orders_badge_cubit.dart';
 import '../../features/orders/presentation/cubit/orders_inbox_cubit.dart';
+import '../../features/payment_methods/data/in_memory_payment_method_repository.dart';
+import '../../features/payment_methods/data/remote_payment_method_repository.dart';
+import '../../features/payment_methods/domain/repositories/payment_method_repository.dart';
+import '../../features/payment_methods/domain/usecases/payment_method_usecases.dart';
+import '../../features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import '../../features/sales/data/datasources/in_memory_sales_data_source.dart';
 import '../../features/sales/data/datasources/sales_data_source.dart';
 import '../../features/sales/data/repositories/sales_repository_impl.dart';
@@ -324,6 +329,11 @@ void _registerRepositories(DataMode dataMode) {
               sessionRepository: injector<SessionRepository>(),
             ),
     )
+    ..registerLazySingleton<PaymentMethodRepository>(
+      () => dataMode == DataMode.api
+          ? RemotePaymentMethodRepository(client: injector<ApiClient>())
+          : InMemoryPaymentMethodRepository(),
+    )
     ..registerLazySingleton<TransferRepository>(
       () => dataMode == DataMode.api
           ? RemoteTransferRepository(
@@ -465,6 +475,21 @@ void _registerUseCases() {
     )
     ..registerLazySingleton<GetStockMovementPage>(
       () => GetStockMovementPage(injector<InventoryRepository>()),
+    )
+    ..registerLazySingleton<GetPaymentMethods>(
+      () => GetPaymentMethods(injector<PaymentMethodRepository>()),
+    )
+    ..registerLazySingleton<CreatePaymentMethod>(
+      () => CreatePaymentMethod(injector<PaymentMethodRepository>()),
+    )
+    ..registerLazySingleton<UpdatePaymentMethod>(
+      () => UpdatePaymentMethod(injector<PaymentMethodRepository>()),
+    )
+    ..registerLazySingleton<ReorderPaymentMethods>(
+      () => ReorderPaymentMethods(injector<PaymentMethodRepository>()),
+    )
+    ..registerLazySingleton<UploadPaymentMethodQr>(
+      () => UploadPaymentMethodQr(injector<PaymentMethodRepository>()),
     )
     ..registerLazySingleton<GetTransfers>(
       () => GetTransfers(injector<TransferRepository>()),
@@ -680,11 +705,16 @@ void _registerCubits() {
         getStoreSettings: injector<GetStoreSettings>(),
         saveStoreSettings: injector<SaveStoreSettings>(),
         getProductPage: injector<GetProductPage>(),
+        getPaymentMethods: injector<GetPaymentMethods>(),
+        updatePaymentMethod: injector<UpdatePaymentMethod>(),
         launcher: injector<ExternalLauncher>(),
       ),
     )
     ..registerFactory<SalesHistoryCubit>(
-      () => SalesHistoryCubit(getSales: injector<GetSales>()),
+      () => SalesHistoryCubit(
+        getSales: injector<GetSales>(),
+        getPaymentMethods: injector<GetPaymentMethods>(),
+      ),
     )
     ..registerFactoryParam<SaleDetailCubit, String, void>(
       (String saleId, _) => SaleDetailCubit(
@@ -698,6 +728,7 @@ void _registerCubits() {
       (String saleId, _) => ReturnSaleCubit(
         getSale: injector<GetSale>(),
         registerReturn: injector<RegisterReturn>(),
+        getPaymentMethods: injector<GetPaymentMethods>(),
         saleId: saleId,
       ),
     )
@@ -750,6 +781,17 @@ void _registerCubits() {
         productId: productId,
       ),
     )
+    ..registerFactory<PaymentMethodsCubit>(
+      () => PaymentMethodsCubit(
+        getPaymentMethods: injector<GetPaymentMethods>(),
+        createPaymentMethod: injector<CreatePaymentMethod>(),
+        updatePaymentMethod: injector<UpdatePaymentMethod>(),
+        reorderPaymentMethods: injector<ReorderPaymentMethods>(),
+        uploadQr: injector<UploadPaymentMethodQr>(),
+        // The same camera/gallery picker as the business logo.
+        pickImage: injector<PickBusinessLogo>().call,
+      ),
+    )
     ..registerFactory<TransfersCubit>(
       () => TransfersCubit(getTransfers: injector<GetTransfers>()),
     )
@@ -786,7 +828,10 @@ void _registerCubits() {
       ),
     )
     ..registerFactoryParam<CheckoutCubit, Cart, void>(
-      (Cart cart, _) =>
-          CheckoutCubit(registerSale: injector<RegisterSale>(), cart: cart),
+      (Cart cart, _) => CheckoutCubit(
+        registerSale: injector<RegisterSale>(),
+        getPaymentMethods: injector<GetPaymentMethods>(),
+        cart: cart,
+      ),
     );
 }

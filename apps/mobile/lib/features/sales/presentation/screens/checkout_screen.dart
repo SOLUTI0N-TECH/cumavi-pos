@@ -42,6 +42,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final TextEditingController _receivedController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    context.read<CheckoutCubit>().load();
+  }
+
+  @override
   void dispose() {
     _receivedController.dispose();
     super.dispose();
@@ -129,14 +135,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         childAspectRatio: 2.5,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        children: PaymentMethod.values
+                        children: state.methods
                             .map(
                               (PaymentMethod method) => SelectableTile(
                                 label: method.localizedName(l10n),
                                 icon: method.icon,
                                 iconColor: method.tintColor,
                                 iconBackground: method.tintSurface,
-                                isSelected: state.paymentMethod == method,
+                                isSelected: state.paymentMethod.id == method.id,
                                 onTap: () =>
                                     cubit.paymentMethodSelected(method),
                               ),

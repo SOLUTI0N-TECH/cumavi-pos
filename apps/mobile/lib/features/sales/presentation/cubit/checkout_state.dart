@@ -10,7 +10,8 @@ enum CheckoutStatus { editing, submitting, completed, failure }
 final class CheckoutState extends Equatable {
   const CheckoutState({
     required this.cart,
-    this.paymentMethod = PaymentMethod.cash,
+    this.paymentMethod = DemoPaymentMethods.cash,
+    this.methods = const <PaymentMethod>[],
     this.amountReceived,
     this.status = CheckoutStatus.editing,
     this.sale,
@@ -19,6 +20,9 @@ final class CheckoutState extends Equatable {
 
   final Cart cart;
   final PaymentMethod paymentMethod;
+
+  /// The business's active methods, in its order.
+  final List<PaymentMethod> methods;
 
   /// Cash handed over. `null` means "exact amount".
   final double? amountReceived;
@@ -45,6 +49,7 @@ final class CheckoutState extends Equatable {
   CheckoutState copyWith({
     Cart? cart,
     PaymentMethod? paymentMethod,
+    List<PaymentMethod>? methods,
     double? amountReceived,
     bool clearAmountReceived = false,
     CheckoutStatus? status,
@@ -54,6 +59,7 @@ final class CheckoutState extends Equatable {
     return CheckoutState(
       cart: cart ?? this.cart,
       paymentMethod: paymentMethod ?? this.paymentMethod,
+      methods: methods ?? this.methods,
       amountReceived: clearAmountReceived
           ? null
           : amountReceived ?? this.amountReceived,
@@ -67,6 +73,7 @@ final class CheckoutState extends Equatable {
   List<Object?> get props => <Object?>[
     cart,
     paymentMethod,
+    methods,
     amountReceived,
     status,
     sale,

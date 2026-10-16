@@ -55,9 +55,19 @@ abstract final class SaleCorrectionRules {
     return null;
   }
 
-  /// Methods the money can go back by: the sale's own, or cash.
-  static List<PaymentMethod> refundMethodsFor(Sale sale) =>
-      <PaymentMethod>{sale.paymentMethod, PaymentMethod.cash}.toList();
+  /// Methods the money can go back by: the sale's own, or [cash] (the
+  /// business's cash method).
+  static List<PaymentMethod> refundMethodsFor(
+    Sale sale, {
+    PaymentMethod? cash,
+  }) => <PaymentMethod>[
+    sale.paymentMethod,
+    if (cash != null && cash.id != sale.paymentMethod.id) cash,
+  ];
+
+  /// Whether the money of [sale] may go back by [method].
+  static bool canRefundBy(Sale sale, PaymentMethod method) =>
+      method.id == sale.paymentMethod.id || method.isCash;
 }
 
 /// Input of [CancelSale].
@@ -216,8 +226,7 @@ final class RegisterReturn implements UseCase<SaleReturn, SaleReturnRequest> {
     final Sale sale = saleResult.valueOrNull!;
     final Failure? blocker = SaleCorrectionRules.returnBlocker(sale, _clock());
     if (blocker != null) return Failed<SaleReturn>(blocker);
-    if (!SaleCorrectionRules.refundMethodsFor(sale)
-        .contains(input.refundMethod)) {
+    if (!SaleCorrectionRules.canRefundBy(sale, input.refundMethod)) {
       return const Failed<SaleReturn>(
         ValidationFailure(FailureCode.invalidRefundMethod),
       );

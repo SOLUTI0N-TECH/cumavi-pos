@@ -12,7 +12,7 @@ final class SalesSetup extends Equatable {
   });
 
   final List<String> categoryNames;
-  final Set<PaymentMethod> acceptedPaymentMethods;
+  final Set<PaymentMethodType> acceptedPaymentMethods;
   final String? taxId;
 
   @override

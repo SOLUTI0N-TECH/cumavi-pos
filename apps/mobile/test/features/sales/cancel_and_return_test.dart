@@ -49,7 +49,7 @@ void main() {
     String saleId, {
     int quantity = 1,
     bool restock = true,
-    PaymentMethod method = PaymentMethod.cash,
+    PaymentMethod method = DemoPaymentMethods.cash,
     String reason = 'Cambio de talla',
   }) => SaleReturnRequest(
     saleId: saleId,
@@ -70,7 +70,7 @@ void main() {
         SaleLine(productId: 'b', productName: 'B', unitPrice: 25, quantity: 2),
       ],
       discount: 10,
-      paymentMethod: PaymentMethod.cash,
+      paymentMethod: DemoPaymentMethods.cash,
       amountReceived: 140,
       cashierName: 'Carla',
     );
@@ -102,7 +102,7 @@ void main() {
                 restock: true,
               ),
             ],
-            refundMethod: PaymentMethod.cash,
+            refundMethod: DemoPaymentMethods.cash,
             reason: 'x',
             createdAt: _epoch,
             cashierName: 'Carla',
@@ -190,7 +190,7 @@ void main() {
       expect(await variantStock('p-009', 'm'), stockBefore + 1);
       final DailySalesSummary summary = await today();
       expect(summary.refundCount, 1);
-      expect(summary.refundsByMethod[PaymentMethod.cash], 320);
+      expect(summary.refundsByMethod[DemoPaymentMethods.cash], 320);
       final CashCloseSummary closeAfter =
           (await injector<GetCashCloseSummary>()(const NoParams()))
               .valueOrNull!;
@@ -247,7 +247,7 @@ void main() {
         expect(
           await code(
             injector<RegisterReturn>()(
-              returnOf('sale-seed-d2-1', method: PaymentMethod.card),
+              returnOf('sale-seed-d2-1', method: DemoPaymentMethods.card),
             ),
           ),
           FailureCode.invalidRefundMethod,

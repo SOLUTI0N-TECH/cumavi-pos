@@ -165,7 +165,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                         value: null,
                         label: l10n.salesHistoryAllMethods,
                       ),
-                      for (final PaymentMethod method in PaymentMethod.values)
+                      for (final PaymentMethod method in state.methods)
                         FilterChipOption<PaymentMethod?>(
                           value: method,
                           label: method.localizedName(l10n),

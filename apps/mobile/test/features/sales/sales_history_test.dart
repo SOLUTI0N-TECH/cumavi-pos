@@ -9,6 +9,8 @@ import 'package:cumavi_pos_mobile/features/catalog/data/datasources/in_memory_pr
 import 'package:cumavi_pos_mobile/features/inventory/data/datasources/in_memory_inventory_data_source.dart';
 import 'package:cumavi_pos_mobile/features/inventory/data/repositories/inventory_repository_impl.dart';
 import 'package:cumavi_pos_mobile/features/inventory/domain/repositories/inventory_repository.dart';
+import 'package:cumavi_pos_mobile/features/payment_methods/data/in_memory_payment_method_repository.dart';
+import 'package:cumavi_pos_mobile/features/payment_methods/domain/usecases/payment_method_usecases.dart';
 import 'package:cumavi_pos_mobile/features/sales/data/datasources/in_memory_sales_data_source.dart';
 import 'package:cumavi_pos_mobile/features/sales/data/repositories/sales_repository_impl.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/daily_sales_summary.dart';
@@ -39,8 +41,13 @@ void main() {
     );
   });
 
-  SalesHistoryCubit buildCubit() =>
-      SalesHistoryCubit(getSales: GetSales(repository), clock: () => now);
+  SalesHistoryCubit buildCubit() => SalesHistoryCubit(
+    getSales: GetSales(repository),
+    getPaymentMethods: GetPaymentMethods(
+      InMemoryPaymentMethodRepository(latency: Duration.zero),
+    ),
+    clock: () => now,
+  );
 
   group('demo sales', () {
     test('two weeks of history keep today as it was', () async {
@@ -81,7 +88,7 @@ void main() {
       SaleQuery(
         from: today,
         to: today.add(const Duration(days: 1)),
-        paymentMethod: PaymentMethod.qr,
+        paymentMethod: DemoPaymentMethods.qr,
       ),
     )).valueOrNull!;
     final List<Sale> byNumber = (await repository.getSales(
@@ -92,7 +99,7 @@ void main() {
     expect(
       qr.every(
         (Sale sale) =>
-            sale.paymentMethod == PaymentMethod.qr &&
+            sale.paymentMethod == DemoPaymentMethods.qr &&
             !sale.createdAt.isBefore(today),
       ),
       isTrue,
@@ -152,11 +159,11 @@ void main() {
       final SalesHistoryCubit cubit = buildCubit();
       await cubit.periodSelected(SalesPeriod.last7Days);
 
-      await cubit.paymentMethodSelected(PaymentMethod.bankTransfer);
+      await cubit.paymentMethodSelected(DemoPaymentMethods.bankTransfer);
       expect(cubit.state.sales, isNotEmpty);
       expect(
         cubit.state.sales.every(
-          (Sale sale) => sale.paymentMethod == PaymentMethod.bankTransfer,
+          (Sale sale) => sale.paymentMethod == DemoPaymentMethods.bankTransfer,
         ),
         isTrue,
       );
