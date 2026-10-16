@@ -15,9 +15,12 @@ import '../../../../core/widgets/key_value_row.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/selectable_tile.dart';
 import '../../../../core/widgets/status_pill.dart';
+import '../../../../core/widgets/tinted_banner.dart';
 import '../../../auth/domain/entities/session_info.dart';
 import '../../../auth/presentation/cubit/session_cubit.dart';
+import '../../domain/entities/cash_register.dart';
 import '../cubit/cash_register_cubit.dart';
 import '../cubit/cash_register_state.dart';
 import '../widgets/quick_amount_selector.dart';
@@ -73,10 +76,10 @@ class _OpenCashSessionViewState extends State<OpenCashSessionView> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final SessionInfo session = context.watch<SessionCubit>().state;
-    final bool isSubmitting = context.select<CashRegisterCubit, bool>(
-      (CashRegisterCubit cubit) =>
-          cubit.state.status == CashRegisterStatus.submitting,
-    );
+    final CashRegisterState cash = context.watch<CashRegisterCubit>().state;
+    final bool isSubmitting = cash.status == CashRegisterStatus.submitting;
+    final List<CashRegister> registers = cash.activeRegisters;
+    final bool hasRegister = cash.selectedRegisterId != null;
 
     return SafeArea(
       bottom: false,
@@ -97,6 +100,68 @@ class _OpenCashSessionViewState extends State<OpenCashSessionView> {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
+          if (registers.isEmpty && cash.status == CashRegisterStatus.ready)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.pageHorizontal,
+                0,
+                AppSpacing.pageHorizontal,
+                AppSpacing.lg,
+              ),
+              child: TintedBanner(
+                icon: Icons.info_outline_rounded,
+                title: l10n.cashRegisterPickerNoRegisters,
+                background: AppColors.warningSurface,
+                foreground: AppColors.warningText,
+              ),
+            ),
+          if (registers.length > 1)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.pageHorizontal,
+                0,
+                AppSpacing.pageHorizontal,
+                AppSpacing.lg,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    l10n.cashRegisterPickerTitle,
+                    style: AppTextStyles.title,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  for (final CashRegister register in registers)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: SelectableTile(
+                        label: register.name,
+                        icon: register.isOpen
+                            ? Icons.lock_open_rounded
+                            : Icons.point_of_sale_rounded,
+                        iconColor: register.isOpen
+                            ? AppColors.successText
+                            : AppColors.textPrimary,
+                        iconBackground: register.isOpen
+                            ? AppColors.successSurface
+                            : AppColors.background,
+                        supportingText: switch (register.openSession) {
+                          final OpenSessionRef open =>
+                            l10n.cashRegisterPickerOpenBy(
+                              open.openedByName,
+                              DateFormatter.time(open.openedAt),
+                            ),
+                          null => l10n.cashRegisterPickerClosed,
+                        },
+                        isSelected: cash.selectedRegisterId == register.id,
+                        onTap: () => context
+                            .read<CashRegisterCubit>()
+                            .selectRegister(register.id),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.pageHorizontal,
@@ -156,6 +221,17 @@ class _OpenCashSessionViewState extends State<OpenCashSessionView> {
                     borderRadius: BorderRadius.circular(AppRadius.lg + 2),
                     child: Column(
                       children: <Widget>[
+                        if (cash.selectedRegister case final CashRegister r)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.sm + 2,
+                            ),
+                            child: KeyValueRow(
+                              label: l10n.cashRegisterRegisterLabel,
+                              value: r.name,
+                              valueStyle: AppTextStyles.bodySmallStrong,
+                            ),
+                          ),
                         KeyValueRow(
                           label: l10n.cashRegisterCashierLabel,
                           value:
@@ -182,10 +258,12 @@ class _OpenCashSessionViewState extends State<OpenCashSessionView> {
               horizontal: AppSpacing.pageHorizontal,
             ),
             child: PrimaryButton(
-              label: l10n.cashRegisterOpenAction,
+              label: hasRegister
+                  ? l10n.cashRegisterOpenAction
+                  : l10n.cashRegisterPickRegisterFirst,
               icon: Icons.lock_open_rounded,
               isLoading: isSubmitting,
-              onPressed: _amount == null ? null : _openDrawer,
+              onPressed: _amount == null || !hasRegister ? null : _openDrawer,
             ),
           ),
         ],

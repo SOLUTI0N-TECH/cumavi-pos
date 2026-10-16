@@ -191,7 +191,14 @@ void main() {
     late Directory dir;
 
     setUpAll(() => dir = Directory.systemTemp.createTempSync('cumavi-qr'));
-    tearDownAll(() => dir.deleteSync(recursive: true));
+    // Windows may still hold the uploaded file for a moment.
+    tearDownAll(() {
+      try {
+        dir.deleteSync(recursive: true);
+      } on FileSystemException {
+        // The system cleans its temp folder.
+      }
+    });
 
     Future<(RemotePaymentMethodRepository, FakeAdapter)> repositoryWith(
       Object? Function(String route) data,

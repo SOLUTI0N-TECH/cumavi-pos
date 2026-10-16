@@ -127,11 +127,12 @@ class CashSessionCard extends StatelessWidget {
                   label: l10n.dashboardCashCardAverageTicketMetric,
                   hasDivider: true,
                 ),
-                _Metric(
-                  value: MoneyFormatter.formatCompact(snapshot.cashInDrawer),
-                  label: l10n.dashboardCashCardCashInDrawerMetric,
-                  hasDivider: true,
-                ),
+                if (snapshot.cashInDrawer case final double cash)
+                  _Metric(
+                    value: MoneyFormatter.formatCompact(cash),
+                    label: l10n.dashboardCashCardCashInDrawerMetric,
+                    hasDivider: true,
+                  ),
               ],
             ),
           ),

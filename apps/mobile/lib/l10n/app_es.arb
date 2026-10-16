@@ -2375,5 +2375,47 @@
   "paymentMethodsQrTitle": "Imagen del QR",
   "paymentMethodsQrSubtitle": "La foto del QR que escanean tus clientes",
   "paymentMethodsQrSaved": "QR guardado",
-  "accountPaymentMethodsHint": "Efectivo, QR, tarjeta y el orden del cobro"
+  "accountPaymentMethodsHint": "Efectivo, QR, tarjeta y el orden del cobro",
+  "failureCashRegisterNameInvalid": "El nombre de la caja debe tener entre 2 y 40 caracteres.",
+  "cashRegisterClosedToast": "Caja cerrada",
+  "cashRegisterBlindTitle": "Cuenta el efectivo",
+  "cashRegisterBlindMessage": "Cuenta todo el efectivo de la caja e ingrésalo abajo. El encargado revisa si cuadra.",
+  "cashRegisterCashInLabel": "Entradas de efectivo",
+  "cashRegisterCashOutLabel": "Salidas de efectivo",
+  "cashRegisterPickerTitle": "Elige la caja",
+  "cashRegisterPickerClosed": "Cerrada",
+  "cashRegisterPickerOpenBy": "Abierta por {name} · desde {time}",
+  "@cashRegisterPickerOpenBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cashRegisterPickerNoRegisters": "Esta sucursal no tiene cajas activas. Pide al encargado que agregue una.",
+  "cashRegisterPickRegisterFirst": "Elige una caja para abrirla",
+  "cashRegisterActionsTitle": "Caja",
+  "cashRegisterActionClose": "Cerrar caja",
+  "cashRegisterActionSwitch": "Cambiar de caja",
+  "cashRegisterActionSwitchHint": "Sigue abierta; vuelves a elegir con cuál trabajar",
+  "salesCashRegisterNamedOpenStatus": "{name} abierta",
+  "@salesCashRegisterNamedOpenStatus": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashRegisterRegisterLabel": "Caja",
+  "cashRegistersTitle": "Cajas",
+  "cashRegistersAddTitle": "Agregar caja",
+  "cashRegistersRenameTitle": "Renombrar caja",
+  "cashRegistersNameHint": "Ej.: Caja 2",
+  "cashRegistersSaved": "Caja guardada",
+  "cashRegistersLoadFailed": "No pudimos cargar las cajas",
+  "cashRegistersInactive": "Desactivada",
+  "accountCashRegistersHint": "Las cajas de esta sucursal"
 }

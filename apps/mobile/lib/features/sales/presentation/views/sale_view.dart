@@ -34,6 +34,7 @@ class SaleView extends StatelessWidget {
     required this.onOpenCatalog,
     required this.onCheckout,
     required this.onManageCashRegister,
+    this.cashRegisterName,
     this.onScan,
     super.key,
   });
@@ -46,6 +47,9 @@ class SaleView extends StatelessWidget {
   final void Function({String? categoryId}) onOpenCatalog;
   final VoidCallback onCheckout;
   final VoidCallback onManageCashRegister;
+
+  /// The open register ("Caja 1"), shown on the drawer pill.
+  final String? cashRegisterName;
 
   /// Opens the scanner; without it the search bar has no scan button.
   final ScanCode? onScan;
@@ -86,7 +90,11 @@ class SaleView extends StatelessWidget {
                           ? null
                           : l10n.salesSaleNumber(state.formattedSaleNumber),
                       trailing: StatusPill(
-                        label: l10n.salesCashRegisterOpenStatus,
+                        label: switch (cashRegisterName) {
+                          final String name when name.isNotEmpty =>
+                            l10n.salesCashRegisterNamedOpenStatus(name),
+                          _ => l10n.salesCashRegisterOpenStatus,
+                        },
                         dotColor: AppColors.success,
                         background: AppColors.successSurface,
                         foreground: AppColors.successText,

@@ -25,6 +25,7 @@ enum FailureCode {
   negativeCountedCash,
   cashSessionAlreadyOpen,
   cashSessionNotOpen,
+  cashRegisterNameInvalid,
 
   // Catalog
   productNotFound,

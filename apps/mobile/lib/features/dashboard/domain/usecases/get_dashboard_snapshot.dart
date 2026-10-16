@@ -43,6 +43,13 @@ final class GetDashboardSnapshot
       return Failed<DashboardSnapshot>(failure);
     }
 
+    // The drawer's expected cash, hidden from who closes blind.
+    final double? expectedCash = sessionResult.valueOrNull == null
+        ? null
+        : (await _cashRegisterRepository.getCloseSummary())
+              .valueOrNull
+              ?.expectedAmount;
+
     final Result<List<Product>> lowStockResult = await _productRepository
         .getLowStockProducts();
     if (lowStockResult case Failed<List<Product>>(:final Failure failure)) {
@@ -54,6 +61,7 @@ final class GetDashboardSnapshot
         sales: salesResult.valueOrNull!,
         lowStockProducts: lowStockResult.valueOrNull!,
         cashSession: sessionResult.valueOrNull,
+        expectedCash: expectedCash,
         user: _sessionRepository.currentUser,
         business: _sessionRepository.currentBusiness,
       ),

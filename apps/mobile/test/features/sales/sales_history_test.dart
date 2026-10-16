@@ -192,6 +192,7 @@ void main() {
       final CashRegisterRepository cash = CashRegisterRepositoryImpl(
         dataSource: InMemoryCashRegisterDataSource(latency: Duration.zero),
         sessionRepository: InMemorySessionStore(),
+        salesRepository: repository,
       );
       final InventoryRepository inventory = InventoryRepositoryImpl(
         dataSource: InMemoryInventoryDataSource(

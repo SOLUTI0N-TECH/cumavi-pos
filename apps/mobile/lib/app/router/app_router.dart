@@ -26,6 +26,8 @@ import '../../features/auth/presentation/screens/sales_setup_screen.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
 import '../../features/cash_register/presentation/cubit/cash_close_cubit.dart';
 import '../../features/cash_register/presentation/cubit/cash_register_cubit.dart';
+import '../../features/cash_register/presentation/cubit/cash_registers_cubit.dart';
+import '../../features/cash_register/presentation/screens/cash_registers_screen.dart';
 import '../../features/cash_register/presentation/screens/close_cash_session_screen.dart';
 import '../../features/catalog/data/datasources/catalog_seed_data.dart';
 import '../../features/catalog/domain/entities/product.dart';
@@ -631,7 +633,7 @@ StatefulShellRoute _mainShell() {
                     ).toString(),
                   ),
                   onCheckout: () => context.push(AppRoutes.salesCheckout),
-                  onManageCashRegister: () =>
+                  onCloseCashRegister: () =>
                       context.push(AppRoutes.cashRegisterClose),
                   onScan: () => _scan(context, ScanPurpose.sell),
                 ),
@@ -871,6 +873,7 @@ List<RouteBase> _accountRoutes() {
                 context.push(AppRoutes.stockMovementsPath()),
             onOpenOrders: () => context.push(AppRoutes.orders),
             onOpenPaymentMethods: () => context.push(AppRoutes.paymentMethods),
+            onOpenCashRegisters: () => context.push(AppRoutes.cashRegisters),
             onOpenTransfers: _canTransfer(context)
                 ? () => context.push(AppRoutes.transfers)
                 : null,
@@ -880,6 +883,22 @@ List<RouteBase> _accountRoutes() {
               context.read<CartCubit>().clear();
               await context.read<SessionCubit>().refresh();
               if (context.mounted) context.go(AppRoutes.signIn);
+            },
+          ),
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.cashRegisters,
+      builder: (BuildContext context, GoRouterState state) {
+        return BlocProvider<CashRegistersCubit>(
+          create: (_) => injector<CashRegistersCubit>(),
+          child: CashRegistersScreen(
+            branchName: context.read<SessionCubit>().state.branch?.name,
+            onBack: () {
+              // A register may have been turned off or renamed.
+              unawaited(context.read<CashRegisterCubit>().load());
+              context.pop();
             },
           ),
         );

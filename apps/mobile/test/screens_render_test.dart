@@ -162,12 +162,21 @@ void main() {
       const Scaffold(body: OpenCashSessionView()),
       providers: <AnyBlocProvider>[
         BlocProvider<CashRegisterCubit>(
-          create: (_) => injector<CashRegisterCubit>(),
+          create: (_) => injector<CashRegisterCubit>()..load(),
         ),
       ],
     );
 
     expect(find.text('Abre la caja para empezar a vender'), findsOneWidget);
+    // Sopocachi has two registers: the demo works with the open one.
+    expect(find.text('Elige la caja'), findsOneWidget);
+    expect(find.text('Caja 2'), findsOneWidget);
+    expect(find.textContaining('Abierta por Carla Mamani'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Abrir caja'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Abrir caja'), findsOneWidget);
   });
 

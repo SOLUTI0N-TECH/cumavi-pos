@@ -1,28 +1,45 @@
 import 'package:equatable/equatable.dart';
 
-/// A cash drawer shift. The POS works without turnos: one session stays open
-/// from the moment it is opened until the cashier closes it.
+/// A cash drawer shift of one register. It stays open from the moment it is
+/// opened until someone closes it; the close keeps what was expected and
+/// the difference with the count.
 final class CashSession extends Equatable {
   const CashSession({
     required this.id,
     required this.openedAt,
     required this.openingAmount,
-    required this.cashierName,
+    required this.openedByName,
+    this.cashRegisterId = '',
+    this.cashRegisterName = '',
     this.closedAt,
+    this.closedByName,
     this.countedAmount,
+    this.expectedAmount,
+    this.difference,
     this.closingNote,
   });
 
   final String id;
+  final String cashRegisterId;
+
+  /// "Caja 1"
+  final String cashRegisterName;
   final DateTime openedAt;
 
   /// Money placed in the drawer when opening.
   final double openingAmount;
-  final String cashierName;
+  final String openedByName;
   final DateTime? closedAt;
+  final String? closedByName;
 
-  /// Cash counted by the cashier when closing.
+  /// Cash counted when closing.
   final double? countedAmount;
+
+  /// What the drawer should have held, once closed.
+  final double? expectedAmount;
+
+  /// `counted − expected`: negative means missing money.
+  final double? difference;
   final String? closingNote;
 
   bool get isOpen => closedAt == null;
@@ -32,15 +49,24 @@ final class CashSession extends Equatable {
   CashSession close({
     required DateTime closedAt,
     required double countedAmount,
+    required String closedByName,
+    double? expectedAmount,
     String? closingNote,
   }) {
     return CashSession(
       id: id,
+      cashRegisterId: cashRegisterId,
+      cashRegisterName: cashRegisterName,
       openedAt: openedAt,
       openingAmount: openingAmount,
-      cashierName: cashierName,
+      openedByName: openedByName,
       closedAt: closedAt,
+      closedByName: closedByName,
       countedAmount: countedAmount,
+      expectedAmount: expectedAmount,
+      difference: expectedAmount == null
+          ? null
+          : countedAmount - expectedAmount,
       closingNote: closingNote,
     );
   }
@@ -48,11 +74,16 @@ final class CashSession extends Equatable {
   @override
   List<Object?> get props => <Object?>[
     id,
+    cashRegisterId,
+    cashRegisterName,
     openedAt,
     openingAmount,
-    cashierName,
+    openedByName,
     closedAt,
+    closedByName,
     countedAmount,
+    expectedAmount,
+    difference,
     closingNote,
   ];
 }

@@ -30,6 +30,7 @@ class MoreScreen extends StatelessWidget {
     required this.onOpenOrders,
     this.onOpenTransfers,
     this.onOpenPaymentMethods,
+    this.onOpenCashRegisters,
     required this.onOpenOnlineStore,
     required this.onSignedOut,
     this.onSwitchContext,
@@ -50,6 +51,9 @@ class MoreScreen extends StatelessWidget {
 
   /// "Métodos de pago" of the business.
   final VoidCallback? onOpenPaymentMethods;
+
+  /// "Cajas" of the active branch.
+  final VoidCallback? onOpenCashRegisters;
   final VoidCallback onOpenOrders;
   final VoidCallback onOpenOnlineStore;
 
@@ -140,6 +144,15 @@ class MoreScreen extends StatelessWidget {
                   title: l10n.paymentMethodsTitle,
                   subtitle: l10n.accountPaymentMethodsHint,
                   onTap: onOpenPaymentMethods!,
+                ),
+              if (onOpenCashRegisters != null &&
+                  session.branch != null &&
+                  session.can('cash_register.manage'))
+                _MenuTile(
+                  icon: Icons.point_of_sale_rounded,
+                  title: l10n.cashRegistersTitle,
+                  subtitle: l10n.accountCashRegistersHint,
+                  onTap: onOpenCashRegisters!,
                 ),
               if (session.can('store.settings'))
                 _MenuTile(

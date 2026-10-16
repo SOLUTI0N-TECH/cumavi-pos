@@ -88,7 +88,14 @@ void main() {
   late Directory photos;
 
   setUpAll(() => photos = Directory.systemTemp.createTempSync('cumavi-photos'));
-  tearDownAll(() => photos.deleteSync(recursive: true));
+  // Windows may still hold the uploaded file for a moment.
+  tearDownAll(() {
+    try {
+      photos.deleteSync(recursive: true);
+    } on FileSystemException {
+      // The system cleans its temp folder.
+    }
+  });
 
   String localPhoto(String name) =>
       (File('${photos.path}/$name.jpg')..writeAsBytesSync(<int>[1, 2, 3])).path;

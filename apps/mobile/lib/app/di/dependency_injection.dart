@@ -27,16 +27,19 @@ import '../../features/auth/presentation/cubit/context_selector_cubit.dart';
 import '../../features/auth/presentation/cubit/registration_cubit.dart';
 import '../../features/auth/presentation/cubit/session_cubit.dart';
 import '../../features/auth/presentation/cubit/sign_in_cubit.dart';
+import '../../features/cash_register/data/api/remote_cash_register_repository.dart';
 import '../../features/cash_register/data/datasources/cash_register_data_source.dart';
 import '../../features/cash_register/data/datasources/in_memory_cash_register_data_source.dart';
 import '../../features/cash_register/data/repositories/cash_register_repository_impl.dart';
 import '../../features/cash_register/domain/repositories/cash_register_repository.dart';
+import '../../features/cash_register/domain/usecases/cash_register_usecases.dart';
 import '../../features/cash_register/domain/usecases/close_cash_session.dart';
 import '../../features/cash_register/domain/usecases/get_cash_close_summary.dart';
 import '../../features/cash_register/domain/usecases/get_current_cash_session.dart';
 import '../../features/cash_register/domain/usecases/open_cash_session.dart';
 import '../../features/cash_register/presentation/cubit/cash_close_cubit.dart';
 import '../../features/cash_register/presentation/cubit/cash_register_cubit.dart';
+import '../../features/cash_register/presentation/cubit/cash_registers_cubit.dart';
 import '../../features/catalog/data/api/remote_product_repository.dart';
 import '../../features/catalog/data/datasources/in_memory_product_data_source.dart';
 import '../../features/catalog/data/datasources/product_data_source.dart';
@@ -353,10 +356,16 @@ void _registerRepositories(DataMode dataMode) {
       ),
     )
     ..registerLazySingleton<CashRegisterRepository>(
-      () => CashRegisterRepositoryImpl(
-        dataSource: injector<CashRegisterDataSource>(),
-        sessionRepository: injector<SessionRepository>(),
-      ),
+      () => dataMode == DataMode.api
+          ? RemoteCashRegisterRepository(
+              client: injector<ApiClient>(),
+              session: injector<SessionRepository>(),
+            )
+          : CashRegisterRepositoryImpl(
+              dataSource: injector<CashRegisterDataSource>(),
+              sessionRepository: injector<SessionRepository>(),
+              salesRepository: injector<SalesRepository>(),
+            ),
     );
 }
 
@@ -597,10 +606,19 @@ void _registerUseCases() {
       () => CloseCashSession(injector<CashRegisterRepository>()),
     )
     ..registerLazySingleton<GetCashCloseSummary>(
-      () => GetCashCloseSummary(
-        cashRegisterRepository: injector<CashRegisterRepository>(),
-        salesRepository: injector<SalesRepository>(),
-      ),
+      () => GetCashCloseSummary(injector<CashRegisterRepository>()),
+    )
+    ..registerLazySingleton<GetCashRegisters>(
+      () => GetCashRegisters(injector<CashRegisterRepository>()),
+    )
+    ..registerLazySingleton<SelectCashRegister>(
+      () => SelectCashRegister(injector<CashRegisterRepository>()),
+    )
+    ..registerLazySingleton<CreateCashRegister>(
+      () => CreateCashRegister(injector<CashRegisterRepository>()),
+    )
+    ..registerLazySingleton<UpdateCashRegister>(
+      () => UpdateCashRegister(injector<CashRegisterRepository>()),
     )
     // Dashboard.
     ..registerLazySingleton<GetDashboardSnapshot>(
@@ -624,7 +642,8 @@ void _registerCubits() {
     )
     ..registerLazySingleton<CashRegisterCubit>(
       () => CashRegisterCubit(
-        getCurrentCashSession: injector<GetCurrentCashSession>(),
+        getCashRegisters: injector<GetCashRegisters>(),
+        selectCashRegister: injector<SelectCashRegister>(),
         openCashSession: injector<OpenCashSession>(),
       ),
     )
@@ -779,6 +798,13 @@ void _registerCubits() {
         getProduct: injector<GetProduct>(),
         adjustStock: injector<AdjustStock>(),
         productId: productId,
+      ),
+    )
+    ..registerFactory<CashRegistersCubit>(
+      () => CashRegistersCubit(
+        getCashRegisters: injector<GetCashRegisters>(),
+        createCashRegister: injector<CreateCashRegister>(),
+        updateCashRegister: injector<UpdateCashRegister>(),
       ),
     )
     ..registerFactory<PaymentMethodsCubit>(

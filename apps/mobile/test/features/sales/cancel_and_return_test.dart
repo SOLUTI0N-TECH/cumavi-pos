@@ -194,7 +194,7 @@ void main() {
       final CashCloseSummary closeAfter =
           (await injector<GetCashCloseSummary>()(const NoParams()))
               .valueOrNull!;
-      expect(closeAfter.expectedCash, closeBefore.expectedCash - 320);
+      expect(closeAfter.expectedAmount, closeBefore.expectedAmount! - 320);
       expect(
         (await sale('sale-seed-d2-1')).status,
         SaleStatus.partiallyReturned,

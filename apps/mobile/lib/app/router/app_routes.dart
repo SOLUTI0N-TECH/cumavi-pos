@@ -30,6 +30,7 @@ abstract final class AppRoutes {
   static const String more = '/more';
   static const String moreBusiness = '/more/business';
   static const String paymentMethods = '/more/payment-methods';
+  static const String cashRegisters = '/more/cash-registers';
   static const String categories = '/categories';
   static const String scan = '/scan';
   static const String orders = '/orders';

@@ -107,7 +107,8 @@ class FakeInventoryRepository extends Fake implements InventoryRepository {
   ) async => const Success<List<StockMovement>>(<StockMovement>[]);
 }
 
-class FakeCashRegisterRepository implements CashRegisterRepository {
+class FakeCashRegisterRepository extends Fake
+    implements CashRegisterRepository {
   FakeCashRegisterRepository({required this.isOpen});
 
   final bool isOpen;

@@ -5646,6 +5646,156 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Efectivo, QR, tarjeta y el orden del cobro'**
   String get accountPaymentMethodsHint;
+
+  /// No description provided for @failureCashRegisterNameInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre de la caja debe tener entre 2 y 40 caracteres.'**
+  String get failureCashRegisterNameInvalid;
+
+  /// No description provided for @cashRegisterClosedToast.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja cerrada'**
+  String get cashRegisterClosedToast;
+
+  /// No description provided for @cashRegisterBlindTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta el efectivo'**
+  String get cashRegisterBlindTitle;
+
+  /// No description provided for @cashRegisterBlindMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta todo el efectivo de la caja e ingrésalo abajo. El encargado revisa si cuadra.'**
+  String get cashRegisterBlindMessage;
+
+  /// No description provided for @cashRegisterCashInLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Entradas de efectivo'**
+  String get cashRegisterCashInLabel;
+
+  /// No description provided for @cashRegisterCashOutLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Salidas de efectivo'**
+  String get cashRegisterCashOutLabel;
+
+  /// No description provided for @cashRegisterPickerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la caja'**
+  String get cashRegisterPickerTitle;
+
+  /// No description provided for @cashRegisterPickerClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrada'**
+  String get cashRegisterPickerClosed;
+
+  /// No description provided for @cashRegisterPickerOpenBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierta por {name} · desde {time}'**
+  String cashRegisterPickerOpenBy(String name, String time);
+
+  /// No description provided for @cashRegisterPickerNoRegisters.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta sucursal no tiene cajas activas. Pide al encargado que agregue una.'**
+  String get cashRegisterPickerNoRegisters;
+
+  /// No description provided for @cashRegisterPickRegisterFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una caja para abrirla'**
+  String get cashRegisterPickRegisterFirst;
+
+  /// No description provided for @cashRegisterActionsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja'**
+  String get cashRegisterActionsTitle;
+
+  /// No description provided for @cashRegisterActionClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar caja'**
+  String get cashRegisterActionClose;
+
+  /// No description provided for @cashRegisterActionSwitch.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar de caja'**
+  String get cashRegisterActionSwitch;
+
+  /// No description provided for @cashRegisterActionSwitchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sigue abierta; vuelves a elegir con cuál trabajar'**
+  String get cashRegisterActionSwitchHint;
+
+  /// No description provided for @salesCashRegisterNamedOpenStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} abierta'**
+  String salesCashRegisterNamedOpenStatus(String name);
+
+  /// No description provided for @cashRegisterRegisterLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja'**
+  String get cashRegisterRegisterLabel;
+
+  /// No description provided for @cashRegistersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cajas'**
+  String get cashRegistersTitle;
+
+  /// No description provided for @cashRegistersAddTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar caja'**
+  String get cashRegistersAddTitle;
+
+  /// No description provided for @cashRegistersRenameTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Renombrar caja'**
+  String get cashRegistersRenameTitle;
+
+  /// No description provided for @cashRegistersNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: Caja 2'**
+  String get cashRegistersNameHint;
+
+  /// No description provided for @cashRegistersSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja guardada'**
+  String get cashRegistersSaved;
+
+  /// No description provided for @cashRegistersLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar las cajas'**
+  String get cashRegistersLoadFailed;
+
+  /// No description provided for @cashRegistersInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivada'**
+  String get cashRegistersInactive;
+
+  /// No description provided for @accountCashRegistersHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Las cajas de esta sucursal'**
+  String get accountCashRegistersHint;
 }
 
 class _AppLocalizationsDelegate

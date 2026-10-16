@@ -3488,4 +3488,87 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get accountPaymentMethodsHint =>
       'Efectivo, QR, tarjeta y el orden del cobro';
+
+  @override
+  String get failureCashRegisterNameInvalid =>
+      'El nombre de la caja debe tener entre 2 y 40 caracteres.';
+
+  @override
+  String get cashRegisterClosedToast => 'Caja cerrada';
+
+  @override
+  String get cashRegisterBlindTitle => 'Cuenta el efectivo';
+
+  @override
+  String get cashRegisterBlindMessage =>
+      'Cuenta todo el efectivo de la caja e ingrésalo abajo. El encargado revisa si cuadra.';
+
+  @override
+  String get cashRegisterCashInLabel => 'Entradas de efectivo';
+
+  @override
+  String get cashRegisterCashOutLabel => 'Salidas de efectivo';
+
+  @override
+  String get cashRegisterPickerTitle => 'Elige la caja';
+
+  @override
+  String get cashRegisterPickerClosed => 'Cerrada';
+
+  @override
+  String cashRegisterPickerOpenBy(String name, String time) {
+    return 'Abierta por $name · desde $time';
+  }
+
+  @override
+  String get cashRegisterPickerNoRegisters =>
+      'Esta sucursal no tiene cajas activas. Pide al encargado que agregue una.';
+
+  @override
+  String get cashRegisterPickRegisterFirst => 'Elige una caja para abrirla';
+
+  @override
+  String get cashRegisterActionsTitle => 'Caja';
+
+  @override
+  String get cashRegisterActionClose => 'Cerrar caja';
+
+  @override
+  String get cashRegisterActionSwitch => 'Cambiar de caja';
+
+  @override
+  String get cashRegisterActionSwitchHint =>
+      'Sigue abierta; vuelves a elegir con cuál trabajar';
+
+  @override
+  String salesCashRegisterNamedOpenStatus(String name) {
+    return '$name abierta';
+  }
+
+  @override
+  String get cashRegisterRegisterLabel => 'Caja';
+
+  @override
+  String get cashRegistersTitle => 'Cajas';
+
+  @override
+  String get cashRegistersAddTitle => 'Agregar caja';
+
+  @override
+  String get cashRegistersRenameTitle => 'Renombrar caja';
+
+  @override
+  String get cashRegistersNameHint => 'Ej.: Caja 2';
+
+  @override
+  String get cashRegistersSaved => 'Caja guardada';
+
+  @override
+  String get cashRegistersLoadFailed => 'No pudimos cargar las cajas';
+
+  @override
+  String get cashRegistersInactive => 'Desactivada';
+
+  @override
+  String get accountCashRegistersHint => 'Las cajas de esta sucursal';
 }

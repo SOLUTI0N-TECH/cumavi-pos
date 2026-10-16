@@ -87,6 +87,8 @@ extension FailureMessages on Failure {
       FailureCode.businessNameTooShort => l10n.failureBusinessNameTooShort,
       FailureCode.salesCategoryRequired => l10n.failureSalesCategoryRequired,
       FailureCode.paymentMethodRequired => l10n.failurePaymentMethodRequired,
+      FailureCode.cashRegisterNameInvalid =>
+        l10n.failureCashRegisterNameInvalid,
       FailureCode.paymentMethodNameInvalid =>
         l10n.failurePaymentMethodNameInvalid,
       FailureCode.businessProfileRequired =>
