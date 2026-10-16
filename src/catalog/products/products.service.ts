@@ -139,6 +139,10 @@ export class ProductsService {
     const params: unknown[] = [ctx.businessId, branchId];
     const where = ['p.business_id = $1', 'p.deleted_at IS NULL'];
     if (!query.includeArchived) where.push('p.is_active');
+    if (query.showOnline !== undefined) {
+      params.push(query.showOnline);
+      where.push(`p.show_online = $${params.length}`);
+    }
     if (query.categoryId) {
       params.push(query.categoryId);
       where.push(`p.category_id = $${params.length}`);

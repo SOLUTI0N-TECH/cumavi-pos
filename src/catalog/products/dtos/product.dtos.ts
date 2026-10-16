@@ -229,6 +229,14 @@ export class ListProductsQuery extends PaginationDto {
   @Transform(toBool)
   @IsBoolean()
   includeArchived?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Solo visibles (true) u ocultos en línea',
+  })
+  @IsOptional()
+  @Transform(toBool)
+  @IsBoolean()
+  showOnline?: boolean;
 }
 
 export class LookupQuery {

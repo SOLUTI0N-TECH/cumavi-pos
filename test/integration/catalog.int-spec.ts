@@ -449,6 +449,18 @@ describe('Catalog (B2)', () => {
       ]);
       const lowStock = await api.get('/v1/products/low-stock', as(owner));
       expect(lowStock.body.data.items[0].id).toBe(shoe.id);
+
+      await api.patch(
+        `/v1/products/${paint.id}`,
+        { showOnline: false },
+        as(owner),
+      );
+      const online = await api.get('/v1/products?showOnline=true', as(owner));
+      expect(online.body.data.items.map((p: { id: string }) => p.id)).toEqual([
+        shoe.id,
+      ]);
+      const hidden = await api.get('/v1/products?showOnline=false', as(owner));
+      expect(hidden.body.data.total).toBe(1);
     });
 
     it('archives with product.archive only (PRO-R13)', async () => {
