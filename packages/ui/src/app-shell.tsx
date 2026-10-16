@@ -38,7 +38,7 @@ export function AppShell({ sidebar, topbar, children, menuLabel, closeMenuLabel 
   return (
     <AppShellContext.Provider value={context}>
       <div className="flex min-h-dvh">
-        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-divider bg-surface lg:flex">
+        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-divider bg-surface lg:flex print:hidden">
           {sidebar}
         </aside>
         <Sheet
@@ -52,7 +52,7 @@ export function AppShell({ sidebar, topbar, children, menuLabel, closeMenuLabel 
           <div className="flex flex-col">{sidebar}</div>
         </Sheet>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-40 flex h-16 items-center gap-3 border-b border-divider bg-surface/95 px-4 backdrop-blur sm:px-6">
+          <header className="sticky top-0 z-40 flex h-16 items-center gap-3 border-b border-divider bg-surface/95 px-4 backdrop-blur sm:px-6 print:hidden">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
@@ -63,7 +63,7 @@ export function AppShell({ sidebar, topbar, children, menuLabel, closeMenuLabel 
             </button>
             <div className="flex min-w-0 flex-1 items-center gap-3">{topbar}</div>
           </header>
-          <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:max-w-none print:p-0">
             {children}
           </main>
         </div>
