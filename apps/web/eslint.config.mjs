@@ -29,6 +29,7 @@ const eslintConfig = defineConfig([
                 "firebase/*",
                 "socket.io-client",
                 "recharts",
+                "jsbarcode",
                 "@cumavi-pos/api-client/server",
               ],
               message: "Panel-only library: keep it out of store pages (PAN-S5).",

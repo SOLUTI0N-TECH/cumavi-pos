@@ -267,6 +267,7 @@ Además de los endpoints ya definidos en `docs/modulos/*`:
 | BN9 | Exportaciones CSV/Excel de reportes generadas en el servidor | Volúmenes grandes | B10 |
 | BN10 | Plan, uso y cobros del negocio (`GET /v1/business/subscription`) | Pantalla de plan | B11 |
 | BN11 | Slugs reservados al registrar o editar un negocio (`panel`, `admin`, `api`, `ingresar`, `cuenta`, `ayuda`, `soporte`, `tienda`, `tiendas`, `_next`) → `slugTaken` o un código nuevo `slugReserved` | El panel vive en `/panel` dentro de la misma web que las tiendas (`/<slug>`) | B1 |
+| BN12 | El detalle del producto trae `branchPrices: [{branchId, variantId, price}]` de las sucursales del miembro, y los ítems de la lista traen `stockLevel` con el umbral del negocio | Precios por sucursal y filtro de stock sin llamadas extra | B2 |
 
 ### 7.1 Contratos que usa N1 (propuestos sobre B1)
 
@@ -304,6 +305,44 @@ cambian.
   `branchNameTaken`, `branchCodeTaken`, `lastActiveBranch`,
   `defaultBranchRequired`, `cashSessionHasPendingWork`, `invalidOpeningHours`,
   `cashRegisterNameTaken`, `fileTooLarge`, `unsupportedFileType`.
+
+### 7.2 Contratos que usa N2 (propuestos sobre B2)
+
+Tipos en `apps/web/src/panel/features/catalog/domain`. Todo con `x-business-id`;
+las rutas de productos mandan además la sucursal activa (stock y precio de esa
+sucursal).
+
+- `GET /v1/categories?includeArchived` →
+  `[{id, name, sortOrder, isArchived, productCount}]`; `POST {name}`,
+  `PATCH /v1/categories/{id} {name? | isArchived?}`,
+  `PUT /v1/categories/order {ids}` con todos los ids no archivados (CAT-R5).
+- `GET /v1/products?q&categoryId&stockLevel=low|out&showOnline&includeArchived&page&limit`
+  → `{items: [{id, name, categoryId, salePrice, costPrice?, hasVariants, variantCount, isActive, showOnline, sku, barcode, imageUrl, stock, stockLevel}], total, page, limit}`.
+  `salePrice` es el precio vigente en la sucursal.
+- `GET /v1/products/{id}` →
+  `{id, name, slug, categoryId, description, salePrice, costPrice?, hasVariants, isActive, showOnline, sku, barcode, images: [{id, url}], options: [{name, values}], variants: [{id, key, optionValues, price, costPrice?, stock, imageId, sku, barcode, isActive}], stock, stockLevel, createdAt}`
+  y, propuesto, `branchPrices` (BN12).
+- `POST /v1/products` y `PUT /v1/products/{id}` con
+  `{name, categoryId, description, salePrice, costPrice?, showOnline, sku, barcode, options, variants: [{id?, key, optionValues, price, costPrice?, imageId, sku, barcode, isActive}]}`;
+  al crear, `initialStock: [{branchId, variantKey, quantity}]` (`default` para
+  un producto simple). `costPrice` solo va si el miembro tiene
+  `product.view_cost`.
+- Fotos: `POST /v1/products/{id}/images` (multipart, `file`) → `{id, url}`,
+  `DELETE /v1/products/{id}/images/{imageId}` y
+  `PUT /v1/products/{id}/images/order {ids}`. Una variante con foto nueva se
+  guarda en un segundo `PUT` del producto, cuando la foto ya tiene id.
+- `PATCH /v1/products/{id} {categoryId? | showOnline? | isActive?}` para los
+  cambios masivos, uno por producto hasta BN7.
+- `GET /v1/products/suggest-sku?categoryId` → `{sku}`.
+- `PUT /v1/branches/{id}/prices` con
+  `[{productId, variantId | null, price | null}]` (`null` quita el precio) y
+  `x-branch-id` de esa sucursal.
+- Códigos de error que el panel muestra: `productNotFound`,
+  `productCodeTaken` (con `details.code`), `productCodeRepeated`,
+  `productNameTooShort`, `categoryRequired`, `invalidSalePrice`,
+  `negativeCostPrice`, `incompleteVariantOptions`, `invalidSku`,
+  `invalidBarcode`, `categoryNotFound`, `categoryNameTaken`,
+  `categoryNameInvalid`, `variantNotFound`.
 
 ## 8. Fuera de alcance (v1 del panel)
 

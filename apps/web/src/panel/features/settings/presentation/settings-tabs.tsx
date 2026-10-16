@@ -1,13 +1,12 @@
 'use client';
 
-import { cn, PageHeader } from '@cumavi-pos/ui';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { PageHeader } from '@cumavi-pos/ui';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { useActiveBusiness } from '@/panel/features/business/presentation/active-business';
 import { isBranchScoped, type Permission } from '@/panel/features/session/domain/permission-catalog';
+import { SectionTabs } from '@/panel/shared/section-tabs';
 
 export type SettingsTabKey = 'business' | 'preferences' | 'branches' | 'roles';
 
@@ -39,33 +38,19 @@ export function useSettingsTabs(): SettingsTab[] {
 export function SettingsLayout({ children }: { children: ReactNode }) {
   const t = useTranslations('panel.settings');
   const { business } = useActiveBusiness();
-  const pathname = usePathname();
   const tabs = useSettingsTabs();
 
   return (
     <>
       <PageHeader title={t('title')} description={t('description')} />
-      <nav aria-label={t('tabsLabel')} className="scroll-row -mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1">
-        {tabs.map((tab) => {
-          const href = `/panel/${business.slug}/configuracion/${tab.path}/`;
-          const active = pathname.startsWith(href.replace(/\/$/, ''));
-          return (
-            <Link
-              key={tab.key}
-              href={href}
-              aria-current={active ? 'page' : undefined}
-              className={cn(
-                'inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-[15px] font-semibold whitespace-nowrap transition-colors',
-                active
-                  ? 'border-ink bg-ink text-white'
-                  : 'border-border-soft bg-surface text-ink-soft hover:border-ink hover:text-primary',
-              )}
-            >
-              {t(`tabs.${tab.key}`)}
-            </Link>
-          );
-        })}
-      </nav>
+      <SectionTabs
+        label={t('tabsLabel')}
+        tabs={tabs.map((tab) => ({
+          key: tab.key,
+          href: `/panel/${business.slug}/configuracion/${tab.path}/`,
+          label: t(`tabs.${tab.key}`),
+        }))}
+      />
       {children}
     </>
   );

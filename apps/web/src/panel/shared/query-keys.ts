@@ -9,4 +9,13 @@ export const panelKeys = {
   branches: (businessId: string) => ['panel', businessId, 'branches'] as const,
   branch: (businessId: string, branchId: string) => ['panel', businessId, 'branches', branchId] as const,
   roles: (businessId: string) => ['panel', businessId, 'roles'] as const,
+  categories: (businessId: string) => ['panel', businessId, 'categories'] as const,
+  /** Everything about products; stock and prices depend on the branch, so it goes in the key. */
+  products: (businessId: string) => ['panel', businessId, 'products'] as const,
+  productList: (businessId: string, branchId: string | null, query: object) =>
+    ['panel', businessId, 'products', 'list', branchId, query] as const,
+  product: (businessId: string, branchId: string | null, productId: string) =>
+    ['panel', businessId, 'products', 'detail', branchId, productId] as const,
+  branchPrices: (businessId: string, productId: string) =>
+    ['panel', businessId, 'products', 'branch-prices', productId] as const,
 };

@@ -312,7 +312,7 @@ L ≈ 2 semanas, una persona).
 | P0 | Fundación: `packages/ui` (mudar los primitivos de la web y agregar los nuevos), `packages/api-client`; en la web, grupo `(tienda)`, `/panel` con su shell, quitar la exportación estática y pasar Netlify al runtime de Next, reglas de §7; `apps/superadmin` con su shell; login (dev y Firebase), sesión con cookie, permisos, interruptor mock/api, CI | B1 ✔ | L | **Hecho** (2026-10-14) |
 | A1 | Superadmin básico: inicio, negocios (lista, detalle, suspender, reactivar), usuarios | B1 ✔ + BP1 | M | **Hecho** (2026-10-14, datos simulados) |
 | N1 | Elegir negocio, perfil y ajustes, sucursales, cajas y horarios, roles en lectura; `/<slug>/admin` y "Ver mi tienda" | B1 ✔ | M | **Hecho** (2026-10-14, datos simulados) |
-| N2 | Categorías, productos con variantes y fotos, precios por sucursal, cambios masivos, etiquetas | B2 | L | Planificado |
+| N2 | Categorías, productos con variantes y fotos, precios por sucursal, cambios masivos, etiquetas | B2 | L | **Hecho** (2026-10-16, datos simulados) |
 | N3 | Stock por sucursal, ingresos, ajustes, movimientos, transferencias | B3 | M | Planificado |
 | N4 | Métodos de pago; cajas abiertas e historial de cierres | B4 | M | Planificado |
 | N5 | Ventas (historial, detalle, comprobante, anular) e Inicio | B5 | M | Planificado |
@@ -400,6 +400,42 @@ cuando el backend agrega los endpoints de plataforma.
   límite).
 - Contratos de B1 que usa el panel: [panel-negocio.md](panel-negocio.md) §7.1.
 - Nuevos componentes en `packages/ui`: Select, Switch y ConfirmDialog.
+
+### N2 tal como se construyó (2026-10-16)
+
+- **Productos** en `/panel/<slug>/productos/`: búsqueda (nombre, categoría,
+  valor de variante, SKU o código, sin importar tildes), filtros por
+  categoría, tienda en línea, nivel de stock y archivados, todo en la URL. El
+  precio y el stock son los de la sucursal activa; el costo solo se ve con
+  `product.view_cost`. Selección con cambios masivos (categoría, mostrar u
+  ocultar en línea, archivar o restaurar) y **Exportar CSV** (separador `;`,
+  BOM y coma decimal para Excel en español; celdas que parecen fórmulas se
+  neutralizan).
+- **Formulario** (`/productos/nuevo/` y `/productos/<id>/`): datos, precio y
+  costo con margen y aviso de costo mayor al precio, SKU con "Sugerir",
+  código de barras, opciones y valores como chips (Enter o coma para agregar,
+  clic para renombrar sin perder la variante, PRO-R4), tabla de variantes
+  (precio, costo, SKU, código, foto, activa, stock) con "Generar SKUs vacíos",
+  fotos (hasta 10, ordenar y quitar; la primera es la principal) y stock
+  inicial por sucursal al crear (solo en sucursales donde el miembro recibe o
+  ajusta stock). Al editar, el stock es de solo lectura y se avisa si se
+  quitan variantes con stock (PRO-R5, PRO-R6). Sin permiso de edición el
+  formulario queda en lectura. El código que el backend rechaza por
+  `productCodeTaken` se marca en su campo.
+- **Precios por sucursal** en el detalle del producto, para producto y
+  variantes en las sucursales con `product.branch_price`; el texto de ayuda de
+  cada celda muestra el precio que se cobraría sin él (PRO-R9).
+- **Categorías** en `/productos/categorias/`: crear, renombrar, ordenar
+  arrastrando o con flechas, archivar y restaurar, con conteo de productos.
+- **Etiquetas** en `/productos/etiquetas/?ids=…`: 50 × 30 mm con Code 128
+  (`jsbarcode`, solo en el panel), cantidad por variante ("una de cada uno" o
+  "una por unidad en stock"), precio opcional e impresión desde el navegador
+  (el AppShell se oculta al imprimir).
+- Las pestañas de sección pasaron a `panel/shared/section-tabs.tsx` y las usa
+  también Configuración. La lista y el filtro en la URL usan
+  `panel/shared/use-list-params.ts`.
+- Contratos de B2 que usa el panel: [panel-negocio.md](panel-negocio.md) §7.2.
+  Importar desde Excel (BN8) sigue abierto.
 
 ## 11. Pedidos al backend (resumen)
 

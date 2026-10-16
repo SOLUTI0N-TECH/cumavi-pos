@@ -31,9 +31,9 @@ describe('sectionsFor', () => {
   });
 
   it('keeps planned sections out of the menu', () => {
-    expect(keys(sectionsFor(membershipOf('76543210'), 'branch-c1'))).toEqual(['home', 'settings']);
-    expect(keys(sectionsFor(membershipOf('76543211'), 'branch-c1'))).toEqual(['home', 'settings']);
-    expect(keys(sectionsFor(membershipOf('76543212'), 'branch-c2'))).toEqual(['home']);
+    expect(keys(sectionsFor(membershipOf('76543210'), 'branch-c1'))).toEqual(['home', 'products', 'settings']);
+    expect(keys(sectionsFor(membershipOf('76543211'), 'branch-c1'))).toEqual(['home', 'products', 'settings']);
+    expect(keys(sectionsFor(membershipOf('76543212'), 'branch-c2'))).toEqual(['home', 'products']);
   });
 });
 
