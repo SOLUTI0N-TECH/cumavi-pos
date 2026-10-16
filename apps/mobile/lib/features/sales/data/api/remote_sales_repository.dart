@@ -8,6 +8,7 @@ import '../../../../core/utils/result.dart';
 import '../../domain/entities/cart.dart';
 import '../../domain/entities/cart_line.dart';
 import '../../domain/entities/daily_sales_summary.dart';
+import '../../domain/entities/receipt.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_draft.dart';
 import '../../domain/entities/sale_payment.dart';
@@ -162,6 +163,20 @@ final class RemoteSalesRepository implements SalesRepository {
         ) as Json;
         // The server answers `{return, sale}`; the amounts are its own.
         return SalesApiMappers.refund(data.obj('return'));
+      });
+
+  @override
+  Future<Result<ReceiptBranch?>> getReceiptBranch(String saleId) =>
+      guardApi(() async {
+        final Json data = await _client.get('/sales/$saleId/receipt') as Json;
+        final Json? branch = data.objOrNull('branch');
+        return branch == null
+            ? null
+            : ReceiptBranch(
+                name: branch.str('name'),
+                address: branch.strOrNull('address'),
+                phone: branch.strOrNull('phone'),
+              );
       });
 
   @override

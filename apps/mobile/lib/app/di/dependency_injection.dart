@@ -574,6 +574,9 @@ void _registerUseCases() {
     ..registerLazySingleton<GetSalePage>(
       () => GetSalePage(injector<SalesRepository>()),
     )
+    ..registerLazySingleton<PrepareReceipt>(
+      () => PrepareReceipt(injector<SalesRepository>()),
+    )
     ..registerLazySingleton<QuoteSale>(
       () => QuoteSale(injector<SalesRepository>()),
     )
@@ -772,10 +775,14 @@ void _registerCubits() {
       () => PrintReceiptCubit(
         getPairedPrinters: injector<GetPairedPrinters>(),
         printReceipt: injector<PrintReceipt>(),
+        prepareReceipt: injector<PrepareReceipt>(),
       ),
     )
     ..registerFactory<ShareReceiptCubit>(
-      () => ShareReceiptCubit(shareReceipt: injector<ShareReceipt>()),
+      () => ShareReceiptCubit(
+        shareReceipt: injector<ShareReceipt>(),
+        prepareReceipt: injector<PrepareReceipt>(),
+      ),
     )
     ..registerFactory<CashCloseCubit>(
       () => CashCloseCubit(

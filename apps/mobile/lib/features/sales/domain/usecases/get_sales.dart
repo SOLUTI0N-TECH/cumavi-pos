@@ -1,6 +1,7 @@
 import '../../../../core/usecases/use_case.dart';
 import '../../../../core/utils/result.dart';
 import '../entities/cart.dart';
+import '../entities/receipt.dart';
 import '../entities/sale.dart';
 import '../entities/sale_query.dart';
 import '../entities/sale_quote.dart';
@@ -38,6 +39,22 @@ final class QuoteSale implements UseCase<SaleQuote, Cart> {
 
   @override
   Future<Result<SaleQuote>> call(Cart input) => _repository.quote(input);
+}
+
+/// Completes a receipt with the branch it was sold in. Best effort: a
+/// receipt without it is still printed.
+final class PrepareReceipt {
+  const PrepareReceipt(this._repository);
+
+  final SalesRepository _repository;
+
+  Future<Receipt> call(Receipt receipt) async {
+    if (receipt.branch != null) return receipt;
+    final Result<ReceiptBranch?> branch = await _repository.getReceiptBranch(
+      receipt.saleId,
+    );
+    return receipt.withBranch(branch.valueOrNull);
+  }
 }
 
 /// One sale, for its detail screen.

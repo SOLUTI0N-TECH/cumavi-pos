@@ -77,6 +77,48 @@ void main() {
       expect(text, contains('*TOTAL: Bs 1.470,00*'));
     });
 
+    test('lists every payment with its reference, and the branch', () {
+      final Receipt split = Receipt(
+        sale: Sale(
+          id: 'sale-21',
+          number: 21,
+          createdAt: DateTime(2026, 9, 18, 16, 5),
+          lines: receipt.sale.lines,
+          discount: 0,
+          payments: const <SalePayment>[
+            SalePayment(
+              method: DemoPaymentMethods.cash,
+              amount: 1000,
+              tendered: 1020,
+            ),
+            SalePayment(
+              method: DemoPaymentMethods.qr,
+              amount: 470,
+              reference: '8812',
+            ),
+          ],
+          cashierName: 'Carla Mamani',
+        ),
+        branch: const ReceiptBranch(
+          name: 'Sopocachi',
+          address: 'Av. 20 de Octubre 2045',
+          phone: '22410000',
+        ),
+      );
+
+      final String text = builder.build(split);
+
+      expect(text, contains('Efectivo: Bs 1.020,00'));
+      expect(text, contains('QR · Ref. 8812: Bs 470,00'));
+      expect(text, contains('Cambio: Bs 20,00'));
+      expect(
+        builder.storeDetails(split),
+        startsWith(
+          'Sucursal Sopocachi · Av. 20 de Octubre 2045 · Tel. 22410000',
+        ),
+      );
+    });
+
     test('keeps the plain name of a product without variants', () {
       expect(
         builder.itemName(receipt.sale.lines.last),

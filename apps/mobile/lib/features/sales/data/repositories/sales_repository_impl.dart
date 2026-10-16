@@ -2,11 +2,13 @@ import '../../../../core/domain/payment_method.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/utils/result.dart';
+import '../../../auth/domain/entities/membership.dart';
 import '../../../auth/domain/repositories/session_repository.dart';
 import '../../../inventory/domain/entities/stock_movement.dart';
 import '../../domain/entities/cart.dart';
 import '../../domain/entities/cart_line.dart';
 import '../../domain/entities/daily_sales_summary.dart';
+import '../../domain/entities/receipt.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_draft.dart';
 import '../../domain/entities/sale_line.dart';
@@ -49,6 +51,14 @@ final class SalesRepositoryImpl implements SalesRepository {
       throw DataSourceException(failure.code, detail: failure.detail);
     }
   }
+
+  /// The demo knows the branch only by its name.
+  @override
+  Future<Result<ReceiptBranch?>> getReceiptBranch(String saleId) async =>
+      Success<ReceiptBranch?>(switch (_sessionRepository.activeBranch) {
+        final BranchRef branch => ReceiptBranch(name: branch.name),
+        null => null,
+      });
 
   /// Sales per history page.
   static const int pageSize = 50;

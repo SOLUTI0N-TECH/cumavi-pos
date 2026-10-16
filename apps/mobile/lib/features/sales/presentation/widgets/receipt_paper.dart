@@ -56,7 +56,7 @@ class ReceiptPaper extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              _StoreHeader(business: business),
+              _StoreHeader(business: business, branch: receipt.branch),
               const SizedBox(height: AppSpacing.md + 2),
               const DashedDivider(),
               const SizedBox(height: AppSpacing.md + 2),
@@ -147,9 +147,10 @@ class ReceiptPaper extends StatelessWidget {
 }
 
 class _StoreHeader extends StatelessWidget {
-  const _StoreHeader({required this.business});
+  const _StoreHeader({required this.business, this.branch});
 
   final BusinessProfile? business;
+  final ReceiptBranch? branch;
 
   @override
   Widget build(BuildContext context) {
@@ -169,6 +170,17 @@ class _StoreHeader extends StatelessWidget {
           style: AppTextStyles.bodyLargeStrong,
         ),
         const SizedBox(height: AppSpacing.xxs),
+        if (branch case final ReceiptBranch branch)
+          Text(
+            <String>[
+              l10n.receiptBranchLabel(branch.name),
+              ?branch.address,
+              if (branch.phone case final String phone)
+                l10n.receiptPhone(phone),
+            ].join(' · '),
+            textAlign: TextAlign.center,
+            style: AppTextStyles.captionSmall,
+          ),
         Text(
           taxId == null
               ? location

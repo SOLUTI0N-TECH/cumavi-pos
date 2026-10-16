@@ -72,6 +72,7 @@ import '../../features/payment_methods/presentation/cubit/payment_methods_cubit.
 import '../../features/payment_methods/presentation/screens/payment_methods_screen.dart';
 import '../../features/sales/domain/entities/receipt.dart';
 import '../../features/sales/domain/entities/sale.dart';
+import '../../features/sales/domain/usecases/get_sales.dart';
 import '../../features/sales/presentation/cubit/cart_cubit.dart';
 import '../../features/sales/presentation/cubit/checkout_cubit.dart';
 import '../../features/sales/presentation/cubit/print_receipt_cubit.dart';
@@ -870,6 +871,7 @@ List<RouteBase> _salesRoutes() {
               final Receipt receipt => receipt,
               final Object? sale => Receipt(sale: sale! as Sale),
             },
+            prepare: injector<PrepareReceipt>().call,
             onBack: () => context.pop(),
           ),
         );

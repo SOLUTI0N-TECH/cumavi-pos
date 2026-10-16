@@ -6096,6 +6096,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Pago dividido'**
   String get salesSplitPayment;
+
+  /// No description provided for @receiptBranchLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursal {name}'**
+  String receiptBranchLabel(String name);
+
+  /// No description provided for @receiptPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Tel. {phone}'**
+  String receiptPhone(String phone);
 }
 
 class _AppLocalizationsDelegate

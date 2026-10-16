@@ -3751,4 +3751,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get salesSplitPayment => 'Pago dividido';
+
+  @override
+  String receiptBranchLabel(String name) {
+    return 'Sucursal $name';
+  }
+
+  @override
+  String receiptPhone(String phone) {
+    return 'Tel. $phone';
+  }
 }

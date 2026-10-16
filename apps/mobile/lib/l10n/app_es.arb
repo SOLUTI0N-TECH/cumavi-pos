@@ -2526,5 +2526,21 @@
       }
     }
   },
-  "salesSplitPayment": "Pago dividido"
+  "salesSplitPayment": "Pago dividido",
+  "receiptBranchLabel": "Sucursal {name}",
+  "@receiptBranchLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptPhone": "Tel. {phone}",
+  "@receiptPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  }
 }

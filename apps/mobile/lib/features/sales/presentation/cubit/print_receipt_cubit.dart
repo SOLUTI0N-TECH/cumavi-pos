@@ -6,6 +6,7 @@ import '../../domain/entities/receipt.dart';
 import '../../domain/entities/receipt_options.dart';
 import '../../domain/services/receipt_printer.dart';
 import '../../domain/usecases/get_paired_printers.dart';
+import '../../domain/usecases/get_sales.dart';
 import '../../domain/usecases/print_receipt.dart';
 import 'print_receipt_state.dart';
 
@@ -14,12 +15,19 @@ class PrintReceiptCubit extends Cubit<PrintReceiptState> {
   PrintReceiptCubit({
     required GetPairedPrinters getPairedPrinters,
     required PrintReceipt printReceipt,
+    PrepareReceipt? prepareReceipt,
   }) : _getPairedPrinters = getPairedPrinters,
        _printReceipt = printReceipt,
+       _prepareReceipt = prepareReceipt,
        super(const PrintReceiptState());
 
   final GetPairedPrinters _getPairedPrinters;
   final PrintReceipt _printReceipt;
+  final PrepareReceipt? _prepareReceipt;
+
+  /// Completes the receipt with its branch before it leaves the phone.
+  Future<Receipt> _prepare(Receipt receipt) async =>
+      await _prepareReceipt?.call(receipt) ?? receipt;
 
   Future<void> loadPrinters() async {
     emit(state.copyWith(status: PrintReceiptStatus.loading));
@@ -71,7 +79,7 @@ class PrintReceiptCubit extends Cubit<PrintReceiptState> {
 
     final Result<void> result = await _printReceipt(
       PrintJob(
-        receipt: receipt,
+        receipt: await _prepare(receipt),
         printer: printer,
         paperWidth: state.paperWidth,
         copies: state.copies,

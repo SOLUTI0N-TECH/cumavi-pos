@@ -98,7 +98,11 @@ final class ReceiptTextBuilder {
 
   /// `La Paz · NIT 1234567`, or `null` when the store has no details yet.
   String? storeDetails(Receipt receipt, {String separator = ' · '}) {
+    final ReceiptBranch? branch = receipt.branch;
     final List<String> parts = <String>[
+      if (branch != null) _l10n.receiptBranchLabel(branch.name),
+      ?branch?.address,
+      if (branch?.phone case final String phone) _l10n.receiptPhone(phone),
       ?receipt.business?.department.displayName,
       if (receipt.business?.taxId case final String taxId)
         _l10n.receiptTaxId(taxId),

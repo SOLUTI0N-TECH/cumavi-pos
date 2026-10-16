@@ -5,14 +5,17 @@ import 'package:cumavi_pos_mobile/features/catalog/domain/entities/product.dart'
 import 'package:cumavi_pos_mobile/features/catalog/domain/entities/product_category.dart';
 import 'package:cumavi_pos_mobile/features/catalog/domain/entities/product_image.dart';
 import 'package:cumavi_pos_mobile/features/sales/data/api/remote_sales_repository.dart';
+import 'package:cumavi_pos_mobile/features/sales/data/api/sales_api_mappers.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/cart.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/daily_sales_summary.dart';
+import 'package:cumavi_pos_mobile/features/sales/domain/entities/receipt.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_draft.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_payment.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_query.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_quote.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_return.dart';
+import 'package:cumavi_pos_mobile/features/sales/domain/usecases/get_sales.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -419,5 +422,32 @@ void main() {
       <String, Object?>{'saleLineId': 'sl1', 'quantity': 1, 'restock': false},
     ]);
     expect(saved.amount, 84);
+  });
+
+  test('the receipt brings the branch the sale was made in', () async {
+    final (
+      RemoteSalesRepository repository,
+      FakeAdapter adapter,
+    ) = await repositoryWith(
+      (_) => ok(<String, Object?>{
+        'business': <String, Object?>{'name': 'Illimani Store'},
+        'branch': <String, Object?>{
+          'name': 'Sopocachi',
+          'address': 'Av. 20 de Octubre 2045',
+          'phone': null,
+        },
+        'sale': saleDto(),
+      }),
+    );
+
+    final Receipt prepared = await PrepareReceipt(repository)(
+      Receipt(sale: SalesApiMappers.sale(saleDto())),
+    );
+
+    expect(_route(adapter.requests.single), 'GET /sales/s1/receipt');
+    expect(
+      prepared.branch,
+      const ReceiptBranch(name: 'Sopocachi', address: 'Av. 20 de Octubre 2045'),
+    );
   });
 }

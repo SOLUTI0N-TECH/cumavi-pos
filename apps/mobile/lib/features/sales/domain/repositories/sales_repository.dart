@@ -1,6 +1,7 @@
 import '../../../../core/utils/result.dart';
 import '../entities/cart.dart';
 import '../entities/daily_sales_summary.dart';
+import '../entities/receipt.dart';
 import '../entities/sale.dart';
 import '../entities/sale_draft.dart';
 import '../entities/sale_query.dart';
@@ -31,6 +32,9 @@ abstract interface class SalesRepository {
 
   /// Stores a return of some units; it gets the next return number.
   Future<Result<SaleReturn>> registerReturn(SaleReturnDraft draft);
+
+  /// The branch printed on the receipt of sale [saleId].
+  Future<Result<ReceiptBranch?>> getReceiptBranch(String saleId);
 
   Future<Result<DailySalesSummary>> getDailySummary(DateTime date);
 
