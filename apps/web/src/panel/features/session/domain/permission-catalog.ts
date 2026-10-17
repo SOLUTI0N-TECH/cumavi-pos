@@ -13,6 +13,8 @@ export const PERMISSION_SCOPES = {
   'member.update': 'business',
   'member.remove': 'business',
   'role.manage': 'business',
+  /** Proposed in BN6: read the audit log. */
+  'audit.view': 'business',
   'category.manage': 'business',
   'product.view': 'business',
   'product.create': 'business',
@@ -90,6 +92,7 @@ const MODULE_BY_PREFIX: Record<string, PermissionModule> = {
   cash_register: 'branches',
   member: 'team',
   role: 'team',
+  audit: 'team',
   category: 'categories',
   product: 'products',
   stock: 'inventory',

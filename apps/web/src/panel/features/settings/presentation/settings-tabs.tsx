@@ -8,7 +8,7 @@ import { useActiveBusiness } from '@/panel/features/business/presentation/active
 import { isBranchScoped, type Permission } from '@/panel/features/session/domain/permission-catalog';
 import { SectionTabs } from '@/panel/shared/section-tabs';
 
-export type SettingsTabKey = 'business' | 'preferences' | 'branches' | 'paymentMethods' | 'roles';
+export type SettingsTabKey = 'business' | 'preferences' | 'branches' | 'paymentMethods' | 'team' | 'roles' | 'audit';
 
 interface SettingsTab {
   key: SettingsTabKey;
@@ -16,13 +16,15 @@ interface SettingsTab {
   anyOf: readonly Permission[];
 }
 
-/** Sub-sections of Configuración (N1, payment methods in N4); team (N8) and plan (N11) join later. */
+/** Sub-sections of Configuración (N1; payment methods N4; team, roles editing and audit N8); plan (N11) joins later. */
 export const SETTINGS_TABS: readonly SettingsTab[] = [
   { key: 'business', path: 'negocio', anyOf: ['business.update'] },
   { key: 'preferences', path: 'ajustes', anyOf: ['business.settings'] },
   { key: 'branches', path: 'sucursales', anyOf: ['branch.manage', 'cash_register.manage'] },
   { key: 'paymentMethods', path: 'metodos-de-pago', anyOf: ['payment_method.manage'] },
+  { key: 'team', path: 'equipo', anyOf: ['member.view'] },
   { key: 'roles', path: 'roles', anyOf: ['member.view', 'role.manage'] },
+  { key: 'audit', path: 'auditoria', anyOf: ['audit.view'] },
 ];
 
 export function useSettingsTabs(): SettingsTab[] {

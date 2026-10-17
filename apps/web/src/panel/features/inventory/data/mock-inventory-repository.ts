@@ -112,6 +112,11 @@ function stateOf(businessId: string): InventoryState {
   return state;
 }
 
+/** Every demo movement of the business with its branch (the audit log reads the adjustments). */
+export function mockStockMovements(businessId: string): readonly (StockMovement & { branchId: string })[] {
+  return stateOf(businessId).movements;
+}
+
 /** Forgets the movements and transfers of a business (tests reset the catalog too). */
 export function resetMockInventory(businessId: string): void {
   states.delete(businessId);

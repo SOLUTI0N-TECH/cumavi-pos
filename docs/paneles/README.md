@@ -318,7 +318,7 @@ L ≈ 2 semanas, una persona).
 | N5 | Ventas (historial, detalle, comprobante, anular) e Inicio | B5 | M | **Hecho** (2026-10-17, datos simulados) |
 | N6 | Clientes | B6 | S | **Hecho** (2026-10-17, datos simulados) |
 | N7 | Tienda en línea y tablero de pedidos en tiempo real | B7 | M | **Hecho** (2026-10-17, datos simulados) |
-| N8 | Equipo (invitar, editar, suspender), roles con matriz de permisos, auditoría | B8 + BN6 | M | Planificado |
+| N8 | Equipo (invitar, editar, suspender), roles con matriz de permisos, auditoría | B8 + BN6 | M | **Hecho** (2026-10-17, datos simulados) |
 | N9 | Proveedores, órdenes de compra, recepción, pagos, cuentas por pagar | B9 | L | Planificado |
 | N10 | Reportes con exportación, conteos de inventario, stock mínimo y reposición | B10 | L | Planificado |
 | A2 | Métricas, detalle de usuario, equipo de Cumavi, auditoría | BP2–BP5 | M | Planificado |
@@ -585,6 +585,35 @@ cuando el backend agrega los endpoints de plataforma.
   esté listo (ecommerce.md §13).
 - Contratos de B7: [panel-negocio.md](panel-negocio.md) §7.7, con los
   pedidos BN18 a BN20.
+
+### N8 tal como se construyó (2026-10-17)
+
+- **Configuración → Equipo** (`/configuracion/equipo/`, `member.view`):
+  miembros con rol, sucursales, celular y estado; el dueño y la persona que
+  usa el panel no se pueden cambiar desde aquí (USR-R2). Con
+  `member.update`: cambiar rol y sucursales (todas o al menos una, USR-R4),
+  suspender y reactivar; con `member.remove`, quitar del equipo.
+- **Invitaciones** (`member.invite`): invitar por celular con rol y
+  sucursales; pendientes con los días que les quedan (7, USR-R3), "Avisar por
+  WhatsApp" con un mensaje listo, invitar de nuevo las vencidas y revocar.
+  Aceptar la invitación (al entrar con ese celular) llega con B8:
+  `GET /v1/me/invitations`.
+- **Roles** pasa a ser editable con `role.manage`: nuevo rol (vacío o
+  copiando otro), editar nombre, descripción y permisos por módulo (con
+  marcar todo el módulo, alcance y sensibles), borrar con ROL-R4 y ROL-R5.
+  La matriz de comparación sigue debajo.
+- **Configuración → Auditoría** (`/configuracion/auditoria/`): las acciones
+  sensibles en frases ("Carla Mamani anuló la venta #0019"), con monto,
+  unidades, cambio de rol o motivo, link al registro, filtro por tipo y
+  fechas. Usa el permiso nuevo `audit.view` (pedido BN6), que ya está en el
+  catálogo del panel y en la plantilla Administrador.
+- Datos simulados: el equipo son las cuentas de demostración más un cajero
+  suspendido y dos invitaciones (una vencida). La auditoría se arma con las
+  otras demos (anulaciones, devoluciones, ajustes de stock, cierres con
+  diferencia) más los cambios hechos en Equipo y Roles. Cambiar el rol de una
+  cuenta de demostración no cambia lo que puede hacer al entrar (las sesiones
+  simuladas son fijas). Equipo y auditoría forman el módulo `team`.
+- Contratos de B8: [panel-negocio.md](panel-negocio.md) §7.8.
 
 ## 11. Pedidos al backend (resumen)
 

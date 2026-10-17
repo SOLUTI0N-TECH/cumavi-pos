@@ -372,7 +372,13 @@
       "paymentMethodNameTaken": "Ya tienes un método con ese nombre.",
       "customerNameTooShort": "Escribe al menos 2 letras.",
       "invalidEmail": "Revisa el email.",
-      "invalidDocument": "De 4 a 20 letras, números o guiones."
+      "invalidDocument": "De 4 a 20 letras, números o guiones.",
+      "alreadyMember": "Ese celular ya es parte del equipo.",
+      "roleRequired": "Elige un rol.",
+      "branchesRequired": "Elige al menos una sucursal o todas.",
+      "roleNameInvalid": "Entre 2 y 40 caracteres.",
+      "roleNameTaken": "Ya tienes un rol con ese nombre.",
+      "rolePermissionsRequired": "Marca al menos un permiso."
     },
     "catalogs": {
       "businessTypes": {
@@ -414,7 +420,9 @@
         "preferences": "Ajustes",
         "branches": "Sucursales y cajas",
         "roles": "Roles y permisos",
-        "paymentMethods": "Métodos de pago"
+        "paymentMethods": "Métodos de pago",
+        "team": "Equipo",
+        "audit": "Auditoría"
       },
       "tabsLabel": "Secciones de configuración"
     },
@@ -550,8 +558,34 @@
       "allowed": "Permitido",
       "denied": "No permitido",
       "ownerNote": "El dueño tiene todos los permisos sin importar su rol.",
-      "editingSoon": "Crear y editar roles llega con la gestión del equipo (fase N8).",
-      "emptyTitle": "Sin roles"
+      "emptyTitle": "Sin roles",
+      "new": "Nuevo rol",
+      "edit": "Editar {name}",
+      "delete": "Borrar {name}",
+      "deleteTitle": "Borrar el rol {name}",
+      "deleteMessage": "Desaparece de la lista de roles. No tiene miembros asignados.",
+      "deleteConfirm": "Borrar rol",
+      "deleted": "Rol {name} borrado",
+      "editor": {
+        "back": "Roles y permisos",
+        "newTitle": "Nuevo rol",
+        "editTitle": "Editar {name}",
+        "membersNote": "{count, plural, =0 {Nadie tiene este rol todavía.} one {# persona tiene este rol.} other {# personas tienen este rol.}}",
+        "name": "Nombre",
+        "copyFrom": "Empezar desde",
+        "copyFromHint": "Copia los permisos de un rol que ya tienes y ajústalos.",
+        "blank": "Sin permisos",
+        "description": "Descripción",
+        "descriptionHint": "Opcional. Ayuda a elegir el rol al invitar.",
+        "permissionsTitle": "{count, plural, one {# permiso} other {# permisos}}",
+        "permissionsHint": "Los de sucursal valen solo en las sucursales de cada persona. Los sensibles quedan en la auditoría.",
+        "appliesTo": "{count, plural, one {El cambio se aplica a # persona en menos de un minuto.} other {El cambio se aplica a # personas en menos de un minuto.}}",
+        "create": "Crear rol",
+        "created": "Rol {name} creado",
+        "saved": "Rol {name} guardado",
+        "notFoundTitle": "No encontramos este rol",
+        "notFoundMessage": "Puede que se haya borrado."
+      }
     },
     "permissions": {
       "modules": {
@@ -654,6 +688,9 @@
         "report": {
           "sales": "Ver reportes de ventas",
           "financial": "Ver reportes financieros"
+        },
+        "audit": {
+          "view": "Ver la auditoría"
         }
       }
     },
@@ -1656,6 +1693,124 @@
         "steps": "Abre la cámara de tu celular, elige tus productos y te confirmamos por WhatsApp.",
         "whatsapp": "WhatsApp {phone}"
       }
+    },
+    "team": {
+      "description": "Las personas que trabajan en tu negocio, con su rol y sus sucursales. Entran al POS y al panel con su celular.",
+      "invite": "Invitar",
+      "membersTitle": "{count, plural, one {# persona} other {# personas}}",
+      "emptyTitle": "Solo estás tú",
+      "emptyMessage": "Invita a tu equipo con su número de celular.",
+      "owner": "Dueño",
+      "you": "Tú",
+      "suspended": "Suspendido",
+      "allBranches": "Todas las sucursales",
+      "ownerNote": "El dueño tiene todos los permisos y no se puede cambiar ni quitar. Tu propio acceso lo cambia otra persona con permiso.",
+      "actions": "Acciones para {name}",
+      "editAccess": "Cambiar rol y sucursales",
+      "suspend": "Suspender",
+      "reactivate": "Reactivar",
+      "remove": "Quitar del equipo",
+      "confirm": {
+        "suspend": {
+          "title": "Suspender a {name}",
+          "message": "Pierde el acceso al POS y al panel de inmediato. Lo que hizo queda en el historial con su nombre. Puedes reactivarlo cuando quieras.",
+          "button": "Suspender",
+          "done": "{name} suspendido"
+        },
+        "reactivate": {
+          "title": "Reactivar a {name}",
+          "message": "Vuelve a entrar con el mismo rol y las mismas sucursales.",
+          "button": "Reactivar",
+          "done": "{name} reactivado"
+        },
+        "remove": {
+          "title": "Quitar a {name} del equipo",
+          "message": "Pierde el acceso de inmediato y deja de aparecer aquí. Sus ventas y movimientos se conservan con su nombre. Para que vuelva, hay que invitarlo de nuevo.",
+          "button": "Quitar",
+          "done": "{name} ya no está en el equipo"
+        }
+      },
+      "form": {
+        "inviteTitle": "Invitar a tu equipo",
+        "inviteHint": "La persona entra con ese celular en el POS o en el panel y acepta. La invitación vale {days} días.",
+        "phone": "Celular",
+        "role": "Rol",
+        "chooseRole": "Elige un rol",
+        "branches": "Sucursales",
+        "allBranches": "Todas las sucursales",
+        "allBranchesHint": "Incluye las que abras más adelante.",
+        "send": "Invitar",
+        "invited": "Invitación creada para {phone}. Compártela por WhatsApp.",
+        "editTitle": "Rol y sucursales de {name}",
+        "appliesNow": "El cambio se aplica en menos de un minuto, también si está usando el POS.",
+        "saved": "Acceso de {name} actualizado"
+      },
+      "invitations": {
+        "title": "Invitaciones",
+        "hint": "Pendientes y vencidas. Comparte el aviso por WhatsApp para que la persona sepa que la invitaste.",
+        "none": "No hay invitaciones pendientes.",
+        "expired": "Vencida",
+        "daysLeft": "{count, plural, =0 {Vence hoy} one {Vence en # día} other {Vence en # días}}",
+        "by": "invitó {name} el {date}",
+        "share": "Avisar por WhatsApp",
+        "resend": "Invitar de nuevo",
+        "resent": "Invitación renovada para {phone}",
+        "revoke": "Revocar",
+        "revokeTitle": "Revocar la invitación a {phone}",
+        "revokeMessage": "La persona ya no podrá unirse con esta invitación.",
+        "revoked": "Invitación revocada",
+        "message": "Hola, te invité al equipo de {business} en CUMAVI POS como {role}. Entra con tu celular {phone} en la app CUMAVI POS o en {url} y acepta la invitación."
+      }
+    },
+    "audit": {
+      "description": "Las acciones sensibles del negocio: anulaciones, devoluciones, ajustes de stock, cierres de caja con diferencia y cambios en el equipo. No se pueden borrar.",
+      "group": "Tipo",
+      "groups": {
+        "all": "Todo",
+        "team": "Equipo y roles",
+        "sales": "Ventas",
+        "inventory": "Inventario",
+        "cash": "Caja",
+        "settings": "Configuración"
+      },
+      "from": "Desde",
+      "to": "Hasta",
+      "actions": {
+        "member": {
+          "invited": "invitó a",
+          "role_changed": "cambió el rol de",
+          "suspended": "suspendió a",
+          "reactivated": "reactivó a",
+          "removed": "quitó del equipo a"
+        },
+        "role": {
+          "created": "creó el rol",
+          "updated": "editó los permisos del rol",
+          "deleted": "borró el rol"
+        },
+        "sale": {
+          "cancelled": "anuló la venta",
+          "returned": "registró una devolución de la venta"
+        },
+        "stock": {
+          "adjusted": "ajustó el stock de"
+        },
+        "cash": {
+          "closed_with_difference": "cerró con diferencia la"
+        },
+        "payment_method": {
+          "updated": "cambió el método de pago"
+        },
+        "customer": {
+          "deleted": "borró al cliente"
+        }
+      },
+      "units": "{count, plural, one {# unidad} other {# unidades}}",
+      "surplus": "sobrante de {amount}",
+      "shortage": "faltante de {amount}",
+      "emptyTitle": "Sin registros",
+      "emptyMessage": "No hay acciones sensibles con estos filtros.",
+      "more": "Ver más"
     }
   },
   "errors": {
@@ -1731,6 +1886,19 @@
     "orderNotFound": "No encontramos ese pedido.",
     "invalidOrderTransition": "El pedido ya cambió de estado. Recarga para verlo.",
     "emptyOrder": "El pedido debe tener al menos un producto.",
-    "invalidDeliveryFee": "Escribe un costo de envío válido (0 o más)."
+    "invalidDeliveryFee": "Escribe un costo de envío válido (0 o más).",
+    "lastOwnerCannotLeave": "El dueño del negocio no se puede cambiar, suspender ni quitar.",
+    "invitationExpired": "La invitación venció. Pide una nueva.",
+    "invitationNotFound": "No encontramos esa invitación.",
+    "alreadyMember": "Ese celular ya es parte del equipo.",
+    "memberNotFound": "No encontramos a esa persona en el equipo.",
+    "branchesRequired": "Elige al menos una sucursal o todas.",
+    "roleRequired": "Elige un rol.",
+    "roleNotFound": "No encontramos ese rol.",
+    "roleInUse": "No se puede borrar: hay personas con este rol. Cámbiales el rol primero.",
+    "roleNameTaken": "Ya tienes un rol con ese nombre.",
+    "roleNameInvalid": "El nombre del rol debe tener entre 2 y 40 caracteres.",
+    "rolePermissionsRequired": "El rol necesita al menos un permiso.",
+    "systemRoleCannotBeDeleted": "Las plantillas se pueden editar pero no borrar."
   }
 }

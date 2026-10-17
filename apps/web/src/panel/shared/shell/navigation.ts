@@ -81,6 +81,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       'payment_method.manage',
       'member.view',
       'role.manage',
+      'audit.view',
     ],
     phase: 'N1',
     ready: true,

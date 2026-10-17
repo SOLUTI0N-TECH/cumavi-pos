@@ -6,6 +6,6 @@ import { HttpRolesRepository } from './http-roles-repository';
 import { MockRolesRepository } from './mock-roles-repository';
 
 /** Demo data or the API, per NEXT_PUBLIC_DATA_SOURCE / NEXT_PUBLIC_MOCK_MODULES. */
-export function rolesRepository(api: ApiClient, businessId: string): RolesRepository {
-  return usesMockData('roles') ? new MockRolesRepository(businessId) : new HttpRolesRepository(api);
+export function rolesRepository(api: ApiClient, businessId: string, actorName: string): RolesRepository {
+  return usesMockData('roles') ? new MockRolesRepository(businessId, undefined, actorName) : new HttpRolesRepository(api);
 }

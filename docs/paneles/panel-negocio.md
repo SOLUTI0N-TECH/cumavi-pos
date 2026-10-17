@@ -261,7 +261,7 @@ Además de los endpoints ya definidos en `docs/modulos/*`:
 | BN3 | Ventana de gracia corta (10–30 s) al reusar un refresh token, o aceptar que el panel serialice el refresh entre pestañas | Dos pestañas que refrescan a la vez no deben revocar toda la familia (AUT-R3) | B1 |
 | BN4 | Listados de ventas, pedidos, sesiones de caja y movimientos sin `x-branch-id` (todas las sucursales permitidas) o con `branchId` como filtro | Vista de todo el negocio para el dueño | B4–B7 |
 | BN5 | Resumen del dashboard por sucursal en una sola llamada | Inicio con varias sucursales | B5/B10 |
-| BN6 | `GET /v1/audit-logs` del negocio y permiso `audit.view` | Pantalla de auditoría | B8 |
+| BN6 | `GET /v1/audit-logs?group&from&to&cursor` del negocio y permiso `audit.view` (negocio, módulo Equipo) | Pantalla de auditoría; el panel ya lo tiene en su catálogo (N8) | B8 |
 | BN7 | Cambios masivos de productos (`PATCH /v1/products` con ids) | Evitar N llamadas | B2 |
 | BN8 | Importar productos (Excel/CSV) con validación previa y reporte de errores | Decisión abierta "Importar productos desde Excel" | B2 o B10 |
 | BN9 | Exportaciones CSV/Excel de reportes generadas en el servidor | Volúmenes grandes | B10 |
@@ -474,6 +474,38 @@ Tipos en `apps/web/src/panel/features/{orders,online-store}/domain`.
 - Códigos de error que el panel muestra: `orderNotFound`,
   `invalidOrderTransition`, `reasonRequired` y dos nuevos propuestos:
   `emptyOrder` (editar y dejarlo sin productos) e `invalidDeliveryFee`.
+
+### 7.8 Contratos que usa N8 (propuestos sobre B8)
+
+Tipos en `apps/web/src/panel/features/{team,roles,audit}/domain`.
+
+- `GET /v1/members` →
+  `[{id, userId, name, phone, role: {id, name}, isOwner, allBranches, branchIds, status: active | suspended, joinedAt}]`
+  (`id` es el de la membresía).
+- `GET /v1/members/invitations` →
+  `[{id, phone, role: {id, name}, allBranches, branchIds, invitedBy, createdAt, expiresAt}]`,
+  pendientes y vencidas; `POST {phone, roleId, allBranches, branchIds}`
+  (reemplaza la pendiente del mismo celular) y `DELETE /{id}`.
+- `PATCH /v1/members/{id} {roleId?, allBranches?, branchIds?, status?}` y
+  `DELETE /v1/members/{id}`.
+- `POST /v1/roles {name, description, permissionKeys}`,
+  `PATCH /v1/roles/{id}` con esos campos y `DELETE /v1/roles/{id}`; la lista
+  sigue siendo la de N1 con `memberCount` (suspendidos incluidos).
+- `GET /v1/audit-logs` (BN6) →
+  `{items: [{id, at, action, actorName, branchId, target, targetPath, note, amount, quantity, from, to}], nextCursor}`.
+  `action` es uno de `member.invited`, `member.role_changed`,
+  `member.suspended`, `member.reactivated`, `member.removed`,
+  `role.created`, `role.updated`, `role.deleted`, `sale.cancelled`,
+  `sale.returned`, `stock.adjusted`, `cash.closed_with_difference`,
+  `payment_method.updated`, `customer.deleted`; `group` filtra por `team`,
+  `sales`, `inventory`, `cash` o `settings`. `targetPath` es la ruta del
+  panel (`ventas/<id>/`); si no le conviene al backend, el panel la arma con
+  el tipo y el id del registro.
+- Códigos de error que el panel muestra: `lastOwnerCannotLeave`,
+  `invitationExpired`, `invalidMobileNumber`, `roleInUse`, `roleNameTaken`,
+  `systemRoleCannotBeDeleted` y nuevos propuestos: `alreadyMember`,
+  `branchesRequired`, `memberNotFound`, `invitationNotFound`, `roleNotFound`,
+  `roleNameInvalid`, `rolePermissionsRequired`.
 
 ## 8. Fuera de alcance (v1 del panel)
 
