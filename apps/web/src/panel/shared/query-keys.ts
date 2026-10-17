@@ -35,4 +35,13 @@ export const panelKeys = {
   cashSessions: (businessId: string, branchId: string | null, query: object) =>
     ['panel', businessId, 'cash', 'sessions', branchId, query] as const,
   cashSession: (businessId: string, sessionId: string) => ['panel', businessId, 'cash', 'session', sessionId] as const,
+  /** Sales of a branch; a void also changes the cash summaries. */
+  sales: (businessId: string) => ['panel', businessId, 'sales'] as const,
+  saleList: (businessId: string, branchId: string | null, query: object) =>
+    ['panel', businessId, 'sales', 'list', branchId, query] as const,
+  sale: (businessId: string, saleId: string) => ['panel', businessId, 'sales', 'detail', saleId] as const,
+  salesSummary: (businessId: string, branchId: string | null, range: object) =>
+    ['panel', businessId, 'sales', 'summary', branchId, range] as const,
+  returns: (businessId: string, branchId: string | null, query: object) =>
+    ['panel', businessId, 'sales', 'returns', branchId, query] as const,
 };

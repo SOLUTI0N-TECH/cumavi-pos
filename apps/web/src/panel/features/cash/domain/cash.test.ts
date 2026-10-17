@@ -5,7 +5,8 @@ import {
   resetMockPaymentMethods,
 } from '@/panel/features/payment-methods/data/mock-payment-methods-repository';
 import { canDeactivate, paymentMethodNameProblem, type PaymentMethod } from '@/panel/features/payment-methods/domain/payment-method';
-import { MockCashRepository, resetMockCash } from '../data/mock-cash-repository';
+import { resetMockSales } from '@/panel/features/sales/data/demo-sales';
+import { MockCashRepository } from '../data/mock-cash-repository';
 import { differenceLevel, differenceOf, expectedCash, type MethodTotal } from './cash';
 
 const BUSINESS = 'business-illimani';
@@ -55,7 +56,7 @@ describe('payment method rules', () => {
 describe('mock repositories', () => {
   beforeEach(() => {
     resetMockPaymentMethods(BUSINESS);
-    resetMockCash(BUSINESS);
+    resetMockSales(BUSINESS);
   });
 
   it('never leaves the business without an active method and has a single cash method', async () => {

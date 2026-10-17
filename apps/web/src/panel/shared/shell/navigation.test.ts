@@ -31,15 +31,10 @@ describe('sectionsFor', () => {
   });
 
   it('keeps planned sections out of the menu', () => {
-    expect(keys(sectionsFor(membershipOf('76543210'), 'branch-c1'))).toEqual(['home', 'cash', 'products', 'inventory', 'settings']);
-    expect(keys(sectionsFor(membershipOf('76543211'), 'branch-c1'))).toEqual([
-      'home',
-      'cash',
-      'products',
-      'inventory',
-      'settings',
-    ]);
-    expect(keys(sectionsFor(membershipOf('76543212'), 'branch-c2'))).toEqual(['home', 'products']);
+    const managerMenu = ['home', 'sales', 'cash', 'products', 'inventory', 'settings'];
+    expect(keys(sectionsFor(membershipOf('76543210'), 'branch-c1'))).toEqual(managerMenu);
+    expect(keys(sectionsFor(membershipOf('76543211'), 'branch-c1'))).toEqual(managerMenu);
+    expect(keys(sectionsFor(membershipOf('76543212'), 'branch-c2'))).toEqual(['home', 'sales', 'products']);
   });
 });
 

@@ -256,23 +256,47 @@
     },
     "home": {
       "greeting": "Hola, {name}",
-      "subtitle": "{business} · {role}",
-      "businessTitle": "Tu negocio",
-      "storeLink": "Link de la tienda",
-      "status": {
-        "active": "Activo",
-        "suspended": "Suspendido",
-        "closed": "Cerrado"
-      },
-      "branchTitle": "Sucursal activa",
-      "allBranches": "Puedes usar todas las sucursales del negocio.",
-      "someBranches": "{count, plural, one {Puedes usar # sucursal.} other {Puedes usar # sucursales.}}",
-      "accessTitle": "Tu acceso",
-      "accessOwner": "Eres el dueño: tienes todos los permisos.",
-      "accessRole": "{count, plural, one {# permiso} other {# permisos}} con el rol {role}.",
-      "sectionsTitle": "Secciones que puedes ver",
+      "subtitle": "{business} · {role} · {branch}",
       "comingTitle": "Lo que viene",
-      "comingMessage": "Las secciones se activan a medida que el backend las publica: configuración del negocio, catálogo, inventario, caja, ventas, clientes, pedidos, equipo, compras y reportes."
+      "comingMessage": "Secciones que se activan en las próximas fases del panel.",
+      "sales": {
+        "title": "Ventas de la sucursal",
+        "titleOwn": "Tus ventas",
+        "period": "Periodo",
+        "periods": {
+          "today": "Hoy",
+          "week": "7 días",
+          "month": "Este mes"
+        },
+        "net": "Ventas netas",
+        "count": "Cantidad de ventas",
+        "average": "Ticket promedio",
+        "compare": {
+          "today": "vs ayer",
+          "week": "vs los 7 días anteriores",
+          "month": "vs el mismo periodo del mes pasado"
+        },
+        "noPrevious": "Sin datos del periodo anterior",
+        "seeSales": "Ver las ventas"
+      },
+      "cash": {
+        "title": "Cajas abiertas",
+        "link": "Caja",
+        "none": "Ninguna caja abierta ahora.",
+        "opened": "{name} · {time}",
+        "expected": "Esperado {amount}"
+      },
+      "stock": {
+        "title": "Stock bajo",
+        "link": "Inventario",
+        "none": "Todo con stock suficiente.",
+        "more": "{count, plural, one {y # más} other {y # más}}"
+      },
+      "recent": {
+        "title": "Últimas ventas",
+        "link": "Ventas",
+        "none": "Todavía no hay ventas."
+      }
     },
     "account": {
       "title": "Mi cuenta",
@@ -1204,6 +1228,144 @@
         "notFoundTitle": "No encontramos esta sesión de caja",
         "notFoundMessage": "Puede que el link esté mal escrito o sea de otra sucursal."
       }
+    },
+    "sales": {
+      "title": "Ventas",
+      "tabsLabel": "Secciones de ventas",
+      "tabs": {
+        "sales": "Ventas",
+        "returns": "Devoluciones"
+      },
+      "list": {
+        "description": "Ventas de {branch}. Se registran en el POS.",
+        "descriptionOwn": "Tus ventas en {branch}.",
+        "period": "Periodo",
+        "ranges": {
+          "hoy": "Hoy",
+          "7d": "7 días",
+          "30d": "30 días",
+          "todo": "Todo"
+        },
+        "from": "Desde",
+        "to": "Hasta",
+        "numberLabel": "Buscar por número de venta",
+        "numberPlaceholder": "N° de venta, ej. 19",
+        "method": "Método de pago",
+        "allMethods": "Todos los métodos",
+        "status": "Estado",
+        "allStatuses": "Todos los estados",
+        "register": "Caja",
+        "allRegisters": "Todas las cajas",
+        "statuses": {
+          "completed": "Completada",
+          "partially_returned": "Devolución parcial",
+          "returned": "Devuelta",
+          "cancelled": "Anulada"
+        },
+        "totals": {
+          "count": "Ventas",
+          "total": "Vendido",
+          "refunded": "Devuelto",
+          "net": "Neto"
+        },
+        "columns": {
+          "number": "N°",
+          "date": "Fecha",
+          "register": "Caja",
+          "cashier": "Cajero",
+          "customer": "Cliente",
+          "methods": "Pago",
+          "status": "Estado",
+          "total": "Total",
+          "refunded": "Devuelto"
+        },
+        "emptyTitle": "Sin ventas en este periodo",
+        "emptyMessage": "Prueba con otras fechas o quita filtros.",
+        "more": "Ver más",
+        "export": "Exportar CSV",
+        "exported": "Archivo descargado"
+      },
+      "detail": {
+        "back": "Ventas",
+        "title": "Venta {number}",
+        "soldBy": "{date} · {name} · {register}",
+        "receipt": "Comprobante",
+        "cancel": "Anular",
+        "cancelledBanner": "Anulada por {name} el {date}. Motivo: {reason}",
+        "cancelClosedHint": "Esta venta ya no se puede anular porque su caja se cerró. Si el cliente devuelve productos, regístralo como devolución en el POS.",
+        "linesTitle": "{count, plural, one {# producto} other {# productos}}",
+        "columns": {
+          "product": "Producto",
+          "quantity": "Cant.",
+          "price": "Precio",
+          "discount": "Desc.",
+          "total": "Total"
+        },
+        "returnedUnits": "{count, plural, one {# devuelta} other {# devueltas}}",
+        "subtotal": "Subtotal",
+        "discount": "Descuento",
+        "total": "Total",
+        "refunded": "Devuelto",
+        "net": "Neto",
+        "paymentsTitle": "Pagos",
+        "tendered": "Recibió {tendered} · cambio {change}",
+        "reference": "Referencia {reference}",
+        "infoTitle": "Datos",
+        "customer": "Cliente",
+        "register": "Caja",
+        "order": "Pedido en línea",
+        "note": "Nota",
+        "session": "Ver la sesión de caja",
+        "returnsTitle": "{count, plural, one {# devolución} other {# devoluciones}}",
+        "cancelTitle": "Anular la venta {number}",
+        "cancelMessage": "Se anula completa ({total}): los productos vuelven al stock y deja de contar en la caja. No se puede deshacer.",
+        "cancelReason": "Motivo",
+        "cancelConfirm": "Anular venta",
+        "cancelled": "Venta {number} anulada",
+        "notFoundTitle": "No encontramos esta venta",
+        "notFoundMessage": "Puede que el link esté mal escrito o sea de otra sucursal."
+      },
+      "receipt": {
+        "title": "Comprobante",
+        "back": "Venta {number}",
+        "format": "Formato",
+        "formats": {
+          "80mm": "Ticket 80 mm",
+          "a4": "Hoja A4"
+        },
+        "print": "Imprimir",
+        "whatsapp": "Enviar por WhatsApp",
+        "whatsappTo": "Enviar a {name}",
+        "taxId": "NIT {taxId}",
+        "number": "Venta {number}",
+        "cashier": "Atendió {name} · {register}",
+        "customer": "Cliente: {name}",
+        "cancelled": "VENTA ANULADA",
+        "each": "{price} c/u",
+        "subtotal": "Subtotal",
+        "discount": "Descuento",
+        "total": "Total",
+        "change": "Cambio",
+        "refunded": "Devuelto",
+        "paidWith": "Pagado con",
+        "thanks": "¡Gracias por tu compra!",
+        "notInvoice": "Este comprobante no es una factura."
+      },
+      "returns": {
+        "description": "Devoluciones registradas en el POS en {branch}.",
+        "columns": {
+          "date": "Fecha",
+          "sale": "Venta",
+          "products": "Productos",
+          "reason": "Motivo",
+          "user": "Persona",
+          "refund": "Reembolso"
+        },
+        "notRestocked": "no volvió al stock",
+        "emptyTitle": "Sin devoluciones",
+        "emptyMessage": "Cuando el POS registre una devolución aparecerá aquí.",
+        "more": "Ver más"
+      }
     }
   },
   "errors": {
@@ -1267,6 +1429,11 @@
     "paymentMethodNameInvalid": "El nombre debe tener entre 2 y 40 caracteres.",
     "paymentMethodRequired": "Necesitas al menos un método de pago activo.",
     "cashMethodExists": "El negocio ya tiene su método de efectivo.",
-    "cashSessionNotFound": "No encontramos esa sesión de caja."
+    "cashSessionNotFound": "No encontramos esa sesión de caja.",
+    "saleNotFound": "No encontramos esa venta.",
+    "saleAlreadyCancelled": "Esta venta ya está anulada.",
+    "saleHasReturns": "No se puede anular: la venta tiene devoluciones.",
+    "saleCancelWindowClosed": "No se puede anular: la caja de esta venta ya se cerró.",
+    "reasonRequired": "Escribe el motivo."
   }
 }

@@ -1,7 +1,7 @@
 import { ApiError } from '@cumavi-pos/api-client';
 
 import { mockDelay } from '@/panel/shared/mock-delay';
-import { boliviaTime } from '@/panel/shared/mock-time';
+import { openedToday } from '@/panel/shared/mock-time';
 import {
   type Branch,
   BRANCH_CODE_PATTERN,
@@ -53,7 +53,7 @@ function seed(): Record<string, BranchDetail[]> {
             branchId: 'branch-c1',
             name: 'Caja 1',
             isActive: true,
-            openSession: { openedAt: boliviaTime(8, 30), openedBy: 'Carla Mamani' },
+            openSession: { openedAt: openedToday(8, 30), openedBy: 'Carla Mamani' },
           },
           { id: 'register-c1-2', branchId: 'branch-c1', name: 'Caja 2', isActive: true, openSession: null },
         ],
@@ -80,7 +80,7 @@ function seed(): Record<string, BranchDetail[]> {
             branchId: 'branch-c2',
             name: 'Caja 1',
             isActive: true,
-            openSession: { openedAt: boliviaTime(10, 5), openedBy: 'Jorge Choque' },
+            openSession: { openedAt: openedToday(10, 5), openedBy: 'Jorge Choque' },
           },
         ],
       },

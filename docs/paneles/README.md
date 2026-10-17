@@ -315,7 +315,7 @@ L ≈ 2 semanas, una persona).
 | N2 | Categorías, productos con variantes y fotos, precios por sucursal, cambios masivos, etiquetas | B2 | L | **Hecho** (2026-10-16, datos simulados) |
 | N3 | Stock por sucursal, ingresos, ajustes, movimientos, transferencias | B3 | M | **Hecho** (2026-10-16, datos simulados) |
 | N4 | Métodos de pago; cajas abiertas e historial de cierres | B4 | M | **Hecho** (2026-10-16, datos simulados) |
-| N5 | Ventas (historial, detalle, comprobante, anular) e Inicio | B5 | M | Planificado |
+| N5 | Ventas (historial, detalle, comprobante, anular) e Inicio | B5 | M | **Hecho** (2026-10-17, datos simulados) |
 | N6 | Clientes | B6 | S | Planificado |
 | N7 | Tienda en línea y tablero de pedidos en tiempo real | B7 | M | Planificado |
 | N8 | Equipo (invitar, editar, suspender), roles con matriz de permisos, auditoría | B8 + BN6 | M | Planificado |
@@ -498,6 +498,35 @@ cuando el backend agrega los endpoints de plataforma.
   `cash`).
 - Contratos de B4: [panel-negocio.md](panel-negocio.md) §7.4, con el pedido
   BN15.
+
+### N5 tal como se construyó (2026-10-17)
+
+- **Ventas** (`/ventas/`, `sale.view_own` o `sale.view_all`): historial de la
+  sucursal activa con periodo rápido (hoy, 7 días, 30 días, todo) o fechas,
+  número, método de pago, estado y caja; totales del filtro (vendido,
+  devuelto, neto), "Ver más" y exportar CSV. Con solo `sale.view_own` se ven
+  las ventas propias.
+- **Detalle** (`/ventas/<id>/`): líneas con su parte del descuento (VEN-R3) y
+  lo devuelto, pagos con cambio y referencia, cliente, caja, pedido de
+  origen, devoluciones y link a la sesión de caja.
+- **Anular** (`sale.cancel`): pide motivo y respeta VEN-R8 antes de
+  preguntar (anulada, con devoluciones o con la caja cerrada); la anulación
+  actualiza el historial y el resumen de la caja abierta.
+- **Comprobante** (`/ventas/<id>/comprobante/`): ticket de 80 mm o A4 listo
+  para imprimir desde el navegador y "Enviar por WhatsApp" con el detalle
+  en texto (al celular del cliente si la venta lo tiene).
+- **Devoluciones** (`/ventas/devoluciones/`, `sale.view_all`): lista con
+  productos, motivo, reembolso y venta de origen. Devolver se hace en el POS.
+- **Inicio**: ventas netas, cantidad y ticket promedio de hoy, 7 días o el
+  mes con la comparación con el periodo anterior; cajas abiertas; stock bajo
+  y agotado; últimas ventas. Cada bloque aparece según los permisos.
+- Datos simulados: las ventas se generan dentro de las sesiones de caja
+  simuladas, con los productos del catálogo y los métodos de pago del
+  negocio, y la caja calcula su resumen con esas mismas ventas, así que Caja,
+  Ventas e Inicio cuadran. En datos simulados una anulación no mueve el
+  stock. Métodos de pago, caja y ventas se simulan juntos (módulo `cash`).
+- Contratos de B5: [panel-negocio.md](panel-negocio.md) §7.5, con los pedidos
+  BN16 y BN17.
 
 ## 11. Pedidos al backend (resumen)
 

@@ -271,6 +271,8 @@ Además de los endpoints ya definidos en `docs/modulos/*`:
 | BN13 | `GET /v1/stock?q&categoryId&stockLevel&allBranches&page&limit` → una fila por variante con `{productId, productName, variantId, variantLabel, categoryId, sku, barcode, imageUrl, unitCost?, stock, stockLevel, stockByBranch?}` | Pantalla de stock y buscador de los formularios de inventario sin pedir cada producto | B3 |
 | BN14 | Quien tiene `stock.transfer_send` necesita ver las sucursales activas del negocio (id y nombre) aunque no trabaje en ellas, para elegir el destino | Hoy `GET /v1/branches` sin `branch.manage` devuelve solo las del miembro | B3 |
 | BN15 | `GET /v1/cash-sessions` con el filtro `withDifference` y cada ítem con `branchId`, `cashRegisterName`, `openedBy`, `closedBy` y el resumen (`summary` con `sales.total` y `refunds.total`) | Historial de cierres con totales sin pedir cada sesión | B4 |
+| BN16 | `GET /v1/sales` responde también `totals: {count, total, refunded, net}` de todo lo filtrado (no solo de la página), y acepta `cashRegisterId` | Totales del historial sin bajar todas las páginas | B5 |
+| BN17 | `GET /v1/sales/summary?from&to&previousFrom&previousTo` → `{current: {count, net, average}, previous: {…}}` | Inicio compara con el periodo anterior en una sola llamada | B5 |
 
 ### 7.1 Contratos que usa N1 (propuestos sobre B1)
 
@@ -403,6 +405,26 @@ Tipos en `apps/web/src/panel/features/{payment-methods,cash}/domain`.
   `paymentMethodNameInvalid` (nombre de 2 a 40 caracteres),
   `cashMethodExists` (PAG-R2, crear un segundo método de efectivo) y
   `cashSessionNotFound` (404).
+
+### 7.5 Contratos que usa N5 (propuestos sobre B5)
+
+Tipos en `apps/web/src/panel/features/sales/domain`. Todas las rutas mandan la
+sucursal activa.
+
+- `GET /v1/sales?from&to&paymentMethodId&status&cashRegisterId&number&cursor&limit`
+  (`to` exclusivo; el panel suma un día a su fecha "hasta") →
+  `{items: [{id, number, soldAt, cashRegisterName, cashierName, customerName, status, total, refunded, units, methods: [{name, type}]}], nextCursor, totals}` (BN16).
+- `GET /v1/sales/{id}` →
+  `{id, number, branchId, cashRegisterId, cashRegisterName, cashSessionId, cashSessionOpen, soldAt, cashierName, customerName, customerPhone, note, status, subtotal, discount, total, refunded, lines: [{id, productId, productName, variantId, variantLabel, sku, quantity, unitPrice, discountShare, total, returnedQuantity}], payments: [{id, paymentMethodId, name, type, isCash, amount, tendered, reference}], returns: [SaleReturn], cancelledAt, cancelledBy, cancelReason, orderNumber}`.
+  `cashSessionOpen` permite explicar VEN-R8 antes de intentar anular.
+- `POST /v1/sales/{id}/cancel {reason}` con `Idempotency-Key` → la venta.
+- `GET /v1/sales/{id}/receipt` →
+  `{business: {name, taxId, logoUrl}, branch: {name, address, city, phone, whatsapp}, sale}`.
+- `GET /v1/sales/summary` (BN17) y `GET /v1/returns?from&to&cursor&limit` →
+  `{items: [{id, saleId, saleNumber, createdAt, userName, reason, refundMethodName, refundAmount, lines: [{saleLineId, productName, variantLabel, quantity, amount, restock}]}], nextCursor}`.
+- Códigos de error que el panel muestra: `saleNotFound`,
+  `saleAlreadyCancelled`, `saleHasReturns`, `saleCancelWindowClosed`,
+  `reasonRequired`.
 
 ## 8. Fuera de alcance (v1 del panel)
 
