@@ -152,6 +152,7 @@ extension FailureMessages on Failure {
       FailureCode.emptyCart => l10n.failureEmptyCart,
       FailureCode.insufficientPayment => l10n.failureInsufficientPayment,
       FailureCode.cashSessionRequired => l10n.failureCashSessionRequired,
+      FailureCode.orderCheckoutNeedsDrawer => l10n.orderCheckoutNeedsDrawer,
       FailureCode.invalidCopies => l10n.failureInvalidCopies(detail ?? ''),
       FailureCode.printersUnavailable => l10n.failurePrintersUnavailable,
       FailureCode.bluetoothPermissionDenied =>

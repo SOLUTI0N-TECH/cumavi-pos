@@ -78,7 +78,7 @@ class OrdersInboxCubit extends Cubit<OrdersInboxState> {
   OrdersInboxCubit({
     required GetOrders getOrders,
     required WatchOrders watchOrders,
-    required SimulateIncomingOrder simulateIncomingOrder,
+    SimulateIncomingOrder? simulateIncomingOrder,
   }) : _getOrders = getOrders,
        _simulateIncomingOrder = simulateIncomingOrder,
        super(const OrdersInboxState()) {
@@ -86,7 +86,11 @@ class OrdersInboxCubit extends Cubit<OrdersInboxState> {
   }
 
   final GetOrders _getOrders;
-  final SimulateIncomingOrder _simulateIncomingOrder;
+
+  /// Only in the demo; with the API the orders come from the web.
+  final SimulateIncomingOrder? _simulateIncomingOrder;
+
+  bool get canSimulate => _simulateIncomingOrder != null;
   late final StreamSubscription<OrderEvent> _subscription;
 
   Future<void> load() async {
@@ -108,8 +112,10 @@ class OrdersInboxCubit extends Cubit<OrdersInboxState> {
   /// Brings in a demo order and shows the "Nuevos" tab. Returns the failure
   /// (e.g. the store is disabled), or `null`.
   Future<Failure?> simulateNewOrder() async {
+    final SimulateIncomingOrder? simulate = _simulateIncomingOrder;
+    if (simulate == null) return null;
     emit(state.copyWith(simulating: true));
-    final Result<Order> result = await _simulateIncomingOrder(const NoParams());
+    final Result<Order> result = await simulate(const NoParams());
     if (isClosed) return result.failureOrNull;
     emit(
       state.copyWith(

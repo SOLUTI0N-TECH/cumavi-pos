@@ -4072,4 +4072,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get onlineStoreDeliveryNone =>
       'Activa el delivery en una sucursal que venda en línea para hacer envíos.';
+
+  @override
+  String get orderCheckoutNeedsDrawer => 'Abre la caja para cobrar el pedido.';
 }

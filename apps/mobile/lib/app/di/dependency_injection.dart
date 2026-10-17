@@ -4,6 +4,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_config.dart';
 import '../../core/network/api_session.dart';
+import '../../core/network/realtime_client.dart';
 import '../../core/network/token_store.dart';
 import '../../core/services/external_launcher.dart';
 import '../../features/account/domain/usecases/pick_business_logo.dart';
@@ -94,6 +95,7 @@ import '../../features/online_store/domain/services/store_poster_service.dart';
 import '../../features/online_store/domain/usecases/store_settings_usecases.dart';
 import '../../features/online_store/presentation/cubit/online_store_cubit.dart';
 import '../../features/orders/data/datasources/in_memory_order_data_source.dart';
+import '../../features/orders/data/remote_order_repository.dart';
 import '../../features/orders/data/repositories/order_repository_impl.dart';
 import '../../features/orders/domain/repositories/order_repository.dart';
 import '../../features/orders/domain/usecases/import_order.dart';
@@ -217,6 +219,13 @@ void _registerApi(TokenStore tokenStore) {
         baseUrl: ApiConfig.baseUrl,
         session: injector<ApiSession>(),
       ),
+    )
+    ..registerLazySingleton<RealtimeClient>(
+      () => RealtimeClient(
+        baseUrl: ApiConfig.baseUrl,
+        session: injector<ApiSession>(),
+      ),
+      dispose: (RealtimeClient client) => client.dispose(),
     );
 }
 
@@ -291,6 +300,12 @@ void _registerDeviceServices(DeviceServices deviceServices) {
 }
 
 void _registerRepositories(DataMode dataMode) {
+  if (dataMode != DataMode.api) {
+    // The demo's own ways to get orders (new one, WhatsApp link).
+    injector.registerLazySingleton<DemoOrderSimulator>(
+      () => InMemoryDemoOrderSimulator(injector<InMemoryOrderDataSource>()),
+    );
+  }
   if (dataMode == DataMode.api) {
     injector.registerLazySingleton<AuthRepository>(
       () => ApiAuthRepository(
@@ -321,13 +336,17 @@ void _registerRepositories(DataMode dataMode) {
             ),
     )
     ..registerLazySingleton<OrderRepository>(
-      () => OrderRepositoryImpl(
-        dataSource: injector<OrderDataSource>(),
-        sessionRepository: injector<SessionRepository>(),
-      ),
-    )
-    ..registerLazySingleton<DemoOrderSimulator>(
-      () => InMemoryDemoOrderSimulator(injector<InMemoryOrderDataSource>()),
+      () => dataMode == DataMode.api
+          ? RemoteOrderRepository(
+              client: injector<ApiClient>(),
+              session: injector<ApiSession>(),
+              realtime: injector<RealtimeClient>(),
+            )
+          : OrderRepositoryImpl(
+              dataSource: injector<OrderDataSource>(),
+              sessionRepository: injector<SessionRepository>(),
+              salesRepository: injector<SalesRepository>(),
+            ),
     )
     ..registerLazySingleton<StoreSettingsRepository>(
       () => dataMode == DataMode.api
@@ -396,6 +415,25 @@ void _registerRepositories(DataMode dataMode) {
 }
 
 void _registerUseCases() {
+  if (injector.isRegistered<DemoOrderSimulator>()) {
+    injector
+      ..registerLazySingleton<SimulateIncomingOrder>(
+        () => SimulateIncomingOrder(
+          simulator: injector<DemoOrderSimulator>(),
+          storeSettingsRepository: injector<StoreSettingsRepository>(),
+        ),
+      )
+      ..registerLazySingleton<ImportOrder>(
+        () => ImportOrder(
+          orderRepository: injector<DemoOrderSimulator>(),
+          productRepository: injector<ProductRepository>(),
+          storeSettingsRepository: injector<StoreSettingsRepository>(),
+        ),
+      )
+      ..registerFactory<ImportOrderCubit>(
+        () => ImportOrderCubit(injector<ImportOrder>()),
+      );
+  }
   injector
     // Auth.
     ..registerLazySingleton<SignInWithEmail>(
@@ -477,26 +515,14 @@ void _registerUseCases() {
       () => PrepareOrderCheckout(
         orderRepository: injector<OrderRepository>(),
         productRepository: injector<ProductRepository>(),
+        cashRegisterRepository: injector<CashRegisterRepository>(),
       ),
     )
     ..registerFactoryParam<CheckoutOrder, String, void>(
       (String orderId, _) => CheckoutOrder(
         orderRepository: injector<OrderRepository>(),
-        registerSale: injector<RegisterSale>(),
+        cashRegisterRepository: injector<CashRegisterRepository>(),
         orderId: orderId,
-      ),
-    )
-    ..registerLazySingleton<SimulateIncomingOrder>(
-      () => SimulateIncomingOrder(
-        simulator: injector<DemoOrderSimulator>(),
-        storeSettingsRepository: injector<StoreSettingsRepository>(),
-      ),
-    )
-    ..registerLazySingleton<ImportOrder>(
-      () => ImportOrder(
-        orderRepository: injector<OrderRepository>(),
-        productRepository: injector<ProductRepository>(),
-        storeSettingsRepository: injector<StoreSettingsRepository>(),
       ),
     )
     ..registerLazySingleton<GetStoreSettings>(
@@ -773,7 +799,9 @@ void _registerCubits() {
       () => OrdersInboxCubit(
         getOrders: injector<GetOrders>(),
         watchOrders: injector<WatchOrders>(),
-        simulateIncomingOrder: injector<SimulateIncomingOrder>(),
+        simulateIncomingOrder: injector.isRegistered<SimulateIncomingOrder>()
+            ? injector<SimulateIncomingOrder>()
+            : null,
       ),
     )
     ..registerFactoryParam<OrderDetailCubit, String, void>(
@@ -786,9 +814,6 @@ void _registerCubits() {
         launcher: injector<ExternalLauncher>(),
         orderId: orderId,
       ),
-    )
-    ..registerFactory<ImportOrderCubit>(
-      () => ImportOrderCubit(injector<ImportOrder>()),
     )
     ..registerFactory<OnlineStoreCubit>(
       () => OnlineStoreCubit(

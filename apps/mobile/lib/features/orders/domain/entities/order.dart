@@ -20,10 +20,13 @@ final class OrderLine extends Equatable {
     required this.productName,
     required this.unitPrice,
     required this.quantity,
+    this.id,
     this.variantId,
     this.variantLabel,
   });
 
+  /// The server's line id, used to edit it; the demo has none.
+  final String? id;
   final String productId;
   final String productName;
   final String? variantId;
@@ -36,6 +39,7 @@ final class OrderLine extends Equatable {
   double get lineTotal => unitPrice * quantity;
 
   OrderLine withQuantity(int quantity) => OrderLine(
+    id: id,
     productId: productId,
     productName: productName,
     variantId: variantId,
@@ -46,6 +50,7 @@ final class OrderLine extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
+    id,
     productId,
     productName,
     variantId,

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/l10n/l10n.dart';
 import '../core/network/api_session.dart';
+import '../core/network/realtime_client.dart';
 import '../core/theme/app_theme.dart';
 import '../features/auth/domain/repositories/session_repository.dart';
 import '../features/auth/presentation/cubit/session_cubit.dart';
@@ -26,6 +27,28 @@ class CumaviPosApp extends StatefulWidget {
 
 class _CumaviPosAppState extends State<CumaviPosApp> {
   late final GoRouter _router = createAppRouter(redirect: _sessionRedirect());
+
+  /// With the API, the socket lives while the app is in the foreground;
+  /// in the background the push notifications take over.
+  AppLifecycleListener? _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    if (injector.isRegistered<RealtimeClient>()) {
+      final RealtimeClient realtime = injector<RealtimeClient>();
+      _lifecycle = AppLifecycleListener(
+        onPause: realtime.pause,
+        onResume: realtime.resume,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    super.dispose();
+  }
 
   /// With the API, an expired session sends the user back to the sign-in.
   SessionRedirect _sessionRedirect() {

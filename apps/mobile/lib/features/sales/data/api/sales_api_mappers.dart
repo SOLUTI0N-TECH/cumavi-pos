@@ -17,7 +17,9 @@ abstract final class SalesApiMappers {
     type: RemotePaymentMethodRepository.typeOf(json.str('type')),
   );
 
-  static Sale sale(Json json) => Sale(
+  /// [orderNumber] when known; otherwise read from the note the backend
+  /// gives a charged order (`Pedido #1001`).
+  static Sale sale(Json json, {int? orderNumber}) => Sale(
     id: json.str('id'),
     number: json.integer('number'),
     displayNumber: json.strOrNull('displayNumber'),
@@ -64,9 +66,20 @@ abstract final class SalesApiMappers {
         ? SaleChannel.onlineOrder
         : SaleChannel.pos,
     orderId: json.strOrNull('orderId'),
+    orderNumber: json.strOrNull('orderId') == null
+        ? null
+        : orderNumber ?? _orderNumberIn(json.strOrNull('note')),
     cashSessionId: json.strOrNull('cashSessionId'),
     serverStatus: SaleStatus.values.asNameMap()[json.strOrNull('status')],
   );
+
+  static int? _orderNumberIn(String? note) => switch (note) {
+    final String text => switch (RegExp(r'#(\d+)').firstMatch(text)) {
+      final RegExpMatch match => int.parse(match.group(1)!),
+      null => null,
+    },
+    null => null,
+  };
 
   static SaleReturn refund(Json json) => SaleReturn(
     id: json.str('id'),

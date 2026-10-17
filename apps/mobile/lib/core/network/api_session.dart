@@ -32,6 +32,7 @@ final class ApiSession {
   final StreamController<void> _expired = StreamController<void>.broadcast();
   final StreamController<Map<String, Object?>> _payloads =
       StreamController<Map<String, Object?>>.broadcast();
+  final StreamController<void> _changes = StreamController<void>.broadcast();
 
   StoredSession? _session;
   Completer<bool>? _refreshing;
@@ -54,7 +55,15 @@ final class ApiSession {
   /// Every new `SessionDto` (login, refresh, password change).
   Stream<Map<String, Object?>> get payloads => _payloads.stream;
 
-  Future<StoredSession?> restore() async => _session = await _store.read();
+  /// Signed in or out, new tokens, or another business or branch: what the
+  /// realtime socket follows.
+  Stream<void> get changes => _changes.stream;
+
+  Future<StoredSession?> restore() async {
+    _session = await _store.read();
+    _changes.add(null);
+    return _session;
+  }
 
   /// Starts or replaces the session with a `SessionDto` of the API.
   Future<void> start(Map<String, Object?> dto) async {
@@ -77,6 +86,7 @@ final class ApiSession {
     );
     await _store.write(_session!);
     _payloads.add(_session!.payload);
+    _changes.add(null);
   }
 
   /// Updates the cached payload (e.g. after `GET /me/memberships`).
@@ -106,6 +116,7 @@ final class ApiSession {
       clearCashRegister: clearCashRegister,
     );
     await _store.write(_session!);
+    _changes.add(null);
   }
 
   /// New access token with the refresh token. `false` ends the session.
@@ -144,6 +155,7 @@ final class ApiSession {
     final bool wasSignedIn = _session != null;
     _session = null;
     await _store.clear();
+    _changes.add(null);
     if (notify && wasSignedIn) _expired.add(null);
   }
 }

@@ -1,6 +1,8 @@
 import '../../../../core/error/failure.dart';
 import '../../../../core/usecases/use_case.dart';
 import '../../../../core/utils/result.dart';
+import '../../../cash_register/domain/entities/cash_session.dart';
+import '../../../cash_register/domain/repositories/cash_register_repository.dart';
 import '../../../catalog/domain/entities/product.dart';
 import '../../../catalog/domain/entities/product_variant.dart';
 import '../../../catalog/domain/repositories/product_repository.dart';
@@ -10,6 +12,7 @@ import '../../../sales/domain/entities/cart.dart';
 import '../../../sales/domain/entities/cart_line.dart';
 import '../../../sales/domain/entities/sale.dart';
 import '../../../sales/domain/entities/sale_draft.dart';
+import '../../../sales/domain/usecases/payment_rules.dart';
 import '../entities/order.dart';
 import '../entities/order_requests.dart';
 import '../repositories/order_repository.dart';
@@ -143,18 +146,21 @@ final class OrderCheckout {
   final Cart cart;
 }
 
-/// Checks a ready order can be charged now (`ECO-R9`): its products still
-/// exist and the branch has the stock. The price charged is the order's,
-/// not the current one.
+/// Checks a ready order can be charged now (`ECO-R9`): a drawer is open,
+/// its products still exist and the branch has the stock. The price
+/// charged is the order's, not the current one.
 final class PrepareOrderCheckout implements UseCase<OrderCheckout, String> {
   const PrepareOrderCheckout({
     required OrderRepository orderRepository,
     required ProductRepository productRepository,
+    required CashRegisterRepository cashRegisterRepository,
   }) : _orderRepository = orderRepository,
-       _productRepository = productRepository;
+       _productRepository = productRepository,
+       _cashRegisterRepository = cashRegisterRepository;
 
   final OrderRepository _orderRepository;
   final ProductRepository _productRepository;
+  final CashRegisterRepository _cashRegisterRepository;
 
   @override
   Future<Result<OrderCheckout>> call(String orderId) async {
@@ -166,6 +172,13 @@ final class PrepareOrderCheckout implements UseCase<OrderCheckout, String> {
     if (!OrderRules.canCheckout(order)) {
       return const Failed<OrderCheckout>(
         ConflictFailure(FailureCode.invalidOrderTransition),
+      );
+    }
+    final CashSession? session =
+        (await _cashRegisterRepository.getCurrentSession()).valueOrNull;
+    if (session == null || !session.isOpen) {
+      return const Failed<OrderCheckout>(
+        ConflictFailure(FailureCode.orderCheckoutNeedsDrawer),
       );
     }
 
@@ -214,20 +227,24 @@ final class PrepareOrderCheckout implements UseCase<OrderCheckout, String> {
   }
 }
 
-/// "Cobrar pedido": registers the sale with the checkout's payment and marks
-/// the order delivered, linked to it (`ECO-R9`). The sale rules apply: an
-/// open cash session and enough stock.
+/// "Cobrar pedido": the sale of a ready order with the checkout's payments,
+/// at the order's prices plus its delivery fee (`ECO-R9`). Like the
+/// backend, it needs an open drawer even when the business sells without
+/// one.
 final class CheckoutOrder implements UseCase<Sale, SaleDraft> {
-  const CheckoutOrder({
+  CheckoutOrder({
     required OrderRepository orderRepository,
-    required UseCase<Sale, SaleDraft> registerSale,
+    required CashRegisterRepository cashRegisterRepository,
     required this.orderId,
+    DateTime Function()? clock,
   }) : _orderRepository = orderRepository,
-       _registerSale = registerSale;
+       _cashRegisterRepository = cashRegisterRepository,
+       _clock = clock ?? DateTime.now;
 
   final OrderRepository _orderRepository;
-  final UseCase<Sale, SaleDraft> _registerSale;
+  final CashRegisterRepository _cashRegisterRepository;
   final String orderId;
+  final DateTime Function() _clock;
 
   @override
   Future<Result<Sale>> call(SaleDraft input) async {
@@ -241,20 +258,31 @@ final class CheckoutOrder implements UseCase<Sale, SaleDraft> {
         ConflictFailure(FailureCode.invalidOrderTransition),
       );
     }
-
-    final Result<Sale> sale = await _registerSale(
-      input.forOrder(orderId: order.id, orderNumber: order.number),
+    final Failure? payments = PaymentRules.validate(
+      input.cart.total,
+      input.payments,
     );
-    if (sale case Failed<Sale>()) return sale;
+    if (payments != null) return Failed<Sale>(payments);
 
-    final Result<Order> delivered = await _orderRepository.markDelivered(
-      order.id,
-      saleId: sale.valueOrNull!.id,
-    );
-    if (delivered case Failed<Order>(:final Failure failure)) {
-      return Failed<Sale>(failure);
+    final CashSession? session;
+    switch (await _cashRegisterRepository.getCurrentSession()) {
+      case Failed<CashSession?>(:final Failure failure):
+        return Failed<Sale>(failure);
+      case Success<CashSession?>(:final CashSession? value):
+        session = value;
     }
-    return sale;
+    if (session == null || !session.isOpen) {
+      return const Failed<Sale>(
+        ConflictFailure(FailureCode.cashSessionRequired),
+      );
+    }
+
+    return _orderRepository.checkout(
+      order,
+      input
+          .forOrder(orderId: order.id, orderNumber: order.number)
+          .copyWith(cashSessionId: session.id, soldAt: _clock()),
+    );
   }
 }
 

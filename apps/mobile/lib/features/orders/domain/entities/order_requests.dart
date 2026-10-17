@@ -43,11 +43,12 @@ final class OrderEdit extends Equatable {
   List<Object?> get props => <Object?>[quantities, deliveryFee];
 }
 
-/// What changed in the orders, as the backend's socket will push it.
+/// What changed in the orders, as the branch's socket pushes it.
 sealed class OrderEvent extends Equatable {
-  const OrderEvent(this.order);
+  const OrderEvent();
 
-  final Order order;
+  /// The order it is about; `null` when everything may have changed.
+  Order? get order;
 
   @override
   List<Object?> get props => <Object?>[order];
@@ -55,10 +56,24 @@ sealed class OrderEvent extends Equatable {
 
 /// A new order arrived (`order.created`).
 final class OrderCreated extends OrderEvent {
-  const OrderCreated(super.order);
+  const OrderCreated(this.order);
+
+  @override
+  final Order order;
 }
 
 /// An order changed state or was edited (`order.updated`).
 final class OrderUpdated extends OrderEvent {
-  const OrderUpdated(super.order);
+  const OrderUpdated(this.order);
+
+  @override
+  final Order order;
+}
+
+/// The socket came back after missing events: reload what is shown.
+final class OrdersResynced extends OrderEvent {
+  const OrdersResynced();
+
+  @override
+  Order? get order => null;
 }

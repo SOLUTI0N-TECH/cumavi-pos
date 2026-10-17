@@ -2707,5 +2707,6 @@
   "onlineStoreSellsOnline": "Vende en línea",
   "onlineStoreSellsOnlineCaption": "Su stock y su horario aparecen en la web.",
   "onlineStoreDeliveryFrom": "Los envíos salen de",
-  "onlineStoreDeliveryNone": "Activa el delivery en una sucursal que venda en línea para hacer envíos."
+  "onlineStoreDeliveryNone": "Activa el delivery en una sucursal que venda en línea para hacer envíos.",
+  "orderCheckoutNeedsDrawer": "Abre la caja para cobrar el pedido."
 }

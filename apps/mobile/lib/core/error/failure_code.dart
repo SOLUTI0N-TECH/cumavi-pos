@@ -74,6 +74,9 @@ enum FailureCode {
 
   // Online orders and store
   orderNotFound,
+
+  /// "Cobrar pedido" with the drawer closed (the API needs a session).
+  orderCheckoutNeedsDrawer,
   invalidOrderTransition,
   orderNotEditable,
   orderEmpty,

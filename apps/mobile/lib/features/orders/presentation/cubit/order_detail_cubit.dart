@@ -50,9 +50,15 @@ class OrderDetailCubit extends Cubit<OrderDetailState> {
        _orderId = orderId,
        super(const OrderDetailState()) {
     // Another device (or the checkout) may change it meanwhile.
-    _subscription = watchOrders()
-        .where((OrderEvent event) => event.order.id == orderId)
-        .listen((OrderEvent event) => _show(event.order));
+    _subscription = watchOrders().listen((OrderEvent event) {
+      switch (event.order) {
+        case final Order order when order.id == orderId:
+          _show(order);
+        case null:
+          load();
+        case _:
+      }
+    });
   }
 
   final GetOrder _getOrder;

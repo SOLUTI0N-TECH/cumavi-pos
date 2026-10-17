@@ -306,7 +306,10 @@ List<RouteBase> _orderRoutes() {
             onBack: () => _leave(context),
             onOpenOrder: (Order order) =>
                 context.push(AppRoutes.orderDetailPath(order.id)),
-            onImport: () => context.push(AppRoutes.orderImport),
+            // Orders come from the web with the API; the link is the demo's.
+            onImport: injector.isRegistered<ImportOrderCubit>()
+                ? () => context.push(AppRoutes.orderImport)
+                : null,
           ),
         );
       },
@@ -315,6 +318,8 @@ List<RouteBase> _orderRoutes() {
     // the web's WhatsApp message (feature 13).
     GoRoute(
       path: AppRoutes.orderImport,
+      redirect: (BuildContext context, GoRouterState state) =>
+          injector.isRegistered<ImportOrderCubit>() ? null : AppRoutes.orders,
       builder: (BuildContext context, GoRouterState state) {
         return BlocProvider<ImportOrderCubit>(
           create: (_) => injector<ImportOrderCubit>(),

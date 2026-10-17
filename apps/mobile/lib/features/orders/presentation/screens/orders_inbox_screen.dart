@@ -22,7 +22,7 @@ class OrdersInboxScreen extends StatefulWidget {
   const OrdersInboxScreen({
     required this.onBack,
     required this.onOpenOrder,
-    required this.onImport,
+    this.onImport,
     this.clock,
     super.key,
   });
@@ -31,7 +31,8 @@ class OrdersInboxScreen extends StatefulWidget {
   final ValueChanged<Order> onOpenOrder;
 
   /// "Importar pedido" from a WhatsApp link.
-  final VoidCallback onImport;
+  /// Pasting a WhatsApp link; only in the demo.
+  final VoidCallback? onImport;
 
   /// "Hace 8 min"; tests pin it.
   final DateTime Function()? clock;
@@ -83,11 +84,13 @@ class _OrdersInboxScreenState extends State<OrdersInboxScreen> {
                     title: l10n.ordersTitle,
                     subtitle: l10n.ordersSubtitle,
                     onBack: widget.onBack,
-                    trailing: IconButton.filledTonal(
-                      tooltip: l10n.ordersImportTooltip,
-                      onPressed: widget.onImport,
-                      icon: const Icon(Icons.add_link_rounded),
-                    ),
+                    trailing: widget.onImport == null
+                        ? null
+                        : IconButton.filledTonal(
+                            tooltip: l10n.ordersImportTooltip,
+                            onPressed: widget.onImport,
+                            icon: const Icon(Icons.add_link_rounded),
+                          ),
                   ),
                 ),
                 FilterChipBar<OrdersFilter>(
@@ -133,7 +136,8 @@ class _OrdersInboxScreenState extends State<OrdersInboxScreen> {
         AppSpacing.xxl,
       ),
       children: <Widget>[
-        _DemoBanner(simulating: state.simulating, onSimulate: _simulate),
+        if (context.read<OrdersInboxCubit>().canSimulate)
+          _DemoBanner(simulating: state.simulating, onSimulate: _simulate),
         const SizedBox(height: AppSpacing.md),
         if (state.status == OrdersInboxStatus.failure)
           EmptyStateView(

@@ -2,6 +2,9 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/utils/result.dart';
 import '../../../auth/domain/repositories/session_repository.dart';
+import '../../../sales/domain/entities/sale.dart';
+import '../../../sales/domain/entities/sale_draft.dart';
+import '../../../sales/domain/repositories/sales_repository.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/entities/order_requests.dart';
 import '../../domain/repositories/order_repository.dart';
@@ -11,11 +14,14 @@ final class OrderRepositoryImpl implements OrderRepository {
   const OrderRepositoryImpl({
     required OrderDataSource dataSource,
     required SessionRepository sessionRepository,
+    required SalesRepository salesRepository,
   }) : _dataSource = dataSource,
-       _sessionRepository = sessionRepository;
+       _sessionRepository = sessionRepository,
+       _salesRepository = salesRepository;
 
   final OrderDataSource _dataSource;
   final SessionRepository _sessionRepository;
+  final SalesRepository _salesRepository;
 
   @override
   Future<Result<List<Order>>> getOrders(OrderQuery query) => _call(() async {
@@ -47,16 +53,25 @@ final class OrderRepositoryImpl implements OrderRepository {
   Future<Result<Order>> editOrder(String id, OrderEdit edit) =>
       _call(() => _dataSource.editOrder(id, edit, userName: _userName));
 
+  /// Like the backend: the sale first (it takes the stock), then the order
+  /// delivered and linked to it.
   @override
-  Future<Result<Order>> markDelivered(String id, {required String saleId}) =>
-      _call(
-        () =>
-            _dataSource.markDelivered(id, saleId: saleId, userName: _userName),
+  Future<Result<Sale>> checkout(Order order, SaleDraft draft) async {
+    final Result<Sale> sale = await _salesRepository.registerSale(draft);
+    if (sale case Success<Sale>(:final Sale value)) {
+      final Result<Order> delivered = await _call(
+        () => _dataSource.markDelivered(
+          order.id,
+          saleId: value.id,
+          userName: _userName,
+        ),
       );
-
-  @override
-  Future<Result<Order>> importOrder(Order order) =>
-      _call(() => _dataSource.importOrder(order));
+      if (delivered case Failed<Order>(:final Failure failure)) {
+        return Failed<Sale>(failure);
+      }
+    }
+    return sale;
+  }
 
   String get _userName => _sessionRepository.currentCashierName;
 
@@ -84,4 +99,15 @@ final class InMemoryDemoOrderSimulator implements DemoOrderSimulator {
   @override
   Future<Result<Order>> simulateNewOrder() async =>
       Success<Order>(await _dataSource.simulateNewOrder());
+
+  @override
+  Future<Result<Order>> importOrder(Order order) async {
+    try {
+      return Success<Order>(await _dataSource.importOrder(order));
+    } on DataSourceException catch (exception) {
+      return Failed<Order>(
+        ConflictFailure(exception.code, detail: exception.detail),
+      );
+    }
+  }
 }

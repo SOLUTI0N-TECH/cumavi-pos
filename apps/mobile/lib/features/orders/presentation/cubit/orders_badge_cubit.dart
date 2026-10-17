@@ -81,7 +81,7 @@ class OrdersBadgeCubit extends Cubit<OrdersBadgeState> {
   }
 
   Future<void> _onEvent(OrderEvent event) async {
-    if (event is OrderCreated && !isClosed) {
+    if (event case OrderCreated() when !isClosed) {
       emit(
         OrdersBadgeState(
           newCount: state.newCount,

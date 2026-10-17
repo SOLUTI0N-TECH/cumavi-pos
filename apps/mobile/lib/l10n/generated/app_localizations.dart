@@ -6629,6 +6629,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Activa el delivery en una sucursal que venda en línea para hacer envíos.'**
   String get onlineStoreDeliveryNone;
+
+  /// No description provided for @orderCheckoutNeedsDrawer.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre la caja para cobrar el pedido.'**
+  String get orderCheckoutNeedsDrawer;
 }
 
 class _AppLocalizationsDelegate

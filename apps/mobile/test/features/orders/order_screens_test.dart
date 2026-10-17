@@ -111,6 +111,27 @@ void main() {
     expect(opened.single.number, 1002);
   });
 
+  testWidgets('with the API there is nothing to simulate or import', (
+    WidgetTester tester,
+  ) async {
+    await pump(
+      tester,
+      BlocProvider<OrdersInboxCubit>(
+        // As registered without a demo simulator.
+        create: (_) => OrdersInboxCubit(
+          getOrders: injector<GetOrders>(),
+          watchOrders: injector<WatchOrders>(),
+        ),
+        child: OrdersInboxScreen(onBack: () {}, onOpenOrder: (_) {}),
+      ),
+    );
+
+    expect(find.text('#1005'), findsOneWidget);
+    expect(find.text('Simular pedido'), findsNothing);
+    expect(find.byTooltip('Importar pedido'), findsNothing);
+    expect(find.byIcon(Icons.add_link_rounded), findsNothing);
+  });
+
   testWidgets('confirming a delivery asks the fee and offers to notify', (
     WidgetTester tester,
   ) async {
