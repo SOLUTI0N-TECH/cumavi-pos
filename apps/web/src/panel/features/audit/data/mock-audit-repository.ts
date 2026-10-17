@@ -1,5 +1,6 @@
 import { mockCashSessions } from '@/panel/features/cash/data/mock-cash-repository';
 import { mockStockMovements } from '@/panel/features/inventory/data/mock-inventory-repository';
+import { mockPurchasesState } from '@/panel/features/purchases/data/demo-purchases';
 import { mockSalesState } from '@/panel/features/sales/data/demo-sales';
 import { mockTeamState } from '@/panel/features/team/data/demo-team';
 import { boliviaDate } from '@/panel/shared/dates';
@@ -8,7 +9,8 @@ import { actionsOf, type AuditEntry, type AuditQuery, type AuditRepository } fro
 
 // Demo audit log, read from the other demo data so it always agrees with it:
 // voids and returns of the sales, stock adjustments, closings with a cash
-// difference, and the team and role changes (demo-team.ts).
+// difference, purchase confirmations, cancellations and payments, and the
+// team and role changes (demo-team.ts).
 
 const blank = { note: null, amount: null, quantity: null, from: null, to: null } as const;
 
@@ -72,7 +74,46 @@ function entriesOf(businessId: string): AuditEntry[] {
       note: session.note,
       amount: session.difference,
     }));
-  return [...fromSales, ...fromStock, ...fromCash, ...mockTeamState(businessId).log];
+  const fromPurchases = mockPurchasesState(businessId).orders.flatMap((order): AuditEntry[] => {
+    const base = { ...blank, branchId: order.branchId, target: order.number, targetPath: `compras/${order.id}/` };
+    return [
+      ...(order.confirmedAt
+        ? [
+            {
+              ...base,
+              id: `audit-${order.id}-confirm`,
+              at: order.confirmedAt,
+              action: 'purchase.confirmed' as const,
+              actorName: order.confirmedBy ?? order.createdBy,
+              note: order.supplierName,
+              amount: order.total,
+            },
+          ]
+        : []),
+      ...(order.cancelReason && order.closedAt
+        ? [
+            {
+              ...base,
+              id: `audit-${order.id}-cancel`,
+              at: order.closedAt,
+              action: order.closedWithPending ? ('purchase.closed' as const) : ('purchase.cancelled' as const),
+              actorName: order.closedBy ?? order.createdBy,
+              note: order.cancelReason,
+            },
+          ]
+        : []),
+      ...order.payments.map((payment) => ({
+        ...base,
+        id: `audit-${payment.id}`,
+        at: payment.createdAt,
+        action: 'purchase.paid' as const,
+        actorName: payment.userName,
+        note: [payment.methodName, payment.cashRegisterName].filter(Boolean).join(' · '),
+        amount: payment.amount,
+      })),
+    ];
+  });
+  return [...fromSales, ...fromStock, ...fromCash, ...fromPurchases, ...mockTeamState(businessId).log];
 }
 
 export class MockAuditRepository implements AuditRepository {

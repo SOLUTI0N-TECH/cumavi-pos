@@ -54,6 +54,11 @@ interface MockState {
 const states = new Map<string, MockState>();
 const uploads = new Map<string, string>();
 
+/** Settings of a demo business as they are now (purchases read the cost update mode). */
+export function mockBusinessSettings(businessId: string): BusinessSettings {
+  return { ...(states.get(businessId)?.settings ?? DEFAULT_SETTINGS) };
+}
+
 /** Demo business settings kept in memory for the page's lifetime. */
 export class MockSettingsRepository implements SettingsRepository {
   constructor(

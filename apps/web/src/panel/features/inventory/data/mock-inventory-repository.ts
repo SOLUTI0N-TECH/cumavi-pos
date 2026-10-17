@@ -117,6 +117,88 @@ export function mockStockMovements(businessId: string): readonly (StockMovement 
   return stateOf(businessId).movements;
 }
 
+/** Stock rows of every active variant in a branch, by product name (demo purchases pick from them). */
+export function mockStockRows(businessId: string, branchId: string): StockRow[] {
+  return mockCatalogState(businessId)
+    .products.filter((product) => product.isActive)
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+    .flatMap((product) => variantsOf(product))
+    .map((ref) => rowOf(ref, branchId, false));
+}
+
+/** Variant data a purchase order line copies, with the variant's cost (demo purchases). */
+export function mockVariantInfo(
+  businessId: string,
+  variantId: string,
+): { productId: string; productName: string; variantLabel: string; sku: string | null; unitCost: number | null } {
+  const ref = findVariant(businessId, variantId);
+  return {
+    productId: ref.product.id,
+    productName: ref.product.name,
+    variantLabel: ref.label,
+    sku: ref.sku,
+    unitCost: costOf(ref, false),
+  };
+}
+
+/**
+ * A purchase receipt in the demo (COM-R4, COM-R5): adds the units to the
+ * branch, gives each variant the cost `nextCost` returns and writes the
+ * `purchase` movements pointing to the order.
+ */
+export function mockReceivePurchase(
+  businessId: string,
+  receipt: {
+    branchId: string;
+    userName: string;
+    sourceId: string;
+    sourceNumber: string;
+    note: string | null;
+    lines: { variantId: string; quantity: number; unitCost: number }[];
+  },
+  nextCost: (current: { cost: number | null; stock: number }, incoming: { unitCost: number; quantity: number }) => number | null,
+): void {
+  const createdAt = new Date().toISOString();
+  const state = stateOf(businessId);
+  for (const line of receipt.lines.filter((candidate) => candidate.quantity > 0)) {
+    const ref = findVariant(businessId, line.variantId);
+    // Average cost uses the stock of the whole business (compras.md §16).
+    const businessStock = Object.values(ref.product.stockByBranch).reduce((sum, byKey) => sum + (byKey[ref.key] ?? 0), 0);
+    const cost = nextCost({ cost: costOf(ref, false), stock: businessStock }, line);
+    if (cost !== null) setCost(ref, cost);
+    const current = stockOf(ref, receipt.branchId);
+    setStock(ref, receipt.branchId, current + line.quantity);
+    state.movements.push(
+      toStored(ref, receipt.branchId, {
+        id: `movement-${(counter += 1)}`,
+        type: 'purchase',
+        delta: line.quantity,
+        stockAfter: current + line.quantity,
+        unitCost: line.unitCost,
+        note: receipt.note,
+        sourceId: receipt.sourceId,
+        sourceNumber: receipt.sourceNumber,
+        userName: receipt.userName,
+        createdAt,
+      }),
+    );
+  }
+}
+
+/** Cost of a variant (or its simple product); with `estimate`, about half the price when it has none. */
+function costOf(ref: VariantRef, estimate: boolean): number | null {
+  const variant = ref.product.variants.find((candidate) => candidate.id === ref.variantId);
+  const cost = variant?.costPrice ?? ref.product.costPrice ?? null;
+  if (cost !== null || !estimate) return cost;
+  return Math.round(ref.product.salePrice * 0.55);
+}
+
+function setCost(ref: VariantRef, cost: number): void {
+  const variant = ref.product.variants.find((candidate) => candidate.id === ref.variantId);
+  if (variant) variant.costPrice = cost;
+  else ref.product.costPrice = cost;
+}
+
 /** Forgets the movements and transfers of a business (tests reset the catalog too). */
 export function resetMockInventory(businessId: string): void {
   states.delete(businessId);
@@ -186,7 +268,7 @@ export class MockInventoryRepository implements InventoryRepository {
     const movements = planned.map(({ line, ref, current, delta }) => {
       setStock(ref, branchId, current + delta);
       // INV-R6 with the default cost_update_mode (last): a receipt cost becomes the variant's cost.
-      if (line.unitCost !== undefined) this.updateCost(ref, line.unitCost);
+      if (line.unitCost !== undefined) setCost(ref, line.unitCost);
       return this.movement(ref, branchId, {
         type: batch.kind === 'receipt' ? 'purchase' : 'adjustment',
         delta,
@@ -383,36 +465,7 @@ export class MockInventoryRepository implements InventoryRepository {
   }
 
   private row(ref: VariantRef, allBranches: boolean): StockRow {
-    const stock = this.branchId ? stockOf(ref, this.branchId) : 0;
-    const variant = ref.product.variants.find((candidate) => candidate.id === ref.variantId);
-    const image =
-      ref.product.images.find((candidate) => candidate.id === variant?.imageId) ?? ref.product.images[0] ?? null;
-    return {
-      productId: ref.product.id,
-      productName: ref.product.name,
-      variantId: ref.variantId,
-      variantLabel: ref.label,
-      categoryId: ref.product.categoryId,
-      sku: ref.sku,
-      barcode: ref.barcode,
-      imageUrl: image?.url ?? null,
-      unitCost: variant?.costPrice ?? ref.product.costPrice ?? null,
-      stock,
-      stockLevel: stockLevelOf(stock, LOW_STOCK_THRESHOLD),
-      ...(allBranches
-        ? {
-            stockByBranch: Object.fromEntries(
-              Object.entries(ref.product.stockByBranch).map(([branchId, byKey]) => [branchId, byKey[ref.key] ?? 0]),
-            ),
-          }
-        : {}),
-    };
-  }
-
-  private updateCost(ref: VariantRef, cost: number): void {
-    const variant = ref.product.variants.find((candidate) => candidate.id === ref.variantId);
-    if (variant) variant.costPrice = cost;
-    else ref.product.costPrice = cost;
+    return rowOf(ref, this.branchId, allBranches);
   }
 
   private movement(
@@ -436,6 +489,33 @@ export class MockInventoryRepository implements InventoryRepository {
       ...fields,
     };
   }
+}
+
+function rowOf(ref: VariantRef, branchId: string | null, allBranches: boolean): StockRow {
+  const stock = branchId ? stockOf(ref, branchId) : 0;
+  const variant = ref.product.variants.find((candidate) => candidate.id === ref.variantId);
+  const image =
+    ref.product.images.find((candidate) => candidate.id === variant?.imageId) ?? ref.product.images[0] ?? null;
+  return {
+    productId: ref.product.id,
+    productName: ref.product.name,
+    variantId: ref.variantId,
+    variantLabel: ref.label,
+    categoryId: ref.product.categoryId,
+    sku: ref.sku,
+    barcode: ref.barcode,
+    imageUrl: image?.url ?? null,
+    unitCost: variant?.costPrice ?? ref.product.costPrice ?? null,
+    stock,
+    stockLevel: stockLevelOf(stock, LOW_STOCK_THRESHOLD),
+    ...(allBranches
+      ? {
+          stockByBranch: Object.fromEntries(
+            Object.entries(ref.product.stockByBranch).map(([branchId, byKey]) => [branchId, byKey[ref.key] ?? 0]),
+          ),
+        }
+      : {}),
+  };
 }
 
 function stripBranch(stored: StoredMovement): StockMovement {
@@ -500,6 +580,16 @@ function seed(businessId: string): InventoryState {
         ]
       : [];
 
+  const purchase = (order: number, ref: VariantRef | undefined, branchId: string, delta: number, createdAt: string) =>
+    ref
+      ? event(ref, branchId, 'purchase', delta, createdAt, {
+          sourceId: `purchase-seed-${order}`,
+          sourceNumber: `OC-${String(order).padStart(4, '0')}`,
+          unitCost: costOf(ref, true),
+          userName: 'Rosa Condori',
+        })
+      : [];
+
   const transfers: StockTransfer[] = [];
   const transfer = (
     number: number,
@@ -545,8 +635,13 @@ function seed(businessId: string): InventoryState {
   transfer(3, 'draft', [{ ref: c2[0], sent: 1, received: null }], 0, 'branch-c2', 'branch-c1');
 
   const events: Event[] = [
-    ...event(c1[0], 'branch-c1', 'purchase', 6, at(20, 10), { note: 'Proveedor: Textiles Andinos' }),
-    ...event(c1[3], 'branch-c1', 'purchase', 4, at(20, 10), { note: 'Proveedor: Textiles Andinos' }),
+    // Receipts of the demo purchase orders (purchases/data/demo-purchases.ts builds them from these).
+    ...purchase(1, c1[0], 'branch-c1', 6, at(20, 10)),
+    ...purchase(1, c1[3], 'branch-c1', 4, at(20, 10)),
+    ...purchase(2, c1[1], 'branch-c1', 3, at(12, 11)),
+    ...purchase(2, c1[2], 'branch-c1', 4, at(12, 11)),
+    ...purchase(3, c2[0], 'branch-c2', 3, at(4, 15)),
+    ...purchase(3, c2[1], 'branch-c2', 2, at(4, 15)),
     ...tr1.lines.flatMap((line) => [
       ...event(refs.find((ref) => ref.variantId === line.variantId), 'branch-c1', 'transfer_out', -line.quantitySent, at(10, 10), {
         sourceId: tr1.id,

@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Chip, EmptyState, formatMoney, Input } from '@cumavi-pos/ui';
-import { Ban, Boxes, type LucideIcon, ScrollText, Settings, Undo2, Users, Wallet } from 'lucide-react';
+import { Ban, Boxes, type LucideIcon, ScrollText, Settings, Truck, Undo2, Users, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -19,6 +19,7 @@ const ICONS: Record<AuditGroup, LucideIcon> = {
   team: Users,
   sales: Ban,
   inventory: Boxes,
+  purchases: Truck,
   cash: Wallet,
   settings: Settings,
 };

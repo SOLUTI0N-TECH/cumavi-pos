@@ -15,11 +15,15 @@ export type AuditAction =
   | 'stock.adjusted'
   | 'cash.closed_with_difference'
   | 'payment_method.updated'
-  | 'customer.deleted';
+  | 'customer.deleted'
+  | 'purchase.confirmed'
+  | 'purchase.cancelled'
+  | 'purchase.closed'
+  | 'purchase.paid';
 
-export type AuditGroup = 'team' | 'sales' | 'inventory' | 'cash' | 'settings';
+export type AuditGroup = 'team' | 'sales' | 'inventory' | 'purchases' | 'cash' | 'settings';
 
-export const AUDIT_GROUPS: readonly AuditGroup[] = ['team', 'sales', 'inventory', 'cash', 'settings'];
+export const AUDIT_GROUPS: readonly AuditGroup[] = ['team', 'sales', 'inventory', 'purchases', 'cash', 'settings'];
 
 const GROUP_OF: Record<AuditAction, AuditGroup> = {
   'member.invited': 'team',
@@ -36,6 +40,11 @@ const GROUP_OF: Record<AuditAction, AuditGroup> = {
   'cash.closed_with_difference': 'cash',
   'payment_method.updated': 'settings',
   'customer.deleted': 'settings',
+  // compras.md §11: confirmations, cancellations and payments.
+  'purchase.confirmed': 'purchases',
+  'purchase.cancelled': 'purchases',
+  'purchase.closed': 'purchases',
+  'purchase.paid': 'purchases',
 };
 
 export function groupOf(action: AuditAction): AuditGroup {

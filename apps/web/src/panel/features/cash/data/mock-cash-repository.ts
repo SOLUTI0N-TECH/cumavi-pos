@@ -103,6 +103,34 @@ export function mockCashSessions(businessId: string): CashSession[] {
   return demoSessionSkeletons(businessId).map((skeleton) => sessionOf(skeleton, sales));
 }
 
+/**
+ * COM-R8 in the demo: a supplier payment taken from an open register becomes a
+ * `supplier_payment` cash out of that session, so its expected cash goes down.
+ */
+export function mockCashOut(
+  businessId: string,
+  sessionId: string,
+  movement: { amount: number; description: string; userName: string },
+): { cashRegisterName: string } {
+  const skeleton = demoSessionSkeletons(businessId).find((candidate) => candidate.id === sessionId);
+  if (!skeleton?.open) throw new ApiError({ status: 409, code: 'cashSessionNotOpen', message: 'cashSessionNotOpen' });
+  const expected = expectedCash(skeleton.openingAmount, summaryOfSession(skeleton, mockSalesState(businessId)));
+  if (expected < movement.amount) {
+    throw new ApiError({ status: 409, code: 'insufficientCash', message: 'insufficientCash', details: { available: expected } });
+  }
+  skeleton.movements.push({
+    id: `cash-movement-${skeleton.id}-${skeleton.movements.length + 1}`,
+    type: 'out',
+    amount: movement.amount,
+    reason: 'supplier_payment',
+    description: movement.description,
+    photoUrl: null,
+    userName: movement.userName,
+    createdAt: new Date().toISOString(),
+  });
+  return { cashRegisterName: skeleton.cashRegisterName };
+}
+
 export class MockCashRepository implements CashRepository {
   constructor(
     private readonly businessId: string,

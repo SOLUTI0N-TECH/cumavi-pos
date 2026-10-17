@@ -319,7 +319,7 @@ L ≈ 2 semanas, una persona).
 | N6 | Clientes | B6 | S | **Hecho** (2026-10-17, datos simulados) |
 | N7 | Tienda en línea y tablero de pedidos en tiempo real | B7 | M | **Hecho** (2026-10-17, datos simulados) |
 | N8 | Equipo (invitar, editar, suspender), roles con matriz de permisos, auditoría | B8 + BN6 | M | **Hecho** (2026-10-17, datos simulados) |
-| N9 | Proveedores, órdenes de compra, recepción, pagos, cuentas por pagar | B9 | L | Planificado |
+| N9 | Proveedores, órdenes de compra, recepción, pagos, cuentas por pagar | B9 | L | **Hecho** (2026-10-17, datos simulados) |
 | N10 | Reportes con exportación, conteos de inventario, stock mínimo y reposición | B10 | L | Planificado |
 | A2 | Métricas, detalle de usuario, equipo de Cumavi, auditoría | BP2–BP5 | M | Planificado |
 | A3 | Registro asistido y notas internas | BP6–BP7 | M | Planificado |
@@ -615,6 +615,50 @@ cuando el backend agrega los endpoints de plataforma.
   simuladas son fijas). Equipo y auditoría forman el módulo `team`.
 - Contratos de B8: [panel-negocio.md](panel-negocio.md) §7.8.
 
+### N9 tal como se construyó (2026-10-17)
+
+- **Compras** pasa al menú (`/compras/`, `purchase.view`) con tres pestañas y
+  "Nueva orden" (`purchase.create`).
+- **Órdenes de compra**: lista de todas las sucursales con búsqueda (número
+  o proveedor), filtros por estado, pago, proveedor, sucursal y fechas,
+  unidades recibidas, saldo y vencimiento (en rojo si venció).
+- **Formulario** (`/compras/nueva/`, `/compras/<id>/editar/`): proveedor (o
+  crear uno sin salir), sucursal de destino, fecha de entrega y vencimiento
+  del pago, productos con el buscador del inventario (lector USB), cantidad,
+  costo (sugiere el último), descuento por línea, descuento global e
+  impuesto, totales en vivo (COM-R2). "Guardar borrador" o "Guardar y
+  confirmar" (`purchase.confirm`). Solo se editan borradores (COM-R1).
+- **Detalle** (`/compras/<id>/`): estado y estado de pago, líneas con pedido,
+  recibido y pendiente, totales, pagos y recepciones.
+  - **Recibir** en la sucursal de destino (`purchase.receive` ahí; si no,
+    ofrece cambiar de sucursal): cantidad por línea hasta lo pendiente
+    (COM-R3); suma stock con movimientos `purchase` que apuntan a la orden y
+    actualiza el costo según el modo del negocio (COM-R4, COM-R5).
+  - **Registrar pago** (`purchase.pay`): método, monto hasta el saldo,
+    referencia (obligatoria si el método la pide) y, con efectivo, "sale de
+    una caja abierta" (COM-R8, sesiones de las sucursales con
+    `cash.movement`): crea la salida `supplier_payment` en esa caja.
+  - **Cancelar** o, si ya llegó algo, **cerrar con pendientes** con motivo
+    (COM-R6); el total pasa a ser lo recibido y se bloquea si lo pagado lo
+    supera (pedido BN23).
+  - Enviar por WhatsApp al proveedor (texto con productos, total, lugar y
+    fecha) y **Documento** (`/compras/<id>/documento/`) para imprimir en A4.
+- **Proveedores** (`/compras/proveedores/`): búsqueda, contacto con
+  WhatsApp si es celular, órdenes y saldo de cada uno, crear, editar,
+  desactivar y reactivar (`supplier.manage`, COM-R9); "Nueva orden" desde
+  cada proveedor.
+- **Por pagar** (`/compras/por-pagar/`): total, vencido y lo que vence en 7
+  días; una tarjeta por proveedor con sus órdenes ordenadas por vencimiento.
+- **Inicio** muestra "Por pagar" (vencidas y las que vencen en 7 días), los
+  movimientos de Inventario enlazan a su orden y la Auditoría agrega el grupo
+  Compras (confirmaciones, cancelaciones, cierres y pagos, compras.md §11).
+- Datos simulados: cuatro proveedores (uno inactivo) y seis órdenes en todos
+  los estados. Las tres recibidas salen de los movimientos `purchase` del
+  historial de inventario, así stock y compras coinciden; hay una vencida, una
+  que vence esta semana y una confirmada por recibir en Sopocachi. Compras
+  forma el módulo `purchases`; simúlalo junto con `inventory` y `cash`.
+- Contratos de B9: [panel-negocio.md](panel-negocio.md) §7.9.
+
 ## 11. Pedidos al backend (resumen)
 
 Detalle en [panel-negocio.md](panel-negocio.md) §7 y
@@ -634,7 +678,7 @@ Detalle en [panel-negocio.md](panel-negocio.md) §7 y
 | Tema | Propuesta | Cuándo decidir |
 |---|---|---|
 | Dominio público de la web y del superadmin | `<dominio>` para tiendas y panel, `admin.<dominio>` para el superadmin | Antes de publicar P0 |
-| Devoluciones y pagos "desde caja" en el panel | Solo en el POS en v1 | N5 / N9 |
+| Devoluciones y pagos "desde caja" en el panel | Devoluciones solo en el POS en v1; pagos a proveedores desde una caja abierta, sí (N9, COM-R8) | N5 / N9 |
 | Cajeros en el panel | Pueden entrar; ven lo que permite su rol | N1 |
 | Importar productos desde Excel | En el panel, con validación previa en el servidor | N2 (con B2) |
 | Revisión de registros nuevos | Activos al instante; el equipo acompaña | A3 |

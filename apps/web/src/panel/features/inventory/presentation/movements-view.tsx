@@ -194,7 +194,16 @@ function MovementRow({ movement }: { movement: StockMovement }) {
   const t = useTranslations('panel.inventory.movements');
   const { business } = useActiveBusiness();
   const texts = useMovementTexts();
-  const linked = (movement.type === 'transfer_in' || movement.type === 'transfer_out') && Boolean(movement.sourceId);
+  // Transfers and purchase orders open their document; sales show only their number.
+  const sourcePath =
+    !movement.sourceId
+      ? null
+      : movement.type === 'transfer_in' || movement.type === 'transfer_out'
+        ? `inventario/transferencias/${movement.sourceId}/`
+        : movement.type === 'purchase'
+          ? `compras/${movement.sourceId}/`
+          : null;
+  const linked = Boolean(sourcePath);
   const detail = texts.detail(movement, { withSource: !linked });
 
   return (
@@ -223,7 +232,7 @@ function MovementRow({ movement }: { movement: StockMovement }) {
       <TableCell className="hidden max-w-72 text-[13px] text-secondary lg:table-cell">
         {linked && (
           <Link
-            href={`/panel/${business.slug}/inventario/transferencias/${movement.sourceId}/`}
+            href={`/panel/${business.slug}/${sourcePath}`}
             className="font-semibold text-primary hover:underline"
           >
             {movement.sourceNumber}

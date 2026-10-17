@@ -10,6 +10,8 @@ import { useActiveBusiness } from '@/panel/features/business/presentation/active
 import { useOpenSessions, useCashBranches } from '@/panel/features/cash/presentation/use-cash';
 import { StockPill } from '@/panel/features/catalog/presentation/stock-pill';
 import { useStock } from '@/panel/features/inventory/presentation/use-inventory';
+import { daysUntil } from '@/panel/features/purchases/domain/purchase';
+import { usePayables } from '@/panel/features/purchases/presentation/use-purchases';
 import { growth } from '@/panel/features/sales/domain/sale';
 import { type Period, PERIODS, periodRange } from '@/panel/features/sales/domain/periods';
 import { saleTones } from '@/panel/features/sales/presentation/sales-view';
@@ -39,6 +41,7 @@ export function HomeView() {
         {seesSales && <SalesBlock className="xl:col-span-3" />}
         {watchesCash && <OpenRegistersCard />}
         {can('product.view') && <LowStockCard />}
+        {can('purchase.view') && <PayablesCard />}
         {seesSales && <RecentSalesCard />}
         <ComingCard className={cn(!seesSales && !watchesCash && 'xl:col-span-3')} />
       </div>
@@ -226,6 +229,53 @@ function LowStockCard() {
           </ul>
           {total > rows.length && <p className="mt-2 text-[13px] text-secondary">{t('more', { count: total - rows.length })}</p>}
         </>
+      )}
+    </HomeCard>
+  );
+}
+
+/** Purchase orders overdue or due within a week (B9, `/v1/payables`). */
+function PayablesCard() {
+  const t = useTranslations('panel.home.payables');
+  const { business } = useActiveBusiness();
+  const payables = usePayables();
+  const today = boliviaToday();
+  const soon = (payables.data ?? [])
+    .flatMap((payable) => payable.orders.map((order) => ({ ...order, supplierName: payable.supplierName })))
+    .filter((order) => order.dueDate && daysUntil(order.dueDate, today) <= 7)
+    .sort((a, b) => a.dueDate!.localeCompare(b.dueDate!));
+  const total = (payables.data ?? []).reduce((sum, payable) => sum + Math.round(payable.due * 100), 0) / 100;
+
+  return (
+    <HomeCard title={t('title')} href={`/panel/${business.slug}/compras/por-pagar/`} linkLabel={t('link')}>
+      {payables.isPending ? (
+        <p className="text-sm text-secondary">…</p>
+      ) : soon.length === 0 ? (
+        <p className="text-sm text-secondary">{total > 0 ? t('nothingSoon', { total: formatMoney(total) }) : t('none')}</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-divider-soft">
+          {soon.slice(0, 5).map((order) => {
+            const days = daysUntil(order.dueDate!, today);
+            return (
+              <li key={order.id}>
+                <Link
+                  href={`/panel/${business.slug}/compras/${order.id}/`}
+                  className="flex items-center justify-between gap-3 py-2.5 hover:underline"
+                >
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate font-semibold">
+                      {order.number} · {order.supplierName}
+                    </span>
+                    <span className={cn('text-[13px]', days < 0 ? 'font-semibold text-error-text' : 'text-secondary')}>
+                      {days < 0 ? t('overdue', { count: -days }) : days === 0 ? t('today') : t('dueIn', { count: days })}
+                    </span>
+                  </span>
+                  <span className="font-semibold tabular-nums">{formatMoney(order.due)}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </HomeCard>
   );

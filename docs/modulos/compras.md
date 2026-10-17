@@ -160,4 +160,10 @@ negocio en lugar del enum fijo, secuencias sin `MAX()+1`.
 ## 16. Preguntas abiertas
 
 - ¿El costo promedio se calcula con el stock de todo el negocio o de la sucursal
-  destino? Propuesta: negocio, porque el costo es único por variante.
+  destino? Propuesta: negocio, porque el costo es único por variante (el panel
+  simulado lo hace así).
+- ¿El impuesto entra en el costo efectivo (COM-R4)? Propuesta: no; solo se
+  prorratea el descuento global.
+- Al cerrar con pendientes (COM-R6), ¿qué pasa con el total? Propuesta: pasa a
+  ser lo recibido, y se rechaza cerrar o cancelar si lo pagado lo supera
+  (`paidMoreThanReceived`, pedido BN23 del panel).

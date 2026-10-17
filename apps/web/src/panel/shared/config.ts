@@ -4,7 +4,18 @@ import { panelApiUrl } from './csp';
  * Modules of the panel that can be switched from mock data to the API one by
  * one, as each backend phase lands (docs/paneles/README.md §5).
  */
-export type PanelModule = 'session' | 'business' | 'branches' | 'roles' | 'catalog' | 'inventory' | 'cash' | 'customers' | 'orders' | 'team';
+export type PanelModule =
+  | 'session'
+  | 'business'
+  | 'branches'
+  | 'roles'
+  | 'catalog'
+  | 'inventory'
+  | 'cash'
+  | 'customers'
+  | 'orders'
+  | 'team'
+  | 'purchases';
 
 export type DataSource = 'mock' | 'api';
 

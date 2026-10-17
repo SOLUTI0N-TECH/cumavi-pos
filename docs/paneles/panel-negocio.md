@@ -171,9 +171,9 @@ Cobrar un pedido crea una venta en una caja abierta, así que se hace en el POS
 | Cuentas por pagar | Saldos por proveedor y vencimiento | `purchase.view` | `/v1/payables` |
 | Documento | PDF de la orden y envío por WhatsApp | `purchase.view` | En el navegador |
 
-"Pagar desde caja" necesita una sesión de caja abierta: en el panel solo se
-registran pagos que no salen del cajón (transferencia, QR) salvo que se elija
-una sesión abierta de la sucursal (pregunta abierta, §10).
+"Pagar desde caja" necesita una sesión de caja abierta: en el panel se elige
+una caja abierta de las sucursales donde la persona tiene `cash.movement`; si
+no, el pago en efectivo queda registrado fuera de caja (decidido en N9, BN24).
 
 ### 5.7 Clientes — B6
 
@@ -276,6 +276,10 @@ Además de los endpoints ya definidos en `docs/modulos/*`:
 | BN18 | `GET /v1/orders?status=open` (nuevos, confirmados y listos) y cada ítem con `units` y `firstLines` | El tablero sale de una sola llamada sin pedir cada detalle | B7 |
 | BN19 | `GET /v1/customers/{id}/orders` de todas las sucursales | La ficha del cliente muestra sus pedidos | B7 |
 | BN20 | Socket `order.created` y `order.updated` por sucursal también para la web (`/v1/ws` con el token del panel) | El tablero hoy se actualiza cada 15 s; con el socket, al instante | B7 |
+| BN21 | `GET /v1/suppliers` con `includeInactive` y, por proveedor, `orderCount` y `due` | Lista de proveedores con su saldo sin pedir las órdenes | B9 |
+| BN22 | `GET /v1/purchase-orders` con `q`, `page` y `limit`, y cada ítem con `units`, `unitsReceived`, `total`, `paid` y `paymentStatus` | La lista de órdenes sale de una sola llamada | B9 |
+| BN23 | Al cerrar una OC con pendientes (COM-R6), el total pasa a ser lo recibido; cerrar o cancelar se rechaza con `paidMoreThanReceived` si lo pagado supera eso | COM-R6 no dice qué pasa con el total ni con los anticipos | B9 |
+| BN24 | Pago a proveedor desde una caja abierta de cualquier sucursal donde la persona tenga `cash.movement` (COM-R8), no solo la de la sesión propia | El panel paga desde la caja de la sucursal que recibió la mercadería | B9 |
 
 ### 7.1 Contratos que usa N1 (propuestos sobre B1)
 
@@ -507,6 +511,42 @@ Tipos en `apps/web/src/panel/features/{team,roles,audit}/domain`.
   `branchesRequired`, `memberNotFound`, `invitationNotFound`, `roleNotFound`,
   `roleNameInvalid`, `rolePermissionsRequired`.
 
+### 7.9 Contratos que usa N9 (propuestos sobre B9)
+
+Tipos en `apps/web/src/panel/features/purchases/domain`. Montos en Bs con
+dos decimales, fechas sin hora en `YYYY-MM-DD`.
+
+- `GET /v1/suppliers?includeInactive` (BN21) →
+  `[{id, name, taxId, contactName, phone, email, address, note, isActive, createdAt, orderCount, due}]`;
+  `POST {id, name, taxId, contactName, phone, email, address, note}` y
+  `PATCH /{id}` con esos campos o `isActive`.
+- `GET /v1/purchase-orders?q&status&paymentStatus&supplierId&branchId&from&to&page&limit`
+  (BN22) → `Page` de
+  `{id, number, status, paymentStatus, supplierId, supplierName, branchId, total, paid, units, unitsReceived, expectedDate, dueDate, createdAt}`;
+  `q` busca en el número y el nombre del proveedor.
+- `GET /v1/purchase-orders/{id}` →
+  `{id, number, status, paymentStatus, supplierId, supplierName, supplierPhone, branchId, lines: [{id, variantId, productId, productName, variantLabel, sku, quantity, unitCost, discount, quantityReceived}], subtotal, discount, tax, total, paid, expectedDate, dueDate, note, closedWithPending, cancelReason, createdBy, createdAt, confirmedAt, confirmedBy, closedAt, closedBy, receipts: [{id, lines: [{orderLineId, quantity}], note, userName, createdAt}], payments: [{id, paymentMethodId, methodName, amount, reference, cashSessionId, cashRegisterName, userName, createdAt}]}`.
+- `POST /v1/purchase-orders` y `PUT /{id}` (borrador) con
+  `{supplierId, branchId, expectedDate, dueDate, note, discount, tax, lines: [{id, variantId, quantity, unitCost, discount}]}`;
+  el `id` de cada línea viene del cliente. El descuento de línea es en Bs
+  sobre toda la línea.
+- `POST /{id}/confirm`, `POST /{id}/receipts {id, lines, note}` con la
+  sucursal activa, `POST /{id}/cancel {reason}` y
+  `POST /{id}/payments {id, paymentMethodId, amount, reference?, fromCashSessionId?}`;
+  todos responden la orden completa.
+- `GET /v1/payables` →
+  `[{supplierId, supplierName, supplierPhone, due, overdue, nextDueDate, orders: [{id, number, branchId, total, paid, due, dueDate}]}]`,
+  lo más urgente primero.
+- La auditoría (BN6) suma `purchase.confirmed`, `purchase.cancelled`,
+  `purchase.closed` y `purchase.paid` en el grupo `purchases`.
+- Códigos de error que el panel muestra: `supplierNotFound`,
+  `purchaseOrderNotFound`, `supplierNameTaken`, `invalidPurchaseTransition`,
+  `receiveQuantityExceeded`, `paymentExceedsDue`, `cashSessionNotOpen`,
+  `insufficientCash`, `emptyGoodsReceipt`, `paymentMethodNotFound`,
+  `reasonRequired` y nuevos propuestos: `supplierNameInvalid`,
+  `supplierInactive`, `emptyPurchaseOrder`, `invalidDiscount`,
+  `invalidAmount`, `paymentReferenceRequired`, `paidMoreThanReceived` (BN23).
+
 ## 8. Fuera de alcance (v1 del panel)
 
 - Vender, cobrar pedidos, abrir o cerrar caja desde el panel.
@@ -540,8 +580,9 @@ Tipos en `apps/web/src/panel/features/{team,roles,audit}/domain`.
 - ¿Las devoluciones se hacen también desde el panel? Necesitan una sesión de
   caja para el reembolso en efectivo. Propuesta: v1 solo en el POS; en el panel,
   consulta y anulación.
-- ¿Pagos a proveedores "desde caja" en el panel? Propuesta: solo pagos que no
-  son en efectivo, o elegir una sesión abierta de la sucursal.
+- ¿Pagos a proveedores "desde caja" en el panel? Decidido en N9: se elige una
+  caja abierta de las sucursales donde la persona tiene `cash.movement`; si no,
+  el pago queda registrado fuera de caja (BN24).
 - ¿Pueden entrar al panel los cajeros? Propuesta: sí, verán solo lo que permite
   su rol (pedidos, sus ventas, clientes).
 - Entrar al panel escaneando un QR desde la app (patrón `auth_sso_codes` de
