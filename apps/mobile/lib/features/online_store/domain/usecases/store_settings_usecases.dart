@@ -17,10 +17,16 @@ abstract final class StoreSettingsRules {
         !BolivianPhoneNumber.isValidMobile(settings.whatsapp)) {
       return const ValidationFailure(FailureCode.invalidMobileNumber);
     }
-    if (!settings.pickupEnabled && !settings.deliveryEnabled) {
+    // Like the backend: an enabled store needs a way to hand orders over.
+    if (settings.isEnabled && !settings.canFulfill) {
       return const ValidationFailure(FailureCode.onlineFulfillmentRequired);
     }
-    return checkOpeningHours(settings.openingHours);
+    for (final StoreBranch branch in settings.branches) {
+      if (checkOpeningHours(branch.openingHours) case final Failure failure) {
+        return failure;
+      }
+    }
+    return null;
   }
 
   /// `SUC-R5`: closing after opening, and no overlapping ranges in a day.
@@ -76,6 +82,8 @@ final class SaveStoreSettings implements UseCase<StoreSettings, StoreSettings> {
       tagline: input.tagline.trim(),
       whatsapp: BolivianPhoneNumber.normalize(input.whatsapp),
       deliveryNote: input.deliveryNote.trim(),
+      // A branch that no longer delivers stops being the delivery one.
+      clearDeliveryBranch: input.deliveryBranch == null,
     );
     final Failure? failure = StoreSettingsRules.validate(settings);
     if (failure != null) return Failed<StoreSettings>(failure);

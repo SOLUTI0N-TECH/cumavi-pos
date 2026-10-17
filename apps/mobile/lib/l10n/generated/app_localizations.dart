@@ -6587,6 +6587,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Reportes'**
   String get teamModuleReports;
+
+  /// No description provided for @onlineStoreBranchesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursales'**
+  String get onlineStoreBranchesTitle;
+
+  /// No description provided for @onlineStoreBranchesCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada sucursal decide si vende en línea, cómo entrega y en qué horario.'**
+  String get onlineStoreBranchesCaption;
+
+  /// No description provided for @onlineStoreBranchesReadOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo quien administra las sucursales puede cambiar esto.'**
+  String get onlineStoreBranchesReadOnly;
+
+  /// No description provided for @onlineStoreSellsOnline.
+  ///
+  /// In es, this message translates to:
+  /// **'Vende en línea'**
+  String get onlineStoreSellsOnline;
+
+  /// No description provided for @onlineStoreSellsOnlineCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'Su stock y su horario aparecen en la web.'**
+  String get onlineStoreSellsOnlineCaption;
+
+  /// No description provided for @onlineStoreDeliveryFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Los envíos salen de'**
+  String get onlineStoreDeliveryFrom;
+
+  /// No description provided for @onlineStoreDeliveryNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa el delivery en una sucursal que venda en línea para hacer envíos.'**
+  String get onlineStoreDeliveryNone;
 }
 
 class _AppLocalizationsDelegate

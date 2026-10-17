@@ -164,8 +164,24 @@ void main() {
       const StoreSettings settings = StoreSettings(
         isEnabled: true,
         slug: 's',
-        openingHours: <OpeningHoursRange>[
-          OpeningHoursRange(weekday: 6, opensAt: 9 * 60, closesAt: 13 * 60),
+        branches: <StoreBranch>[
+          StoreBranch(
+            id: 'b1',
+            name: 'Sopocachi',
+            sellsOnline: true,
+            pickupEnabled: true,
+            openingHours: <OpeningHoursRange>[
+              OpeningHoursRange(weekday: 6, opensAt: 9 * 60, closesAt: 13 * 60),
+            ],
+          ),
+          // Open all Saturday, but not on the web.
+          StoreBranch(
+            id: 'b2',
+            name: 'Miraflores',
+            openingHours: <OpeningHoursRange>[
+              OpeningHoursRange(weekday: 6, opensAt: 0, closesAt: 24 * 60),
+            ],
+          ),
         ],
       );
       // 2026-10-10 is a Saturday.
@@ -184,7 +200,10 @@ void main() {
 
       expect(settings.slug, 'illimani-store');
       expect(settings.isEnabled, isTrue);
-      expect(settings.rangesFor(7), isEmpty);
+      expect(settings.branches, hasLength(2));
+      expect(settings.branches.first.pickupEnabled, isTrue);
+      expect(settings.deliveryBranch?.name, 'Miraflores');
+      expect(settings.branches.first.rangesFor(7), isEmpty);
     });
 
     test('checks WhatsApp, fulfillment and payments', () async {
@@ -196,12 +215,20 @@ void main() {
         await save(settings.copyWith(whatsapp: '1234')),
         FailureCode.invalidMobileNumber,
       );
-      expect(
-        await save(
-          settings.copyWith(pickupEnabled: false, deliveryEnabled: false),
-        ),
-        FailureCode.onlineFulfillmentRequired,
+      // No pickup anywhere and the delivery branch stops delivering.
+      final StoreSettings noWay = settings.copyWith(
+        branches: <StoreBranch>[
+          for (final StoreBranch b in settings.branches)
+            b.copyWith(pickupEnabled: false, deliveryEnabled: false),
+        ],
       );
+      expect(await save(noWay), FailureCode.onlineFulfillmentRequired);
+      // Turned off, the store can stay without a way to hand orders over.
+      final Result<StoreSettings> off = await injector<SaveStoreSettings>()(
+        noWay.copyWith(isEnabled: false),
+      );
+      expect(off.valueOrNull?.deliveryBranchId, isNull);
+      await injector<SaveStoreSettings>()(settings);
       final Result<StoreSettings> saved = await injector<SaveStoreSettings>()(
         settings.copyWith(whatsapp: '+591 7111 2233', tagline: '  Hola  '),
       );
@@ -270,14 +297,15 @@ void main() {
         'https://cumavi-pos-catalogo.netlify.app/illimani-store',
       );
 
-      cubit.dayHoursChanged(7, const <OpeningHoursRange>[
+      cubit.branchHoursChanged('branch-1', 7, const <OpeningHoursRange>[
         OpeningHoursRange(weekday: 7, opensAt: 10 * 60, closesAt: 14 * 60),
       ]);
       expect(cubit.state.hasChanges, isTrue);
 
       expect(await cubit.save(), isNull);
       expect(cubit.state.hasChanges, isFalse);
-      expect((await current()).rangesFor(7), hasLength(1));
+      expect((await current()).branches.first.rangesFor(7), hasLength(1));
+      expect((await current()).branches.last.rangesFor(7), isEmpty);
       await cubit.close();
     });
   });

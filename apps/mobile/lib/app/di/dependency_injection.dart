@@ -86,6 +86,7 @@ import '../../features/inventory/domain/usecases/stock_usecases.dart';
 import '../../features/inventory/presentation/cubit/adjust_stock_cubit.dart';
 import '../../features/inventory/presentation/cubit/receive_stock_cubit.dart';
 import '../../features/inventory/presentation/cubit/stock_movements_cubit.dart';
+import '../../features/online_store/data/remote_store_settings_repository.dart';
 import '../../features/online_store/data/store_poster_services.dart';
 import '../../features/online_store/data/store_settings_repository_impl.dart';
 import '../../features/online_store/domain/repositories/store_settings_repository.dart';
@@ -329,9 +330,11 @@ void _registerRepositories(DataMode dataMode) {
       () => InMemoryDemoOrderSimulator(injector<InMemoryOrderDataSource>()),
     )
     ..registerLazySingleton<StoreSettingsRepository>(
-      () => InMemoryStoreSettingsRepository(
-        sessionRepository: injector<SessionRepository>(),
-      ),
+      () => dataMode == DataMode.api
+          ? RemoteStoreSettingsRepository(client: injector<ApiClient>())
+          : InMemoryStoreSettingsRepository(
+              sessionRepository: injector<SessionRepository>(),
+            ),
     )
     ..registerLazySingleton<InventoryRepository>(
       () => dataMode == DataMode.api

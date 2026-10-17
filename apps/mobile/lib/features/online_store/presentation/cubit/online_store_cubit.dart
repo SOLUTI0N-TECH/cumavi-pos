@@ -158,11 +158,36 @@ class OnlineStoreCubit extends Cubit<OnlineStoreState> {
   void deliveryNoteChanged(String note) =>
       _edit((StoreSettings s) => s.copyWith(deliveryNote: note));
 
-  void pickupChanged(bool enabled) =>
-      _edit((StoreSettings s) => s.copyWith(pickupEnabled: enabled));
+  /// The online flags of one branch. A branch that starts delivering
+  /// becomes the delivery one when there was none; one that stops is no
+  /// longer it.
+  void branchChanged(
+    String branchId, {
+    bool? sellsOnline,
+    bool? pickupEnabled,
+    bool? deliveryEnabled,
+  }) => _edit((StoreSettings s) {
+    final StoreBranch? branch = s.branchById(branchId);
+    if (branch == null) return s;
+    final StoreSettings next = s.withBranch(
+      branch.copyWith(
+        sellsOnline: sellsOnline,
+        pickupEnabled: pickupEnabled,
+        deliveryEnabled: deliveryEnabled,
+      ),
+    );
+    if (next.deliveryBranchId != null && next.deliveryBranch == null) {
+      return next.copyWith(clearDeliveryBranch: true);
+    }
+    if (next.deliveryBranchId == null) {
+      final StoreBranch? first = next.deliveryCandidates.firstOrNull;
+      if (first != null) return next.copyWith(deliveryBranchId: first.id);
+    }
+    return next;
+  });
 
-  void deliveryChanged(bool enabled) =>
-      _edit((StoreSettings s) => s.copyWith(deliveryEnabled: enabled));
+  void deliveryBranchChanged(String branchId) =>
+      _edit((StoreSettings s) => s.copyWith(deliveryBranchId: branchId));
 
   void acceptOutsideHoursChanged(bool accept) =>
       _edit((StoreSettings s) => s.copyWith(acceptOutsideHours: accept));
@@ -203,16 +228,24 @@ class OnlineStoreCubit extends Cubit<OnlineStoreState> {
     }
   }
 
-  /// Replaces the ranges of [weekday] (empty = closed that day).
-  void dayHoursChanged(int weekday, List<OpeningHoursRange> ranges) => _edit(
-    (StoreSettings s) => s.copyWith(
-      openingHours: <OpeningHoursRange>[
-        for (final OpeningHoursRange range in s.openingHours)
-          if (range.weekday != weekday) range,
-        ...ranges,
-      ],
-    ),
-  );
+  /// Replaces the ranges of [weekday] of a branch (empty = closed).
+  void branchHoursChanged(
+    String branchId,
+    int weekday,
+    List<OpeningHoursRange> ranges,
+  ) => _edit((StoreSettings s) {
+    final StoreBranch? branch = s.branchById(branchId);
+    if (branch == null) return s;
+    return s.withBranch(
+      branch.copyWith(
+        openingHours: <OpeningHoursRange>[
+          for (final OpeningHoursRange range in branch.openingHours)
+            if (range.weekday != weekday) range,
+          ...ranges,
+        ],
+      ),
+    );
+  });
 
   /// Saves the form; returns the failure, or `null` when stored.
   Future<Failure?> save() async {

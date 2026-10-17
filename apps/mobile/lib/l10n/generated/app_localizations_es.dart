@@ -4047,4 +4047,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get teamModuleReports => 'Reportes';
+
+  @override
+  String get onlineStoreBranchesTitle => 'Sucursales';
+
+  @override
+  String get onlineStoreBranchesCaption =>
+      'Cada sucursal decide si vende en línea, cómo entrega y en qué horario.';
+
+  @override
+  String get onlineStoreBranchesReadOnly =>
+      'Solo quien administra las sucursales puede cambiar esto.';
+
+  @override
+  String get onlineStoreSellsOnline => 'Vende en línea';
+
+  @override
+  String get onlineStoreSellsOnlineCaption =>
+      'Su stock y su horario aparecen en la web.';
+
+  @override
+  String get onlineStoreDeliveryFrom => 'Los envíos salen de';
+
+  @override
+  String get onlineStoreDeliveryNone =>
+      'Activa el delivery en una sucursal que venda en línea para hacer envíos.';
 }
