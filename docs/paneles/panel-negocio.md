@@ -273,6 +273,9 @@ Además de los endpoints ya definidos en `docs/modulos/*`:
 | BN15 | `GET /v1/cash-sessions` con el filtro `withDifference` y cada ítem con `branchId`, `cashRegisterName`, `openedBy`, `closedBy` y el resumen (`summary` con `sales.total` y `refunds.total`) | Historial de cierres con totales sin pedir cada sesión | B4 |
 | BN16 | `GET /v1/sales` responde también `totals: {count, total, refunded, net}` de todo lo filtrado (no solo de la página), y acepta `cashRegisterId` | Totales del historial sin bajar todas las páginas | B5 |
 | BN17 | `GET /v1/sales/summary?from&to&previousFrom&previousTo` → `{current: {count, net, average}, previous: {…}}` | Inicio compara con el periodo anterior en una sola llamada | B5 |
+| BN18 | `GET /v1/orders?status=open` (nuevos, confirmados y listos) y cada ítem con `units` y `firstLines` | El tablero sale de una sola llamada sin pedir cada detalle | B7 |
+| BN19 | `GET /v1/customers/{id}/orders` de todas las sucursales | La ficha del cliente muestra sus pedidos | B7 |
+| BN20 | Socket `order.created` y `order.updated` por sucursal también para la web (`/v1/ws` con el token del panel) | El tablero hoy se actualiza cada 15 s; con el socket, al instante | B7 |
 
 ### 7.1 Contratos que usa N1 (propuestos sobre B1)
 
@@ -445,6 +448,32 @@ negocio: no hace falta `x-branch-id`.
 - Códigos de error que el panel muestra: `customerNotFound`,
   `customerPhoneTaken`, `invalidMobileNumber` y uno nuevo propuesto:
   `customerNameTooShort`.
+
+### 7.7 Contratos que usa N7 (propuestos sobre B7)
+
+Tipos en `apps/web/src/panel/features/{orders,online-store}/domain`.
+
+- `GET /v1/orders?status=open|new|confirmed|ready|delivered|cancelled&customerId&from&to&cursor&limit`
+  (con `x-branch-id`) → `{items: [OrderSummary], nextCursor}`, donde el
+  ítem es el pedido sin `lines` ni `history`, más `units` y `firstLines`
+  (BN18).
+- `GET /v1/orders/{id}` →
+  `{id, number, branchId, status, fulfillment, source: web | whatsapp_import, customer: {name, phone, address, note}, customerId, paymentMethod: {id, name, type}, lines: [{id, productId, productName, variantId, variantLabel, sku, imageUrl, quantity, unitPrice, total}], subtotal, deliveryFee, total, createdAt, updatedAt, history: [{from, to, at, by, note}], saleId, saleNumber, cancelReason}`.
+  `by` es `null` cuando lo hizo el cliente; una edición se guarda con
+  `from = to`.
+- `POST /v1/orders/{id}/status {to: confirmed | ready | cancelled, note?, deliveryFee?}`
+  (`note` obligatoria al cancelar, `deliveryFee` al confirmar un envío) y
+  `PATCH /v1/orders/{id} {lines: [{id, quantity}], deliveryFee, note?}` →
+  el pedido.
+- `GET/PATCH /v1/online-store` →
+  `{enabled, tagline, bannerUrl, whatsapp, deliveryNote, deliveryBranchId, acceptOrdersWhenClosed, showOutOfStock}`;
+  `bannerFileId: null` quita la portada y `POST /v1/online-store/banner`
+  (multipart, `file`) la sube.
+- Vende en línea, recojo y envíos por sucursal usan el `PATCH /v1/branches/{id}`
+  de N1.
+- Códigos de error que el panel muestra: `orderNotFound`,
+  `invalidOrderTransition`, `reasonRequired` y dos nuevos propuestos:
+  `emptyOrder` (editar y dejarlo sin productos) e `invalidDeliveryFee`.
 
 ## 8. Fuera de alcance (v1 del panel)
 

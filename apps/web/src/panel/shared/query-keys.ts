@@ -48,4 +48,10 @@ export const panelKeys = {
   customers: (businessId: string) => ['panel', businessId, 'customers'] as const,
   customerList: (businessId: string, query: object) => ['panel', businessId, 'customers', 'list', query] as const,
   customer: (businessId: string, customerId: string) => ['panel', businessId, 'customers', 'detail', customerId] as const,
+  /** Online orders of a branch; the board refreshes on its own. */
+  orders: (businessId: string) => ['panel', businessId, 'orders'] as const,
+  orderList: (businessId: string, branchId: string | null, query: object) =>
+    ['panel', businessId, 'orders', 'list', branchId, query] as const,
+  order: (businessId: string, orderId: string) => ['panel', businessId, 'orders', 'detail', orderId] as const,
+  onlineStore: (businessId: string) => ['panel', businessId, 'online-store'] as const,
 };

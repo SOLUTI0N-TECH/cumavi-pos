@@ -317,7 +317,7 @@ L ≈ 2 semanas, una persona).
 | N4 | Métodos de pago; cajas abiertas e historial de cierres | B4 | M | **Hecho** (2026-10-16, datos simulados) |
 | N5 | Ventas (historial, detalle, comprobante, anular) e Inicio | B5 | M | **Hecho** (2026-10-17, datos simulados) |
 | N6 | Clientes | B6 | S | **Hecho** (2026-10-17, datos simulados) |
-| N7 | Tienda en línea y tablero de pedidos en tiempo real | B7 | M | Planificado |
+| N7 | Tienda en línea y tablero de pedidos en tiempo real | B7 | M | **Hecho** (2026-10-17, datos simulados) |
 | N8 | Equipo (invitar, editar, suspender), roles con matriz de permisos, auditoría | B8 + BN6 | M | Planificado |
 | N9 | Proveedores, órdenes de compra, recepción, pagos, cuentas por pagar | B9 | L | Planificado |
 | N10 | Reportes con exportación, conteos de inventario, stock mínimo y reposición | B10 | L | Planificado |
@@ -547,6 +547,44 @@ cuando el backend agrega los endpoints de plataforma.
   que sus totales cuadran con Ventas. Clientes se simula junto con `cash`.
 - Los pedidos de cada cliente llegan con N7. Contratos de B6:
   [panel-negocio.md](panel-negocio.md) §7.6.
+
+### N7 tal como se construyó (2026-10-17)
+
+- **Pedidos → Tablero** (`/pedidos/`, `order.view`): columnas Nuevos,
+  Confirmados y Listos de la sucursal activa, con tiempo de espera (en
+  amarillo después de 15 minutos), cliente, recojo o envío, productos,
+  método de pago y total. "Confirmar" y "Marcar listo" desde la tarjeta
+  (`order.manage`); los listos muestran "Listo para cobrar en el POS"
+  (ECO-R9, D18).
+- **Avisos**: cada pedido nuevo que aparece muestra un aviso y suena (se
+  puede silenciar; se recuerda en ese navegador) y, si la persona lo
+  permite, una notificación del navegador con la pestaña en segundo plano.
+  Mientras no esté el socket de B7, el tablero se actualiza cada 15
+  segundos. Con datos simulados hay un botón "Simular pedido".
+- **Detalle** (`/pedidos/<id>/`): productos, total y costo de envío, cliente
+  (link a su ficha), recojo o dirección, método de pago, historial de
+  estados, venta en la que se cobró; confirmar (un envío pide el costo de
+  envío), marcar listo, cancelar con motivo, editar cantidades o quitar
+  productos mientras está nuevo o confirmado (ECO-R10, queda en el
+  historial), WhatsApp al cliente con un mensaje según el estado e imprimir.
+- **Pedidos → Historial** (`/pedidos/historial/`): todos los pedidos con
+  filtro por estado y la venta de los entregados.
+- **Tienda en línea** (`/tienda-en-linea/`, `store.settings`): activar,
+  portada, frase, WhatsApp y nota de envío, sucursal que despacha, pedidos
+  fuera de horario y productos agotados; vende en línea, recojo y envíos
+  por sucursal (`branch.manage`); avisos de lo que impide vender; link para
+  copiar, QR y **póster** imprimible A4 o A5 ("Escanea y pide",
+  `qrcode-generator`, solo en el panel).
+- La ficha del cliente muestra sus pedidos en línea.
+- Datos simulados: los pedidos entregados son las ventas simuladas de los
+  clientes que llegaron por la tienda (cada pedido apunta a su venta y la
+  venta al pedido); el tablero tiene pedidos de hoy en las dos sucursales.
+  Pedidos y tienda en línea forman el módulo `orders`.
+- La tienda pública (`/<slug>`) sigue con su catálogo de ejemplo y el pedido
+  por WhatsApp: conectarla a `/v1/public/*` es trabajo de la web cuando B7
+  esté listo (ecommerce.md §13).
+- Contratos de B7: [panel-negocio.md](panel-negocio.md) §7.7, con los
+  pedidos BN18 a BN20.
 
 ## 11. Pedidos al backend (resumen)
 

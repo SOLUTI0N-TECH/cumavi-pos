@@ -51,7 +51,7 @@ export const NAV_GROUPS: readonly NavGroup[] = ['operation', 'catalog', 'managem
 /** Menu of the business panel, as mapped in docs/paneles/panel-negocio.md §4. */
 export const NAV_SECTIONS: readonly NavSection[] = [
   { key: 'home', group: 'operation', path: '', icon: House, anyOf: [], phase: 'P0', ready: true },
-  { key: 'orders', group: 'operation', path: 'pedidos', icon: ClipboardList, anyOf: ['order.view'], phase: 'N7', ready: false },
+  { key: 'orders', group: 'operation', path: 'pedidos', icon: ClipboardList, anyOf: ['order.view'], phase: 'N7', ready: true },
   { key: 'sales', group: 'operation', path: 'ventas', icon: Receipt, anyOf: ['sale.view_own', 'sale.view_all'], phase: 'N5', ready: true },
   { key: 'cash', group: 'operation', path: 'caja', icon: Wallet, anyOf: ['cash.view_all_sessions'], phase: 'N4', ready: true },
   { key: 'products', group: 'catalog', path: 'productos', icon: Package, anyOf: ['product.view'], phase: 'N2', ready: true },
@@ -67,7 +67,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   { key: 'purchases', group: 'management', path: 'compras', icon: Truck, anyOf: ['purchase.view'], phase: 'N9', ready: false },
   { key: 'customers', group: 'management', path: 'clientes', icon: Users, anyOf: ['customer.view'], phase: 'N6', ready: true },
   { key: 'reports', group: 'management', path: 'reportes', icon: ChartColumn, anyOf: ['report.sales', 'report.financial'], phase: 'N10', ready: false },
-  { key: 'onlineStore', group: 'settings', path: 'tienda-en-linea', icon: Store, anyOf: ['store.settings'], phase: 'N7', ready: false },
+  { key: 'onlineStore', group: 'settings', path: 'tienda-en-linea', icon: Store, anyOf: ['store.settings'], phase: 'N7', ready: true },
   {
     key: 'settings',
     group: 'settings',

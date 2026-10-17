@@ -42,6 +42,16 @@ export function useCustomerSales(id: string, enabled: boolean) {
   });
 }
 
+/** Online orders of the customer in every branch. */
+export function useCustomerOrders(id: string, enabled: boolean) {
+  const { repository, businessId } = useCustomersRepository();
+  return useQuery({
+    queryKey: [...panelKeys.customer(businessId, id), 'orders'],
+    queryFn: () => repository.orders(id),
+    enabled,
+  });
+}
+
 export function useCustomerMutations() {
   const { repository, businessId } = useCustomersRepository();
   const queryClient = useQueryClient();

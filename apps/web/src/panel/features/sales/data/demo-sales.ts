@@ -16,16 +16,18 @@ const CUSTOMERS = DEMO_CUSTOMERS.filter((customer) => customer.buys);
 const CANCEL_REASONS = ['El cliente se arrepintió', 'Se cobró dos veces', 'Precio mal cobrado'];
 const RETURN_REASONS = ['Talla equivocada', 'Producto fallado', 'No era el color que quería'];
 
-interface Pick {
+/** A product or variant of the demo catalog with its price, to build demo sales and orders. */
+export interface Pick {
   productId: string;
   productName: string;
   variantId: string;
   variantLabel: string;
   sku: string | null;
   price: number;
+  imageUrl: string | null;
 }
 
-function catalogPicks(businessId: string): Pick[] {
+export function catalogPicks(businessId: string): Pick[] {
   return mockCatalogState(businessId)
     .products.filter((product) => product.isActive)
     .flatMap((product): Pick[] =>
@@ -39,6 +41,8 @@ function catalogPicks(businessId: string): Pick[] {
               variantLabel: variantLabel(product.options, variant.optionValues),
               sku: variant.sku,
               price: variant.price ?? product.salePrice,
+              imageUrl:
+                product.images.find((image) => image.id === variant.imageId)?.url ?? product.images[0]?.url ?? null,
             }))
         : [
             {
@@ -48,6 +52,7 @@ function catalogPicks(businessId: string): Pick[] {
               variantLabel: '',
               sku: product.sku,
               price: product.salePrice,
+              imageUrl: product.images[0]?.url ?? null,
             },
           ],
     );
@@ -159,7 +164,8 @@ function salesOfSession(
       cancelledAt: null,
       cancelledBy: null,
       cancelReason: null,
-      orderNumber: customer && next() < 0.3 ? `P-${String(100 + Math.floor(next() * 400)).padStart(4, '0')}` : null,
+      // Most purchases of customers who came through the store are online orders (numbered below).
+      orderNumber: customer?.source === 'online_order' && next() < 0.7 ? 'pending' : null,
     });
 
     // A few sales are voided or returned while the session is open.
@@ -216,6 +222,9 @@ function returnOf(
 
 const states = new Map<string, Sale[]>();
 
+/** ECO-R7: the first order number of a business. */
+export const FIRST_ORDER_NUMBER = 1001;
+
 /** Demo sales of a business, oldest first, numbered per branch (`#0001`). */
 export function mockSalesState(businessId: string): Sale[] {
   let sales = states.get(businessId);
@@ -227,13 +236,16 @@ export function mockSalesState(businessId: string): Sale[] {
       ? demoSessionSkeletons(businessId).flatMap((session) => salesOfSession(session, picks, methods, now))
       : [];
     const counters = new Map<string, number>();
+    let orders = FIRST_ORDER_NUMBER - 1;
     sales = generated
       .sort((a, b) => a.soldAt.localeCompare(b.soldAt))
       .map((sale) => {
         const number = (counters.get(sale.branchId) ?? 0) + 1;
         counters.set(sale.branchId, number);
         const label = `#${String(number).padStart(4, '0')}`;
-        return { ...sale, number: label, returns: sale.returns.map((item) => ({ ...item, saleNumber: label })) };
+        // ECO-R7: orders are numbered per business from 1001.
+        const orderNumber = sale.orderNumber && sale.status !== 'cancelled' ? `#${(orders += 1)}` : null;
+        return { ...sale, number: label, orderNumber, returns: sale.returns.map((item) => ({ ...item, saleNumber: label })) };
       });
     states.set(businessId, sales);
   }

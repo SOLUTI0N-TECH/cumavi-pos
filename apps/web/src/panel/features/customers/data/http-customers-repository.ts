@@ -1,5 +1,6 @@
 import type { ApiClient, Page } from '@cumavi-pos/api-client';
 
+import type { OrderSummary } from '@/panel/features/orders/domain/order';
 import type { Customer, CustomerInput, CustomerQuery, CustomerSale, CustomersRepository } from '../domain/customer';
 
 /** `/v1/customers*` (B6). Customers belong to the business, not to a branch. */
@@ -31,5 +32,9 @@ export class HttpCustomersRepository implements CustomersRepository {
       `/customers/${encodeURIComponent(id)}/sales`,
       { query: { cursor } },
     );
+  }
+
+  orders(id: string): Promise<OrderSummary[]> {
+    return this.api.get<OrderSummary[]>(`/customers/${encodeURIComponent(id)}/orders`);
   }
 }

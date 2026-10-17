@@ -23,13 +23,14 @@ import { toast } from 'sonner';
 import { formatPhone } from '@/features/ordering/domain/bolivian-phone';
 import { useActiveBusiness } from '@/panel/features/business/presentation/active-business';
 import { useBranches } from '@/panel/features/branches/presentation/use-branches';
+import { orderTones } from '@/panel/features/orders/presentation/order-detail-view';
 import { saleTones } from '@/panel/features/sales/presentation/sales-view';
 import { LoadError, PageSkeleton, RequirePermission } from '@/panel/shared/list-states';
 import { useDateTime } from '@/panel/shared/use-date-time';
 import { useErrorText } from '@/panel/shared/use-error-text';
 import { type Customer, whatsappLink } from '../domain/customer';
 import { CustomerDialog } from './customer-dialog';
-import { useCustomer, useCustomerMutations, useCustomerSales } from './use-customers';
+import { useCustomer, useCustomerMutations, useCustomerOrders, useCustomerSales } from './use-customers';
 
 /** Detail of a customer: data, totals, purchases in every branch, WhatsApp. */
 export function CustomerDetailView({ customerId }: { customerId: string }) {
@@ -139,7 +140,10 @@ function CustomerDetail({ customer }: { customer: Customer }) {
             <Info label={t('note')} value={customer.note} />
           </dl>
         </Card>
-        <PurchasesCard customer={customer} />
+        <div className="flex min-w-0 flex-col gap-5">
+          <PurchasesCard customer={customer} />
+          {can('order.view') && <OrdersCard customer={customer} />}
+        </div>
       </div>
 
       {editing && <CustomerDialog customer={customer} onClose={() => setEditing(false)} />}
@@ -240,6 +244,60 @@ function PurchasesCard({ customer }: { customer: Customer }) {
             </Button>
           )}
         </>
+      )}
+    </Card>
+  );
+}
+
+/** Online orders of the customer; those of the active branch open their detail. */
+function OrdersCard({ customer }: { customer: Customer }) {
+  const t = useTranslations('panel.customers.detail');
+  const statuses = useTranslations('panel.orders.statuses');
+  const { business, branch } = useActiveBusiness();
+  const dateTime = useDateTime();
+  const orders = useCustomerOrders(customer.id, true);
+
+  return (
+    <Card>
+      <CardHeader title={t('ordersTitle')} />
+      {orders.isPending ? (
+        <PageSkeleton blocks={1} />
+      ) : orders.isError ? (
+        <LoadError error={orders.error} onRetry={() => orders.refetch()} />
+      ) : orders.data.length === 0 ? (
+        <p className="text-sm text-secondary">{t('noOrders')}</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-divider-soft">
+          {orders.data.map((order) => {
+            const content = (
+              <>
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-semibold">
+                    #{order.number}
+                    <StatusPill tone={orderTones[order.status]} className="ml-2 py-0.5 text-[11px]">
+                      {statuses(order.status)}
+                    </StatusPill>
+                  </span>
+                  <span className="truncate text-[13px] text-secondary">
+                    {dateTime(order.createdAt)} · {order.firstLines.join(', ')}
+                  </span>
+                </span>
+                <span className="font-semibold whitespace-nowrap tabular-nums">{formatMoney(order.total)}</span>
+              </>
+            );
+            return (
+              <li key={order.id}>
+                {order.branchId === branch?.id ? (
+                  <Link href={`/panel/${business.slug}/pedidos/${order.id}/`} className="flex items-center justify-between gap-3 py-2.5 hover:underline">
+                    {content}
+                  </Link>
+                ) : (
+                  <div className="flex items-center justify-between gap-3 py-2.5">{content}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       )}
     </Card>
   );

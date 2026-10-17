@@ -2,6 +2,7 @@ import type { Page } from '@cumavi-pos/api-client';
 import { z } from 'zod';
 
 import { isValidMobile, normalizePhone } from '@/features/ordering/domain/bolivian-phone';
+import type { OrderSummary } from '@/panel/features/orders/domain/order';
 import type { SaleListItem } from '@/panel/features/sales/domain/sale';
 
 // Customers of the business (docs/modulos/clientes.md), shared by every
@@ -71,6 +72,8 @@ export interface CustomersRepository {
   remove(id: string): Promise<void>;
   /** `GET /v1/customers/{id}/sales` (needs sale.view_all), every branch. */
   sales(id: string, cursor?: string): Promise<{ items: CustomerSale[]; nextCursor: string | null }>;
+  /** `GET /v1/customers/{id}/orders` (needs order.view), every branch, newest first. */
+  orders(id: string): Promise<OrderSummary[]>;
 }
 
 const optionalText = (max: number) => z.string().trim().max(max, { message: 'tooLong' });

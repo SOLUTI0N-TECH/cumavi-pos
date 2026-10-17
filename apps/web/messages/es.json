@@ -1457,7 +1457,204 @@
         "deleteMessage": "Deja de aparecer en la lista y en el POS. Sus ventas se conservan con su nombre.",
         "deleted": "{name} borrado",
         "notFoundTitle": "No encontramos este cliente",
-        "notFoundMessage": "Puede que se haya borrado o que el link esté mal escrito."
+        "notFoundMessage": "Puede que se haya borrado o que el link esté mal escrito.",
+        "ordersTitle": "Pedidos en línea",
+        "noOrders": "Todavía no hizo pedidos en la tienda."
+      }
+    },
+    "orders": {
+      "title": "Pedidos",
+      "description": "Pedidos de la tienda en línea para {branch}.",
+      "tabsLabel": "Secciones de pedidos",
+      "tabs": {
+        "board": "Tablero",
+        "history": "Historial"
+      },
+      "columns": {
+        "new": "Nuevos",
+        "confirmed": "Confirmados",
+        "ready": "Listos"
+      },
+      "columnsEmpty": {
+        "new": "Sin pedidos nuevos. Llegan aquí apenas un cliente compra en tu tienda.",
+        "confirmed": "Nada en preparación.",
+        "ready": "Nada esperando que lo recojan o lo envíen."
+      },
+      "emptyTitle": "Todo al día",
+      "emptyMessage": "No hay pedidos por atender en esta sucursal.",
+      "justNow": "Recién",
+      "minutes": "{count, plural, one {hace # min} other {hace # min}}",
+      "fulfillment": {
+        "pickup": "Recoge en tienda",
+        "delivery": "Envío"
+      },
+      "fromWhatsapp": "Por WhatsApp",
+      "chargeInPos": "Listo para cobrar en el POS: al cobrarlo pasa a Entregado.",
+      "actions": {
+        "confirmed": "Confirmar",
+        "ready": "Marcar listo"
+      },
+      "moved": {
+        "confirmed": "Pedido #{number} confirmado",
+        "ready": "Pedido #{number} listo"
+      },
+      "statuses": {
+        "new": "Nuevo",
+        "confirmed": "Confirmado",
+        "ready": "Listo",
+        "delivered": "Entregado",
+        "cancelled": "Cancelado"
+      },
+      "simulate": "Simular pedido",
+      "simulateHint": "Solo con datos de prueba: crea un pedido nuevo en esta sucursal.",
+      "alerts": {
+        "sound": "Sonido",
+        "enable": "Activar avisos",
+        "denied": "Avisos bloqueados",
+        "deniedHint": "Permite las notificaciones de este sitio en el navegador para recibir avisos con la pestaña en segundo plano.",
+        "newOrder": "Nuevo pedido #{number} · {total}"
+      },
+      "history": {
+        "status": "Estado",
+        "all": "Todos",
+        "columns": {
+          "number": "Pedido",
+          "date": "Fecha",
+          "customer": "Cliente",
+          "fulfillment": "Entrega",
+          "status": "Estado",
+          "total": "Total"
+        },
+        "sale": "Venta {number}",
+        "emptyTitle": "Sin pedidos",
+        "emptyMessage": "Los pedidos de la tienda en línea aparecen aquí.",
+        "more": "Ver más"
+      },
+      "detail": {
+        "back": "Pedidos",
+        "title": "Pedido #{number}",
+        "placed": "Hecho el {date}",
+        "whatsapp": "WhatsApp al cliente",
+        "print": "Imprimir",
+        "edit": "Editar",
+        "cancel": "Cancelar pedido",
+        "cancelledBanner": "Cancelado. Motivo: {reason}",
+        "charged": "Cobrado en la",
+        "sale": "venta {number}",
+        "linesTitle": "{count, plural, one {# producto} other {# productos}}",
+        "subtotal": "Subtotal",
+        "deliveryFee": "Costo de envío (Bs)",
+        "deliveryFeeHint": "Se suma al total. Déjalo en 0 si el envío es gratis.",
+        "toDefine": "Por definir",
+        "total": "Total",
+        "customerTitle": "Cliente",
+        "customerNote": "Nota: {note}",
+        "deliveryTitle": "Entrega y pago",
+        "pickupAt": "Recoge en {branch}",
+        "historyTitle": "Historial",
+        "edited": "Pedido editado",
+        "byCustomer": "Cliente",
+        "editTitle": "Editar pedido",
+        "editHint": "Cambia cantidades o quita productos; queda en el historial.",
+        "less": "Uno menos de {name}",
+        "more": "Uno más de {name}",
+        "removeLine": "Quitar {name}",
+        "editNote": "Motivo del cambio",
+        "editNotePlaceholder": "Ej. no había stock de la talla M",
+        "newTotal": "Nuevo total: {total}",
+        "editSaved": "Pedido actualizado",
+        "cancelTitle": "Cancelar el pedido #{number}",
+        "cancelMessage": "El cliente no recibe aviso automático: escríbele por WhatsApp.",
+        "cancelReason": "Motivo",
+        "cancelled": "Pedido #{number} cancelado",
+        "confirmTitle": "Confirmar el pedido #{number}",
+        "confirmMessage": "Es un envío a {address}. Indica el costo de envío.",
+        "notFoundTitle": "No encontramos este pedido",
+        "notFoundMessage": "Puede que sea de otra sucursal o que el link esté mal escrito."
+      },
+      "whatsapp": {
+        "received": "Hola {name}, recibimos tu pedido #{number} en {business} por {total}. En un momento te confirmamos.",
+        "confirmed": "Hola {name}, confirmamos tu pedido #{number} en {business}. Total: {total}. Te avisamos cuando esté listo.",
+        "readyPickup": "Hola {name}, tu pedido #{number} ya está listo para recoger en {business} {branch} ({address}). Total: {total}.",
+        "readyDelivery": "Hola {name}, tu pedido #{number} de {business} ya está en camino. Total a pagar: {total}.",
+        "delivered": "Hola {name}, gracias por tu compra en {business}. ¡Esperamos verte pronto!",
+        "cancelled": "Hola {name}, lamentamos avisarte que tu pedido #{number} en {business} fue cancelado: {reason}."
+      }
+    },
+    "onlineStore": {
+      "title": "Tienda en línea",
+      "description": "Tu catálogo público para que te pidan sin cuenta. Los pedidos llegan a Pedidos.",
+      "open": "Ver mi tienda",
+      "problemsTitle": "Tu tienda todavía no puede recibir pedidos:",
+      "problems": {
+        "disabled": "Está apagada.",
+        "noOnlineBranch": "Ninguna sucursal vende en línea.",
+        "noDeliveryBranch": "Hay sucursales con envío, pero no elegiste cuál despacha los envíos.",
+        "noOnlineMethod": "Ningún método de pago se ofrece en la tienda."
+      },
+      "enabled": "Tienda en línea activa",
+      "enabledHint": "Tu catálogo está en /{slug}. Si la apagas, el link muestra que la tienda no está disponible.",
+      "enabledOn": "Tienda activada",
+      "enabledOff": "Tienda apagada",
+      "publicTitle": "Lo que ven tus clientes",
+      "publicHint": "Aparece arriba en tu tienda y al compartir el link.",
+      "banner": "Portada",
+      "bannerAlt": "Portada de la tienda",
+      "noBanner": "Sin portada",
+      "bannerHint": "Imagen horizontal (3:1), JPG, PNG o WebP de hasta 5 MB.",
+      "bannerUpload": "Subir portada",
+      "bannerChange": "Cambiar portada",
+      "bannerRemove": "Quitar",
+      "bannerInvalidType": "Usa una imagen JPG, PNG o WebP.",
+      "bannerTooLarge": "La imagen puede pesar hasta 5 MB.",
+      "bannerSaved": "Portada guardada",
+      "tagline": "Frase",
+      "taglineHint": "Opcional. Una línea debajo del nombre, ej. «Moda urbana hecha para La Paz».",
+      "whatsapp": "WhatsApp de la tienda",
+      "whatsappHint": "Opcional. Para las consultas de tus clientes.",
+      "deliveryNote": "Nota de envío",
+      "deliveryNoteHint": "Opcional. Cuándo y cómo envías, se muestra al pedir.",
+      "ordersTitle": "Pedidos",
+      "deliveryBranch": "Sucursal que despacha los envíos",
+      "deliveryBranchHint": "Su stock es el que ve el cliente cuando pide con envío.",
+      "noDelivery": "Sin envíos",
+      "acceptWhenClosed": "Recibir pedidos fuera de horario",
+      "acceptWhenClosedHint": "El pedido entra y la tienda avisa cuándo abren. Si lo apagas, no se puede pedir con la tienda cerrada.",
+      "showOutOfStock": "Mostrar productos agotados",
+      "showOutOfStockHint": "Se ven como agotados y no se pueden pedir.",
+      "saved": "Cambios guardados",
+      "branchesTitle": "Sucursales en línea",
+      "branchesHint": "Elige en cuáles se puede recoger y cuáles hacen envíos. El horario se edita en Configuración.",
+      "branchesReadOnly": "Tu rol puede ver estas opciones pero no cambiarlas.",
+      "branchSaved": "{name} actualizada",
+      "hours": "Horario",
+      "sellsOnline": "Vende en línea",
+      "pickup": "Recojo",
+      "delivery": "Envíos",
+      "shareTitle": "Comparte tu tienda",
+      "shareHint": "Pega el link en tus redes o imprime el QR para el mostrador.",
+      "qrLabel": "Código QR de {url}",
+      "copy": "Copiar link",
+      "copied": "Link copiado",
+      "copyFailed": "No se pudo copiar. Selecciónalo y cópialo a mano.",
+      "poster": "Póster QR",
+      "shortcutsTitle": "Atajos",
+      "onlineProducts": "Productos que se ven en línea",
+      "onlineMethods": "{count, plural, =0 {Ningún método de pago en línea} one {# método de pago en línea} other {# métodos de pago en línea}}",
+      "ordersBoard": "Tablero de pedidos",
+      "posterPage": {
+        "title": "Póster QR",
+        "back": "Tienda en línea",
+        "format": "Tamaño",
+        "formats": {
+          "a4": "Hoja A4",
+          "a5": "Media hoja (A5)"
+        },
+        "print": "Imprimir",
+        "headline": "Escanea y pide",
+        "qrLabel": "Código QR de {url}",
+        "steps": "Abre la cámara de tu celular, elige tus productos y te confirmamos por WhatsApp.",
+        "whatsapp": "WhatsApp {phone}"
       }
     }
   },
@@ -1530,6 +1727,10 @@
     "reasonRequired": "Escribe el motivo.",
     "customerNotFound": "No encontramos ese cliente.",
     "customerPhoneTaken": "Ya tienes un cliente con ese celular.",
-    "customerNameTooShort": "El nombre debe tener al menos 2 letras."
+    "customerNameTooShort": "El nombre debe tener al menos 2 letras.",
+    "orderNotFound": "No encontramos ese pedido.",
+    "invalidOrderTransition": "El pedido ya cambió de estado. Recarga para verlo.",
+    "emptyOrder": "El pedido debe tener al menos un producto.",
+    "invalidDeliveryFee": "Escribe un costo de envío válido (0 o más)."
   }
 }

@@ -1,6 +1,8 @@
 import { ApiError, type Page } from '@cumavi-pos/api-client';
 
 import { normalizeText } from '@/panel/features/catalog/domain/codes';
+import { mockOrdersState, summaryOf } from '@/panel/features/orders/data/mock-orders-repository';
+import type { OrderSummary } from '@/panel/features/orders/domain/order';
 import { mockSalesState } from '@/panel/features/sales/data/demo-sales';
 import type { Sale } from '@/panel/features/sales/domain/sale';
 import { mockDelay } from '@/panel/shared/mock-delay';
@@ -143,6 +145,15 @@ export class MockCustomersRepository implements CustomersRepository {
     const start = Number(cursor ?? 0) || 0;
     const next = start + 20;
     return { items: sales.slice(start, next), nextCursor: next < sales.length ? String(next) : null };
+  }
+
+  async orders(id: string): Promise<OrderSummary[]> {
+    await this.delay();
+    this.find(id);
+    return mockOrdersState(this.businessId)
+      .filter((order) => order.customerId === id)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map(summaryOf);
   }
 
   private alive(): StoredCustomer[] {
