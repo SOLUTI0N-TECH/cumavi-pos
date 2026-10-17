@@ -134,6 +134,9 @@ import '../../features/sales/presentation/cubit/return_sale_cubit.dart';
 import '../../features/sales/presentation/cubit/sale_detail_cubit.dart';
 import '../../features/sales/presentation/cubit/sales_history_cubit.dart';
 import '../../features/sales/presentation/cubit/share_receipt_cubit.dart';
+import '../../features/team/data/team_repositories.dart';
+import '../../features/team/domain/team.dart';
+import '../../features/team/presentation/team_cubit.dart';
 import '../../features/transfers/data/api/remote_transfer_repository.dart';
 import '../../features/transfers/data/repositories/in_memory_transfer_repository.dart';
 import '../../features/transfers/domain/repositories/transfer_repository.dart';
@@ -338,6 +341,11 @@ void _registerRepositories(DataMode dataMode) {
               sessionRepository: injector<SessionRepository>(),
             ),
     )
+    ..registerLazySingleton<TeamRepository>(
+      () => dataMode == DataMode.api
+          ? RemoteTeamRepository(client: injector<ApiClient>())
+          : InMemoryTeamRepository(session: injector<SessionRepository>()),
+    )
     ..registerLazySingleton<BusinessRulesRepository>(
       () => dataMode == DataMode.api
           ? RemoteBusinessRulesRepository(client: injector<ApiClient>())
@@ -499,6 +507,22 @@ void _registerUseCases() {
     )
     ..registerLazySingleton<GetStockMovementPage>(
       () => GetStockMovementPage(injector<InventoryRepository>()),
+    )
+    ..registerLazySingleton<GetTeam>(() => GetTeam(injector<TeamRepository>()))
+    ..registerLazySingleton<GetPermissionCatalog>(
+      () => GetPermissionCatalog(injector<TeamRepository>()),
+    )
+    ..registerLazySingleton<AddMember>(
+      () => AddMember(injector<TeamRepository>()),
+    )
+    ..registerLazySingleton<UpdateMember>(
+      () => UpdateMember(injector<TeamRepository>()),
+    )
+    ..registerLazySingleton<RemoveMember>(
+      () => RemoveMember(injector<TeamRepository>()),
+    )
+    ..registerLazySingleton<ResetMemberPassword>(
+      () => ResetMemberPassword(injector<TeamRepository>()),
     )
     ..registerLazySingleton<GetBusinessRules>(
       () => GetBusinessRules(injector<BusinessRulesRepository>()),
@@ -848,6 +872,16 @@ void _registerCubits() {
         getProduct: injector<GetProduct>(),
         adjustStock: injector<AdjustStock>(),
         productId: productId,
+      ),
+    )
+    ..registerFactory<TeamCubit>(
+      () => TeamCubit(
+        getTeam: injector<GetTeam>(),
+        getPermissionCatalog: injector<GetPermissionCatalog>(),
+        addMember: injector<AddMember>(),
+        updateMember: injector<UpdateMember>(),
+        removeMember: injector<RemoveMember>(),
+        resetMemberPassword: injector<ResetMemberPassword>(),
       ),
     )
     ..registerFactory<CashMovementsCubit>(

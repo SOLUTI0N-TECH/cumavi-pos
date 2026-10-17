@@ -6246,6 +6246,347 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Abrir caja'**
   String get cashRegisterActionOpen;
+
+  /// No description provided for @commonDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get commonDone;
+
+  /// No description provided for @teamTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo'**
+  String get teamTitle;
+
+  /// No description provided for @teamSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 persona} other{{count} personas}}'**
+  String teamSubtitle(int count);
+
+  /// No description provided for @teamLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar el equipo'**
+  String get teamLoadFailed;
+
+  /// No description provided for @teamAddTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar miembro'**
+  String get teamAddTitle;
+
+  /// No description provided for @teamAddAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar al equipo'**
+  String get teamAddAction;
+
+  /// No description provided for @teamNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre y apellido'**
+  String get teamNameLabel;
+
+  /// No description provided for @teamNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: Lucía Condori'**
+  String get teamNameHint;
+
+  /// No description provided for @teamEmailLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get teamEmailLabel;
+
+  /// No description provided for @teamPhoneLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Celular'**
+  String get teamPhoneLabel;
+
+  /// No description provided for @teamPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña inicial'**
+  String get teamPasswordLabel;
+
+  /// No description provided for @teamPasswordHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Mínimo 8 caracteres, con letras y números. Se le pedirá cambiarla al entrar.'**
+  String get teamPasswordHelper;
+
+  /// No description provided for @teamShowPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar contraseña'**
+  String get teamShowPassword;
+
+  /// No description provided for @teamGeneratePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar'**
+  String get teamGeneratePassword;
+
+  /// No description provided for @teamRoleLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Rol'**
+  String get teamRoleLabel;
+
+  /// No description provided for @teamRolePermissionCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 permiso} other{{count} permisos}}'**
+  String teamRolePermissionCount(int count);
+
+  /// No description provided for @teamSeePermissions.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver permisos'**
+  String get teamSeePermissions;
+
+  /// No description provided for @teamBranchesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursales'**
+  String get teamBranchesLabel;
+
+  /// No description provided for @teamAllBranches.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las sucursales'**
+  String get teamAllBranches;
+
+  /// No description provided for @teamAllBranchesShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get teamAllBranchesShort;
+
+  /// No description provided for @teamOwner.
+  ///
+  /// In es, this message translates to:
+  /// **'Dueño'**
+  String get teamOwner;
+
+  /// No description provided for @teamSuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspendido'**
+  String get teamSuspended;
+
+  /// No description provided for @teamLastLogin.
+  ///
+  /// In es, this message translates to:
+  /// **'Último ingreso: {date}'**
+  String teamLastLogin(String date);
+
+  /// No description provided for @teamAddedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo: comparte estos datos'**
+  String get teamAddedTitle;
+
+  /// No description provided for @teamCredentialsOnce.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta contraseña se muestra solo ahora.'**
+  String get teamCredentialsOnce;
+
+  /// No description provided for @teamShareCredentials.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir los datos'**
+  String get teamShareCredentials;
+
+  /// No description provided for @teamCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar'**
+  String get teamCopy;
+
+  /// No description provided for @teamCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiado'**
+  String get teamCopied;
+
+  /// No description provided for @teamCredentialsMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola {name}, ya tienes acceso a {business} en Cumavi. Entra con tu correo {email} y la contraseña {password}. Te pedirá cambiarla al entrar.'**
+  String teamCredentialsMessage(
+    String name,
+    String business,
+    String email,
+    String password,
+  );
+
+  /// No description provided for @teamHadAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ya tenía cuenta en Cumavi: entra con su contraseña de siempre.'**
+  String teamHadAccount(String name);
+
+  /// No description provided for @teamMemberSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios guardados'**
+  String get teamMemberSaved;
+
+  /// No description provided for @teamOwnerNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El dueño tiene todos los permisos y no se cambia desde aquí.'**
+  String get teamOwnerNote;
+
+  /// No description provided for @teamSuspendedNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso suspendido: no puede entrar a este negocio.'**
+  String get teamSuspendedNote;
+
+  /// No description provided for @teamSuspend.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspender acceso'**
+  String get teamSuspend;
+
+  /// No description provided for @teamReactivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Reactivar acceso'**
+  String get teamReactivate;
+
+  /// No description provided for @teamSuspendedDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspendiste el acceso de {name}'**
+  String teamSuspendedDone(String name);
+
+  /// No description provided for @teamReactivated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} puede volver a entrar'**
+  String teamReactivated(String name);
+
+  /// No description provided for @teamResetPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Resetear contraseña'**
+  String get teamResetPassword;
+
+  /// No description provided for @teamResetPasswordConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cerrarán las sesiones de {name} y recibirá una contraseña temporal.'**
+  String teamResetPasswordConfirm(String name);
+
+  /// No description provided for @teamResetDoneTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva contraseña temporal'**
+  String get teamResetDoneTitle;
+
+  /// No description provided for @teamRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar del equipo'**
+  String get teamRemove;
+
+  /// No description provided for @teamRemoveConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ya no podrá entrar a este negocio. Sus ventas y movimientos se conservan.'**
+  String teamRemoveConfirm(String name);
+
+  /// No description provided for @teamRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitaste a {name} del equipo'**
+  String teamRemoved(String name);
+
+  /// No description provided for @accountTeamHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Miembros, roles y sucursales'**
+  String get accountTeamHint;
+
+  /// No description provided for @teamModuleBusiness.
+  ///
+  /// In es, this message translates to:
+  /// **'Negocio'**
+  String get teamModuleBusiness;
+
+  /// No description provided for @teamModuleBranches.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursales y cajas'**
+  String get teamModuleBranches;
+
+  /// No description provided for @teamModuleTeam.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo'**
+  String get teamModuleTeam;
+
+  /// No description provided for @teamModuleCatalog.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get teamModuleCatalog;
+
+  /// No description provided for @teamModuleInventory.
+  ///
+  /// In es, this message translates to:
+  /// **'Inventario'**
+  String get teamModuleInventory;
+
+  /// No description provided for @teamModulePayments.
+  ///
+  /// In es, this message translates to:
+  /// **'Métodos de pago'**
+  String get teamModulePayments;
+
+  /// No description provided for @teamModuleCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja'**
+  String get teamModuleCash;
+
+  /// No description provided for @teamModuleSales.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas'**
+  String get teamModuleSales;
+
+  /// No description provided for @teamModuleCustomers.
+  ///
+  /// In es, this message translates to:
+  /// **'Clientes'**
+  String get teamModuleCustomers;
+
+  /// No description provided for @teamModulePurchases.
+  ///
+  /// In es, this message translates to:
+  /// **'Compras'**
+  String get teamModulePurchases;
+
+  /// No description provided for @teamModuleEcommerce.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienda en línea'**
+  String get teamModuleEcommerce;
+
+  /// No description provided for @teamModuleReports.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportes'**
+  String get teamModuleReports;
 }
 
 class _AppLocalizationsDelegate

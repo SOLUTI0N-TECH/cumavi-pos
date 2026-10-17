@@ -33,6 +33,7 @@ class MoreScreen extends StatelessWidget {
     this.onOpenCashRegisters,
     this.onOpenCashSessions,
     this.onOpenBusinessRules,
+    this.onOpenTeam,
     required this.onOpenOnlineStore,
     required this.onSignedOut,
     this.onSwitchContext,
@@ -62,6 +63,9 @@ class MoreScreen extends StatelessWidget {
 
   /// "Ajustes del negocio".
   final VoidCallback? onOpenBusinessRules;
+
+  /// "Equipo".
+  final VoidCallback? onOpenTeam;
   final VoidCallback onOpenOrders;
   final VoidCallback onOpenOnlineStore;
 
@@ -144,6 +148,13 @@ class MoreScreen extends StatelessWidget {
                           session.branch!.code,
                         ),
                   onTap: onSwitchContext!,
+                ),
+              if (onOpenTeam != null && session.can('member.view'))
+                _MenuTile(
+                  icon: Icons.groups_outlined,
+                  title: l10n.teamTitle,
+                  subtitle: l10n.accountTeamHint,
+                  onTap: onOpenTeam!,
                 ),
               if (onOpenBusinessRules != null &&
                   session.can('business.settings'))

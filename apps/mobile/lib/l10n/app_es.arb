@@ -2565,5 +2565,140 @@
   "accountSettingsHint": "Devoluciones, stock bajo, venta sin caja y costo",
   "salesWithoutDrawerStatus": "Sin caja",
   "salesWithoutDrawerBanner": "Vendiendo sin caja: estas ventas no suman a ninguna caja.",
-  "cashRegisterActionOpen": "Abrir caja"
+  "cashRegisterActionOpen": "Abrir caja",
+  "commonDone": "Listo",
+  "teamTitle": "Equipo",
+  "teamSubtitle": "{count, plural, =1{1 persona} other{{count} personas}}",
+  "@teamSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamLoadFailed": "No pudimos cargar el equipo",
+  "teamAddTitle": "Agregar miembro",
+  "teamAddAction": "Agregar al equipo",
+  "teamNameLabel": "Nombre y apellido",
+  "teamNameHint": "Ej.: Lucía Condori",
+  "teamEmailLabel": "Correo",
+  "teamPhoneLabel": "Celular",
+  "teamPasswordLabel": "Contraseña inicial",
+  "teamPasswordHelper": "Mínimo 8 caracteres, con letras y números. Se le pedirá cambiarla al entrar.",
+  "teamShowPassword": "Mostrar contraseña",
+  "teamGeneratePassword": "Generar",
+  "teamRoleLabel": "Rol",
+  "teamRolePermissionCount": "{count, plural, =1{1 permiso} other{{count} permisos}}",
+  "@teamRolePermissionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamSeePermissions": "Ver permisos",
+  "teamBranchesLabel": "Sucursales",
+  "teamAllBranches": "Todas las sucursales",
+  "teamAllBranchesShort": "Todas",
+  "teamOwner": "Dueño",
+  "teamSuspended": "Suspendido",
+  "teamLastLogin": "Último ingreso: {date}",
+  "@teamLastLogin": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "teamAddedTitle": "Listo: comparte estos datos",
+  "teamCredentialsOnce": "Esta contraseña se muestra solo ahora.",
+  "teamShareCredentials": "Compartir los datos",
+  "teamCopy": "Copiar",
+  "teamCopied": "Copiado",
+  "teamCredentialsMessage": "Hola {name}, ya tienes acceso a {business} en Cumavi. Entra con tu correo {email} y la contraseña {password}. Te pedirá cambiarla al entrar.",
+  "@teamCredentialsMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      },
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "teamHadAccount": "{name} ya tenía cuenta en Cumavi: entra con su contraseña de siempre.",
+  "@teamHadAccount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamMemberSaved": "Cambios guardados",
+  "teamOwnerNote": "El dueño tiene todos los permisos y no se cambia desde aquí.",
+  "teamSuspendedNote": "Acceso suspendido: no puede entrar a este negocio.",
+  "teamSuspend": "Suspender acceso",
+  "teamReactivate": "Reactivar acceso",
+  "teamSuspendedDone": "Suspendiste el acceso de {name}",
+  "@teamSuspendedDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamReactivated": "{name} puede volver a entrar",
+  "@teamReactivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamResetPassword": "Resetear contraseña",
+  "teamResetPasswordConfirm": "Se cerrarán las sesiones de {name} y recibirá una contraseña temporal.",
+  "@teamResetPasswordConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamResetDoneTitle": "Nueva contraseña temporal",
+  "teamRemove": "Quitar del equipo",
+  "teamRemoveConfirm": "{name} ya no podrá entrar a este negocio. Sus ventas y movimientos se conservan.",
+  "@teamRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamRemoved": "Quitaste a {name} del equipo",
+  "@teamRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountTeamHint": "Miembros, roles y sucursales",
+  "teamModuleBusiness": "Negocio",
+  "teamModuleBranches": "Sucursales y cajas",
+  "teamModuleTeam": "Equipo",
+  "teamModuleCatalog": "Productos",
+  "teamModuleInventory": "Inventario",
+  "teamModulePayments": "Métodos de pago",
+  "teamModuleCash": "Caja",
+  "teamModuleSales": "Ventas",
+  "teamModuleCustomers": "Clientes",
+  "teamModulePurchases": "Compras",
+  "teamModuleEcommerce": "Tienda en línea",
+  "teamModuleReports": "Reportes"
 }

@@ -6,12 +6,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/domain/payment_method.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/services/external_launcher.dart';
+import '../../core/usecases/use_case.dart';
 import '../../features/account/presentation/cubit/business_settings_cubit.dart';
 import '../../features/account/presentation/cubit/sign_out_cubit.dart';
 import '../../features/account/presentation/screens/business_settings_screen.dart';
 import '../../features/account/presentation/screens/more_screen.dart';
 import '../../features/auth/domain/entities/session_info.dart';
 import '../../features/auth/domain/repositories/session_repository.dart';
+import '../../features/auth/domain/usecases/context_usecases.dart';
 import '../../features/auth/presentation/cubit/change_password_cubit.dart';
 import '../../features/auth/presentation/cubit/context_selector_cubit.dart';
 import '../../features/auth/presentation/cubit/registration_cubit.dart';
@@ -91,6 +94,8 @@ import '../../features/sales/presentation/screens/sale_detail_screen.dart';
 import '../../features/sales/presentation/screens/sales_history_screen.dart';
 import '../../features/sales/presentation/screens/sales_tab_screen.dart';
 import '../../features/shell/presentation/screens/main_shell_screen.dart';
+import '../../features/team/presentation/team_cubit.dart';
+import '../../features/team/presentation/team_screen.dart';
 import '../../features/transfers/domain/entities/stock_transfer.dart';
 import '../../features/transfers/presentation/cubit/transfer_detail_cubit.dart';
 import '../../features/transfers/presentation/cubit/transfer_form_cubit.dart';
@@ -926,6 +931,7 @@ List<RouteBase> _accountRoutes() {
             onOpenPaymentMethods: () => context.push(AppRoutes.paymentMethods),
             onOpenCashRegisters: () => context.push(AppRoutes.cashRegisters),
             onOpenBusinessRules: () => context.push(AppRoutes.businessRules),
+            onOpenTeam: () => context.push(AppRoutes.team),
             onOpenCashSessions: () => context.push(AppRoutes.cashSessions),
             onOpenTransfers: _canTransfer(context)
                 ? () => context.push(AppRoutes.transfers)
@@ -936,6 +942,26 @@ List<RouteBase> _accountRoutes() {
               context.read<CartCubit>().clear();
               await context.read<SessionCubit>().refresh();
               if (context.mounted) context.go(AppRoutes.signIn);
+            },
+          ),
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.team,
+      builder: (BuildContext context, GoRouterState state) {
+        return BlocProvider<TeamCubit>(
+          create: (_) => injector<TeamCubit>(),
+          child: TeamScreen(
+            onBack: () => context.pop(),
+            onShare: (String text) async {
+              await injector<ExternalLauncher>().shareText(text);
+            },
+            onOwnAccessChanged: () async {
+              await injector<LoadMemberships>()(const NoParams());
+              if (context.mounted) {
+                await context.read<SessionCubit>().refresh();
+              }
             },
           ),
         );

@@ -3839,4 +3839,212 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cashRegisterActionOpen => 'Abrir caja';
+
+  @override
+  String get commonDone => 'Listo';
+
+  @override
+  String get teamTitle => 'Equipo';
+
+  @override
+  String teamSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas',
+      one: '1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamLoadFailed => 'No pudimos cargar el equipo';
+
+  @override
+  String get teamAddTitle => 'Agregar miembro';
+
+  @override
+  String get teamAddAction => 'Agregar al equipo';
+
+  @override
+  String get teamNameLabel => 'Nombre y apellido';
+
+  @override
+  String get teamNameHint => 'Ej.: Lucía Condori';
+
+  @override
+  String get teamEmailLabel => 'Correo';
+
+  @override
+  String get teamPhoneLabel => 'Celular';
+
+  @override
+  String get teamPasswordLabel => 'Contraseña inicial';
+
+  @override
+  String get teamPasswordHelper =>
+      'Mínimo 8 caracteres, con letras y números. Se le pedirá cambiarla al entrar.';
+
+  @override
+  String get teamShowPassword => 'Mostrar contraseña';
+
+  @override
+  String get teamGeneratePassword => 'Generar';
+
+  @override
+  String get teamRoleLabel => 'Rol';
+
+  @override
+  String teamRolePermissionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count permisos',
+      one: '1 permiso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamSeePermissions => 'Ver permisos';
+
+  @override
+  String get teamBranchesLabel => 'Sucursales';
+
+  @override
+  String get teamAllBranches => 'Todas las sucursales';
+
+  @override
+  String get teamAllBranchesShort => 'Todas';
+
+  @override
+  String get teamOwner => 'Dueño';
+
+  @override
+  String get teamSuspended => 'Suspendido';
+
+  @override
+  String teamLastLogin(String date) {
+    return 'Último ingreso: $date';
+  }
+
+  @override
+  String get teamAddedTitle => 'Listo: comparte estos datos';
+
+  @override
+  String get teamCredentialsOnce => 'Esta contraseña se muestra solo ahora.';
+
+  @override
+  String get teamShareCredentials => 'Compartir los datos';
+
+  @override
+  String get teamCopy => 'Copiar';
+
+  @override
+  String get teamCopied => 'Copiado';
+
+  @override
+  String teamCredentialsMessage(
+    String name,
+    String business,
+    String email,
+    String password,
+  ) {
+    return 'Hola $name, ya tienes acceso a $business en Cumavi. Entra con tu correo $email y la contraseña $password. Te pedirá cambiarla al entrar.';
+  }
+
+  @override
+  String teamHadAccount(String name) {
+    return '$name ya tenía cuenta en Cumavi: entra con su contraseña de siempre.';
+  }
+
+  @override
+  String get teamMemberSaved => 'Cambios guardados';
+
+  @override
+  String get teamOwnerNote =>
+      'El dueño tiene todos los permisos y no se cambia desde aquí.';
+
+  @override
+  String get teamSuspendedNote =>
+      'Acceso suspendido: no puede entrar a este negocio.';
+
+  @override
+  String get teamSuspend => 'Suspender acceso';
+
+  @override
+  String get teamReactivate => 'Reactivar acceso';
+
+  @override
+  String teamSuspendedDone(String name) {
+    return 'Suspendiste el acceso de $name';
+  }
+
+  @override
+  String teamReactivated(String name) {
+    return '$name puede volver a entrar';
+  }
+
+  @override
+  String get teamResetPassword => 'Resetear contraseña';
+
+  @override
+  String teamResetPasswordConfirm(String name) {
+    return 'Se cerrarán las sesiones de $name y recibirá una contraseña temporal.';
+  }
+
+  @override
+  String get teamResetDoneTitle => 'Nueva contraseña temporal';
+
+  @override
+  String get teamRemove => 'Quitar del equipo';
+
+  @override
+  String teamRemoveConfirm(String name) {
+    return '$name ya no podrá entrar a este negocio. Sus ventas y movimientos se conservan.';
+  }
+
+  @override
+  String teamRemoved(String name) {
+    return 'Quitaste a $name del equipo';
+  }
+
+  @override
+  String get accountTeamHint => 'Miembros, roles y sucursales';
+
+  @override
+  String get teamModuleBusiness => 'Negocio';
+
+  @override
+  String get teamModuleBranches => 'Sucursales y cajas';
+
+  @override
+  String get teamModuleTeam => 'Equipo';
+
+  @override
+  String get teamModuleCatalog => 'Productos';
+
+  @override
+  String get teamModuleInventory => 'Inventario';
+
+  @override
+  String get teamModulePayments => 'Métodos de pago';
+
+  @override
+  String get teamModuleCash => 'Caja';
+
+  @override
+  String get teamModuleSales => 'Ventas';
+
+  @override
+  String get teamModuleCustomers => 'Clientes';
+
+  @override
+  String get teamModulePurchases => 'Compras';
+
+  @override
+  String get teamModuleEcommerce => 'Tienda en línea';
+
+  @override
+  String get teamModuleReports => 'Reportes';
 }
