@@ -60,6 +60,8 @@ export interface Sale {
   cashSessionOpen: boolean;
   soldAt: string;
   cashierName: string;
+  /** Null for an anonymous sale; the name and phone stay even if the customer is deleted (CLI-R3). */
+  customerId: string | null;
   customerName: string | null;
   customerPhone: string | null;
   note: string | null;

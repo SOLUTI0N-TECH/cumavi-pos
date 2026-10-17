@@ -1,4 +1,5 @@
 import { demoSessionSkeletons, money, random, type SessionSkeleton } from '@/panel/features/cash/data/demo-sessions';
+import { DEMO_CUSTOMERS } from '@/panel/features/customers/data/demo-customers';
 import { mockCatalogState } from '@/panel/features/catalog/data/mock-catalog-repository';
 import { variantLabel } from '@/panel/features/catalog/domain/product';
 import { defaultVariantId } from '@/panel/features/inventory/data/mock-inventory-repository';
@@ -10,13 +11,7 @@ import { prorateDiscount, type Sale, type SaleLine, type SalePayment, type SaleR
 // products and the business's payment methods. Caja computes its totals from
 // these same sales (CAJ-R4), so both sections tell the same story.
 
-const CUSTOMERS: [string, string][] = [
-  ['María López', '71234567'],
-  ['Juan Pérez', '72345678'],
-  ['Lucía Rojas', '73456789'],
-  ['Diego Fernández', '74567890'],
-  ['Andrea Gutiérrez', '75678901'],
-];
+const CUSTOMERS = DEMO_CUSTOMERS.filter((customer) => customer.buys);
 
 const CANCEL_REASONS = ['El cliente se arrepintió', 'Se cobró dos veces', 'Precio mal cobrado'];
 const RETURN_REASONS = ['Talla equivocada', 'Producto fallado', 'No era el color que quería'];
@@ -149,8 +144,9 @@ function salesOfSession(
       cashSessionOpen: session.open,
       soldAt,
       cashierName: session.openedBy,
-      customerName: customer?.[0] ?? null,
-      customerPhone: customer?.[1] ?? null,
+      customerId: customer?.id ?? null,
+      customerName: customer?.name ?? null,
+      customerPhone: customer?.phone ?? null,
       note: null,
       status: 'completed',
       subtotal,

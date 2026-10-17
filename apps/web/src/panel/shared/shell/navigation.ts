@@ -65,7 +65,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     ready: true,
   },
   { key: 'purchases', group: 'management', path: 'compras', icon: Truck, anyOf: ['purchase.view'], phase: 'N9', ready: false },
-  { key: 'customers', group: 'management', path: 'clientes', icon: Users, anyOf: ['customer.view'], phase: 'N6', ready: false },
+  { key: 'customers', group: 'management', path: 'clientes', icon: Users, anyOf: ['customer.view'], phase: 'N6', ready: true },
   { key: 'reports', group: 'management', path: 'reportes', icon: ChartColumn, anyOf: ['report.sales', 'report.financial'], phase: 'N10', ready: false },
   { key: 'onlineStore', group: 'settings', path: 'tienda-en-linea', icon: Store, anyOf: ['store.settings'], phase: 'N7', ready: false },
   {

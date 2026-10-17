@@ -316,7 +316,7 @@ L ≈ 2 semanas, una persona).
 | N3 | Stock por sucursal, ingresos, ajustes, movimientos, transferencias | B3 | M | **Hecho** (2026-10-16, datos simulados) |
 | N4 | Métodos de pago; cajas abiertas e historial de cierres | B4 | M | **Hecho** (2026-10-16, datos simulados) |
 | N5 | Ventas (historial, detalle, comprobante, anular) e Inicio | B5 | M | **Hecho** (2026-10-17, datos simulados) |
-| N6 | Clientes | B6 | S | Planificado |
+| N6 | Clientes | B6 | S | **Hecho** (2026-10-17, datos simulados) |
 | N7 | Tienda en línea y tablero de pedidos en tiempo real | B7 | M | Planificado |
 | N8 | Equipo (invitar, editar, suspender), roles con matriz de permisos, auditoría | B8 + BN6 | M | Planificado |
 | N9 | Proveedores, órdenes de compra, recepción, pagos, cuentas por pagar | B9 | L | Planificado |
@@ -527,6 +527,26 @@ cuando el backend agrega los endpoints de plataforma.
   stock. Métodos de pago, caja y ventas se simulan juntos (módulo `cash`).
 - Contratos de B5: [panel-negocio.md](panel-negocio.md) §7.5, con los pedidos
   BN16 y BN17.
+
+### N6 tal como se construyó (2026-10-17)
+
+- **Clientes** (`/clientes/`, `customer.view`): lista del negocio con
+  búsqueda (nombre, celular, CI o NIT, email), orden (compraron hace poco,
+  los que más compran, nombre), compras, total gastado y última compra
+  (CLI-R4), WhatsApp desde la lista y exportar CSV.
+- **Nuevo y editar** (`customer.manage`): nombre, celular boliviano único
+  (CLI-R1, se guarda en 8 dígitos), email, CI o NIT, razón social,
+  dirección y nota. El alta lleva el id del cliente, así que reintentar no
+  lo duplica; la edición manda solo lo que cambió.
+- **Detalle** (`/clientes/<id>/`): datos, totales con ticket promedio,
+  compras en todas las sucursales (con `sale.view_all`; las de la sucursal
+  activa abren su venta), WhatsApp con saludo y borrar (lógico, CLI-R3: sus
+  ventas conservan el nombre).
+- El detalle de una venta lleva al cliente.
+- Datos simulados: siete clientes; cinco compran en las ventas simuladas, así
+  que sus totales cuadran con Ventas. Clientes se simula junto con `cash`.
+- Los pedidos de cada cliente llegan con N7. Contratos de B6:
+  [panel-negocio.md](panel-negocio.md) §7.6.
 
 ## 11. Pedidos al backend (resumen)
 

@@ -426,6 +426,26 @@ sucursal activa.
   `saleAlreadyCancelled`, `saleHasReturns`, `saleCancelWindowClosed`,
   `reasonRequired`.
 
+### 7.6 Contratos que usa N6 (propuestos sobre B6)
+
+Tipos en `apps/web/src/panel/features/customers/domain`. Los clientes son del
+negocio: no hace falta `x-branch-id`.
+
+- `GET /v1/customers?q&sort=recent|spent|name&page&limit` →
+  `{items: [Customer], total, page, limit}` con
+  `Customer = {id, name, phone, email, documentNumber, invoiceName, address, note, source: pos | panel | online_order, createdAt, totals: {spent, purchases, lastPurchaseAt}}`.
+  `q` busca en nombre, celular, documento y email. Se propone `sort`
+  (no está en clientes.md).
+- `POST /v1/customers {id, name, phone, email, documentNumber, invoiceName, address, note}`
+  (idempotente por `id`), `PATCH /v1/customers/{id}` con los campos que
+  cambian y `DELETE /v1/customers/{id}` (lógico).
+- `GET /v1/customers/{id}/sales?cursor` → `{items, nextCursor}` con los ítems
+  del historial de ventas más `branchId`, de todas las sucursales.
+- `Sale.customerId` en el detalle de la venta, para ir al cliente.
+- Códigos de error que el panel muestra: `customerNotFound`,
+  `customerPhoneTaken`, `invalidMobileNumber` y uno nuevo propuesto:
+  `customerNameTooShort`.
+
 ## 8. Fuera de alcance (v1 del panel)
 
 - Vender, cobrar pedidos, abrir o cerrar caja desde el panel.

@@ -197,7 +197,21 @@ function SaleDetail({ sale }: { sale: Sale }) {
           <Card>
             <CardHeader title={t('infoTitle')} />
             <dl className="flex flex-col gap-2 text-[15px]">
-              <Row label={t('customer')} value={sale.customerName ? `${sale.customerName}${sale.customerPhone ? ` · ${sale.customerPhone}` : ''}` : '—'} />
+              {sale.customerId && can('customer.view') ? (
+                <div className="flex items-start justify-between gap-4">
+                  <dt className="text-secondary">{t('customer')}</dt>
+                  <dd className="text-right">
+                    <Link href={`${base}clientes/${sale.customerId}/`} className="font-semibold text-primary hover:underline">
+                      {sale.customerName}
+                    </Link>
+                  </dd>
+                </div>
+              ) : (
+                <Row
+                  label={t('customer')}
+                  value={sale.customerName ? `${sale.customerName}${sale.customerPhone ? ` · ${sale.customerPhone}` : ''}` : '—'}
+                />
+              )}
               <Row label={t('register')} value={sale.cashRegisterName} />
               {sale.orderNumber && <Row label={t('order')} value={sale.orderNumber} />}
               {sale.note && <Row label={t('note')} value={sale.note} />}

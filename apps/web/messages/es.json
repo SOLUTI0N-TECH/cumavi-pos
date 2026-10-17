@@ -369,7 +369,10 @@
       "emptyStockLines": "Agrega al menos un producto.",
       "transferDestinationRequired": "Elige la sucursal destino.",
       "paymentMethodNameInvalid": "Entre 2 y 40 caracteres.",
-      "paymentMethodNameTaken": "Ya tienes un método con ese nombre."
+      "paymentMethodNameTaken": "Ya tienes un método con ese nombre.",
+      "customerNameTooShort": "Escribe al menos 2 letras.",
+      "invalidEmail": "Revisa el email.",
+      "invalidDocument": "De 4 a 20 letras, números o guiones."
     },
     "catalogs": {
       "businessTypes": {
@@ -1366,6 +1369,96 @@
         "emptyMessage": "Cuando el POS registre una devolución aparecerá aquí.",
         "more": "Ver más"
       }
+    },
+    "customers": {
+      "list": {
+        "title": "Clientes",
+        "description": "Las personas que te compran, en todas tus sucursales.",
+        "count": "{count, plural, one {# cliente} other {# clientes}}",
+        "new": "Nuevo cliente",
+        "searchLabel": "Buscar clientes",
+        "searchPlaceholder": "Nombre, celular, CI o NIT",
+        "sort": "Ordenar",
+        "sorts": {
+          "recent": "Compraron hace poco",
+          "spent": "Los que más compran",
+          "name": "Nombre (A-Z)"
+        },
+        "columns": {
+          "name": "Cliente",
+          "phone": "Celular",
+          "purchases": "Compras",
+          "spent": "Total gastado",
+          "last": "Última compra"
+        },
+        "document": "CI/NIT {number}",
+        "online": "Pedido web",
+        "whatsapp": "Escribir a {name} por WhatsApp",
+        "never": "Todavía no compró",
+        "emptyTitle": "Todavía no hay clientes",
+        "emptyMessage": "Se registran al vender en el POS, con los pedidos de la tienda o aquí con «Nuevo cliente».",
+        "emptyFiltered": "Ningún cliente coincide con la búsqueda.",
+        "export": "Exportar CSV",
+        "exported": "Archivo descargado",
+        "csv": {
+          "email": "Email",
+          "document": "CI o NIT",
+          "invoiceName": "Razón social",
+          "address": "Dirección"
+        }
+      },
+      "form": {
+        "newTitle": "Nuevo cliente",
+        "editTitle": "Editar {name}",
+        "name": "Nombre",
+        "phone": "Celular",
+        "phoneHint": "Opcional. Para escribirle por WhatsApp; no se puede repetir.",
+        "email": "Email",
+        "document": "CI o NIT",
+        "documentHint": "Opcional. Para el comprobante.",
+        "invoiceName": "Razón social",
+        "address": "Dirección",
+        "note": "Nota",
+        "noteHint": "Opcional. Solo la ve tu equipo.",
+        "created": "{name} agregado",
+        "saved": "Cambios guardados"
+      },
+      "detail": {
+        "back": "Clientes",
+        "since": "Cliente desde el {date}",
+        "sources": {
+          "pos": "Registrado en el POS",
+          "panel": "Registrado en el panel",
+          "online_order": "Llegó por la tienda en línea"
+        },
+        "whatsapp": "WhatsApp",
+        "whatsappGreeting": "Hola {name}, te escribimos de {business}.",
+        "edit": "Editar",
+        "delete": "Borrar",
+        "spent": "Total gastado",
+        "purchases": "Compras",
+        "average": "Ticket promedio {amount}",
+        "last": "Última compra",
+        "never": "Todavía no compró",
+        "dataTitle": "Datos",
+        "phone": "Celular",
+        "email": "Email",
+        "document": "CI o NIT",
+        "invoiceName": "Razón social",
+        "address": "Dirección",
+        "note": "Nota",
+        "purchasesTitle": "Compras",
+        "purchasesHint": "En todas las sucursales. Las de la sucursal activa abren su detalle.",
+        "purchasesNoPermission": "Tu rol no permite ver el historial de ventas.",
+        "noPurchases": "Todavía no tiene compras.",
+        "units": "{count, plural, one {# producto} other {# productos}}",
+        "more": "Ver más",
+        "deleteTitle": "Borrar a {name}",
+        "deleteMessage": "Deja de aparecer en la lista y en el POS. Sus ventas se conservan con su nombre.",
+        "deleted": "{name} borrado",
+        "notFoundTitle": "No encontramos este cliente",
+        "notFoundMessage": "Puede que se haya borrado o que el link esté mal escrito."
+      }
     }
   },
   "errors": {
@@ -1434,6 +1527,9 @@
     "saleAlreadyCancelled": "Esta venta ya está anulada.",
     "saleHasReturns": "No se puede anular: la venta tiene devoluciones.",
     "saleCancelWindowClosed": "No se puede anular: la caja de esta venta ya se cerró.",
-    "reasonRequired": "Escribe el motivo."
+    "reasonRequired": "Escribe el motivo.",
+    "customerNotFound": "No encontramos ese cliente.",
+    "customerPhoneTaken": "Ya tienes un cliente con ese celular.",
+    "customerNameTooShort": "El nombre debe tener al menos 2 letras."
   }
 }

@@ -44,4 +44,8 @@ export const panelKeys = {
     ['panel', businessId, 'sales', 'summary', branchId, range] as const,
   returns: (businessId: string, branchId: string | null, query: object) =>
     ['panel', businessId, 'sales', 'returns', branchId, query] as const,
+  /** Customers belong to the business; their totals change with sales. */
+  customers: (businessId: string) => ['panel', businessId, 'customers'] as const,
+  customerList: (businessId: string, query: object) => ['panel', businessId, 'customers', 'list', query] as const,
+  customer: (businessId: string, customerId: string) => ['panel', businessId, 'customers', 'detail', customerId] as const,
 };
