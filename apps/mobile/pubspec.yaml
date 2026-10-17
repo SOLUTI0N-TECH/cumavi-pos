@@ -11,6 +11,8 @@ dependencies:
   dio: ^5.11.1
   equatable: ^3.0.0
   esc_pos_utils_plus: ^2.0.4
+  firebase_core: ^5.0.0
+  firebase_messaging: ^17.0.0
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1

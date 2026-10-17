@@ -4,6 +4,8 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_guard.dart';
 import '../../../../core/network/api_session.dart';
 import '../../../../core/network/json.dart';
+import '../../../../core/services/device_info.dart';
+import '../../../../core/services/push_service.dart';
 import '../../../../core/utils/result.dart';
 import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/membership.dart';
@@ -21,13 +23,27 @@ final class ApiAuthRepository implements AuthRepository {
     required ApiClient client,
     required ApiSession session,
     required ApiSessionStore store,
+    DeviceInfoProvider? deviceInfo,
+    PushService? push,
   }) : _client = client,
        _session = session,
-       _store = store;
+       _store = store,
+       _deviceInfo = deviceInfo,
+       _push = push;
 
   final ApiClient _client;
   final ApiSession _session;
   final ApiSessionStore _store;
+  final DeviceInfoProvider? _deviceInfo;
+  final PushService? _push;
+
+  /// This installation, so the backend links it to the session: signing
+  /// out then stops its push notifications.
+  Future<Json?> _device() async {
+    final DeviceInfoProvider? info = _deviceInfo;
+    if (info == null) return null;
+    return (await info.current()).toJson(fcmToken: await _push?.token());
+  }
 
   @override
   Future<Result<UserAccount>> signInWithEmail(EmailCredentials credentials) =>
@@ -37,6 +53,7 @@ final class ApiAuthRepository implements AuthRepository {
           body: <String, Object?>{
             'email': credentials.email.trim(),
             'password': credentials.password,
+            'device': ?await _device(),
           },
         ) as Json;
         return _startSession(dto);
@@ -53,6 +70,7 @@ final class ApiAuthRepository implements AuthRepository {
             'password': draft.password,
             if (draft.phoneNumber?.trim().isNotEmpty ?? false)
               'phone': draft.phoneNumber!.trim(),
+            'device': ?await _device(),
           },
         ) as Json;
         return _startSession(dto);

@@ -208,9 +208,16 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       child: EmptyStateView(
                         icon: Icons.receipt_long_outlined,
                         title: l10n.orderDetailLoadError,
-                        message:
-                            state.failure?.localizedMessage(l10n) ??
-                            l10n.failureUnexpected,
+                        message: switch (state.failure) {
+                          final Failure failure
+                              when failure.code == FailureCode.orderNotFound =>
+                            '${failure.localizedMessage(l10n)} '
+                                '${l10n.orderOtherBranch}',
+                          final Failure failure => failure.localizedMessage(
+                            l10n,
+                          ),
+                          null => l10n.failureUnexpected,
+                        },
                         action: OutlinedButton(
                           onPressed: _cubit.load,
                           child: Text(l10n.commonRetry),

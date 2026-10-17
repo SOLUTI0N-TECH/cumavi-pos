@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:get_it/get_it.dart';
 
+import '../../core/config/firebase_config.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_config.dart';
 import '../../core/network/api_session.dart';
 import '../../core/network/realtime_client.dart';
 import '../../core/network/token_store.dart';
+import '../../core/services/device_info.dart';
 import '../../core/services/external_launcher.dart';
+import '../../core/services/push_service.dart';
 import '../../features/account/domain/usecases/pick_business_logo.dart';
 import '../../features/account/presentation/cubit/business_settings_cubit.dart';
 import '../../features/account/presentation/cubit/sign_out_cubit.dart';
@@ -87,6 +92,9 @@ import '../../features/inventory/domain/usecases/stock_usecases.dart';
 import '../../features/inventory/presentation/cubit/adjust_stock_cubit.dart';
 import '../../features/inventory/presentation/cubit/receive_stock_cubit.dart';
 import '../../features/inventory/presentation/cubit/stock_movements_cubit.dart';
+import '../../features/notifications/data/notification_repositories.dart';
+import '../../features/notifications/domain/notifications.dart';
+import '../../features/notifications/presentation/notifications_cubit.dart';
 import '../../features/online_store/data/remote_store_settings_repository.dart';
 import '../../features/online_store/data/store_poster_services.dart';
 import '../../features/online_store/data/store_settings_repository_impl.dart';
@@ -284,6 +292,15 @@ void _registerDeviceServices(DeviceServices deviceServices) {
         ..registerLazySingleton<ExternalLauncher>(DeviceExternalLauncher.new)
         ..registerLazySingleton<StorePosterService>(
           () => PdfStorePosterService(injector<AppLocalizations>()),
+        )
+        ..registerLazySingleton<DeviceInfoProvider>(
+          StoredDeviceInfoProvider.new,
+        )
+        // Push only with a Firebase project (`--dart-define`).
+        ..registerLazySingleton<PushService>(
+          () => FirebaseConfig.isConfigured
+              ? FirebasePushService()
+              : const DisabledPushService(),
         );
     case DeviceServices.demo:
       injector
@@ -295,7 +312,13 @@ void _registerDeviceServices(DeviceServices deviceServices) {
         ..registerLazySingleton<ReceiptSharer>(DemoReceiptSharer.new)
         ..registerLazySingleton<BarcodeCamera>(DemoBarcodeCamera.new)
         ..registerLazySingleton<ExternalLauncher>(DemoExternalLauncher.new)
-        ..registerLazySingleton<StorePosterService>(DemoStorePosterService.new);
+        ..registerLazySingleton<StorePosterService>(DemoStorePosterService.new)
+        ..registerLazySingleton<DeviceInfoProvider>(
+          () => const FixedDeviceInfoProvider(
+            DeviceInfo(installationId: 'demo-device', platform: 'android'),
+          ),
+        )
+        ..registerLazySingleton<PushService>(DisabledPushService.new);
   }
 }
 
@@ -312,6 +335,8 @@ void _registerRepositories(DataMode dataMode) {
         client: injector<ApiClient>(),
         session: injector<ApiSession>(),
         store: injector<SessionRepository>() as ApiSessionStore,
+        deviceInfo: injector<DeviceInfoProvider>(),
+        push: injector<PushService>(),
       ),
     );
   } else {
@@ -347,6 +372,16 @@ void _registerRepositories(DataMode dataMode) {
               sessionRepository: injector<SessionRepository>(),
               salesRepository: injector<SalesRepository>(),
             ),
+    )
+    ..registerLazySingleton<NotificationRepository>(
+      () => dataMode == DataMode.api
+          ? RemoteNotificationRepository(client: injector<ApiClient>())
+          : InMemoryNotificationRepository(),
+    )
+    ..registerLazySingleton<DeviceRepository>(
+      () => dataMode == DataMode.api
+          ? RemoteDeviceRepository(client: injector<ApiClient>())
+          : const NoDeviceRepository(),
     )
     ..registerLazySingleton<StoreSettingsRepository>(
       () => dataMode == DataMode.api
@@ -494,6 +529,23 @@ void _registerUseCases() {
     )
     ..registerLazySingleton<AdjustStock>(
       () => AdjustStock(injector<InventoryRepository>()),
+    )
+    // Notifications and push.
+    ..registerLazySingleton<GetNotifications>(
+      () => GetNotifications(injector<NotificationRepository>()),
+    )
+    ..registerLazySingleton<MarkNotificationRead>(
+      () => MarkNotificationRead(injector<NotificationRepository>()),
+    )
+    ..registerLazySingleton<MarkAllNotificationsRead>(
+      () => MarkAllNotificationsRead(injector<NotificationRepository>()),
+    )
+    ..registerLazySingleton<SyncDevice>(
+      () => SyncDevice(
+        repository: injector<DeviceRepository>(),
+        deviceInfo: injector<DeviceInfoProvider>(),
+        push: injector<PushService>(),
+      ),
     )
     // Online orders and store.
     ..registerLazySingleton<GetOrders>(
@@ -789,6 +841,14 @@ void _registerCubits() {
         suggestSku: injector<SuggestSku>(),
       ),
     )
+    ..registerFactory<NotificationsCubit>(
+      () => NotificationsCubit(
+        getNotifications: injector<GetNotifications>(),
+        markRead: injector<MarkNotificationRead>(),
+        markAllRead: injector<MarkAllNotificationsRead>(),
+        refreshes: _notificationRefreshes(),
+      ),
+    )
     ..registerFactory<OrdersBadgeCubit>(
       () => OrdersBadgeCubit(
         getOrders: injector<GetOrders>(),
@@ -990,4 +1050,23 @@ void _registerCubits() {
         cart: cart,
       ),
     );
+}
+
+/// When the bell reloads: a notification from the socket, a push with the
+/// app open, or another business. Without the API only the push (none).
+Stream<void> _notificationRefreshes() {
+  final List<Stream<void>> sources = <Stream<void>>[
+    injector<PushService>().received,
+    if (injector.isRegistered<RealtimeClient>()) ...<Stream<void>>[
+      injector<RealtimeClient>().events
+          .where((RealtimeEvent e) => e.name == 'notification.created')
+          .map((_) {}),
+      injector<RealtimeClient>().resynced,
+    ],
+  ];
+  final StreamController<void> merged = StreamController<void>.broadcast();
+  for (final Stream<void> source in sources) {
+    source.listen(merged.add);
+  }
+  return merged.stream;
 }

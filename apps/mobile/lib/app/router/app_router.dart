@@ -60,6 +60,8 @@ import '../../features/inventory/presentation/cubit/stock_movements_cubit.dart';
 import '../../features/inventory/presentation/screens/adjust_stock_screen.dart';
 import '../../features/inventory/presentation/screens/receive_stock_screen.dart';
 import '../../features/inventory/presentation/screens/stock_movements_screen.dart';
+import '../../features/notifications/domain/notifications.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/online_store/domain/services/store_poster_service.dart';
 import '../../features/online_store/presentation/cubit/online_store_cubit.dart';
 import '../../features/online_store/presentation/screens/online_store_screen.dart';
@@ -297,6 +299,16 @@ void _leave(BuildContext context) =>
 /// store settings with its QR poster.
 List<RouteBase> _orderRoutes() {
   return <RouteBase>[
+    GoRoute(
+      path: AppRoutes.notifications,
+      builder: (BuildContext context, GoRouterState state) {
+        return NotificationsScreen(
+          onBack: () => _leave(context),
+          onOpen: (NotificationTarget target) =>
+              context.push(notificationPath(target)),
+        );
+      },
+    ),
     GoRoute(
       path: AppRoutes.orders,
       builder: (BuildContext context, GoRouterState state) {
@@ -669,6 +681,8 @@ StatefulShellRoute _mainShell() {
                 onOpenMore: () => context.push(AppRoutes.more),
                 onOpenSalesHistory: () => context.push(AppRoutes.salesHistory),
                 onOpenOrders: () => context.push(AppRoutes.orders),
+                onOpenNotifications: () =>
+                    context.push(AppRoutes.notifications),
               );
             },
           ),
@@ -1081,3 +1095,10 @@ ShellRoute _productFormFlow() {
     ],
   );
 }
+
+/// Where a notification (or a tapped push) leads.
+String notificationPath(NotificationTarget target) => switch (target) {
+  OrderTarget(:final String id) => AppRoutes.orderDetailPath(id),
+  CashSessionTarget(:final String id) => AppRoutes.cashSessionDetailPath(id),
+  TransferTarget(:final String id) => AppRoutes.transferDetailPath(id),
+};

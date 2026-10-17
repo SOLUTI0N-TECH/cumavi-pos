@@ -4075,4 +4075,38 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get orderCheckoutNeedsDrawer => 'Abre la caja para cobrar el pedido.';
+
+  @override
+  String get notificationsTitle => 'Notificaciones';
+
+  @override
+  String notificationsUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sin leer',
+      one: '1 sin leer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsMarkAllRead => 'Marcar todo como leído';
+
+  @override
+  String get notificationsLoadFailed => 'No pudimos cargar las notificaciones';
+
+  @override
+  String get notificationsEmpty => 'No tienes notificaciones';
+
+  @override
+  String get notificationsEmptyHint =>
+      'Aquí verás los pedidos nuevos, los cierres con diferencia y las transferencias que te envían.';
+
+  @override
+  String get notificationsLoadMore => 'Ver más';
+
+  @override
+  String get orderOtherBranch =>
+      'Puede ser de otra sucursal: cámbiala desde Inicio para verlo.';
 }

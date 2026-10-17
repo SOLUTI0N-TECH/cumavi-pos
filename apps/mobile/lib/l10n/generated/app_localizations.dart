@@ -6635,6 +6635,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Abre la caja para cobrar el pedido.'**
   String get orderCheckoutNeedsDrawer;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Notificaciones'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsUnread.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 sin leer} other{{count} sin leer}}'**
+  String notificationsUnread(int count);
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar todo como leído'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationsLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar las notificaciones'**
+  String get notificationsLoadFailed;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes notificaciones'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsEmptyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí verás los pedidos nuevos, los cierres con diferencia y las transferencias que te envían.'**
+  String get notificationsEmptyHint;
+
+  /// No description provided for @notificationsLoadMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver más'**
+  String get notificationsLoadMore;
+
+  /// No description provided for @orderOtherBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede ser de otra sucursal: cámbiala desde Inicio para verlo.'**
+  String get orderOtherBranch;
 }
 
 class _AppLocalizationsDelegate

@@ -12,6 +12,7 @@ import '../../../../core/widgets/brand_mark.dart';
 import '../../../../core/widgets/tinted_banner.dart';
 import '../../../auth/domain/entities/membership.dart';
 import '../../../auth/presentation/cubit/session_cubit.dart';
+import '../../../notifications/presentation/notifications_cubit.dart';
 import '../../../orders/presentation/widgets/online_orders_card.dart';
 import '../../domain/entities/dashboard_snapshot.dart';
 import '../cubit/dashboard_cubit.dart';
@@ -27,6 +28,7 @@ class DashboardScreen extends StatefulWidget {
     required this.onOpenMore,
     required this.onOpenSalesHistory,
     required this.onOpenOrders,
+    this.onOpenNotifications,
     super.key,
   });
 
@@ -41,6 +43,9 @@ class DashboardScreen extends StatefulWidget {
 
   /// The online orders inbox.
   final VoidCallback onOpenOrders;
+
+  /// The bell's inbox.
+  final VoidCallback? onOpenNotifications;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -90,6 +95,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                     child: _DashboardTopBar(
                       onOpenMore: widget.onOpenMore,
+                      onOpenNotifications: widget.onOpenNotifications,
                       snapshot: snapshot,
                     ),
                   ),
@@ -154,11 +160,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 }
 
+/// The bell's badge; nothing when the inbox is not provided.
+int _unread(BuildContext context) {
+  try {
+    return context.select<NotificationsCubit, int>(
+      (NotificationsCubit cubit) => cubit.state.unreadCount,
+    );
+  } on ProviderNotFoundException {
+    return 0;
+  }
+}
+
 class _DashboardTopBar extends StatelessWidget {
-  const _DashboardTopBar({required this.snapshot, required this.onOpenMore});
+  const _DashboardTopBar({
+    required this.snapshot,
+    required this.onOpenMore,
+    this.onOpenNotifications,
+  });
 
   final DashboardSnapshot snapshot;
   final VoidCallback onOpenMore;
+  final VoidCallback? onOpenNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -188,12 +210,17 @@ class _DashboardTopBar extends StatelessWidget {
           ),
         ),
         IconButton(
-          // No notification service yet: say so instead of doing nothing.
-          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.dashboardNoNotifications)),
-          ),
+          onPressed:
+              onOpenNotifications ??
+              () => ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(l10n.dashboardNoNotifications)),
+              ),
           tooltip: l10n.dashboardNotificationsTooltip,
-          icon: const Icon(Icons.notifications_none_rounded, size: 20),
+          icon: Badge(
+            isLabelVisible: _unread(context) > 0,
+            label: Text('${_unread(context)}'),
+            child: const Icon(Icons.notifications_none_rounded, size: 20),
+          ),
           style: IconButton.styleFrom(
             backgroundColor: AppColors.surface,
             minimumSize: const Size(44, 44),

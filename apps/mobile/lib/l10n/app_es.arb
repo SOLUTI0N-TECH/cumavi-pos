@@ -2708,5 +2708,20 @@
   "onlineStoreSellsOnlineCaption": "Su stock y su horario aparecen en la web.",
   "onlineStoreDeliveryFrom": "Los envíos salen de",
   "onlineStoreDeliveryNone": "Activa el delivery en una sucursal que venda en línea para hacer envíos.",
-  "orderCheckoutNeedsDrawer": "Abre la caja para cobrar el pedido."
+  "orderCheckoutNeedsDrawer": "Abre la caja para cobrar el pedido.",
+  "notificationsTitle": "Notificaciones",
+  "notificationsUnread": "{count, plural, =1{1 sin leer} other{{count} sin leer}}",
+  "@notificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsMarkAllRead": "Marcar todo como leído",
+  "notificationsLoadFailed": "No pudimos cargar las notificaciones",
+  "notificationsEmpty": "No tienes notificaciones",
+  "notificationsEmptyHint": "Aquí verás los pedidos nuevos, los cierres con diferencia y las transferencias que te envían.",
+  "notificationsLoadMore": "Ver más",
+  "orderOtherBranch": "Puede ser de otra sucursal: cámbiala desde Inicio para verlo."
 }

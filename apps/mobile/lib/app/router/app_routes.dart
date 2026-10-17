@@ -39,6 +39,7 @@ abstract final class AppRoutes {
   static const String categories = '/categories';
   static const String scan = '/scan';
   static const String orders = '/orders';
+  static const String notifications = '/notifications';
   static const String orderImport = '/orders/import';
   static const String orderDetail = '/orders/:id';
   static const String orderCheckout = '/orders/:id/checkout';
