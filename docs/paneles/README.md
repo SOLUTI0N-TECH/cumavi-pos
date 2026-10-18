@@ -322,7 +322,7 @@ L ≈ 2 semanas, una persona).
 | N9 | Proveedores, órdenes de compra, recepción, pagos, cuentas por pagar | B9 | L | **Hecho** (2026-10-17, datos simulados) |
 | N10 | Reportes con exportación, conteos de inventario, stock mínimo y reposición | B10 | L | **Hecho** (2026-10-17, datos simulados) |
 | A2 | Métricas, detalle de usuario, equipo de Cumavi, auditoría | BP2–BP5 | M | **Hecho** (2026-10-17, datos simulados) |
-| A3 | Registro asistido y notas internas | BP6–BP7 | M | Planificado |
+| A3 | Registro asistido y notas internas | BP6–BP7 | M | **Hecho** (2026-10-17, datos simulados) |
 | A4 + N11 | Planes, suscripciones y cobros (superadmin) y "Plan y suscripción" (negocio) | B11 | L | Planificado |
 
 Orden sugerido: **P0 → A1 → N1** (se conectan a la API real desde el primer
@@ -743,6 +743,27 @@ cuando el backend agrega los endpoints de plataforma.
   leen las mismas demos. Cambiar el rol de una cuenta de demostración no
   cambia lo que puede hacer al entrar. Módulos `metrics`, `team` y `audit`.
 - Contratos: [panel-plataforma.md](panel-plataforma.md) §7.2.
+
+### A3 tal como se construyó (2026-10-17)
+
+- **Registrar negocio** (`/negocios/nuevo`, `platform.businesses.create`):
+  los datos de los pasos 3 y 4 de la app (nombre, rubro, departamento,
+  ciudad, NIT, link de la tienda que sigue al nombre y valida las palabras
+  reservadas, categorías sugeridas por rubro más las propias, métodos de
+  pago) más el celular y el nombre del dueño y una nota interna opcional.
+  Al registrar, una pantalla final ofrece "Enviar invitación por WhatsApp"
+  con el texto listo (link del panel y fecha de vencimiento).
+- El negocio queda activo y **sin dueño** hasta que esa persona entra con el
+  celular y acepta (regla ADM-R5 propuesta). La lista marca "Invitación
+  pendiente" y el detalle muestra la invitación con su vencimiento (7 días),
+  "Enviar invitación" y "Renovar invitación".
+- **Notas internas** en el detalle de cada negocio (`platform.businesses.manage`
+  para escribir): seguimiento del equipo, la más nueva primero; el negocio no
+  las ve.
+- La auditoría suma `business.created` y `business.owner_invited`.
+- Datos simulados: dos negocios traen notas de ejemplo; lo registrado vive
+  hasta recargar la página, como el resto de la demo.
+- Contratos: [panel-plataforma.md](panel-plataforma.md) §7.3.
 
 ## 11. Pedidos al backend (resumen)
 

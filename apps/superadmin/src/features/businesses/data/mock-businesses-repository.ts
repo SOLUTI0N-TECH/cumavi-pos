@@ -12,7 +12,43 @@ import {
   compareBusinesses,
   matchesActivity,
 } from '../domain/admin-business';
+import {
+  type AssistedRegistrationInput,
+  type BusinessNote,
+  NOTE_MAX,
+  OWNER_INVITATION_DAYS,
+  slugProblem,
+} from '../domain/registration';
 import { demoBusinesses } from './demo-businesses';
+
+const DAY = 24 * 60 * 60 * 1000;
+
+/** Demo notes of the team on some businesses, kept for the page's lifetime. */
+function demoNotes(): Map<string, BusinessNote[]> {
+  const note = (id: string, text: string, authorName: string, authorId: string, createdAt: string): BusinessNote => ({
+    id,
+    text,
+    authorId,
+    authorName,
+    createdAt,
+  });
+  return new Map([
+    [
+      'business-agro-pando',
+      [note('note-1', 'Se registró solo y todavía no cargó productos. Llamar el lunes para ofrecer una capacitación.', 'Ana Vargas', 'admin-1', '2026-10-13T14:20:00Z')],
+    ],
+    [
+      'business-illimani',
+      [
+        note('note-2', 'Pidió una capacitación de compras y reportes para su encargada.', 'Luis Torrez', 'admin-2', '2026-10-12T16:05:00Z'),
+        note('note-3', 'Quiere abrir una tercera sucursal en El Alto el próximo mes.', 'Ana Vargas', 'admin-1', '2026-10-15T19:30:00Z'),
+      ],
+    ],
+  ]);
+}
+
+let counter = 0;
+const failure = (status: number, code: string) => new ApiError({ status, code, message: code });
 
 /** Demo businesses in memory: searches, filters, pages and suspends like the API. */
 export class MockBusinessesRepository implements BusinessesRepository {
@@ -23,8 +59,116 @@ export class MockBusinessesRepository implements BusinessesRepository {
     private readonly delay: () => Promise<void> = mockDelay,
     /** Who acts, for the audit log (PLA-R3). */
     private readonly actor: AuditActor | null = null,
+    private readonly notes: Map<string, BusinessNote[]> = demoNotes(),
   ) {
     this.businesses = seed;
+  }
+
+  async create(input: AssistedRegistrationInput): Promise<AdminBusinessDetail> {
+    await this.delay();
+    const problem = slugProblem(input.slug);
+    if (problem) throw failure(422, problem);
+    // NEG-R2: unique on the platform (the business panel's demo stores count too).
+    if (this.businesses.some((business) => business.slug === input.slug)) throw failure(409, 'slugTaken');
+    const now = new Date();
+    const id = `business-new-${(counter += 1)}`;
+    const created: AdminBusinessDetail = {
+      id,
+      slug: input.slug,
+      name: input.name,
+      type: input.type,
+      department: input.department,
+      city: input.city,
+      status: 'active',
+      taxId: input.taxId,
+      owner: { id: null, displayName: input.owner.name, phone: input.owner.phone, email: null },
+      ownerInvitation: {
+        phone: input.owner.phone,
+        name: input.owner.name,
+        invitedBy: this.actor?.name ?? '',
+        createdAt: now.toISOString(),
+        expiresAt: new Date(now.getTime() + OWNER_INVITATION_DAYS * DAY).toISOString(),
+      },
+      createdAt: now.toISOString(),
+      metrics: {
+        branches: 1,
+        members: 0,
+        products: 0,
+        sales30d: { count: 0, amount: 0 },
+        orders30d: { count: 0, amount: 0 },
+        lastSaleAt: null,
+        onlineStore: false,
+        lastActivityAt: null,
+      },
+      // NEG-R3: the main branch takes the business's city.
+      branches: [{ id: `${id}-branch-1`, name: 'Principal', code: 'C1', city: input.city, zone: null, isActive: true, isDefault: true }],
+      onlineStoreEnabled: false,
+      suspendedAt: null,
+      suspendedReason: null,
+    };
+    this.businesses.push(created);
+    recordAdminAudit(this.actor, {
+      action: 'business.created',
+      targetType: 'business',
+      targetId: id,
+      targetName: input.name,
+      to: input.owner.name,
+    });
+    if (input.note) this.pushNote(id, input.note);
+    return structuredClone(created);
+  }
+
+  async renewOwnerInvitation(id: string): Promise<AdminBusinessDetail> {
+    await this.delay();
+    const business = this.find(id);
+    if (!business.ownerInvitation) throw failure(404, 'invitationNotFound');
+    const now = new Date();
+    business.ownerInvitation = {
+      ...business.ownerInvitation,
+      invitedBy: this.actor?.name ?? business.ownerInvitation.invitedBy,
+      createdAt: now.toISOString(),
+      expiresAt: new Date(now.getTime() + OWNER_INVITATION_DAYS * DAY).toISOString(),
+    };
+    recordAdminAudit(this.actor, {
+      action: 'business.owner_invited',
+      targetType: 'business',
+      targetId: business.id,
+      targetName: business.name,
+      to: business.ownerInvitation.name,
+    });
+    return structuredClone(business);
+  }
+
+  async listNotes(id: string): Promise<BusinessNote[]> {
+    await this.delay();
+    this.find(id);
+    return structuredClone([...(this.notes.get(id) ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+  }
+
+  async addNote(id: string, text: string): Promise<BusinessNote> {
+    await this.delay();
+    this.find(id);
+    const trimmed = text.trim();
+    if (!trimmed) throw failure(422, 'noteRequired');
+    if (trimmed.length > NOTE_MAX) throw failure(422, 'noteTooLong');
+    return structuredClone(this.pushNote(id, trimmed));
+  }
+
+  /** The notes map, so the next repository of this page load shares it. */
+  notesState(): Map<string, BusinessNote[]> {
+    return this.notes;
+  }
+
+  private pushNote(businessId: string, text: string): BusinessNote {
+    const note: BusinessNote = {
+      id: `note-new-${(counter += 1)}`,
+      text,
+      authorId: this.actor?.id ?? '',
+      authorName: this.actor?.name ?? '',
+      createdAt: new Date().toISOString(),
+    };
+    this.notes.set(businessId, [...(this.notes.get(businessId) ?? []), note]);
+    return note;
   }
 
   async list({ q = '', status, type, department, activity, sort = 'recent', page, limit }: BusinessQuery): Promise<Page<AdminBusiness>> {
@@ -117,6 +261,7 @@ function toListItem(business: AdminBusinessDetail): AdminBusiness {
     status: business.status,
     taxId: business.taxId,
     owner: business.owner,
+    ownerInvitation: business.ownerInvitation,
     createdAt: business.createdAt,
     metrics: business.metrics,
   });

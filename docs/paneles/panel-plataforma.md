@@ -178,7 +178,7 @@ base de datos solo si cambian seguido.
 |---|---|---|---|
 | A1 | Login, inicio básico, negocios (lista, detalle, suspender, reactivar), usuarios (lista, desactivar) | B1 ✔ + BP1 | M · **Hecho** (2026-10-14, datos simulados) |
 | A2 | Métricas completas, detalle de usuario, cerrar sesiones, equipo de Cumavi, auditoría | BP2–BP5 | M · **Hecho** (2026-10-17, datos simulados) |
-| A3 | Registro asistido, notas internas, (solicitudes si se decide) | BP6–BP7 | M |
+| A3 | Registro asistido, notas internas, (solicitudes si se decide) | BP6–BP7 | M · **Hecho** (2026-10-17, datos simulados; sin solicitudes) |
 | A4 | Planes, suscripciones, cobros manuales, límites | B11 | L |
 
 ## 7. Lo que el panel necesita del backend
@@ -277,6 +277,35 @@ Tipos en `apps/superadmin/src/features/{metrics,team,audit,users,businesses}/dom
 - Códigos de error nuevos propuestos: `userNotFound`, `accountInactive`,
   `alreadySuperadmin`, `lastPlatformAdmin`, `cannotChangeSelf`,
   `invalidIdentifier`, `roleNotFound`, `memberNotFound`.
+
+### 7.3 Contratos que usa A3 (propuestos)
+
+Tipos en `apps/superadmin/src/features/businesses/domain/registration.ts`.
+
+- `POST /v1/admin/businesses` (BP6) con
+  `{name, type, department, city, taxId, slug, categories: [string], paymentMethods: [cash | qr | card | bank_transfer], owner: {phone, name}, note}`
+  → el detalle del negocio (como `GET /v1/admin/businesses/{id}`) con
+  `owner: {id: null, displayName, phone, email: null}` y
+  `ownerInvitation: {phone, name, invitedBy, createdAt, expiresAt}`. Crea lo
+  mismo que NEG-R3 (configuración, sucursal principal, Caja 1, métodos,
+  categorías, roles de plantilla, tienda deshabilitada) **sin** la membresía
+  del dueño. Errores: `businessNameTooShort`, `invalidTaxId`,
+  `salesCategoryRequired`, `paymentMethodRequired`, `invalidMobileNumber`,
+  `slugTaken`, `slugReserved` y nuevos propuestos `businessTypeRequired`,
+  `departmentRequired`, `cityRequired`, `invalidSlug`, `fullNameRequired`.
+- **ADM-R5** (propuesta): la invitación de dueño vale 7 días; quien entra con
+  ese celular (cuenta nueva o existente) la ve al iniciar sesión y, al
+  aceptarla, queda como dueño (`is_owner`, rol Administrador, todas las
+  sucursales); si ya tenía cuenta se usa su nombre. Hasta entonces el
+  negocio no tiene miembros.
+- `POST /v1/admin/businesses/{id}/owner-invitation` renueva la invitación
+  pendiente por 7 días (`invitationNotFound` si ya no hay).
+- `GET /v1/admin/businesses/{id}/notes` → `[{id, text, authorId, authorName, createdAt}]`,
+  la más nueva primero; `POST {text}` (hasta 1000 caracteres, `noteRequired`,
+  `noteTooLong`) (BP7).
+- Los ítems de `GET /v1/admin/businesses` traen `ownerInvitation` (o `null`).
+- La auditoría (BP4) suma `business.created` (con `to` = nombre del dueño
+  invitado) y `business.owner_invited`.
 
 ## 8. Fuera de alcance
 

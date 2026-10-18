@@ -283,6 +283,7 @@ export function demoBusinesses(): AdminBusinessDetail[] {
       phone: seed.owner[1],
       email: seed.owner[2] ?? null,
     },
+    ownerInvitation: null,
     createdAt: seed.createdAt,
     metrics: {
       branches: seed.branches.length,

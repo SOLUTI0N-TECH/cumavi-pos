@@ -1,9 +1,9 @@
 'use client';
 
 import { isApiError } from '@cumavi-pos/api-client';
-import { Button, buttonClasses, Card, CardHeader, EmptyState, PageHeader, Skeleton, StatCard, StatusPill } from '@cumavi-pos/ui';
+import { Button, Card, CardHeader, EmptyState, PageHeader, Skeleton, StatCard, StatusPill } from '@cumavi-pos/ui';
 import { formatMoney } from '@cumavi-pos/ui/money';
-import { AlertTriangle, ArrowLeft, Ban, MessageCircle, RotateCcw, SearchX } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Ban, RotateCcw, SearchX } from 'lucide-react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
@@ -14,10 +14,11 @@ import { ActionDialog } from '@/shared/action-dialog';
 import { adminConfig } from '@/shared/config';
 import { LoadError } from '@/shared/list-states';
 import { useCanAdmin } from '@/shared/require-permission';
-import { formatPhone, whatsappUrl } from '@/shared/search';
 import { useRelativeTime } from '@/shared/use-relative-time';
 import type { AdminBusinessDetail } from '../domain/admin-business';
+import { BusinessNotes } from './business-notes';
 import { BusinessStatusPill } from './business-status-pill';
+import { OwnerCard } from './owner-card';
 import { useBusiness, useBusinessStatusChange } from './use-businesses';
 
 /** /negocios/[id]: profile, owner, aggregated metrics, branches; suspend or reactivate. */
@@ -63,7 +64,6 @@ function BusinessDetail({ business }: { business: AdminBusinessDetail }) {
   const can = useCanAdmin();
   const statusChange = useBusinessStatusChange();
   const [dialog, setDialog] = useState<'suspend' | 'reactivate' | null>(null);
-  const whatsapp = whatsappUrl(business.owner.phone);
   const date = (iso: string) => format.dateTime(new Date(iso), { dateStyle: 'medium' });
 
   const actions = can('platform.businesses.manage') ? (
@@ -157,25 +157,7 @@ function BusinessDetail({ business }: { business: AdminBusinessDetail }) {
           </dl>
         </Card>
 
-        <Card>
-          <CardHeader title={t('owner')} />
-          {can('platform.users.view') ? (
-            <Link href={`/usuarios/${business.owner.id}`} className="text-lg font-bold hover:underline">
-              {business.owner.displayName}
-            </Link>
-          ) : (
-            <p className="text-lg font-bold">{business.owner.displayName}</p>
-          )}
-          <p className="text-[15px] text-secondary">
-            {[formatPhone(business.owner.phone), business.owner.email].filter(Boolean).join(' · ') || common('empty')}
-          </p>
-          {whatsapp && (
-            <a href={whatsapp} target="_blank" rel="noopener" className={`${buttonClasses('secondary', 'sm')} mt-4`}>
-              <MessageCircle className="size-4" />
-              {t('whatsapp')}
-            </a>
-          )}
-        </Card>
+        <OwnerCard business={business} />
 
         <Card className="lg:col-span-2">
           <CardHeader title={t('branches')} />
@@ -193,6 +175,8 @@ function BusinessDetail({ business }: { business: AdminBusinessDetail }) {
             ))}
           </ul>
         </Card>
+
+        <BusinessNotes businessId={business.id} className="lg:col-span-2" />
       </div>
 
       <p className="mt-6 text-[13px] text-placeholder">{t('privacyNote')}</p>

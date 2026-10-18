@@ -4,6 +4,7 @@ import { BUSINESS_STATUSES, BUSINESS_TYPES, DEPARTMENTS } from '@cumavi-pos/api-
 import {
   Avatar,
   Button,
+  buttonClasses,
   Chip,
   EmptyState,
   PageHeader,
@@ -19,7 +20,7 @@ import {
   TableRow,
 } from '@cumavi-pos/ui';
 import { formatMoney } from '@cumavi-pos/ui/money';
-import { Building2, ChevronRight, Download } from 'lucide-react';
+import { Building2, ChevronRight, Download, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -27,6 +28,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { ListSkeleton, LoadError } from '@/shared/list-states';
+import { useCanAdmin } from '@/shared/require-permission';
 import { useErrorText } from '@/shared/use-error-text';
 import { useListParams } from '@/shared/use-list-params';
 import { useRelativeTime } from '@/shared/use-relative-time';
@@ -46,6 +48,7 @@ export function BusinessesView() {
   const t = useTranslations('businesses');
   const common = useTranslations('common');
   const catalogs = useTranslations('catalogs');
+  const can = useCanAdmin();
   const list = useListParams(BUSINESS_STATUSES);
   const filters: Omit<BusinessQuery, 'page' | 'limit'> = {
     q: list.q || undefined,
@@ -64,7 +67,17 @@ export function BusinessesView() {
       <PageHeader
         title={t('title')}
         description={data ? t('count', { count: data.total }) : t('description')}
-        actions={<ExportButton filters={filters} />}
+        actions={
+          <>
+            <ExportButton filters={filters} />
+            {can('platform.businesses.create') && (
+              <Link href="/negocios/nuevo" className={buttonClasses('primary', 'sm')}>
+                <Plus className="size-4" />
+                {t('register')}
+              </Link>
+            )}
+          </>
+        }
       />
 
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -280,7 +293,10 @@ function BusinessesTable({ businesses }: { businesses: AdminBusiness[] }) {
               <TableCell className="text-secondary">
                 {business.city}, {catalogs(`departments.${business.department}`)}
               </TableCell>
-              <TableCell>{business.owner.displayName}</TableCell>
+              <TableCell>
+                {business.owner.displayName}
+                {business.ownerInvitation && <span className="block text-[13px] text-warning-text">{t('ownerPending')}</span>}
+              </TableCell>
               <TableCell>
                 <BusinessStatusPill status={business.status} />
               </TableCell>

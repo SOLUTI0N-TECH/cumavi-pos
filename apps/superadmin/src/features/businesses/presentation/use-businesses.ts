@@ -6,6 +6,7 @@ import { useMemo } from 'react';
 import { useSession, useSignedInSession } from '@/features/session/presentation/session-provider';
 import { businessesRepository } from '../data';
 import type { BusinessQuery } from '../domain/admin-business';
+import type { AssistedRegistrationInput } from '../domain/registration';
 
 const KEY = ['admin', 'businesses'] as const;
 
@@ -54,5 +55,48 @@ export function useBusinessStatusChange() {
         queryClient.invalidateQueries({ queryKey: ['admin', 'audit'] }),
         queryClient.invalidateQueries({ queryKey: ['admin', 'metrics'] }),
       ]),
+  });
+}
+
+/** BP6: registers a business and invites its owner. */
+export function useCreateBusiness() {
+  const repository = useRepository();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: AssistedRegistrationInput) => repository.create(input),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: KEY }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'audit'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'metrics'] }),
+      ]),
+  });
+}
+
+export function useRenewOwnerInvitation() {
+  const repository = useRepository();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => repository.renewOwnerInvitation(id),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: KEY }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'audit'] }),
+      ]),
+  });
+}
+
+/** BP7: internal notes of a business, newest first. */
+export function useBusinessNotes(id: string, { enabled = true }: { enabled?: boolean } = {}) {
+  const repository = useRepository();
+  return useQuery({ queryKey: [...KEY, 'notes', id], queryFn: () => repository.listNotes(id), enabled });
+}
+
+export function useAddNote(id: string) {
+  const repository = useRepository();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (text: string) => repository.addNote(id, text),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...KEY, 'notes', id] }),
   });
 }

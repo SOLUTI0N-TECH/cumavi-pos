@@ -96,7 +96,21 @@
     "invalidIdentifier": "Escribe un celular boliviano de 8 dígitos o un email.",
     "roleRequired": "Elige un rol.",
     "roleNotFound": "No encontramos ese rol.",
-    "memberNotFound": "Esa persona ya no está en el equipo."
+    "memberNotFound": "Esa persona ya no está en el equipo.",
+    "businessNameTooShort": "El nombre del negocio debe tener al menos 3 caracteres.",
+    "businessTypeRequired": "Elige el rubro.",
+    "departmentRequired": "Elige el departamento.",
+    "cityRequired": "Escribe la ciudad.",
+    "invalidTaxId": "El NIT debe tener entre 5 y 15 dígitos.",
+    "invalidSlug": "Usa minúsculas, números y guiones, de 3 a 40 caracteres.",
+    "slugReserved": "Ese link está reservado por CUMAVI. Elige otro.",
+    "slugTaken": "Ya hay una tienda con ese link. Elige otro.",
+    "salesCategoryRequired": "Elige al menos una categoría.",
+    "paymentMethodRequired": "Elige al menos un método de pago.",
+    "fullNameRequired": "Escribe nombre y apellido.",
+    "invitationNotFound": "Este negocio ya no tiene una invitación pendiente.",
+    "noteRequired": "Escribe la nota.",
+    "noteTooLong": "La nota puede tener hasta 1000 caracteres."
   },
   "common": {
     "search": "Buscar",
@@ -145,6 +159,12 @@
       "phone": "SMS",
       "google": "Google",
       "email": "Email"
+    },
+    "paymentMethods": {
+      "cash": "Efectivo",
+      "qr": "QR",
+      "card": "Tarjeta",
+      "bank_transfer": "Transferencia"
     }
   },
   "businesses": {
@@ -199,7 +219,9 @@
       "amount30d": "Monto 30 días (Bs)",
       "orders30d": "Pedidos en línea 30 días",
       "lastActivity": "Última actividad"
-    }
+    },
+    "register": "Registrar negocio",
+    "ownerPending": "Invitación pendiente"
   },
   "businessDetail": {
     "pageTitle": "Negocio",
@@ -444,7 +466,9 @@
     "actions": {
       "business": {
         "suspended": "suspendió",
-        "reactivated": "reactivó"
+        "reactivated": "reactivó",
+        "created": "registró",
+        "owner_invited": "renovó la invitación de dueño de"
       },
       "user": {
         "deactivated": "desactivó la cuenta de",
@@ -457,5 +481,69 @@
         "removed": "quitó del equipo a"
       }
     }
+  },
+  "registration": {
+    "back": "Negocios",
+    "title": "Registrar un negocio",
+    "description": "Para una visita o una llamada: los mismos datos que pide la app. El dueño recibe una invitación y entra con su celular.",
+    "businessTitle": "El negocio",
+    "name": "Nombre del negocio",
+    "type": "Rubro",
+    "typeHint": "Propone las primeras categorías.",
+    "chooseType": "Elige un rubro",
+    "department": "Departamento",
+    "chooseDepartment": "Elige un departamento",
+    "city": "Ciudad",
+    "taxId": "NIT",
+    "taxIdHint": "Opcional, de 5 a 15 dígitos.",
+    "slug": "Link de la tienda",
+    "slugHint": "{host}/link · minúsculas, números y guiones.",
+    "setupTitle": "Para empezar",
+    "setupHint": "Se crean junto con la sucursal principal y la Caja 1; el dueño puede cambiarlos después.",
+    "categories": "Categorías",
+    "chooseTypeFirst": "Elige el rubro para ver las categorías sugeridas.",
+    "newCategory": "Otra categoría",
+    "addCategory": "Agregar",
+    "removeCategory": "Quitar {name}",
+    "paymentMethods": "Métodos de pago",
+    "ownerTitle": "Dueño",
+    "ownerHint": "Le llega una invitación de dueño válida por 7 días. Al entrar con ese celular en la app o en el panel, el negocio queda a su nombre.",
+    "ownerPhone": "Celular del dueño",
+    "ownerPhoneHint": "8 dígitos, empieza en 6 o 7.",
+    "ownerName": "Nombre completo",
+    "ownerNameHint": "Si ya tiene una cuenta de CUMAVI, se usa el nombre de su cuenta.",
+    "note": "Nota interna",
+    "noteHint": "Opcional. Solo la ve el equipo de CUMAVI: cómo llegó, qué necesita…",
+    "summary": "{name} · {host}/{slug}",
+    "submit": "Registrar negocio",
+    "fixErrors": "Revisa los campos marcados.",
+    "created": "{name} registrado",
+    "done": {
+      "title": "{name} está registrado",
+      "message": "Envíale a {owner} la invitación por WhatsApp: con ella entra a la app o al panel y el negocio queda a su nombre.",
+      "share": "Enviar invitación por WhatsApp",
+      "open": "Ver el negocio",
+      "another": "Registrar otro"
+    }
+  },
+  "ownerInvitation": {
+    "pending": "Invitación pendiente",
+    "expired": "Invitación vencida",
+    "expiresOn": "Invitado por {name}; vence el {date}.",
+    "expiredOn": "Invitado por {name}; venció el {date}.",
+    "share": "Enviar invitación",
+    "renew": "Renovar invitación",
+    "renewed": "Invitación renovada por 7 días",
+    "message": "Hola {name}, registramos {business} en CUMAVI POS. Entra con tu celular {phone} en la app CUMAVI POS o en {url} para aceptar la invitación y empezar a vender. Vale hasta el {date}."
+  },
+  "notes": {
+    "title": "Notas internas",
+    "hint": "Seguimiento del equipo de CUMAVI. El negocio no las ve.",
+    "label": "Nueva nota",
+    "placeholder": "Llamar el lunes, pidió capacitación…",
+    "add": "Guardar nota",
+    "added": "Nota guardada",
+    "empty": "Todavía no hay notas.",
+    "byline": "{name} · {date}"
   }
 }

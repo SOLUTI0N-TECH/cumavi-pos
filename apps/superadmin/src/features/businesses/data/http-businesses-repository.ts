@@ -7,6 +7,7 @@ import type {
   BusinessQuery,
   BusinessTotals,
 } from '../domain/admin-business';
+import type { AssistedRegistrationInput, BusinessNote } from '../domain/registration';
 
 /** `/v1/admin/businesses/*` (docs/modulos/plataforma.md §7). */
 export class HttpBusinessesRepository implements BusinessesRepository {
@@ -41,5 +42,22 @@ export class HttpBusinessesRepository implements BusinessesRepository {
       all: all.total,
       ...Object.fromEntries(BUSINESS_STATUSES.map((status, index) => [status, byStatus[index]!.total])),
     } as BusinessTotals;
+  }
+
+  create(input: AssistedRegistrationInput): Promise<AdminBusinessDetail> {
+    // Proposed BP6: the business of NEG-R3 without an owner yet, plus the owner invitation.
+    return this.api.post<AdminBusinessDetail>('/admin/businesses', input);
+  }
+
+  renewOwnerInvitation(id: string): Promise<AdminBusinessDetail> {
+    return this.api.post<AdminBusinessDetail>(`/admin/businesses/${encodeURIComponent(id)}/owner-invitation`);
+  }
+
+  listNotes(id: string): Promise<BusinessNote[]> {
+    return this.api.get<BusinessNote[]>(`/admin/businesses/${encodeURIComponent(id)}/notes`);
+  }
+
+  addNote(id: string, text: string): Promise<BusinessNote> {
+    return this.api.post<BusinessNote>(`/admin/businesses/${encodeURIComponent(id)}/notes`, { text });
   }
 }

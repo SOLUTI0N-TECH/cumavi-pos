@@ -1,11 +1,14 @@
 import type { BusinessStatus, BusinessType, Department, Page } from '@cumavi-pos/api-client';
 
+import type { AssistedRegistrationInput, BusinessNote, OwnerInvitation } from './registration';
+
 // Shapes of /v1/admin/businesses. Proposed in docs/paneles/panel-plataforma.md
 // §7 (BP2) from plataforma.md §2; replace with the generated types once the
 // backend publishes them.
 
 export interface AdminBusinessOwner {
-  id: string;
+  /** Null while the owner of an assisted registration has not accepted (ADM-R5). */
+  id: string | null;
   displayName: string;
   phone: string | null;
   email: string | null;
@@ -37,6 +40,8 @@ export interface AdminBusiness {
   status: BusinessStatus;
   taxId: string | null;
   owner: AdminBusinessOwner;
+  /** Assisted registration whose owner has not accepted yet. */
+  ownerInvitation: OwnerInvitation | null;
   createdAt: string;
   metrics: AdminBusinessMetrics;
 }
@@ -103,6 +108,13 @@ export interface BusinessesRepository {
   reactivate(id: string): Promise<void>;
   /** Businesses per status, for Inicio. */
   totals(): Promise<BusinessTotals>;
+  /** BP6: assisted registration with an owner invitation. */
+  create(input: AssistedRegistrationInput): Promise<AdminBusinessDetail>;
+  /** A new seven-day owner invitation for the same phone. */
+  renewOwnerInvitation(id: string): Promise<AdminBusinessDetail>;
+  /** BP7: internal notes, newest first. */
+  listNotes(id: string): Promise<BusinessNote[]>;
+  addNote(id: string, text: string): Promise<BusinessNote>;
 }
 
 /** ADM-R2: suspending or deactivating needs a reason that goes to the audit log. */

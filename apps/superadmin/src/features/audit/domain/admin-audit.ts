@@ -2,6 +2,8 @@
 // with `platform.audit.view`): every action a superadmin takes, with its reason.
 
 export type AdminAuditAction =
+  | 'business.created'
+  | 'business.owner_invited'
   | 'business.suspended'
   | 'business.reactivated'
   | 'user.deactivated'
@@ -16,6 +18,8 @@ export type AdminAuditGroup = 'businesses' | 'users' | 'team';
 export const ADMIN_AUDIT_GROUPS: readonly AdminAuditGroup[] = ['businesses', 'users', 'team'];
 
 const GROUP_OF: Record<AdminAuditAction, AdminAuditGroup> = {
+  'business.created': 'businesses',
+  'business.owner_invited': 'businesses',
   'business.suspended': 'businesses',
   'business.reactivated': 'businesses',
   'user.deactivated': 'users',
