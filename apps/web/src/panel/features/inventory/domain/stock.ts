@@ -22,6 +22,8 @@ export interface StockRow {
   unitCost?: number | null;
   /** Stock of the active branch. */
   stock: number;
+  /** Minimum of the variant in the active branch (B10); without one, the business threshold rules. */
+  minStock: number | null;
   stockLevel: StockLevel;
   /** branch id → quantity; every branch the member sees with stock.view_all_branches. */
   stockByBranch?: Record<string, number>;
@@ -34,6 +36,10 @@ export interface StockQuery {
   stockLevel?: Exclude<StockLevel, 'ok'>;
   /** Stock of every branch (stock.view_all_branches). */
   allBranches?: boolean;
+  /** Only variants at or below their minimum (or out of stock): the reorder list. */
+  needsRestock?: boolean;
+  /** Only these variants (prefilled forms). */
+  variantIds?: string[];
   page: number;
   limit: number;
 }
@@ -82,6 +88,8 @@ export interface StockMovement {
   reason: AdjustmentReason | null;
   note: string | null;
   unitCost?: number | null;
+  /** Supplier of a receipt without purchase order (`supplierId` of the batch). */
+  supplierName?: string | null;
   /** Sale, purchase or transfer behind the movement. */
   sourceId: string | null;
   sourceNumber: string | null;
@@ -109,6 +117,8 @@ export interface MovementPage {
 /** Body of `POST /v1/stock-movements`. Line ids come from the client: a retry never doubles stock. */
 export interface MovementBatch {
   kind: 'receipt' | 'adjustment';
+  /** Receipt: who sold the goods (B9 suppliers). */
+  supplierId?: string;
   note?: string;
   lines: {
     id: string;
@@ -180,6 +190,18 @@ export interface InventoryRepository {
     note?: string,
   ): Promise<StockTransfer>;
   cancelTransfer(id: string): Promise<StockTransfer>;
+  /** `PATCH /v1/stock/{variantId}/min` in the active branch; null removes the minimum. */
+  setMinStock(variantId: string, minStock: number | null): Promise<StockRow>;
+}
+
+/**
+ * Reorder suggestion (proposal): enough units to reach twice the minimum, or
+ * the business threshold when the variant has no minimum of its own.
+ */
+export function suggestedQuantity(row: Pick<StockRow, 'stock' | 'minStock'>, threshold: number): number {
+  const minimum = row.minStock ?? threshold;
+  if (row.stock > minimum) return 0;
+  return Math.max(1, minimum * 2 - Math.max(0, row.stock));
 }
 
 /** INV-R7: units sent that did not arrive. */

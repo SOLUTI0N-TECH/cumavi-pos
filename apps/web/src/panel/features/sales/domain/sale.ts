@@ -21,6 +21,8 @@ export interface SaleLine {
   /** quantity × unitPrice − discountShare. */
   total: number;
   returnedQuantity: number;
+  /** Cost of one unit when it was sold, for the margin (REP-R3); only with product.view_cost. */
+  unitCost?: number | null;
 }
 
 export interface SalePayment {

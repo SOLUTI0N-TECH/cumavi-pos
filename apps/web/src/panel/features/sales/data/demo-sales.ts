@@ -24,6 +24,8 @@ export interface Pick {
   variantLabel: string;
   sku: string | null;
   price: number;
+  /** Cost of the variant (or its product), null when it has none. */
+  cost: number | null;
   imageUrl: string | null;
 }
 
@@ -41,6 +43,7 @@ export function catalogPicks(businessId: string): Pick[] {
               variantLabel: variantLabel(product.options, variant.optionValues),
               sku: variant.sku,
               price: variant.price ?? product.salePrice,
+              cost: variant.costPrice ?? product.costPrice ?? null,
               imageUrl:
                 product.images.find((image) => image.id === variant.imageId)?.url ?? product.images[0]?.url ?? null,
             }))
@@ -52,6 +55,7 @@ export function catalogPicks(businessId: string): Pick[] {
               variantLabel: '',
               sku: product.sku,
               price: product.salePrice,
+              cost: product.costPrice ?? null,
               imageUrl: product.images[0]?.url ?? null,
             },
           ],
@@ -120,6 +124,7 @@ function salesOfSession(
         discountShare: 0,
         total: pick.price * quantity,
         returnedQuantity: 0,
+        unitCost: pick.cost,
       });
     }
     const subtotal = lines.reduce((sum, line) => sum + line.total, 0);

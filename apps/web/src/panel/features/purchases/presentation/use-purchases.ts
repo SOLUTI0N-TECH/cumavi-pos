@@ -20,11 +20,12 @@ export function usePurchasesRepository() {
   );
 }
 
-export function useSuppliers({ includeInactive = false }: { includeInactive?: boolean } = {}) {
+export function useSuppliers({ includeInactive = false, enabled = true }: { includeInactive?: boolean; enabled?: boolean } = {}) {
   const { repository, businessId } = usePurchasesRepository();
   return useQuery({
     queryKey: panelKeys.suppliers(businessId, includeInactive),
     queryFn: () => repository.listSuppliers(includeInactive),
+    enabled,
   });
 }
 

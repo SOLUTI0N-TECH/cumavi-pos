@@ -17,10 +17,10 @@ import type {
 export class HttpInventoryRepository implements InventoryRepository {
   constructor(private readonly api: ApiClient) {}
 
-  listStock({ q, categoryId, stockLevel, allBranches, page, limit }: StockQuery): Promise<Page<StockRow>> {
-    // Proposed BN13: variant rows with their stock, filtered like /products.
+  listStock({ q, categoryId, stockLevel, allBranches, needsRestock, variantIds, page, limit }: StockQuery): Promise<Page<StockRow>> {
+    // Proposed BN13 (and BN25 for `needsRestock` and `minStock`): variant rows with their stock.
     return this.api.get<Page<StockRow>>('/stock', {
-      query: { q, categoryId, stockLevel, allBranches, page, limit },
+      query: { q, categoryId, stockLevel, allBranches, needsRestock, variantIds: variantIds?.join(','), page, limit },
     });
   }
 
@@ -60,5 +60,9 @@ export class HttpInventoryRepository implements InventoryRepository {
 
   cancelTransfer(id: string): Promise<StockTransfer> {
     return this.api.post<StockTransfer>(`/stock-transfers/${encodeURIComponent(id)}/cancel`);
+  }
+
+  setMinStock(variantId: string, minStock: number | null): Promise<StockRow> {
+    return this.api.patch<StockRow>(`/stock/${encodeURIComponent(variantId)}/min`, { minStock });
   }
 }

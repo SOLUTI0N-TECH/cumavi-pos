@@ -31,7 +31,7 @@ describe('sectionsFor', () => {
   });
 
   it('keeps planned sections out of the menu', () => {
-    const managerMenu = ['home', 'orders', 'sales', 'cash', 'products', 'inventory', 'purchases', 'customers', 'settings'];
+    const managerMenu = ['home', 'orders', 'sales', 'cash', 'products', 'inventory', 'purchases', 'customers', 'reports', 'settings'];
     // The owner also manages the online store.
     expect(keys(sectionsFor(membershipOf('76543210'), 'branch-c1'))).toEqual([...managerMenu.slice(0, -1), 'onlineStore', 'settings']);
     expect(keys(sectionsFor(membershipOf('76543211'), 'branch-c1'))).toEqual(managerMenu);

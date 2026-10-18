@@ -14,6 +14,7 @@ const row = (overrides: Partial<StockRow> = {}): StockRow => ({
   imageUrl: null,
   unitCost: 40,
   stock: 3,
+  minStock: null,
   stockLevel: 'low',
   ...overrides,
 });

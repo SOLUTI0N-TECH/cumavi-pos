@@ -78,11 +78,12 @@ POS: no cobra, no abre ni cierra caja y no usa la impresora Bluetooth.
 /panel/<slug>/productos/categorias   Categorías
 /panel/<slug>/inventario             Stock, ingresos, ajustes, movimientos
 /panel/<slug>/inventario/transferencias
-/panel/<slug>/inventario/conteos     (B10)
+/panel/<slug>/inventario/conteos     Conteos CI-0001 (B10)
+/panel/<slug>/inventario/reposicion   Stock mínimo y lista de reposición (B10)
 /panel/<slug>/compras                Órdenes de compra, proveedores, cuentas por pagar
 /panel/<slug>/clientes
 /panel/<slug>/caja                   Cajas abiertas e historial de cierres
-/panel/<slug>/reportes               (B10)
+/panel/<slug>/reportes               Ventas, productos, margen, cajas, inventario, por pagar (B10)
 /panel/<slug>/tienda-en-linea
 /panel/<slug>/configuracion          Negocio, ajustes, sucursales y cajas, métodos de pago,
                                      equipo, roles, plan, auditoría
@@ -280,6 +281,11 @@ Además de los endpoints ya definidos en `docs/modulos/*`:
 | BN22 | `GET /v1/purchase-orders` con `q`, `page` y `limit`, y cada ítem con `units`, `unitsReceived`, `total`, `paid` y `paymentStatus` | La lista de órdenes sale de una sola llamada | B9 |
 | BN23 | Al cerrar una OC con pendientes (COM-R6), el total pasa a ser lo recibido; cerrar o cancelar se rechaza con `paidMoreThanReceived` si lo pagado supera eso | COM-R6 no dice qué pasa con el total ni con los anticipos | B9 |
 | BN24 | Pago a proveedor desde una caja abierta de cualquier sucursal donde la persona tenga `cash.movement` (COM-R8), no solo la de la sesión propia | El panel paga desde la caja de la sucursal que recibió la mercadería | B9 |
+| BN25 | `GET /v1/stock` con `minStock` por fila, `stockLevel` según ese mínimo y los filtros `needsRestock` y `variantIds` | Lista de reposición y orden de compra armada desde ella | B10 |
+| BN26 | `/v1/inventory-counts` (lista, detalle, crear, guardar líneas, aplicar, cancelar) con las reglas INV-R10 a INV-R13 | Conteos CI-0001 del panel (y de la app) | B10 |
+| BN27 | `/v1/reports/{sales,products,margin,cash,inventory,payables}` con `from`, `to`, `branchId` y `groupBy` | Pestañas de Reportes sin bajar todas las ventas | B10 |
+| BN28 | `unitCost` en cada línea de la venta (el guardado al vender) con `product.view_cost` | Margen por producto y por periodo | B5/B10 |
+| BN29 | `supplierName` en los movimientos de un ingreso con `supplierId` | El historial de movimientos muestra el proveedor | B3/B9 |
 
 ### 7.1 Contratos que usa N1 (propuestos sobre B1)
 
@@ -546,6 +552,50 @@ dos decimales, fechas sin hora en `YYYY-MM-DD`.
   `reasonRequired` y nuevos propuestos: `supplierNameInvalid`,
   `supplierInactive`, `emptyPurchaseOrder`, `invalidDiscount`,
   `invalidAmount`, `paymentReferenceRequired`, `paidMoreThanReceived` (BN23).
+
+### 7.10 Contratos que usa N10 (propuestos sobre B10)
+
+Tipos en `apps/web/src/panel/features/reports/domain/report.ts` y
+`apps/web/src/panel/features/inventory/domain/{stock,count}.ts`.
+
+- `GET /v1/reports/sales?from&to&branchId&groupBy=day|week|month` (BN27) →
+  `{totals: {count, gross, discounts, refunds, net, average, units, cancelledCount, cancelledTotal}, series: [{period, count, net}], byBranch: [{branchId, count, net}], byMethod: [{name, type, count, amount}], bySeller: [{name, count, net}], byCategory: [{categoryId, name, units, net}]}`.
+  `period` es el día, el lunes de la semana o `YYYY-MM`; la serie trae
+  también los periodos sin ventas. `byMethod.amount` es lo cobrado menos lo
+  devuelto con ese método.
+- `GET /v1/reports/products?from&to&branchId&sort=units|net|margin` →
+  `[{productId, productName, variantId, variantLabel, sku, categoryName, units, net, cost?, margin?}]`;
+  `cost` y `margin` solo con `report.financial` y `null` si alguna línea no
+  tenía costo.
+- `GET /v1/reports/margin?from&to&branchId&groupBy` →
+  `{totals, series: [{period, …}], byCategory: [{categoryId, name, …}]}` con
+  `{net, cost, margin, rate, uncostedNet}` en cada uno.
+- `GET /v1/reports/cash?from&to&branchId` →
+  `{totals: {sessions, withDifference, surplus, shortage, net}, byRegister: [{branchId, cashRegisterName, sessions, withDifference, net}], byCashier: [{name, sessions, withDifference, surplus, shortage}], differences: [{id, branchId, cashRegisterName, closedAt, closedBy, difference, note}]}`
+  por día de cierre.
+- `GET /v1/reports/inventory?branchId` →
+  `{totals, byBranch: [{branchId, …}], byCategory: [{categoryId, name, …}]}`
+  con `{units, costValue, retailValue, uncostedUnits}`.
+- `GET /v1/reports/payables` →
+  `{totals: {current, days1to30, days31to60, over60, total}, bySupplier: [{supplierId, supplierName, …, total}]}`.
+- Ventas: cada línea de `GET /v1/sales/{id}` trae `unitCost` (el guardado
+  en la venta) con `product.view_cost` (BN28); los reportes lo usan para el
+  margen.
+- Stock (BN25): cada fila de `GET /v1/stock` trae `minStock` (de la sucursal
+  activa, `null` sin mínimo propio) y `stockLevel` calculado con ese mínimo;
+  filtros `needsRestock=true` (mínimo o debajo, o agotado) y
+  `variantIds=a,b`. `PATCH /v1/stock/{variantId}/min {minStock}` con la
+  sucursal activa responde la fila; `null` quita el mínimo.
+- Conteos (BN26), con la sucursal activa: `GET /v1/inventory-counts` →
+  `[{id, number, status: in_progress | applied | cancelled, branchId, categoryName, lines, counted, withDifference, createdBy, createdAt, appliedAt}]`;
+  `GET /{id}` →
+  `{…, categoryId, note, lines: [{id, variantId, productId, productName, variantLabel, sku, barcode, expected, counted, unitCost?}], updatedAt, appliedBy, cancelledAt}`;
+  `POST {categoryId?, note?}` (idempotente), `PUT /{id}/lines {lines: [{lineId, counted | null}]}`,
+  `POST /{id}/apply` (`stock.count_apply`) y `POST /{id}/cancel`.
+- Movimientos: los de un ingreso con `supplierId` traen `supplierName`
+  (BN29); los de un conteo, `sourceId` y `sourceNumber` del conteo.
+- Códigos de error nuevos propuestos: `invalidMinStock`, `countInProgress`,
+  `countNotFound`, `invalidCountTransition`, `nothingCounted`.
 
 ## 8. Fuera de alcance (v1 del panel)
 

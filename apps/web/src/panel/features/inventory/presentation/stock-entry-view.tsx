@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { useActiveBusiness } from '@/panel/features/business/presentation/active-business';
+import { useSuppliers } from '@/panel/features/purchases/presentation/use-purchases';
 import { RequirePermission } from '@/panel/shared/list-states';
 import { useErrorText } from '@/panel/shared/use-error-text';
 import { useValidationText } from '@/panel/shared/use-validation-text';
@@ -52,6 +53,10 @@ function StockEntryForm({ kind }: { kind: Kind }) {
   const includeCost = kind === 'receipt' && can('product.view_cost');
   const [lines, setLines] = useState<LineDraft[]>([]);
   const [note, setNote] = useState('');
+  const [supplierId, setSupplierId] = useState('');
+  // A receipt without purchase order can say who sold it (suppliers need purchase.view to be listed).
+  const withSupplier = kind === 'receipt' && can('purchase.view');
+  const suppliers = useSuppliers({ enabled: withSupplier });
   const [submitted, setSubmitted] = useState(false);
   const [serverErrors, setServerErrors] = useState<LineErrors>({});
   // One key per attempt: retrying after a network error never applies the batch twice.
@@ -82,7 +87,8 @@ function StockEntryForm({ kind }: { kind: Kind }) {
       return;
     }
     try {
-      await record.mutateAsync({ batch: linesToBatch(kind, lines, note, { includeCost }), idempotencyKey });
+      const batch = linesToBatch(kind, lines, note, { includeCost });
+      await record.mutateAsync({ batch: supplierId ? { ...batch, supplierId } : batch, idempotencyKey });
       toast.success(t(kind === 'receipt' ? 'receiptSaved' : 'adjustmentSaved', { count: totalUnits(lines) }));
       setIdempotencyKey(uuidv7());
       router.push(`${base}movimientos/`);
@@ -151,7 +157,21 @@ function StockEntryForm({ kind }: { kind: Kind }) {
         )}
       </Card>
 
-      <Card>
+      <Card className={cn(withSupplier && 'grid gap-4 md:grid-cols-[minmax(0,320px)_1fr]')}>
+        {withSupplier && (
+          <Field htmlFor="entry-supplier" label={t('receipt.supplier')} hint={t('receipt.supplierHint')}>
+            <Select id="entry-supplier" value={supplierId} onChange={(event) => setSupplierId(event.target.value)}>
+              <option value="">{t('receipt.noSupplier')}</option>
+              {suppliers.data
+                ?.filter((supplier) => supplier.isActive)
+                .map((supplier) => (
+                  <option key={supplier.id} value={supplier.id}>
+                    {supplier.name}
+                  </option>
+                ))}
+            </Select>
+          </Field>
+        )}
         <Field htmlFor="entry-note" label={t(`${kind}.noteLabel`)} hint={t(`${kind}.noteHint`)}>
           <Textarea
             id="entry-note"

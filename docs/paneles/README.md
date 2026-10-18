@@ -320,7 +320,7 @@ L ≈ 2 semanas, una persona).
 | N7 | Tienda en línea y tablero de pedidos en tiempo real | B7 | M | **Hecho** (2026-10-17, datos simulados) |
 | N8 | Equipo (invitar, editar, suspender), roles con matriz de permisos, auditoría | B8 + BN6 | M | **Hecho** (2026-10-17, datos simulados) |
 | N9 | Proveedores, órdenes de compra, recepción, pagos, cuentas por pagar | B9 | L | **Hecho** (2026-10-17, datos simulados) |
-| N10 | Reportes con exportación, conteos de inventario, stock mínimo y reposición | B10 | L | Planificado |
+| N10 | Reportes con exportación, conteos de inventario, stock mínimo y reposición | B10 | L | **Hecho** (2026-10-17, datos simulados) |
 | A2 | Métricas, detalle de usuario, equipo de Cumavi, auditoría | BP2–BP5 | M | Planificado |
 | A3 | Registro asistido y notas internas | BP6–BP7 | M | Planificado |
 | A4 + N11 | Planes, suscripciones y cobros (superadmin) y "Plan y suscripción" (negocio) | B11 | L | Planificado |
@@ -658,6 +658,59 @@ cuando el backend agrega los endpoints de plataforma.
   que vence esta semana y una confirmada por recibir en Sopocachi. Compras
   forma el módulo `purchases`; simúlalo junto con `inventory` y `cash`.
 - Contratos de B9: [panel-negocio.md](panel-negocio.md) §7.9.
+
+### N10 tal como se construyó (2026-10-17)
+
+- **Reportes** pasa al menú (`/reportes/`) con seis pestañas según el permiso.
+  Filtros comunes en la URL (se mantienen al cambiar de pestaña): periodo
+  (hoy, 7 días, 30 días, este mes, mes pasado o fechas), sucursal y
+  agrupación (día, semana desde el lunes, mes). Cada reporte se exporta a
+  Excel (una hoja por tabla) o CSV (`;`, BOM y coma decimal, como el resto
+  del panel); el .xlsx lo arma el propio panel, sin librería.
+  - **Ventas** (`report.sales`): netas, cantidad, ticket promedio,
+    devoluciones y anuladas aparte (REP-R2); barras por periodo (Recharts con
+    los colores de los tokens), por método de pago (cobrado menos devuelto),
+    por sucursal, vendedor y categoría.
+  - **Productos** (`report.sales`): variantes más vendidas por unidades,
+    dinero o margen, con % de las ventas; el margen solo con
+    `report.financial`.
+  - **Margen** (`report.financial`, REP-R3): ventas con costo, costo, margen
+    y % por periodo y categoría; lo vendido sin costo cargado queda aparte.
+  - **Cajas** (`report.sales`): cierres, faltantes y sobrantes por cajero y
+    por caja, y la lista de cierres con diferencia enlazada a cada sesión.
+  - **Inventario** (`report.financial`): valor del stock de hoy al costo y al
+    precio, por sucursal y categoría.
+  - **Por pagar** (`report.financial`): antigüedad de saldos por proveedor
+    (al día, 1–30, 31–60 y más de 60 días vencido).
+- **Inventario → Reposición** (`/inventario/reposicion/`, `stock.adjust` o
+  `purchase.create`): lo que está en su mínimo o debajo, mínimo editable por
+  variante y sucursal (vacío vuelve al umbral del negocio), cantidad sugerida
+  (llegar al doble del mínimo) y, con lo elegido, "Crear orden de compra"
+  (abre el formulario de N9 con las líneas) o "Enviar por WhatsApp" al
+  proveedor. El mínimo propio reemplaza al umbral en el nivel de stock de
+  Inventario, Inicio y Reposición.
+- **Inventario → Conteos** (`/inventario/conteos/`, `stock.count`): documento
+  CI-0001 de una categoría o de todo el catálogo, uno en curso por sucursal.
+  Contar escribiendo o escaneando (cada lectura suma uno), conteo a ciegas,
+  filtros sin contar y con diferencia, guardar avance, hoja A4 para contar en
+  papel y "Revisar y aplicar" (`stock.count_apply`) con las diferencias y su
+  valor al costo. Aplicar crea ajustes con motivo `count` que enlazan al
+  conteo (reglas INV-R10 a INV-R13 propuestas en
+  [inventario](../modulos/inventario.md)).
+- **Ingreso de mercadería** suma un selector de proveedor (`supplierId` del
+  lote, ya previsto en B3); el movimiento muestra el proveedor.
+- **Inicio** agrega "Este mes" (por método de pago y margen bruto con
+  `report.financial`); "Stock bajo" lleva a Reposición.
+- Arreglo: el historial simulado de inventario armaba la hora de los eventos
+  de hoy con la fecha UTC y, después de las 20:00 en Bolivia, quedaban en el
+  futuro; ahora usa la hora de Bolivia.
+- Datos simulados: los reportes se calculan con las reglas sobre las otras
+  demos (ventas, cajas, stock, compras), así coinciden con cada sección; las
+  ventas simuladas guardan el costo de cada línea. Hay cinco mínimos propios,
+  un conteo aplicado esta mañana en Sopocachi (su ajuste está en el
+  historial) y uno a medias en Miraflores. Reportes forma el módulo
+  `reports`; conteos y mínimos van con `inventory`.
+- Contratos de B10: [panel-negocio.md](panel-negocio.md) §7.10.
 
 ## 11. Pedidos al backend (resumen)
 

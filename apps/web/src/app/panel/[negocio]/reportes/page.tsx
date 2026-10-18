@@ -1,0 +1,19 @@
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
+
+import { SalesReportView } from '@/panel/features/reports/presentation/sales-report-view';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('panel.reports.tabs');
+  return { title: t('sales') };
+}
+
+export default function SalesReportPage() {
+  // The view reads its filters from the URL.
+  return (
+    <Suspense>
+      <SalesReportView />
+    </Suspense>
+  );
+}

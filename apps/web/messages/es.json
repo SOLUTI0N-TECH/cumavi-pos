@@ -288,7 +288,7 @@
       },
       "stock": {
         "title": "Stock bajo",
-        "link": "Inventario",
+        "link": "Reponer",
         "none": "Todo con stock suficiente.",
         "more": "{count, plural, one {y # más} other {y # más}}"
       },
@@ -305,6 +305,12 @@
         "overdue": "{count, plural, one {Venció hace # día} other {Venció hace # días}}",
         "today": "Vence hoy",
         "dueIn": "{count, plural, one {Vence mañana} other {Vence en # días}}"
+      },
+      "mix": {
+        "title": "Este mes",
+        "link": "Ver reportes",
+        "none": "Todavía no hay ventas este mes.",
+        "margin": "Margen bruto: {margin} ({rate})"
       }
     },
     "account": {
@@ -935,7 +941,9 @@
       "tabs": {
         "stock": "Stock",
         "movements": "Movimientos",
-        "transfers": "Transferencias"
+        "transfers": "Transferencias",
+        "restock": "Reposición",
+        "counts": "Conteos"
       },
       "actions": {
         "receive": "Ingreso",
@@ -979,9 +987,12 @@
         "receipt": {
           "title": "Ingreso de mercadería",
           "description": "Registra lo que llegó del proveedor. Suma al stock de la sucursal.",
-          "noteLabel": "Proveedor, factura o nota",
+          "noteLabel": "Factura o nota",
           "noteHint": "Opcional. Se guarda en cada movimiento.",
-          "submit": "Registrar ingreso"
+          "submit": "Registrar ingreso",
+          "supplier": "Proveedor",
+          "supplierHint": "Opcional. Queda en cada movimiento.",
+          "noSupplier": "Sin proveedor"
         },
         "adjustment": {
           "title": "Ajuste de stock",
@@ -1064,7 +1075,8 @@
         "unitCost": "Costo {amount}",
         "more": "Ver más",
         "export": "Exportar CSV",
-        "exported": "Archivo descargado"
+        "exported": "Archivo descargado",
+        "supplier": "Proveedor: {name}"
       },
       "transfers": {
         "description": "Mercadería que sale de {branch} o que llega a ella.",
@@ -1157,6 +1169,164 @@
         "received": "Transferencia {number} recibida",
         "notFoundTitle": "No encontramos esta transferencia",
         "notFoundMessage": "Puede que el link esté mal escrito o sea de otra sucursal."
+      },
+      "counts": {
+        "description": "Cuenta lo que hay en {branch} y corrige el stock con las diferencias.",
+        "noBranchTitle": "Elige una sucursal",
+        "noBranchMessage": "Los conteos son de una sucursal. Elígela arriba.",
+        "hint": "Al empezar se congela el stock del sistema; lo que se venda mientras cuentas no se pierde.",
+        "inProgress": "{number} está en curso: {counted} de {lines} contados. Continuar",
+        "oneAtATime": "Termina o cancela el conteo en curso para empezar otro.",
+        "new": "Nuevo conteo",
+        "emptyTitle": "Sin conteos",
+        "emptyMessage": "Cuenta una categoría o todo el catálogo; imprime la hoja o escanea con el lector.",
+        "allProducts": "Todo el catálogo",
+        "statuses": {
+          "in_progress": "En curso",
+          "applied": "Aplicado",
+          "cancelled": "Cancelado"
+        },
+        "columns": {
+          "number": "Número",
+          "scope": "Qué se cuenta",
+          "status": "Estado",
+          "progress": "Avance",
+          "date": "Fecha"
+        },
+        "progress": "{counted} de {lines} contados{differences, plural, =0 {} one { · # con diferencia} other { · # con diferencia}}",
+        "form": {
+          "title": "Nuevo conteo",
+          "hint": "El stock del sistema se congela ahora. Podrás contar en el panel, escaneando o con la hoja impresa.",
+          "scope": "Qué vas a contar",
+          "scopeHint": "Una categoría es más rápido; todo el catálogo, para el cierre del mes.",
+          "allProducts": "Todo el catálogo",
+          "note": "Nota",
+          "noteHint": "Opcional. Quién cuenta, por qué…",
+          "submit": "Empezar conteo",
+          "created": "{number} empezado con {lines, plural, one {# producto} other {# productos}}"
+        }
+      },
+      "countDetail": {
+        "back": "Conteos",
+        "notFoundTitle": "No encontramos este conteo",
+        "notFoundMessage": "Revisa el enlace o búscalo en la lista.",
+        "subtitle": "{scope} · {branch}",
+        "allProducts": "Todo el catálogo",
+        "sheet": "Hoja para imprimir",
+        "cancel": "Cancelar conteo",
+        "cancelTitle": "Cancelar {number}",
+        "cancelMessage": "Lo contado se descarta y el stock no cambia.",
+        "cancelled": "{number} cancelado",
+        "otherBranch": "Este conteo es de {branch}.",
+        "switchBranch": "Ir a {branch}",
+        "appliedNotice": "{name} lo aplicó el {date}. Las diferencias ya están en el stock como ajustes de conteo.",
+        "stats": {
+          "counted": "Contados",
+          "differences": "Con diferencia",
+          "surplus": "Sobran",
+          "shortage": "Faltan"
+        },
+        "scanLabel": "Escanear",
+        "scanPlaceholder": "Escanea o escribe el SKU o código y presiona Enter",
+        "scanHint": "Cada lectura suma una unidad al producto.",
+        "scanned": "{name}: {count}",
+        "scanNotFound": "{code} no está en este conteo.",
+        "searchLabel": "Buscar en el conteo",
+        "searchPlaceholder": "Nombre, talla, SKU o código",
+        "filter": "Mostrar",
+        "filters": {
+          "all": "Todos",
+          "pending": "Sin contar",
+          "differences": "Con diferencia"
+        },
+        "blind": "Conteo a ciegas",
+        "blindHint": "Oculta el stock del sistema mientras cuentas.",
+        "noLines": "Ningún producto coincide.",
+        "columns": {
+          "product": "Producto",
+          "expected": "Sistema",
+          "counted": "Contado",
+          "difference": "Diferencia"
+        },
+        "countedOf": "Unidades contadas de {name}",
+        "invalid": "Las cantidades deben ser números enteros.",
+        "unsaved": "Hay cambios sin guardar",
+        "progress": "{counted} de {lines} contados",
+        "save": "Guardar avance",
+        "saved": "Avance guardado",
+        "review": "Revisar y aplicar",
+        "reviewDialog": {
+          "title": "Aplicar {number}",
+          "noDifferences": "Todo lo contado coincide con el sistema; el stock no cambia.",
+          "summary": "{count, plural, one {# producto cambia} other {# productos cambian}}: sobran {surplus} y faltan {shortage} unidades.",
+          "value": "Diferencia al costo: {amount}",
+          "expectedCounted": "sistema {expected}, contado {counted}",
+          "pending": "{count, plural, one {# producto no se contó y queda como está.} other {# productos no se contaron y quedan como están.}}",
+          "rule": "La diferencia se calcula con el stock de cuando empezó el conteo y se suma al de ahora: lo vendido mientras se contaba no se pierde.",
+          "confirm": "Aplicar conteo",
+          "applied": "{number} aplicado{count, plural, =0 {} one {: # ajuste} other {: # ajustes}}"
+        }
+      },
+      "countSheet": {
+        "pageTitle": "Hoja de conteo",
+        "back": "Volver a {number}",
+        "withExpected": "Mostrar stock del sistema",
+        "print": "Imprimir",
+        "title": "Conteo {number}",
+        "allProducts": "Todo el catálogo",
+        "started": "Empezó el {date}",
+        "lines": "{count, plural, one {# producto} other {# productos}}",
+        "columns": {
+          "product": "Producto",
+          "code": "Código",
+          "expected": "Sistema",
+          "counted": "Contado"
+        },
+        "countedBy": "Contó",
+        "checkedBy": "Revisó"
+      },
+      "restock": {
+        "description": "Lo que en {branch} está en su mínimo o por debajo. Sin mínimo propio, cuenta el umbral del negocio ({threshold}).",
+        "noBranchTitle": "Elige una sucursal",
+        "noBranchMessage": "El stock mínimo es de cada sucursal. Elígela arriba.",
+        "searchLabel": "Buscar productos",
+        "searchPlaceholder": "Nombre, talla, SKU o código",
+        "view": "Ver",
+        "views": {
+          "restock": "Por reponer",
+          "all": "Todos"
+        },
+        "emptyTitle": "Nada por reponer",
+        "emptyMessage": "Todo está sobre su mínimo. Ajusta mínimos en «Todos».",
+        "emptyFiltered": "Ningún producto coincide.",
+        "selectAll": "Elegir todos los que hay que reponer",
+        "select": "Elegir {name}",
+        "columns": {
+          "product": "Producto",
+          "stock": "Stock",
+          "minimum": "Mínimo",
+          "order": "Pedir"
+        },
+        "thresholdShort": "{threshold} (negocio)",
+        "minimumOf": "Stock mínimo de {name}",
+        "minimumHint": "Vacío: usa el umbral del negocio ({threshold}).",
+        "minSaved": "Mínimo de {name}: {count}",
+        "minRemoved": "{name} vuelve al umbral del negocio",
+        "suggested": "{count, plural, one {Sugerido: # unidad} other {Sugerido: # unidades}}",
+        "quantityOf": "Unidades a pedir de {name}",
+        "selection": "{lines, plural, one {# producto} other {# productos}} · {units, plural, one {# unidad} other {# unidades}}",
+        "clear": "Quitar selección",
+        "whatsapp": "Enviar por WhatsApp",
+        "createOrder": "Crear orden de compra",
+        "share": {
+          "title": "Enviar lista por WhatsApp",
+          "supplier": "Proveedor",
+          "supplierHint": "Solo los que tienen celular.",
+          "chooseLater": "Elegir el contacto en WhatsApp",
+          "message": "Hola, de {business} ({branch}) necesitamos:",
+          "thanks": "¿Nos confirmas precio y fecha de entrega? ¡Gracias!",
+          "open": "Abrir WhatsApp"
+        }
       }
     },
     "paymentMethods": {
@@ -2135,6 +2305,231 @@
           "thanks": "¡Gracias!"
         }
       }
+    },
+    "export": {
+      "label": "Exportar",
+      "excel": "Excel (.xlsx)",
+      "csv": "CSV",
+      "done": "Archivo descargado"
+    },
+    "reports": {
+      "title": "Reportes",
+      "tabsLabel": "Reportes",
+      "tabs": {
+        "sales": "Ventas",
+        "products": "Productos",
+        "margin": "Margen",
+        "cash": "Cajas",
+        "inventory": "Inventario",
+        "payables": "Por pagar"
+      },
+      "descriptions": {
+        "sales": "Cuánto vendiste, cuándo, cómo te pagaron y quién vendió. Las anuladas no cuentan; las devoluciones se restan el día que ocurren.",
+        "products": "Lo que más se vende, en unidades y en dinero, descontando devoluciones.",
+        "margin": "Ventas menos el costo guardado en cada venta.",
+        "cash": "Los cierres de caja del periodo y sus diferencias.",
+        "inventory": "Lo que vale tu stock hoy, al costo y al precio de venta.",
+        "payables": "Lo que debes a cada proveedor y cuánto tiempo lleva vencido."
+      },
+      "periods": {
+        "week": "Sem. {date}",
+        "weekLong": "Semana del {date}"
+      },
+      "filters": {
+        "range": "Periodo",
+        "presets": {
+          "today": "Hoy",
+          "7d": "7 días",
+          "30d": "30 días",
+          "thisMonth": "Este mes",
+          "lastMonth": "Mes pasado"
+        },
+        "from": "Desde",
+        "to": "Hasta",
+        "branch": "Sucursal",
+        "allBranches": "Todas las sucursales",
+        "groupBy": "Agrupar por",
+        "groupBys": {
+          "day": "Día",
+          "week": "Semana",
+          "month": "Mes"
+        }
+      },
+      "sales": {
+        "kpis": {
+          "net": "Ventas netas",
+          "netDetail": "{gross} antes de {discounts} de descuentos",
+          "count": "Ventas",
+          "units": "{count, plural, one {# unidad} other {# unidades}}",
+          "average": "Ticket promedio",
+          "refunds": "Devoluciones",
+          "cancelled": "{count, plural, one {# anulada} other {# anuladas}} por {total}, no cuentan",
+          "gross": "Ventas brutas",
+          "discounts": "Descuentos"
+        },
+        "chartTitle": "Ventas netas por periodo",
+        "chartHint": "Si un día hubo más devoluciones que ventas, la barra baja de cero.",
+        "byMethod": "Por método de pago",
+        "byMethodHint": "Lo cobrado con cada método, menos lo devuelto con él.",
+        "byBranch": "Por sucursal",
+        "bySeller": "Por vendedor",
+        "byCategory": "Por categoría",
+        "empty": "Sin ventas en el periodo.",
+        "payments": "{count, plural, one {# pago} other {# pagos}}",
+        "salesCount": "{count, plural, one {# venta} other {# ventas}}",
+        "unitsShort": "{count, plural, one {# u.} other {# u.}}",
+        "columns": {
+          "period": "Periodo",
+          "sales": "Ventas",
+          "net": "Neto",
+          "method": "Método",
+          "type": "Tipo",
+          "payments": "Pagos",
+          "amount": "Monto",
+          "branch": "Sucursal",
+          "seller": "Vendedor",
+          "category": "Categoría",
+          "units": "Unidades",
+          "concept": "Concepto",
+          "value": "Valor"
+        },
+        "sheets": {
+          "periods": "Por periodo",
+          "methods": "Por método",
+          "branches": "Por sucursal",
+          "sellers": "Por vendedor",
+          "categories": "Por categoría",
+          "totals": "Totales"
+        }
+      },
+      "products": {
+        "title": "Productos más vendidos",
+        "searchLabel": "Buscar en el reporte",
+        "searchPlaceholder": "Nombre, talla, SKU o categoría",
+        "sort": "Ordenar por",
+        "sorts": {
+          "units": "Más unidades",
+          "net": "Más dinero",
+          "margin": "Más margen"
+        },
+        "emptyTitle": "Sin ventas en el periodo",
+        "emptyMessage": "Elige otro periodo o sucursal.",
+        "emptyFiltered": "Ningún producto coincide con la búsqueda.",
+        "noCost": "Sin costo",
+        "noCostHint": "Alguna venta de este producto no tenía costo cargado.",
+        "columns": {
+          "rank": "#",
+          "product": "Producto",
+          "variant": "Variante",
+          "sku": "SKU",
+          "category": "Categoría",
+          "units": "Unidades",
+          "net": "Neto",
+          "share": "% de ventas",
+          "cost": "Costo",
+          "margin": "Margen"
+        }
+      },
+      "margin": {
+        "kpis": {
+          "net": "Ventas con costo",
+          "cost": "Costo de lo vendido",
+          "margin": "Margen bruto",
+          "rate": "% de margen"
+        },
+        "uncosted": "{amount} se vendieron sin costo cargado y no entran en el margen.",
+        "uncostedLink": "Cargar costos",
+        "chartTitle": "Costo y margen por periodo",
+        "byCategory": "Por categoría",
+        "columns": {
+          "period": "Periodo",
+          "category": "Categoría",
+          "net": "Ventas",
+          "cost": "Costo",
+          "margin": "Margen",
+          "rate": "%"
+        },
+        "sheets": {
+          "periods": "Por periodo",
+          "categories": "Por categoría"
+        }
+      },
+      "cash": {
+        "kpis": {
+          "closings": "Cierres",
+          "withDifference": "{count, plural, =0 {Todos exactos} one {# con diferencia} other {# con diferencia}}",
+          "shortage": "Faltantes",
+          "surplus": "Sobrantes",
+          "net": "Diferencia neta"
+        },
+        "byCashier": "Por cajero",
+        "byRegister": "Por caja",
+        "differences": "Cierres con diferencia",
+        "differencesHint": "Los más grandes primero. Abre uno para ver sus movimientos.",
+        "noDifferences": "Todos los cierres del periodo fueron exactos.",
+        "columns": {
+          "closedAt": "Cierre",
+          "branch": "Sucursal",
+          "register": "Caja",
+          "cashier": "Cerró",
+          "difference": "Diferencia",
+          "note": "Nota",
+          "closings": "Cierres",
+          "withDifference": "Con diferencia",
+          "net": "Neto",
+          "shortage": "Faltante",
+          "surplus": "Sobrante"
+        },
+        "sheets": {
+          "differences": "Diferencias",
+          "registers": "Por caja",
+          "cashiers": "Por cajero"
+        }
+      },
+      "inventory": {
+        "kpis": {
+          "units": "Unidades en stock",
+          "costValue": "Valor al costo",
+          "costHint": "Lo que te costó lo que tienes.",
+          "retailValue": "Valor a precio de venta",
+          "potential": "Margen en el stock",
+          "potentialHint": "Si vendieras todo a su precio."
+        },
+        "uncosted": "{count, plural, one {# unidad no tiene costo cargado y no entra en el valor al costo.} other {# unidades no tienen costo cargado y no entran en el valor al costo.}}",
+        "byBranch": "Por sucursal (al costo)",
+        "byCategory": "Por categoría (al costo)",
+        "tableTitle": "Detalle por categoría",
+        "empty": "Sin stock.",
+        "unitsShort": "{count, plural, one {# u.} other {# u.}}",
+        "columns": {
+          "category": "Categoría",
+          "branch": "Sucursal",
+          "units": "Unidades",
+          "costValue": "Valor al costo",
+          "retailValue": "Valor a precio",
+          "uncosted": "Unidades sin costo"
+        },
+        "sheets": {
+          "categories": "Por categoría",
+          "branches": "Por sucursal"
+        }
+      },
+      "payables": {
+        "title": "Antigüedad de saldos",
+        "emptyTitle": "No debes nada",
+        "emptyMessage": "Las órdenes de compra con saldo aparecen aquí según su vencimiento.",
+        "buckets": {
+          "current": "Al día",
+          "days1to30": "Vencido 1–30 días",
+          "days31to60": "Vencido 31–60 días",
+          "over60": "Vencido más de 60 días"
+        },
+        "columns": {
+          "supplier": "Proveedor",
+          "total": "Total",
+          "totals": "Total"
+        }
+      }
     }
   },
   "errors": {
@@ -2240,6 +2635,11 @@
     "cashSessionRequired": "Elige la caja de la que sale el dinero.",
     "insufficientCash": "No hay tanto efectivo en esa caja.",
     "invalidDiscount": "El descuento no puede ser negativo ni mayor que el monto.",
-    "invalidAmount": "Escribe un monto válido, con hasta dos decimales."
+    "invalidAmount": "Escribe un monto válido, con hasta dos decimales.",
+    "invalidMinStock": "El mínimo debe ser un número entero, sin negativos.",
+    "countInProgress": "Ya hay un conteo en curso en esta sucursal. Termínalo o cancélalo primero.",
+    "countNotFound": "No encontramos ese conteo.",
+    "invalidCountTransition": "El conteo ya se aplicó o se canceló. Recarga para verlo.",
+    "nothingCounted": "Cuenta al menos un producto antes de aplicar."
   }
 }

@@ -15,7 +15,8 @@ export type PanelModule =
   | 'customers'
   | 'orders'
   | 'team'
-  | 'purchases';
+  | 'purchases'
+  | 'reports';
 
 export type DataSource = 'mock' | 'api';
 

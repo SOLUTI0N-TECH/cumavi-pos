@@ -179,6 +179,7 @@ function useMovementTexts() {
       [
         movement.reason ? t(`reasons.${movement.reason}`) : null,
         withSource ? movement.sourceNumber : null,
+        movement.supplierName ? t('supplier', { name: movement.supplierName }) : null,
         withCost && movement.unitCost !== null && movement.unitCost !== undefined
           ? t('unitCost', { amount: formatMoney(movement.unitCost) })
           : null,
@@ -194,7 +195,7 @@ function MovementRow({ movement }: { movement: StockMovement }) {
   const t = useTranslations('panel.inventory.movements');
   const { business } = useActiveBusiness();
   const texts = useMovementTexts();
-  // Transfers and purchase orders open their document; sales show only their number.
+  // Transfers, purchase orders and counts open their document; sales show only their number.
   const sourcePath =
     !movement.sourceId
       ? null
@@ -202,7 +203,9 @@ function MovementRow({ movement }: { movement: StockMovement }) {
         ? `inventario/transferencias/${movement.sourceId}/`
         : movement.type === 'purchase'
           ? `compras/${movement.sourceId}/`
-          : null;
+          : movement.type === 'adjustment'
+            ? `inventario/conteos/${movement.sourceId}/`
+            : null;
   const linked = Boolean(sourcePath);
   const detail = texts.detail(movement, { withSource: !linked });
 

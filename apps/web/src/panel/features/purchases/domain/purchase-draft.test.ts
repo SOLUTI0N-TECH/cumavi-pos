@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
 import type { StockRow } from '@/panel/features/inventory/domain/stock';
-import { addPurchaseLine, draftToInput, draftTotals, emptyDraft, receiptProblems, validateDraft } from './purchase-draft';
+import {
+  addPurchaseLine,
+  draftToInput,
+  draftTotals,
+  emptyDraft,
+  linesFromRows,
+  parseRequestedLines,
+  receiptProblems,
+  validateDraft,
+} from './purchase-draft';
 
 const row = (fields: Partial<StockRow> = {}): StockRow => ({
   productId: 'p1',
@@ -14,6 +23,7 @@ const row = (fields: Partial<StockRow> = {}): StockRow => ({
   imageUrl: null,
   unitCost: 95,
   stock: 2,
+  minStock: null,
   stockLevel: 'low',
   ...fields,
 });
@@ -80,5 +90,18 @@ describe('purchase order draft', () => {
     expect(receiptProblems(pending, { a: '4', b: '' })).toEqual({ errors: new Set(), units: 4, empty: false });
     expect(receiptProblems(pending, { a: '5', b: 'x' }).errors).toEqual(new Set(['a', 'b']));
     expect(receiptProblems(pending, { a: '0' }).empty).toBe(true);
+  });
+
+  it('prefills lines from the reorder list link, skipping what is not valid', () => {
+    const requested = parseRequestedLines('v1:6,v2:0,v3:x,:4,v9:3');
+    expect([...requested]).toEqual([
+      ['v1', 6],
+      ['v9', 3],
+    ]);
+    const lines = linesFromRows([row(), row({ variantId: 'v9', productName: 'Gorra' })], requested, newId);
+    expect(lines.map((line) => [line.variantId, line.quantity, line.unitCost])).toEqual([
+      ['v1', '6', '95'],
+      ['v9', '3', '95'],
+    ]);
   });
 });

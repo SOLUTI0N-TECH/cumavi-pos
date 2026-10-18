@@ -6,6 +6,7 @@ import { DEFAULT_VARIANT_KEY } from '@/panel/features/catalog/domain/product-dra
 import type { StoredProduct } from '@/panel/features/catalog/data/demo-catalog';
 import { LOW_STOCK_THRESHOLD, mockCatalogState } from '@/panel/features/catalog/data/mock-catalog-repository';
 import { mockDelay } from '@/panel/shared/mock-delay';
+import { boliviaTime } from '@/panel/shared/mock-time';
 import type {
   InventoryRepository,
   MovementBatch,
@@ -33,11 +34,12 @@ interface InventoryState {
   transfers: StockTransfer[];
   /** Idempotency-Key → result, as the API replays a repeated request. */
   replies: Map<string, unknown>;
+  /** `branchId|variantId` → minimum stock (B10). */
+  mins: Map<string, number>;
 }
 
 const states = new Map<string, InventoryState>();
 let counter = 0;
-const DAY = 24 * 60 * 60 * 1000;
 const TIME_ZONE = 'America/La_Paz';
 
 const error = (status: number, code: string, details?: unknown) =>
@@ -106,7 +108,10 @@ function localDate(iso: string): string {
 function stateOf(businessId: string): InventoryState {
   let state = states.get(businessId);
   if (!state) {
-    state = businessId === 'business-illimani' ? seed(businessId) : { movements: [], transfers: [], replies: new Map() };
+    state =
+      businessId === 'business-illimani'
+        ? seed(businessId)
+        : { movements: [], transfers: [], replies: new Map(), mins: new Map() };
     states.set(businessId, state);
   }
   return state;
@@ -123,7 +128,7 @@ export function mockStockRows(businessId: string, branchId: string): StockRow[] 
     .products.filter((product) => product.isActive)
     .sort((a, b) => a.name.localeCompare(b.name, 'es'))
     .flatMap((product) => variantsOf(product))
-    .map((ref) => rowOf(ref, branchId, false));
+    .map((ref) => rowOf(ref, branchId, false, minOf(businessId, branchId, ref.variantId)));
 }
 
 /** Variant data a purchase order line copies, with the variant's cost (demo purchases). */
@@ -185,6 +190,45 @@ export function mockReceivePurchase(
   }
 }
 
+/**
+ * Applies count differences in a branch (INV-R12): all lines or none, as
+ * `adjustment` movements with the `count` reason pointing to the count.
+ */
+export function mockApplyCount(
+  businessId: string,
+  count: { branchId: string; userName: string; sourceId: string; sourceNumber: string; lines: { variantId: string; delta: number }[] },
+): void {
+  const planned = count.lines.map((line) => {
+    const ref = findVariant(businessId, line.variantId);
+    return { line, ref, current: stockOf(ref, count.branchId) };
+  });
+  const short = planned.filter((plan) => plan.current + plan.line.delta < 0);
+  if (short.length) {
+    throw error(
+      409,
+      'insufficientStock',
+      short.map((plan) => ({ variantId: plan.ref.variantId, available: plan.current, requested: -plan.line.delta })),
+    );
+  }
+  const createdAt = new Date().toISOString();
+  for (const { line, ref, current } of planned) {
+    setStock(ref, count.branchId, current + line.delta);
+    stateOf(businessId).movements.push(
+      toStored(ref, count.branchId, {
+        id: `movement-${(counter += 1)}`,
+        type: 'adjustment',
+        delta: line.delta,
+        stockAfter: current + line.delta,
+        reason: 'count',
+        sourceId: count.sourceId,
+        sourceNumber: count.sourceNumber,
+        userName: count.userName,
+        createdAt,
+      }),
+    );
+  }
+}
+
 /** Cost of a variant (or its simple product); with `estimate`, about half the price when it has none. */
 function costOf(ref: VariantRef, estimate: boolean): number | null {
   const variant = ref.product.variants.find((candidate) => candidate.id === ref.variantId);
@@ -210,6 +254,8 @@ export class MockInventoryRepository implements InventoryRepository {
     private readonly branchId: string | null,
     private readonly userName: string,
     private readonly delay: () => Promise<void> = mockDelay,
+    /** Name of a demo supplier, for receipts with `supplierId`. */
+    private readonly supplierName: (supplierId: string) => string | null = () => null,
   ) {}
 
   async listStock(query: StockQuery): Promise<Page<StockRow>> {
@@ -228,8 +274,10 @@ export class MockInventoryRepository implements InventoryRepository {
           (value) => value && normalizeText(value).includes(needle),
         );
       })
+      .filter((ref) => !query.variantIds || query.variantIds.includes(ref.variantId))
       .map((ref) => this.row(ref, query.allBranches ?? false))
-      .filter((row) => !query.stockLevel || row.stockLevel === query.stockLevel);
+      .filter((row) => !query.stockLevel || row.stockLevel === query.stockLevel)
+      .filter((row) => !query.needsRestock || row.stockLevel !== 'ok');
     const start = (query.page - 1) * query.limit;
     return { items: rows.slice(start, start + query.limit), total: rows.length, page: query.page, limit: query.limit };
   }
@@ -276,6 +324,7 @@ export class MockInventoryRepository implements InventoryRepository {
         reason: batch.kind === 'adjustment' ? (line.reason ?? null) : null,
         note: batch.note ?? null,
         unitCost: line.unitCost ?? null,
+        ...(batch.kind === 'receipt' && batch.supplierId ? { supplierName: this.supplierName(batch.supplierId) } : {}),
         createdAt,
       });
     });
@@ -453,6 +502,19 @@ export class MockInventoryRepository implements InventoryRepository {
     return copyTransfer(transfer);
   }
 
+  async setMinStock(variantId: string, minStock: number | null): Promise<StockRow> {
+    await this.delay();
+    const branchId = this.requireBranch();
+    if (minStock !== null && (!Number.isInteger(minStock) || minStock < 0 || minStock > 99_999)) {
+      throw error(422, 'invalidMinStock');
+    }
+    const ref = findVariant(this.businessId, variantId);
+    const key = `${branchId}|${variantId}`;
+    if (minStock === null) stateOf(this.businessId).mins.delete(key);
+    else stateOf(this.businessId).mins.set(key, minStock);
+    return this.row(ref, false);
+  }
+
   private requireBranch(): string {
     if (!this.branchId) throw error(403, 'branchForbidden');
     return this.branchId;
@@ -465,7 +527,7 @@ export class MockInventoryRepository implements InventoryRepository {
   }
 
   private row(ref: VariantRef, allBranches: boolean): StockRow {
-    return rowOf(ref, this.branchId, allBranches);
+    return rowOf(ref, this.branchId, allBranches, this.branchId ? minOf(this.businessId, this.branchId, ref.variantId) : null);
   }
 
   private movement(
@@ -491,7 +553,11 @@ export class MockInventoryRepository implements InventoryRepository {
   }
 }
 
-function rowOf(ref: VariantRef, branchId: string | null, allBranches: boolean): StockRow {
+function minOf(businessId: string, branchId: string, variantId: string): number | null {
+  return stateOf(businessId).mins.get(`${branchId}|${variantId}`) ?? null;
+}
+
+function rowOf(ref: VariantRef, branchId: string | null, allBranches: boolean, minStock: number | null): StockRow {
   const stock = branchId ? stockOf(ref, branchId) : 0;
   const variant = ref.product.variants.find((candidate) => candidate.id === ref.variantId);
   const image =
@@ -507,7 +573,9 @@ function rowOf(ref: VariantRef, branchId: string | null, allBranches: boolean): 
     imageUrl: image?.url ?? null,
     unitCost: variant?.costPrice ?? ref.product.costPrice ?? null,
     stock,
-    stockLevel: stockLevelOf(stock, LOW_STOCK_THRESHOLD),
+    minStock,
+    // A minimum of the variant replaces the business threshold.
+    stockLevel: stockLevelOf(stock, minStock ?? LOW_STOCK_THRESHOLD),
     ...(allBranches
       ? {
           stockByBranch: Object.fromEntries(
@@ -536,11 +604,9 @@ function copyTransfer(transfer: StockTransfer): StockTransfer {
 function seed(businessId: string): InventoryState {
   const catalog = mockCatalogState(businessId);
   const now = Date.now();
-  const at = (daysAgo: number, hour: number) => {
-    const date = new Date(now - daysAgo * DAY);
-    date.setUTCHours(hour + 4, 15, 0, 0);
-    return date.toISOString();
-  };
+  // Bolivian times; one still ahead today moves to just before now, keeping the order of the day.
+  const at = (daysAgo: number, hour: number) =>
+    new Date(Math.min(Date.parse(boliviaTime(hour, 15, daysAgo, now)), now - (24 - hour) * 60 * 1000)).toISOString();
   const refs = catalog.products.filter((product) => product.isActive).flatMap((product) => variantsOf(product));
   // Best-stocked first, so the purchases below fit in today's stock.
   const plenty = (branchId: string, minimum: number) =>
@@ -666,7 +732,14 @@ function seed(businessId: string): InventoryState {
       }),
     ),
     ...event(c1[7], 'branch-c1', 'sale', -3, at(1, 17), { sourceNumber: 'V-000127', userName: 'Carla Mamani' }),
-    ...event(c1[3], 'branch-c1', 'adjustment', 1, at(0, 9), { reason: 'count', note: 'Conteo de la mañana' }),
+    // Applied by the demo count CI-0001 (inventory/data/mock-counts-repository.ts).
+    ...event(c1[3], 'branch-c1', 'adjustment', 1, at(0, 9), {
+      reason: 'count',
+      note: 'Conteo de la mañana',
+      sourceId: 'count-seed-1',
+      sourceNumber: 'CI-0001',
+      userName: 'Rosa Condori',
+    }),
   ].filter((candidate) => candidate.delta !== 0);
 
   // Today's stock minus every later event = the initial stock a month ago.
@@ -694,7 +767,13 @@ function seed(businessId: string): InventoryState {
     const { ref, ...fields } = candidate;
     movements.push(toStored(ref, candidate.branchId, { ...fields, stockAfter }));
   }
-  return { movements, transfers, replies: new Map() };
+  // A few minimums of their own: best sellers want more on the shelf than the threshold.
+  const mins = new Map<string, number>([
+    ...c1.slice(0, 2).map((ref): [string, number] => [`branch-c1|${ref.variantId}`, stockOf(ref, 'branch-c1') + 2]),
+    ...c1.slice(4, 6).map((ref): [string, number] => [`branch-c1|${ref.variantId}`, 3]),
+    ...c2.slice(0, 1).map((ref): [string, number] => [`branch-c2|${ref.variantId}`, stockOf(ref, 'branch-c2') + 1]),
+  ]);
+  return { movements, transfers, replies: new Map(), mins };
 }
 
 function toStored(

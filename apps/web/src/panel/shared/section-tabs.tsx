@@ -17,10 +17,11 @@ export interface SectionTab {
  */
 export function SectionTabs({ label, tabs }: { label: string; tabs: readonly SectionTab[] }) {
   const pathname = usePathname();
-  const base = (href: string) => href.replace(/\/$/, '');
+  // A tab may carry the filters of the page (`?rango=7d`); only its path decides.
+  const base = (href: string) => href.split('?')[0]!.replace(/\/$/, '');
   const active = tabs
     .filter((tab) => pathname === base(tab.href) || pathname.startsWith(`${base(tab.href)}/`))
-    .sort((a, b) => b.href.length - a.href.length)[0]?.key;
+    .sort((a, b) => base(b.href).length - base(a.href).length)[0]?.key;
 
   return (
     <nav aria-label={label} className="scroll-row -mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1">

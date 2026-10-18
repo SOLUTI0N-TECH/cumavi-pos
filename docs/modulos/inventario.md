@@ -60,6 +60,24 @@ cambio de stock tenga un registro** con motivo, persona y documento de origen.
 - **INV-R9** El nombre del producto y el label de la variante se copian en el
   movimiento (el historial no cambia si se renombra).
 
+Propuestas para B10 (el panel simulado ya las sigue, N10):
+
+- **INV-R10** Un conteo (CI-0001, numerado por negocio) congela al empezar el
+  stock de la sucursal de cada variante de su alcance (una categoría o todo el
+  catálogo activo).
+- **INV-R11** Un solo conteo en curso por sucursal (`countInProgress`).
+- **INV-R12** Al aplicar (`stock.count_apply`), cada línea contada con
+  diferencia (contado − congelado) crea un ajuste con motivo `count` y
+  `source` = el conteo, sumado al stock de ese momento: lo vendido mientras se
+  contaba no se pierde. Todo o nada; si una línea dejaría stock negativo →
+  `insufficientStock`. Sin nada contado → `nothingCounted`.
+- **INV-R13** Las líneas sin contar no cambian. Un conteo aplicado o
+  cancelado ya no se edita (`invalidCountTransition`).
+- **INV-R14** Stock mínimo por variante y sucursal (`PATCH /v1/stock/{variantId}/min`,
+  entero ≥ 0 o `null`, `invalidMinStock`); si existe, reemplaza al umbral del
+  negocio para el nivel de stock. Sugerencia de reposición: llegar al doble
+  del mínimo.
+
 ## 5. Estados de transferencia
 
 ```mermaid
@@ -89,6 +107,10 @@ stateDiagram-v2
 | POST | `/v1/stock-transfers/{id}/cancel` | `stock.transfer_send` | — | |
 | GET | `/v1/stock-transfers?status&direction=in\|out` | `stock.movements_view` | — | |
 | PATCH | `/v1/stock/{variantId}/min` | `stock.adjust` | — | Stock mínimo (B10) |
+| GET/POST | `/v1/inventory-counts` | `stock.count` | sí (POST) | Conteos de la sucursal; crear `{categoryId?, note?}` (B10, propuesto) |
+| PUT | `/v1/inventory-counts/{id}/lines` | `stock.count` | — | `{lines: [{lineId, counted \| null}]}` |
+| POST | `/v1/inventory-counts/{id}/apply` | `stock.count_apply` | sí | INV-R12 |
+| POST | `/v1/inventory-counts/{id}/cancel` | `stock.count` | — | |
 
 Las ventas, devoluciones y compras **no** usan estos endpoints: generan sus
 movimientos internamente.

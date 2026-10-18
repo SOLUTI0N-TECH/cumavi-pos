@@ -12,6 +12,9 @@ import { StockPill } from '@/panel/features/catalog/presentation/stock-pill';
 import { useStock } from '@/panel/features/inventory/presentation/use-inventory';
 import { daysUntil } from '@/panel/features/purchases/domain/purchase';
 import { usePayables } from '@/panel/features/purchases/presentation/use-purchases';
+import { rangeOf } from '@/panel/features/reports/domain/report';
+import { useMarginReport, useSalesReport } from '@/panel/features/reports/presentation/use-reports';
+import { BarList } from '@/panel/shared/charts';
 import { growth } from '@/panel/features/sales/domain/sale';
 import { type Period, PERIODS, periodRange } from '@/panel/features/sales/domain/periods';
 import { saleTones } from '@/panel/features/sales/presentation/sales-view';
@@ -39,6 +42,7 @@ export function HomeView() {
       />
       <div className="grid gap-5 xl:grid-cols-3">
         {seesSales && <SalesBlock className="xl:col-span-3" />}
+        {can('report.sales') && <MonthMixCard />}
         {watchesCash && <OpenRegistersCard />}
         {can('product.view') && <LowStockCard />}
         {can('purchase.view') && <PayablesCard />}
@@ -200,16 +204,58 @@ function OpenRegistersCard() {
   );
 }
 
+/** This month by payment method (and branch), with the gross margin for report.financial (B10). */
+function MonthMixCard() {
+  const t = useTranslations('panel.home.mix');
+  const { business, can } = useActiveBusiness();
+  const range = rangeOf('thisMonth', boliviaToday());
+  const report = useSalesReport(range, 'day');
+  const financial = can('report.financial');
+  const margin = useMarginReport(range, 'month', { enabled: financial });
+  const rate = margin.data?.totals.rate;
+
+  return (
+    <HomeCard title={t('title')} href={`/panel/${business.slug}/reportes/?rango=thisMonth`} linkLabel={t('link')}>
+      {report.isPending ? (
+        <p className="text-sm text-secondary">…</p>
+      ) : (
+        <div className="flex flex-col gap-4">
+          <BarList
+            emptyLabel={t('none')}
+            items={(report.data?.byMethod ?? []).slice(0, 4).map((item) => ({ key: item.name, label: item.name, value: item.amount }))}
+          />
+          {financial && margin.data && margin.data.totals.net > 0 && (
+            <p className="border-t border-divider-soft pt-3 text-[15px]">
+              {t('margin', {
+                margin: formatMoney(margin.data.totals.margin),
+                rate: rate === null || rate === undefined ? '—' : `${Math.round(rate * 1000) / 10}%`,
+              })}
+            </p>
+          )}
+        </div>
+      )}
+    </HomeCard>
+  );
+}
+
 function LowStockCard() {
   const t = useTranslations('panel.home.stock');
-  const { business } = useActiveBusiness();
+  const { business, can } = useActiveBusiness();
   const out = useStock({ stockLevel: 'out', page: 1, limit: 5 });
   const low = useStock({ stockLevel: 'low', page: 1, limit: 5 });
   const rows = [...(out.data?.items ?? []), ...(low.data?.items ?? [])].slice(0, 6);
   const total = (out.data?.total ?? 0) + (low.data?.total ?? 0);
 
   return (
-    <HomeCard title={t('title')} href={`/panel/${business.slug}/inventario/?stock=bajo`} linkLabel={t('link')}>
+    <HomeCard
+      title={t('title')}
+      href={
+        can('stock.adjust') || can('purchase.create')
+          ? `/panel/${business.slug}/inventario/reposicion/`
+          : `/panel/${business.slug}/inventario/?stock=bajo`
+      }
+      linkLabel={t('link')}
+    >
       {out.isPending || low.isPending ? (
         <p className="text-sm text-secondary">…</p>
       ) : rows.length === 0 ? (

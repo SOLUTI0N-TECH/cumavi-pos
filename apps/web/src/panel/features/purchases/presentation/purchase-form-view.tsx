@@ -22,6 +22,7 @@ import { toast } from 'sonner';
 
 import { useActiveBusiness } from '@/panel/features/business/presentation/active-business';
 import { useBranches } from '@/panel/features/branches/presentation/use-branches';
+import { useStock } from '@/panel/features/inventory/presentation/use-inventory';
 import { VariantPicker } from '@/panel/features/inventory/presentation/variant-picker';
 import { SelectField } from '@/panel/shared/form-fields';
 import { LoadError, PageSkeleton, RequirePermission } from '@/panel/shared/list-states';
@@ -34,7 +35,9 @@ import {
   draftToInput,
   draftTotals,
   emptyDraft,
+  linesFromRows,
   orderToDraft,
+  parseRequestedLines,
   type PurchaseDraft,
   type PurchaseLineDraft,
   validateDraft,
@@ -51,10 +54,22 @@ export function PurchaseFormView({ orderId }: { orderId: string | null }) {
   );
 }
 
+/** `?proveedor=` preselects the supplier; `?lineas=v1:6,v2:4` (Reposición) prefills the lines. */
 function NewOrder() {
   const { branch } = useActiveBusiness();
   const params = useSearchParams();
-  return <PurchaseForm order={null} initial={emptyDraft(branch?.id ?? '', params.get('proveedor') ?? '')} />;
+  const requested = parseRequestedLines(params.get('lineas'));
+  const ids = [...requested.keys()];
+  const rows = useStock({ variantIds: ids, page: 1, limit: Math.max(1, ids.length) }, { enabled: ids.length > 0 });
+  if (ids.length > 0 && rows.isPending) return <PageSkeleton />;
+  const initial = emptyDraft(branch?.id ?? '', params.get('proveedor') ?? '');
+  return (
+    <PurchaseForm
+      key={params.toString()}
+      order={null}
+      initial={{ ...initial, lines: rows.data ? linesFromRows(rows.data.items, requested, uuidv7) : [] }}
+    />
+  );
 }
 
 function EditOrder({ orderId }: { orderId: string }) {

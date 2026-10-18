@@ -73,6 +73,7 @@ function fromSale(sale: Sale, picks: Pick[], index: number): Order {
         variantLabel: line.variantLabel,
         sku: line.sku,
         price: line.unitPrice,
+        cost: line.unitCost ?? null,
         imageUrl: null,
       },
       line.quantity,

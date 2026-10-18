@@ -66,4 +66,9 @@ export const panelKeys = {
   purchaseList: (businessId: string, query: object) => ['panel', businessId, 'purchases', 'list', query] as const,
   purchase: (businessId: string, orderId: string) => ['panel', businessId, 'purchases', 'detail', orderId] as const,
   payables: (businessId: string) => ['panel', businessId, 'purchases', 'payables'] as const,
+  /** Reports read everything else; they refresh on their own when reopened. */
+  report: (businessId: string, kind: string, query: object) => ['panel', businessId, 'reports', kind, query] as const,
+  /** Inventory counts of a branch, under inventory so a stock change refreshes them. */
+  counts: (businessId: string, branchId: string | null) => ['panel', businessId, 'inventory', 'counts', branchId] as const,
+  count: (businessId: string, countId: string) => ['panel', businessId, 'inventory', 'count', countId] as const,
 };

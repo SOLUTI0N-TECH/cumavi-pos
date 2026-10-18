@@ -86,6 +86,30 @@ export function addPurchaseLine(lines: readonly PurchaseLineDraft[], row: StockR
   ];
 }
 
+/** `?lineas=v1:6,v2:4` from the reorder list → variant id → units (invalid pairs are skipped). */
+export function parseRequestedLines(text: string | null | undefined): Map<string, number> {
+  const requested = new Map<string, number>();
+  for (const pair of (text ?? '').split(',')) {
+    const [variantId, quantity] = pair.split(':');
+    if (variantId && quantity && /^\d{1,5}$/.test(quantity) && Number(quantity) > 0) requested.set(variantId, Number(quantity));
+  }
+  return requested;
+}
+
+/** Lines for the variants the reorder list asked for, in its order and with its quantities. */
+export function linesFromRows(
+  rows: readonly StockRow[],
+  requested: ReadonlyMap<string, number>,
+  newId: () => string,
+): PurchaseLineDraft[] {
+  return [...requested].flatMap(([variantId, quantity]) => {
+    const row = rows.find((candidate) => candidate.variantId === variantId);
+    if (!row) return [];
+    const [line] = addPurchaseLine([], row, newId);
+    return [{ ...line!, quantity: String(quantity) }];
+  });
+}
+
 const wholeNumber = (value: string): number | null => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : null);
 
 /** Empty money fields count as 0. */
