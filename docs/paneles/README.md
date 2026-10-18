@@ -321,7 +321,7 @@ L ≈ 2 semanas, una persona).
 | N8 | Equipo (invitar, editar, suspender), roles con matriz de permisos, auditoría | B8 + BN6 | M | **Hecho** (2026-10-17, datos simulados) |
 | N9 | Proveedores, órdenes de compra, recepción, pagos, cuentas por pagar | B9 | L | **Hecho** (2026-10-17, datos simulados) |
 | N10 | Reportes con exportación, conteos de inventario, stock mínimo y reposición | B10 | L | **Hecho** (2026-10-17, datos simulados) |
-| A2 | Métricas, detalle de usuario, equipo de Cumavi, auditoría | BP2–BP5 | M | Planificado |
+| A2 | Métricas, detalle de usuario, equipo de Cumavi, auditoría | BP2–BP5 | M | **Hecho** (2026-10-17, datos simulados) |
 | A3 | Registro asistido y notas internas | BP6–BP7 | M | Planificado |
 | A4 + N11 | Planes, suscripciones y cobros (superadmin) y "Plan y suscripción" (negocio) | B11 | L | Planificado |
 
@@ -711,6 +711,38 @@ cuando el backend agrega los endpoints de plataforma.
   historial) y uno a medias en Miraflores. Reportes forma el módulo
   `reports`; conteos y mínimos van con `inventory`.
 - Contratos de B10: [panel-negocio.md](panel-negocio.md) §7.10.
+
+### A2 tal como se construyó (2026-10-17)
+
+- **Inicio** (`platform.metrics.view`, BP3): negocios nuevos por semana (8,
+  12 o 26 semanas), actividad (vendieron en 7 y 30 días, entraron en 7 días,
+  sobre los activos), ventas y pedidos en línea de toda la plataforma en 30
+  días, tiendas en línea habilitadas, cuentas, distribución por rubro y por
+  departamento y la última actividad. Solo cifras sumadas (PLA-R1). Los
+  gráficos son de CSS: el superadmin no carga librería de gráficos.
+- **Negocios** suma filtros por rubro, departamento y actividad (vendieron,
+  sin ventas o registrados en 30 días), orden (más nuevos, más ventas,
+  nombre) y "Exportar CSV" de todo lo filtrado (BP2). El detalle muestra los
+  pedidos en línea de 30 días y el historial del equipo sobre ese negocio.
+- **Usuarios → detalle** (`/usuarios/<id>`, BP5): contacto, cómo entra
+  (SMS, Google), negocios y rol, dispositivos con sesión, sesiones abiertas
+  e historial; desactivar o reactivar con motivo y **cerrar sus sesiones**
+  (con motivo, `platform.users.manage`).
+- **Equipo de CUMAVI** (`/equipo`, `platform.superadmins.manage`): personas
+  con su rol, agregar por celular o email de una cuenta existente, cambiar
+  rol y quitar, con las reglas TEAM-R1 (nadie cambia su propio acceso) y
+  TEAM-R2 (siempre queda un administrador de plataforma). Roles de plantilla
+  (Administrador de plataforma, Soporte, Ventas, Finanzas) con su matriz de
+  permisos en lectura; editarlos llega con BP10.
+- **Auditoría** (`/auditoria`, `platform.audit.view`, BP4): acciones del
+  equipo en frases ("Ana Vargas suspendió Calzados Amazonía") con motivo,
+  cambio de rol, fecha e IP; filtros por tipo, persona y fechas.
+- Datos simulados: suspender o reactivar un negocio, desactivar o reactivar
+  una cuenta, cerrar sesiones y los cambios del equipo escriben en la
+  auditoría simulada con la persona que entró; métricas, equipo y usuarios
+  leen las mismas demos. Cambiar el rol de una cuenta de demostración no
+  cambia lo que puede hacer al entrar. Módulos `metrics`, `team` y `audit`.
+- Contratos: [panel-plataforma.md](panel-plataforma.md) §7.2.
 
 ## 11. Pedidos al backend (resumen)
 

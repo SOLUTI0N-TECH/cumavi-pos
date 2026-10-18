@@ -35,8 +35,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     ready: false,
   },
   { key: 'users', group: 'platform', href: '/usuarios', icon: UserRound, anyOf: ['platform.users.view'], phase: 'A1', ready: true },
-  { key: 'team', group: 'team', href: '/equipo', icon: ShieldCheck, anyOf: ['platform.superadmins.manage'], phase: 'A2', ready: false },
-  { key: 'audit', group: 'team', href: '/auditoria', icon: ScrollText, anyOf: ['platform.audit.view'], phase: 'A2', ready: false },
+  { key: 'team', group: 'team', href: '/equipo', icon: ShieldCheck, anyOf: ['platform.superadmins.manage'], phase: 'A2', ready: true },
+  { key: 'audit', group: 'team', href: '/auditoria', icon: ScrollText, anyOf: ['platform.audit.view'], phase: 'A2', ready: true },
 ];
 
 export function sectionsFor(

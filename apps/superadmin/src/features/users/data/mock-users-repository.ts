@@ -1,7 +1,9 @@
 import { ApiError, type Page } from '@cumavi-pos/api-client';
 
+import { recordAdminAudit } from '@/features/audit/data/demo-audit';
+import type { AuditActor } from '@/features/audit/domain/admin-audit';
 import { matchesSearch, mockDelay } from '@/shared/search';
-import type { AdminUser, UserQuery, UsersRepository } from '../domain/admin-user';
+import type { AdminUser, AdminUserDetail, AdminUserDevice, UserQuery, UsersRepository } from '../domain/admin-user';
 
 const ILLIMANI = { businessId: 'business-illimani', businessName: 'Illimani Store' };
 
@@ -130,11 +132,76 @@ export function demoUsers(): AdminUser[] {
   ];
 }
 
+/** Devices of the demo accounts: the POS on a phone, the panels in a browser. */
+function devicesOf(user: AdminUser): AdminUserDevice[] {
+  if (!user.lastLoginAt) return [];
+  const seen = (hours: number) => new Date(new Date(user.lastLoginAt!).getTime() - hours * 60 * 60 * 1000).toISOString();
+  const sells = user.memberships.length > 0;
+  return [
+    ...(sells
+      ? [
+          {
+            id: `${user.id}-android`,
+            platform: 'android' as const,
+            name: 'Samsung Galaxy A14',
+            appVersion: '1.4.0',
+            lastSeenAt: seen(0),
+          },
+        ]
+      : []),
+    ...(user.memberships.some((membership) => membership.isOwner) || !sells
+      ? [{ id: `${user.id}-web`, platform: 'web' as const, name: 'Chrome en Windows', appVersion: null, lastSeenAt: seen(sells ? 20 : 0) }]
+      : []),
+  ];
+}
+
+interface UserExtras {
+  activeSessions: number;
+  deactivatedAt: string | null;
+  deactivatedReason: string | null;
+}
+
 export class MockUsersRepository implements UsersRepository {
+  private readonly extras = new Map<string, UserExtras>();
+
   constructor(
     private readonly users: AdminUser[] = demoUsers(),
     private readonly delay: () => Promise<void> = mockDelay,
-  ) {}
+    /** Who acts, for the audit log (PLA-R3). */
+    private readonly actor: AuditActor | null = null,
+    extras?: Map<string, UserExtras>,
+  ) {
+    if (extras) this.extras = extras;
+  }
+
+  async get(id: string): Promise<AdminUserDetail> {
+    await this.delay();
+    const user = this.find(id);
+    const extras = this.extrasOf(user);
+    return structuredClone({
+      ...user,
+      identities: user.signInMethods.map((method) => ({
+        method,
+        identifier: method === 'phone' ? (user.phone ?? '') : (user.email ?? ''),
+        linkedAt: user.createdAt,
+      })),
+      devices: user.isActive ? devicesOf(user) : [],
+      ...extras,
+    });
+  }
+
+  async signOutAll(id: string, reason: string): Promise<void> {
+    await this.delay();
+    const user = this.find(id);
+    this.extrasOf(user).activeSessions = 0;
+    recordAdminAudit(this.actor, {
+      action: 'user.sessions_revoked',
+      targetType: 'user',
+      targetId: user.id,
+      targetName: user.displayName,
+      reason: reason.trim() || null,
+    });
+  }
 
   async list({ q = '', status, page, limit }: UserQuery): Promise<Page<AdminUser>> {
     await this.delay();
@@ -146,10 +213,40 @@ export class MockUsersRepository implements UsersRepository {
     return { items: structuredClone(matching.slice(start, start + limit)), total: matching.length, page, limit };
   }
 
-  async setActive(id: string, isActive: boolean): Promise<void> {
+  async setActive(id: string, isActive: boolean, reason?: string): Promise<void> {
     await this.delay();
-    const user = this.users.find((candidate) => candidate.id === id);
-    if (!user) throw new ApiError({ status: 404, code: 'notFound', message: 'User not found' });
+    const user = this.find(id);
     user.isActive = isActive;
+    const extras = this.extrasOf(user);
+    // AUT-R4: deactivating also ends every session.
+    if (!isActive) extras.activeSessions = 0;
+    extras.deactivatedAt = isActive ? null : new Date().toISOString();
+    extras.deactivatedReason = isActive ? null : (reason?.trim() ?? null);
+    recordAdminAudit(this.actor, {
+      action: isActive ? 'user.reactivated' : 'user.deactivated',
+      targetType: 'user',
+      targetId: user.id,
+      targetName: user.displayName,
+      reason: isActive ? null : (reason?.trim() ?? null),
+    });
+  }
+
+  private find(id: string): AdminUser {
+    const user = this.users.find((candidate) => candidate.id === id);
+    if (!user) throw new ApiError({ status: 404, code: 'userNotFound', message: 'User not found' });
+    return user;
+  }
+
+  private extrasOf(user: AdminUser): UserExtras {
+    let extras = this.extras.get(user.id);
+    if (!extras) {
+      extras = {
+        activeSessions: user.isActive ? devicesOf(user).length : 0,
+        deactivatedAt: user.isActive ? null : '2026-10-06T10:04:00Z',
+        deactivatedReason: user.isActive ? null : 'Dueño de un negocio suspendido por estafa; se revisa con su NIT.',
+      };
+      this.extras.set(user.id, extras);
+    }
+    return extras;
   }
 }

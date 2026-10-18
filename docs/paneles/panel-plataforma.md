@@ -177,7 +177,7 @@ base de datos solo si cambian seguido.
 | Fase | Contenido | Backend | Tamaño |
 |---|---|---|---|
 | A1 | Login, inicio básico, negocios (lista, detalle, suspender, reactivar), usuarios (lista, desactivar) | B1 ✔ + BP1 | M · **Hecho** (2026-10-14, datos simulados) |
-| A2 | Métricas completas, detalle de usuario, cerrar sesiones, equipo de Cumavi, auditoría | BP2–BP5 | M |
+| A2 | Métricas completas, detalle de usuario, cerrar sesiones, equipo de Cumavi, auditoría | BP2–BP5 | M · **Hecho** (2026-10-17, datos simulados) |
 | A3 | Registro asistido, notas internas, (solicitudes si se decide) | BP6–BP7 | M |
 | A4 | Planes, suscripciones, cobros manuales, límites | B11 | L |
 
@@ -187,13 +187,14 @@ base de datos solo si cambian seguido.
 |---|---|---|
 | BP1 | `GET /v1/admin/me` → `{user, role, permissions[]}` | A1 |
 | BP2 | Filtros y orden en `GET /v1/admin/businesses` (tipo, departamento, actividad, fecha de registro) y métricas por negocio (ya previstas en plataforma.md §2) | A1–A2 |
-| BP3 | `GET /v1/admin/metrics?from&to` (series y totales de la plataforma) | A2 |
+| BP3 | `GET /v1/admin/metrics?weeks` (series y totales de la plataforma, §7.2) | A2 |
 | BP4 | `GET /v1/admin/audit-logs` con filtros | A2 |
 | BP5 | `GET /v1/admin/users/{id}` con identidades, membresías y dispositivos; `POST /v1/admin/users/{id}/sign-out-all` | A2 |
 | BP6 | `POST /v1/admin/businesses` (registro asistido) con invitación de dueño | A3 |
 | BP7 | `GET/POST /v1/admin/businesses/{id}/notes` | A3 |
 | BP8 | Planes, suscripciones y cobros (`/v1/admin/plans`, `/subscriptions`, `/subscription-invoices`) y validación de límites | A4 (B11) |
 | BP9 | `CORS_ORIGINS` con el dominio del superadmin | A1 |
+| BP10 | Equipo de Cumavi: `/v1/admin/superadmins` (lista, agregar, cambiar rol, quitar) y `/v1/admin/roles`, con TEAM-R1 y TEAM-R2 | A2 |
 
 ### 7.1 Contratos que usa A1 (propuestos)
 
@@ -239,6 +240,43 @@ Inicio cuenta los negocios por estado con `limit=1` y el `total` de cada lista
 
 `PATCH /v1/admin/users/{id}` `{isActive, reason?}` (`reason` obligatorio al
 desactivar). El panel no deja que un superadmin se desactive a sí mismo.
+
+### 7.2 Contratos que usa A2 (propuestos)
+
+Tipos en `apps/superadmin/src/features/{metrics,team,audit,users,businesses}/domain`.
+
+- `GET /v1/admin/metrics?weeks` (BP3) →
+  `{businesses: {total, byStatus, new7d, new30d}, signups: [{week, count}], activity: {selling7d, selling30d, signedIn7d, active}, byType: [{type, count}], byDepartment: [{department, count}], usage: {sales: {count, amount}, orders: {count, amount}, onlineStores}, recent: [{id, name, lastActivityAt}], users: {total, active, new30d}}`.
+  `week` es el lunes (fecha de Bolivia) y la serie incluye las semanas sin
+  registros.
+- `GET /v1/admin/businesses` (BP2) acepta además
+  `type`, `department`, `activity=selling|idle|new` y `sort=recent|sales|name`,
+  y `metrics` trae también `orders30d: {count, amount}`, `lastSaleAt` y
+  `onlineStore`.
+- `GET /v1/admin/users/{id}` (BP5) → lo de la lista más
+  `identities: [{method, identifier, linkedAt}]`,
+  `devices: [{id, platform: android | ios | web, name, appVersion, lastSeenAt}]`,
+  `activeSessions`, `deactivatedAt` y `deactivatedReason`;
+  `POST /v1/admin/users/{id}/sign-out-all {reason}` revoca todas sus familias
+  de refresh. 404 `userNotFound`.
+- Equipo (BP10, nuevo): `GET /v1/admin/superadmins` →
+  `[{userId, name, phone, email, role: {id, name}, isActive, addedAt, addedBy, lastLoginAt}]`;
+  `POST {identifier, roleId}` (celular o email de una cuenta existente),
+  `PATCH /{userId} {roleId}`, `DELETE /{userId}`; `GET /v1/admin/roles` →
+  `[{id, name, description, permissions, memberCount}]`. Reglas propuestas:
+  **TEAM-R1** nadie cambia ni quita su propio acceso (`cannotChangeSelf`);
+  **TEAM-R2** siempre queda un administrador de plataforma activo (un rol
+  con `platform.superadmins.manage`, `lastPlatformAdmin`).
+- `GET /v1/admin/audit-logs?group&actorId&targetId&from&to&cursor&limit`
+  (BP4) →
+  `{items: [{id, at, action, actorId, actorName, targetType: business | user, targetId, targetName, reason, from, to, ip}], nextCursor}`.
+  `action`: `business.suspended`, `business.reactivated`,
+  `user.deactivated`, `user.reactivated`, `user.sessions_revoked`,
+  `superadmin.added`, `superadmin.role_changed`, `superadmin.removed`;
+  `group`: `businesses`, `users`, `team`.
+- Códigos de error nuevos propuestos: `userNotFound`, `accountInactive`,
+  `alreadySuperadmin`, `lastPlatformAdmin`, `cannotChangeSelf`,
+  `invalidIdentifier`, `roleNotFound`, `memberNotFound`.
 
 ## 8. Fuera de alcance
 

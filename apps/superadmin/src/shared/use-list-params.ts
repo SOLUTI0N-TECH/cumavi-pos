@@ -47,6 +47,10 @@ export function useListParams<Status extends string>(statuses: readonly Status[]
     searchText,
     setSearchText,
     setStatus: (value: Status | undefined) => update({ estado: value, pagina: undefined }),
+    /** Another filter of the list (`tipo`, `orden`…); undefined when absent. */
+    get: (key: string) => params.get(key) ?? undefined,
+    /** Sets filters (undefined removes them) and goes back to page 1. */
+    setFilters: (changes: Record<string, string | undefined>) => update({ ...changes, pagina: undefined }),
     setPage: (value: number) => update({ pagina: value > 1 ? String(value) : undefined }),
   };
 }

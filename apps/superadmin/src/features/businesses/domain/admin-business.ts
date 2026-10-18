@@ -17,6 +17,12 @@ export interface AdminBusinessMetrics {
   members: number;
   products: number;
   sales30d: { count: number; amount: number };
+  /** Online store orders of the last 30 days (BP2). */
+  orders30d: { count: number; amount: number };
+  /** Last sale in any branch (BP2). */
+  lastSaleAt: string | null;
+  /** The online store is enabled (BP2). */
+  onlineStore: boolean;
   /** Last sign-in of any member. */
   lastActivityAt: string | null;
 }
@@ -52,11 +58,39 @@ export interface AdminBusinessDetail extends AdminBusiness {
   suspendedReason: string | null;
 }
 
+/** BP2: who sold in the last 30 days, who did not, and who signed up in them. */
+export type BusinessActivity = 'selling' | 'idle' | 'new';
+
+export const BUSINESS_ACTIVITIES: readonly BusinessActivity[] = ['selling', 'idle', 'new'];
+
+export type BusinessSort = 'recent' | 'sales' | 'name';
+
+export const BUSINESS_SORTS: readonly BusinessSort[] = ['recent', 'sales', 'name'];
+
 export interface BusinessQuery {
   q?: string;
   status?: BusinessStatus;
+  type?: BusinessType;
+  department?: Department;
+  activity?: BusinessActivity;
+  sort?: BusinessSort;
   page: number;
   limit: number;
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+
+/** BP2 filter as the demo applies it (`now` in ms). */
+export function matchesActivity(business: AdminBusiness, activity: BusinessActivity, now: number): boolean {
+  if (activity === 'selling') return business.metrics.sales30d.count > 0;
+  if (activity === 'idle') return business.metrics.sales30d.count === 0;
+  return now - new Date(business.createdAt).getTime() <= 30 * DAY;
+}
+
+export function compareBusinesses(sort: BusinessSort): (a: AdminBusiness, b: AdminBusiness) => number {
+  if (sort === 'sales') return (a, b) => b.metrics.sales30d.amount - a.metrics.sales30d.amount;
+  if (sort === 'name') return (a, b) => a.name.localeCompare(b.name, 'es');
+  return (a, b) => b.createdAt.localeCompare(a.createdAt);
 }
 
 export type BusinessTotals = Record<BusinessStatus | 'all', number>;

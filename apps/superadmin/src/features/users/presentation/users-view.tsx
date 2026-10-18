@@ -19,6 +19,7 @@ import {
 } from '@cumavi-pos/ui';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { UserRound } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -42,7 +43,8 @@ export function UsersView() {
   const t = useTranslations('users');
   const common = useTranslations('common');
   const { api } = useSession();
-  const repository = useMemo(() => usersRepository(api), [api]);
+  const { user: me } = useSignedInSession();
+  const repository = useMemo(() => usersRepository(api, { id: me.id, name: me.displayName }), [api, me.id, me.displayName]);
   const queryClient = useQueryClient();
   const list = useListParams(STATUSES);
   const filters = { q: list.q || undefined, status: list.status, page: list.page, limit: PAGE_SIZE };
@@ -54,7 +56,11 @@ export function UsersView() {
   const setActive = useMutation({
     mutationFn: ({ id, isActive, reason }: { id: string; isActive: boolean; reason?: string }) =>
       repository.setActive(id, isActive, reason),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: KEY }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: KEY }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'audit'] }),
+      ]),
   });
   const [target, setTarget] = useState<AdminUser | null>(null);
   const data = query.data;
@@ -163,10 +169,10 @@ function UsersTable({ users, onToggle }: { users: AdminUser[]; onToggle: (user: 
                 <div className="flex items-center gap-3">
                   <Avatar name={user.displayName} size="sm" />
                   <div className="flex min-w-0 flex-col">
-                    <span className="truncate font-semibold">
+                    <Link href={`/usuarios/${user.id}`} className="truncate font-semibold hover:underline">
                       {user.displayName}
                       {isMe && <span className="ml-2 text-[13px] font-normal text-secondary">({t('you')})</span>}
-                    </span>
+                    </Link>
                     <span className="truncate text-[13px] text-secondary">
                       {[formatPhone(user.phone), user.email].filter(Boolean).join(' · ') || common('empty')}
                     </span>

@@ -61,7 +61,7 @@
     "accessTitle": "Tu acceso",
     "accessCount": "{count, plural, one {# permiso de plataforma} other {# permisos de plataforma}}.",
     "comingTitle": "Lo que viene",
-    "comingMessage": "Las secciones se activan a medida que el backend publica los endpoints de /v1/admin: métricas, equipo y auditoría (A2), registro asistido (A3) y suscripciones (A4).",
+    "comingMessage": "Las secciones se activan a medida que el backend publica los endpoints de /v1/admin: registro asistido (A3) y suscripciones (A4).",
     "sectionsTitle": "Secciones que podrás ver",
     "totalsTitle": "Negocios",
     "totals": {
@@ -87,7 +87,16 @@
     "validationFailed": "Revisa los datos marcados.",
     "forbiddenOrigin": "Solicitud no permitida.",
     "businessNotFound": "No encontramos este negocio.",
-    "notFound": "No encontramos lo que buscabas."
+    "notFound": "No encontramos lo que buscabas.",
+    "userNotFound": "No encontramos una cuenta con ese celular o email.",
+    "accountInactive": "Esa cuenta está desactivada. Reactívala primero en Usuarios.",
+    "alreadySuperadmin": "Esa persona ya es parte del equipo.",
+    "lastPlatformAdmin": "Tiene que quedar al menos un administrador de plataforma.",
+    "cannotChangeSelf": "No puedes cambiar tu propio acceso; pídeselo a otra persona del equipo.",
+    "invalidIdentifier": "Escribe un celular boliviano de 8 dígitos o un email.",
+    "roleRequired": "Elige un rol.",
+    "roleNotFound": "No encontramos ese rol.",
+    "memberNotFound": "Esa persona ya no está en el equipo."
   },
   "common": {
     "search": "Buscar",
@@ -147,7 +156,22 @@
       "all": "Todos",
       "active": "Activos",
       "suspended": "Suspendidos",
-      "closed": "Cerrados"
+      "closed": "Cerrados",
+      "allTypes": "Todos los rubros",
+      "allDepartments": "Todos los departamentos",
+      "activity": "Actividad",
+      "anyActivity": "Cualquier actividad",
+      "activities": {
+        "selling": "Vendieron en 30 días",
+        "idle": "Sin ventas en 30 días",
+        "new": "Registrados en 30 días"
+      },
+      "sort": "Ordenar",
+      "sorts": {
+        "recent": "Más nuevos",
+        "sales": "Más ventas",
+        "name": "Nombre"
+      }
     },
     "columns": {
       "business": "Negocio",
@@ -162,7 +186,20 @@
     "count": "{count, plural, one {# negocio} other {# negocios}}",
     "emptyTitle": "No hay negocios",
     "emptyMessage": "Cuando un negocio se registre desde la app aparecerá aquí.",
-    "emptyFiltered": "Ningún negocio coincide con la búsqueda o el filtro."
+    "emptyFiltered": "Ningún negocio coincide con la búsqueda o el filtro.",
+    "export": "Exportar CSV",
+    "exported": "{count, plural, one {# negocio exportado} other {# negocios exportados}}",
+    "csv": {
+      "slug": "Link",
+      "city": "Ciudad",
+      "department": "Departamento",
+      "phone": "Celular del dueño",
+      "registered": "Registrado",
+      "sales30d": "Ventas 30 días",
+      "amount30d": "Monto 30 días (Bs)",
+      "orders30d": "Pedidos en línea 30 días",
+      "lastActivity": "Última actividad"
+    }
   },
   "businessDetail": {
     "pageTitle": "Negocio",
@@ -201,7 +238,9 @@
     "reactivated": "Negocio reactivado",
     "notFoundTitle": "No encontramos este negocio",
     "notFoundMessage": "Puede que el link esté mal escrito.",
-    "privacyNote": "Solo ves cifras agregadas: las ventas, clientes y costos de un negocio no se muestran aquí (PLA-R1)."
+    "privacyNote": "Solo ves cifras agregadas: las ventas, clientes y costos de un negocio no se muestran aquí (PLA-R1).",
+    "history": "Historial del equipo",
+    "ordersCount": "{count, plural, one {# pedido en línea} other {# pedidos en línea}}"
   },
   "users": {
     "title": "Usuarios",
@@ -240,5 +279,183 @@
     "count": "{count, plural, one {# usuario} other {# usuarios}}",
     "emptyTitle": "No hay usuarios",
     "emptyFiltered": "Ningún usuario coincide con la búsqueda o el filtro."
+  },
+  "userDetail": {
+    "pageTitle": "Usuario",
+    "back": "Usuarios",
+    "notFoundTitle": "No encontramos esta cuenta",
+    "notFoundMessage": "Puede que el link esté mal escrito.",
+    "since": "Cuenta desde el {date}",
+    "signOutAll": "Cerrar sus sesiones",
+    "signOutTitle": "Cerrar las sesiones de {name}",
+    "signOutMessage": "{count, plural, one {Su sesión abierta deja de funcionar} other {Sus # sesiones abiertas dejan de funcionar}} en la app y en los paneles; tendrá que volver a entrar. Su cuenta sigue activa.",
+    "signedOut": "Sesiones de {name} cerradas",
+    "deactivatedBanner": "Desactivada el {date}",
+    "contact": "Contacto",
+    "phone": "Celular",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "lastLogin": "Último acceso",
+    "sessions": "Sesiones abiertas",
+    "sessionsCount": "{count, plural, =0 {Ninguna} one {# sesión} other {# sesiones}}",
+    "identities": "Cómo entra",
+    "identitiesHint": "Métodos vinculados a la cuenta global de CUMAVI.",
+    "linked": "desde el {date}",
+    "memberships": "Negocios",
+    "noMemberships": "No trabaja en ningún negocio (puede ser un comprador).",
+    "devices": "Dispositivos",
+    "devicesHint": "Donde tiene una sesión abierta.",
+    "noDevices": "Ningún dispositivo con sesión abierta.",
+    "platforms": {
+      "android": "Android",
+      "ios": "iPhone",
+      "web": "Navegador"
+    },
+    "appVersion": "app {version}",
+    "history": "Historial del equipo"
+  },
+  "metrics": {
+    "signupsTitle": "Negocios nuevos por semana",
+    "signupsHint": "{week} en los últimos 7 días · {month} en 30 días",
+    "weeks": "Semanas",
+    "weeksOption": "{count} sem.",
+    "activityTitle": "Actividad",
+    "activityHint": "De {count, plural, one {# negocio activo} other {# negocios activos}}",
+    "selling7d": "Vendieron en 7 días",
+    "selling30d": "Vendieron en 30 días",
+    "signedIn7d": "Entraron en 7 días",
+    "sales30d": "Ventas de la plataforma (30 días)",
+    "salesCount": "{count, plural, one {# venta} other {# ventas}}",
+    "orders30d": "Pedidos en línea (30 días)",
+    "ordersCount": "{count, plural, one {# pedido} other {# pedidos}}",
+    "onlineStores": "Tiendas en línea habilitadas",
+    "users": "Cuentas",
+    "usersDetail": "{active} activas · {recent} nuevas en 30 días",
+    "byType": "Por rubro",
+    "byDepartment": "Por departamento",
+    "recentTitle": "Última actividad",
+    "empty": "Sin datos todavía.",
+    "privacy": "Cifras sumadas de toda la plataforma: no se ven las ventas de un negocio una por una (PLA-R1)."
+  },
+  "team": {
+    "title": "Equipo de CUMAVI",
+    "description": "Quién entra al superadmin y con qué rol de plataforma.",
+    "add": "Agregar persona",
+    "emptyTitle": "Sin equipo",
+    "emptyMessage": "Agrega a alguien con su celular o email.",
+    "columns": {
+      "person": "Persona",
+      "role": "Rol",
+      "added": "Agregado",
+      "lastLogin": "Último acceso",
+      "actions": "Acciones"
+    },
+    "you": "Tú",
+    "inactive": "Cuenta desactivada",
+    "addedBy": "por {name}, {when}",
+    "actions": "Acciones para {name}",
+    "changeRole": "Cambiar rol",
+    "remove": "Quitar del equipo",
+    "removeTitle": "Quitar a {name} del equipo",
+    "removeMessage": "Pierde el acceso al superadmin de inmediato. Su cuenta de CUMAVI y sus negocios no cambian.",
+    "removed": "{name} ya no está en el equipo",
+    "addDialog": {
+      "title": "Agregar al equipo",
+      "hint": "La persona ya debe tener una cuenta de CUMAVI (haber entrado una vez a la app o a un panel).",
+      "identifier": "Celular o email",
+      "identifierHint": "Celular boliviano de 8 dígitos o el email de Google con que entra.",
+      "role": "Rol de plataforma",
+      "chooseRole": "Elige un rol",
+      "submit": "Agregar",
+      "added": "{name} se unió al equipo como {role}"
+    },
+    "roleDialog": {
+      "title": "Rol de {name}",
+      "hint": "El cambio se aplica la próxima vez que renueve su sesión (en menos de 15 minutos).",
+      "submit": "Guardar rol",
+      "saved": "{name} ahora es {role}"
+    },
+    "rolesTitle": "Roles de plataforma",
+    "rolesHint": "Plantillas fijas por ahora; editarlas llega con el backend (BP10).",
+    "members": "{count, plural, =0 {Nadie} one {# persona} other {# personas}}",
+    "permission": "Permiso",
+    "allowed": "Permitido",
+    "denied": "No permitido",
+    "permissions": {
+      "groups": {
+        "businesses": "Negocios",
+        "users": "Usuarios",
+        "superadmins": "Equipo",
+        "metrics": "Métricas",
+        "audit": "Auditoría",
+        "plans": "Planes",
+        "subscriptions": "Suscripciones"
+      },
+      "labels": {
+        "platform": {
+          "businesses": {
+            "view": "Ver negocios",
+            "manage": "Suspender, reactivar y notas",
+            "create": "Registro asistido"
+          },
+          "users": {
+            "view": "Ver usuarios",
+            "manage": "Desactivar y cerrar sesiones"
+          },
+          "superadmins": {
+            "manage": "Administrar el equipo"
+          },
+          "metrics": {
+            "view": "Ver métricas"
+          },
+          "audit": {
+            "view": "Ver la auditoría"
+          },
+          "plans": {
+            "manage": "Crear y editar planes"
+          },
+          "subscriptions": {
+            "view": "Ver suscripciones",
+            "manage": "Cobros y cambios de plan"
+          }
+        }
+      }
+    }
+  },
+  "audit": {
+    "title": "Auditoría",
+    "description": "Todo lo que hace el equipo de CUMAVI: quién, qué, sobre qué negocio o cuenta, el motivo, la fecha y la IP. No se puede borrar.",
+    "group": "Tipo",
+    "groups": {
+      "all": "Todo",
+      "businesses": "Negocios",
+      "users": "Usuarios",
+      "team": "Equipo"
+    },
+    "person": "Persona",
+    "everyone": "Todo el equipo",
+    "from": "Desde",
+    "to": "Hasta",
+    "emptyTitle": "Sin registros",
+    "emptyMessage": "No hay acciones con estos filtros.",
+    "more": "Ver más",
+    "noHistory": "El equipo no hizo cambios aquí.",
+    "ip": "IP {ip}",
+    "actions": {
+      "business": {
+        "suspended": "suspendió",
+        "reactivated": "reactivó"
+      },
+      "user": {
+        "deactivated": "desactivó la cuenta de",
+        "reactivated": "reactivó la cuenta de",
+        "sessions_revoked": "cerró las sesiones de"
+      },
+      "superadmin": {
+        "added": "agregó al equipo a",
+        "role_changed": "cambió el rol de",
+        "removed": "quitó del equipo a"
+      }
+    }
   }
 }

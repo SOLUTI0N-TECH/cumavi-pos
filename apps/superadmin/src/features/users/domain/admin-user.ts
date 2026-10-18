@@ -33,10 +33,41 @@ export interface UserQuery {
   limit: number;
 }
 
+export interface AdminUserIdentity {
+  method: SignInMethod;
+  /** Phone in E.164 or the Google email. */
+  identifier: string;
+  linkedAt: string;
+}
+
+export type DevicePlatform = 'android' | 'ios' | 'web';
+
+export interface AdminUserDevice {
+  id: string;
+  platform: DevicePlatform;
+  /** `Samsung Galaxy A14`, `Chrome en Windows`. */
+  name: string;
+  appVersion: string | null;
+  lastSeenAt: string;
+}
+
+/** BP5: `GET /v1/admin/users/{id}`. */
+export interface AdminUserDetail extends AdminUser {
+  identities: AdminUserIdentity[];
+  devices: AdminUserDevice[];
+  /** Refresh token families still valid. */
+  activeSessions: number;
+  deactivatedAt: string | null;
+  deactivatedReason: string | null;
+}
+
 export interface UsersRepository {
   list(query: UserQuery): Promise<Page<AdminUser>>;
+  get(id: string): Promise<AdminUserDetail>;
   /** AUT-R4: an inactive user cannot use the API nor renew a session. */
   setActive(id: string, isActive: boolean, reason?: string): Promise<void>;
+  /** BP5: revokes every session of the user (all refresh token families). */
+  signOutAll(id: string, reason: string): Promise<void>;
 }
 
 /** Key of the label of a sign-in method (`google.com` would nest in the messages). */

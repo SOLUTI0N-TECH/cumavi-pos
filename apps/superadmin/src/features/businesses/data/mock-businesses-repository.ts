@@ -1,12 +1,16 @@
 import { ApiError, BUSINESS_STATUSES, type Page } from '@cumavi-pos/api-client';
 
+import { recordAdminAudit } from '@/features/audit/data/demo-audit';
+import type { AuditActor } from '@/features/audit/domain/admin-audit';
 import { matchesSearch, mockDelay } from '@/shared/search';
-import type {
-  AdminBusiness,
-  AdminBusinessDetail,
-  BusinessesRepository,
-  BusinessQuery,
-  BusinessTotals,
+import {
+  type AdminBusiness,
+  type AdminBusinessDetail,
+  type BusinessesRepository,
+  type BusinessQuery,
+  type BusinessTotals,
+  compareBusinesses,
+  matchesActivity,
 } from '../domain/admin-business';
 import { demoBusinesses } from './demo-businesses';
 
@@ -17,14 +21,20 @@ export class MockBusinessesRepository implements BusinessesRepository {
   constructor(
     seed: AdminBusinessDetail[] = demoBusinesses(),
     private readonly delay: () => Promise<void> = mockDelay,
+    /** Who acts, for the audit log (PLA-R3). */
+    private readonly actor: AuditActor | null = null,
   ) {
     this.businesses = seed;
   }
 
-  async list({ q = '', status, page, limit }: BusinessQuery): Promise<Page<AdminBusiness>> {
+  async list({ q = '', status, type, department, activity, sort = 'recent', page, limit }: BusinessQuery): Promise<Page<AdminBusiness>> {
     await this.delay();
+    const now = Date.now();
     const matching = this.businesses
       .filter((business) => !status || business.status === status)
+      .filter((business) => !type || business.type === type)
+      .filter((business) => !department || business.department === department)
+      .filter((business) => !activity || matchesActivity(business, activity, now))
       .filter((business) =>
         matchesSearch(q, [
           business.name,
@@ -35,7 +45,7 @@ export class MockBusinessesRepository implements BusinessesRepository {
           business.owner.phone?.replace(/\D/g, ''),
         ]),
       )
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      .sort(compareBusinesses(sort));
     const start = (page - 1) * limit;
     return {
       items: matching.slice(start, start + limit).map(toListItem),
@@ -56,6 +66,13 @@ export class MockBusinessesRepository implements BusinessesRepository {
     business.status = 'suspended';
     business.suspendedAt = new Date().toISOString();
     business.suspendedReason = reason.trim();
+    recordAdminAudit(this.actor, {
+      action: 'business.suspended',
+      targetType: 'business',
+      targetId: business.id,
+      targetName: business.name,
+      reason: reason.trim(),
+    });
   }
 
   async reactivate(id: string): Promise<void> {
@@ -64,6 +81,12 @@ export class MockBusinessesRepository implements BusinessesRepository {
     business.status = 'active';
     business.suspendedAt = null;
     business.suspendedReason = null;
+    recordAdminAudit(this.actor, {
+      action: 'business.reactivated',
+      targetType: 'business',
+      targetId: business.id,
+      targetName: business.name,
+    });
   }
 
   async totals(): Promise<BusinessTotals> {

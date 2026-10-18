@@ -289,6 +289,12 @@ export function demoBusinesses(): AdminBusinessDetail[] {
       members: seed.members,
       products: seed.products,
       sales30d: { count: seed.sales[0], amount: seed.sales[1] },
+      // About one sale in eight comes from the online store of those that have it.
+      orders30d: seed.online
+        ? { count: Math.round(seed.sales[0] / 8), amount: Math.round((seed.sales[1] / 8) * 100) / 100 }
+        : { count: 0, amount: 0 },
+      lastSaleAt: seed.sales[0] > 0 ? seed.lastActivityAt : null,
+      onlineStore: seed.online ?? false,
       lastActivityAt: seed.lastActivityAt,
     },
     branches: branchesOf(seed),

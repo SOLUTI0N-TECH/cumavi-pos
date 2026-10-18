@@ -12,8 +12,11 @@ import type {
 export class HttpBusinessesRepository implements BusinessesRepository {
   constructor(private readonly api: ApiClient) {}
 
-  list({ q, status, page, limit }: BusinessQuery): Promise<Page<AdminBusiness>> {
-    return this.api.get<Page<AdminBusiness>>('/admin/businesses', { query: { q, status, page, limit } });
+  list({ q, status, type, department, activity, sort, page, limit }: BusinessQuery): Promise<Page<AdminBusiness>> {
+    // `type`, `department`, `activity` and `sort` are proposed in BP2.
+    return this.api.get<Page<AdminBusiness>>('/admin/businesses', {
+      query: { q, status, type, department, activity, sort, page, limit },
+    });
   }
 
   get(id: string): Promise<AdminBusinessDetail> {

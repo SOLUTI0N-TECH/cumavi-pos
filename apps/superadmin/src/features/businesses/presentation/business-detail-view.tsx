@@ -9,6 +9,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import { toast } from 'sonner';
 
+import { TargetHistory } from '@/features/audit/presentation/audit-view';
 import { ActionDialog } from '@/shared/action-dialog';
 import { adminConfig } from '@/shared/config';
 import { LoadError } from '@/shared/list-states';
@@ -109,7 +110,12 @@ function BusinessDetail({ business }: { business: AdminBusinessDetail }) {
         <StatCard
           label={t('metrics.sales30d')}
           value={<span className="text-xl">{formatMoney(business.metrics.sales30d.amount)}</span>}
-          detail={list('salesCount', { count: business.metrics.sales30d.count })}
+          detail={[
+            list('salesCount', { count: business.metrics.sales30d.count }),
+            business.metrics.orders30d.count > 0 ? t('ordersCount', { count: business.metrics.orders30d.count }) : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         />
         <StatCard
           className="col-span-2 lg:col-span-1"
@@ -184,6 +190,13 @@ function BusinessDetail({ business }: { business: AdminBusinessDetail }) {
       </div>
 
       <p className="mt-6 text-[13px] text-placeholder">{t('privacyNote')}</p>
+
+      {can('platform.audit.view') && (
+        <section className="mt-6" aria-label={t('history')}>
+          <CardHeader title={t('history')} className="mb-3" />
+          <TargetHistory targetId={business.id} />
+        </section>
+      )}
 
       <ActionDialog
         open={dialog === 'suspend'}

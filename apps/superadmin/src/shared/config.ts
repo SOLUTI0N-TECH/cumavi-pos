@@ -1,7 +1,7 @@
 import { apiUrl } from './security';
 
 /** Modules that move from mock data to the API one by one (docs/paneles/README.md §5). */
-export type AdminModule = 'session' | 'businesses' | 'users';
+export type AdminModule = 'session' | 'businesses' | 'users' | 'metrics' | 'team' | 'audit';
 
 export interface FirebaseWebConfig {
   apiKey: string;

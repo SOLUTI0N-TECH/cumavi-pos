@@ -1,14 +1,16 @@
 'use client';
 
-import { BUSINESS_STATUSES } from '@cumavi-pos/api-client';
+import { BUSINESS_STATUSES, BUSINESS_TYPES, DEPARTMENTS } from '@cumavi-pos/api-client';
 import {
   Avatar,
+  Button,
   Chip,
   EmptyState,
   PageHeader,
   pageCountOf,
   Pagination,
   SearchField,
+  Select,
   Table,
   TableBody,
   TableCell,
@@ -17,17 +19,25 @@ import {
   TableRow,
 } from '@cumavi-pos/ui';
 import { formatMoney } from '@cumavi-pos/ui/money';
-import { Building2, ChevronRight } from 'lucide-react';
+import { Building2, ChevronRight, Download } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { toast } from 'sonner';
 
 import { ListSkeleton, LoadError } from '@/shared/list-states';
+import { useErrorText } from '@/shared/use-error-text';
 import { useListParams } from '@/shared/use-list-params';
 import { useRelativeTime } from '@/shared/use-relative-time';
-import type { AdminBusiness } from '../domain/admin-business';
+import {
+  type AdminBusiness,
+  BUSINESS_ACTIVITIES,
+  BUSINESS_SORTS,
+  type BusinessQuery,
+} from '../domain/admin-business';
 import { BusinessStatusPill } from './business-status-pill';
-import { useBusinesses } from './use-businesses';
+import { useBusinesses, useBusinessesRepository } from './use-businesses';
 
 const PAGE_SIZE = 20;
 
@@ -35,14 +45,27 @@ const PAGE_SIZE = 20;
 export function BusinessesView() {
   const t = useTranslations('businesses');
   const common = useTranslations('common');
+  const catalogs = useTranslations('catalogs');
   const list = useListParams(BUSINESS_STATUSES);
-  const query = useBusinesses({ q: list.q || undefined, status: list.status, page: list.page, limit: PAGE_SIZE });
+  const filters: Omit<BusinessQuery, 'page' | 'limit'> = {
+    q: list.q || undefined,
+    status: list.status,
+    type: BUSINESS_TYPES.find((value) => value === list.get('tipo')),
+    department: DEPARTMENTS.find((value) => value === list.get('departamento')),
+    activity: BUSINESS_ACTIVITIES.find((value) => value === list.get('actividad')),
+    sort: BUSINESS_SORTS.find((value) => value === list.get('orden')),
+  };
+  const query = useBusinesses({ ...filters, page: list.page, limit: PAGE_SIZE });
   const data = query.data;
-  const filtered = Boolean(list.q || list.status);
+  const filtered = Boolean(list.q || list.status || filters.type || filters.department || filters.activity);
 
   return (
     <>
-      <PageHeader title={t('title')} description={data ? t('count', { count: data.total }) : t('description')} />
+      <PageHeader
+        title={t('title')}
+        description={data ? t('count', { count: data.total }) : t('description')}
+        actions={<ExportButton filters={filters} />}
+      />
 
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
         <SearchField
@@ -63,6 +86,47 @@ export function BusinessesView() {
             </Chip>
           ))}
         </div>
+      </div>
+      <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Select aria-label={t('columns.type')} value={filters.type ?? ''} onChange={(event) => list.setFilters({ tipo: event.target.value || undefined })}>
+          <option value="">{t('filters.allTypes')}</option>
+          {BUSINESS_TYPES.map((value) => (
+            <option key={value} value={value}>
+              {catalogs(`businessTypes.${value}`)}
+            </option>
+          ))}
+        </Select>
+        <Select
+          aria-label={t('columns.location')}
+          value={filters.department ?? ''}
+          onChange={(event) => list.setFilters({ departamento: event.target.value || undefined })}
+        >
+          <option value="">{t('filters.allDepartments')}</option>
+          {DEPARTMENTS.map((value) => (
+            <option key={value} value={value}>
+              {catalogs(`departments.${value}`)}
+            </option>
+          ))}
+        </Select>
+        <Select
+          aria-label={t('filters.activity')}
+          value={filters.activity ?? ''}
+          onChange={(event) => list.setFilters({ actividad: event.target.value || undefined })}
+        >
+          <option value="">{t('filters.anyActivity')}</option>
+          {BUSINESS_ACTIVITIES.map((value) => (
+            <option key={value} value={value}>
+              {t(`filters.activities.${value}`)}
+            </option>
+          ))}
+        </Select>
+        <Select aria-label={t('filters.sort')} value={filters.sort ?? 'recent'} onChange={(event) => list.setFilters({ orden: event.target.value === 'recent' ? undefined : event.target.value })}>
+          {BUSINESS_SORTS.map((value) => (
+            <option key={value} value={value}>
+              {t(`filters.sorts.${value}`)}
+            </option>
+          ))}
+        </Select>
       </div>
 
       {query.isPending ? (
@@ -91,6 +155,81 @@ export function BusinessesView() {
         </div>
       )}
     </>
+  );
+}
+
+/** CSV of every business that matches the filters (`;`, BOM, decimal comma). */
+function ExportButton({ filters }: { filters: Omit<BusinessQuery, 'page' | 'limit'> }) {
+  const t = useTranslations('businesses');
+  const catalogs = useTranslations('catalogs');
+  const errorText = useErrorText();
+  const repository = useBusinessesRepository();
+  const [busy, setBusy] = useState(false);
+
+  async function exportCsv() {
+    setBusy(true);
+    try {
+      const businesses: AdminBusiness[] = [];
+      for (let page = 1; page <= 100; page += 1) {
+        const result = await repository.list({ ...filters, page, limit: 100 });
+        businesses.push(...result.items);
+        if (businesses.length >= result.total) break;
+      }
+      const cell = (value: string) => {
+        const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+        return /[";\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+      };
+      const money = (value: number) => value.toFixed(2).replace('.', ',');
+      const header = [
+        t('columns.business'),
+        t('csv.slug'),
+        t('columns.type'),
+        t('csv.city'),
+        t('csv.department'),
+        t('columns.owner'),
+        t('csv.phone'),
+        t('columns.status'),
+        t('csv.registered'),
+        t('csv.sales30d'),
+        t('csv.amount30d'),
+        t('csv.orders30d'),
+        t('csv.lastActivity'),
+      ];
+      const rows = businesses.map((business) => [
+        business.name,
+        business.slug,
+        catalogs(`businessTypes.${business.type}`),
+        business.city,
+        catalogs(`departments.${business.department}`),
+        business.owner.displayName,
+        business.owner.phone ?? '',
+        catalogs(`businessStatus.${business.status}`),
+        business.createdAt.slice(0, 10),
+        String(business.metrics.sales30d.count),
+        money(business.metrics.sales30d.amount),
+        String(business.metrics.orders30d.count),
+        business.metrics.lastActivityAt?.slice(0, 10) ?? '',
+      ]);
+      const csv = `\uFEFF${[header, ...rows].map((row) => row.map(cell).join(';')).join('\r\n')}\r\n`;
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `negocios-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+      toast.success(t('exported', { count: businesses.length }));
+    } catch (error) {
+      toast.error(errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Button size="sm" variant="secondary" loading={busy} onClick={exportCsv}>
+      <Download className="size-4" />
+      {t('export')}
+    </Button>
   );
 }
 

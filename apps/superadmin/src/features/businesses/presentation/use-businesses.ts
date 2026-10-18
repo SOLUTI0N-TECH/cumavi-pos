@@ -3,15 +3,23 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { useSession } from '@/features/session/presentation/session-provider';
+import { useSession, useSignedInSession } from '@/features/session/presentation/session-provider';
 import { businessesRepository } from '../data';
 import type { BusinessQuery } from '../domain/admin-business';
 
 const KEY = ['admin', 'businesses'] as const;
 
+export function useBusinessesRepository() {
+  return useRepository();
+}
+
 function useRepository() {
   const { api } = useSession();
-  return useMemo(() => businessesRepository(api), [api]);
+  const { user } = useSignedInSession();
+  return useMemo(
+    () => businessesRepository(api, { id: user.id, name: user.displayName }),
+    [api, user.id, user.displayName],
+  );
 }
 
 export function useBusinesses(query: BusinessQuery) {
@@ -40,6 +48,11 @@ export function useBusinessStatusChange() {
   return useMutation({
     mutationFn: ({ id, suspend, reason }: { id: string; suspend: boolean; reason?: string }) =>
       suspend ? repository.suspend(id, reason ?? '') : repository.reactivate(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: KEY }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: KEY }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'audit'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'metrics'] }),
+      ]),
   });
 }

@@ -6,14 +6,12 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { useBusinessTotals } from '@/features/businesses/presentation/use-businesses';
+import { MetricsBlocks } from '@/features/metrics/presentation/metrics-blocks';
 import { useSignedInSession } from '@/features/session/presentation/session-provider';
 import { useCanAdmin } from '@/shared/require-permission';
 import { sectionsFor } from '@/shared/shell/navigation';
 
-/**
- * Inicio: businesses per status (A1). Weekly sign-ups and activity arrive with
- * the metrics endpoint (BP3, A2).
- */
+/** Inicio: businesses per status (A1) and the platform metrics (A2, BP3). */
 export function HomeView() {
   const t = useTranslations('home');
   const nav = useTranslations('nav.items');
@@ -26,6 +24,7 @@ export function HomeView() {
     <>
       <PageHeader title={t('greeting', { name: firstName })} description={t('subtitle', { role: admin.role.name })} />
       {can('platform.businesses.view') && <BusinessTotals />}
+      {can('platform.metrics.view') && <MetricsBlocks />}
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader title={t('accessTitle')} />
