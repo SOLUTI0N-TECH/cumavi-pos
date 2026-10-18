@@ -185,7 +185,9 @@ function salesOfSession(
       const line = sale.lines[0]!;
       const quantity = line.quantity;
       const amount = line.total;
-      sale.returns.push(returnOf(sale, line, quantity, amount, cash, session, next));
+      // Refunded with the method the customer paid with, like the POS suggests.
+      const paidWith = active.find((candidate) => candidate.id === sale.payments[0]!.paymentMethodId) ?? cash;
+      sale.returns.push(returnOf(sale, line, quantity, amount, paidWith, session, next));
       line.returnedQuantity = quantity;
       sale.refunded = amount;
       sale.status = sale.lines.length === 1 ? 'returned' : 'partially_returned';
@@ -199,7 +201,7 @@ function returnOf(
   line: SaleLine,
   quantity: number,
   amount: number,
-  cash: PaymentMethod,
+  method: PaymentMethod,
   session: SessionSkeleton,
   next: () => number,
 ): SaleReturn {
@@ -210,7 +212,7 @@ function returnOf(
     createdAt: new Date(new Date(sale.soldAt).getTime() + 2 * 60 * 60 * 1000).toISOString(),
     userName: session.openedBy,
     reason: choose(next, RETURN_REASONS),
-    refundMethodName: cash.name,
+    refundMethodName: method.name,
     refundAmount: amount,
     lines: [
       {

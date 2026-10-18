@@ -82,7 +82,7 @@ function PurchaseDocument({ order }: { order: PurchaseOrder }) {
           {t('back', { number: order.number })}
         </Link>
         <div className="flex-1" />
-        {whatsapp && (
+        {whatsapp && order.status !== 'draft' && order.status !== 'cancelled' && (
           <a href={whatsappLink(whatsapp, message)} target="_blank" rel="noopener noreferrer" className={buttonClasses('secondary', 'sm')}>
             <MessageCircle className="size-4" />
             {t('whatsapp')}

@@ -159,7 +159,13 @@ function BusinessDetail({ business }: { business: AdminBusinessDetail }) {
 
         <Card>
           <CardHeader title={t('owner')} />
-          <p className="text-lg font-bold">{business.owner.displayName}</p>
+          {can('platform.users.view') ? (
+            <Link href={`/usuarios/${business.owner.id}`} className="text-lg font-bold hover:underline">
+              {business.owner.displayName}
+            </Link>
+          ) : (
+            <p className="text-lg font-bold">{business.owner.displayName}</p>
+          )}
           <p className="text-[15px] text-secondary">
             {[formatPhone(business.owner.phone), business.owner.email].filter(Boolean).join(' · ') || common('empty')}
           </p>

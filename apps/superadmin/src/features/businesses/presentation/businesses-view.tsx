@@ -285,7 +285,7 @@ function BusinessesTable({ businesses }: { businesses: AdminBusiness[] }) {
                 <BusinessStatusPill status={business.status} />
               </TableCell>
               <TableCell className="text-right tabular-nums">
-                <div className="font-semibold">{formatMoney(business.metrics.sales30d.amount)}</div>
+                <div className="font-semibold whitespace-nowrap">{formatMoney(business.metrics.sales30d.amount)}</div>
                 <div className="text-[13px] text-secondary">
                   {t('salesCount', { count: business.metrics.sales30d.count })}
                 </div>

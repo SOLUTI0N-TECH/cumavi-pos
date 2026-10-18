@@ -118,7 +118,7 @@ export function usePayablesReport() {
 }
 
 /** Chart and table label of a period key: `14 oct`, `sem. del 12 oct`, `oct 2026`. */
-export function usePeriodLabel(): (period: string, groupBy: GroupBy, { long }?: { long?: boolean }) => string {
+export function usePeriodLabel(): (period: string, groupBy: GroupBy, options?: { long?: boolean }) => string {
   const format = useFormatter();
   const t = useTranslations('panel.reports.periods');
   return useCallback(

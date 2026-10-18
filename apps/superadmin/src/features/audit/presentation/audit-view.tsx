@@ -54,7 +54,7 @@ export function AuditView() {
   return (
     <>
       <PageHeader title={t('title')} description={t('description')} />
-      <div className="mb-5 flex flex-wrap items-end gap-3">
+      <div className="mb-5 flex flex-col gap-3">
         <div className="scroll-row -mx-1 flex gap-2 overflow-x-auto px-1" role="group" aria-label={t('group')}>
           <Chip selected={!list.status} onClick={() => list.setStatus(undefined)}>
             {t('groups.all')}
@@ -65,22 +65,23 @@ export function AuditView() {
             </Chip>
           ))}
         </div>
-        <div className="flex-1" />
-        <Select
-          aria-label={t('person')}
-          value={actorId ?? ''}
-          onChange={(event) => list.setFilters({ persona: event.target.value || undefined })}
-          className="w-52"
-        >
-          <option value="">{t('everyone')}</option>
-          {people.map(([id, name]) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </Select>
-        <Input type="date" aria-label={t('from')} title={t('from')} className="w-40" value={from ?? ''} max={to} onChange={(event) => list.setFilters({ desde: event.target.value || undefined })} />
-        <Input type="date" aria-label={t('to')} title={t('to')} className="w-40" value={to ?? ''} min={from} onChange={(event) => list.setFilters({ hasta: event.target.value || undefined })} />
+        <div className="flex flex-wrap items-center gap-3">
+          <Select
+            aria-label={t('person')}
+            value={actorId ?? ''}
+            onChange={(event) => list.setFilters({ persona: event.target.value || undefined })}
+            className="w-52"
+          >
+            <option value="">{t('everyone')}</option>
+            {people.map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </Select>
+          <Input type="date" aria-label={t('from')} title={t('from')} className="w-40" value={from ?? ''} max={to} onChange={(event) => list.setFilters({ desde: event.target.value || undefined })} />
+          <Input type="date" aria-label={t('to')} title={t('to')} className="w-40" value={to ?? ''} min={from} onChange={(event) => list.setFilters({ hasta: event.target.value || undefined })} />
+        </div>
       </div>
       {audit.isPending ? (
         <ListSkeleton />

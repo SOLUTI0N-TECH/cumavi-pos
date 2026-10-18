@@ -5,8 +5,8 @@ import { Suspense } from 'react';
 import { PayablesReportView } from '@/panel/features/reports/presentation/payables-report-view';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('panel.reports.tabs');
-  return { title: t('payables') };
+  const t = await getTranslations('panel.reports');
+  return { title: t('pageTitle', { tab: t('tabs.payables') }) };
 }
 
 export default function PayablesReportPage() {

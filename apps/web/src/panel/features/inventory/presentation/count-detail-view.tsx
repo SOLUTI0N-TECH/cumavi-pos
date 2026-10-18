@@ -204,8 +204,12 @@ function CountDetail({ count }: { count: InventoryCount }) {
       <div className="grid gap-4 sm:grid-cols-4">
         <Stat label={t('stats.counted')} value={`${progress.counted} / ${progress.lines}`} />
         <Stat label={t('stats.differences')} value={String(progress.withDifference)} />
-        <Stat label={t('stats.surplus')} value={`+${progress.surplus}`} />
-        <Stat label={t('stats.shortage')} value={`−${progress.shortage}`} tone={progress.shortage > 0 ? 'error' : undefined} />
+        <Stat label={t('stats.surplus')} value={progress.surplus > 0 ? `+${progress.surplus}` : '0'} />
+        <Stat
+          label={t('stats.shortage')}
+          value={progress.shortage > 0 ? `−${progress.shortage}` : '0'}
+          tone={progress.shortage > 0 ? 'error' : undefined}
+        />
       </div>
 
       {editable && (

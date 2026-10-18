@@ -42,7 +42,7 @@ export function AuditView() {
   return (
     <RequirePermission anyOf={['audit.view']}>
       <p className="mb-4 max-w-2xl text-[15px] text-secondary">{t('description')}</p>
-      <div className="mb-4 flex flex-wrap items-end gap-3">
+      <div className="mb-4 flex flex-col gap-3">
         <div className="scroll-row -mx-1 flex gap-2 overflow-x-auto px-1" role="group" aria-label={t('group')}>
           {([undefined, ...AUDIT_GROUPS] as const).map((value) => (
             <Chip
@@ -55,15 +55,16 @@ export function AuditView() {
             </Chip>
           ))}
         </div>
-        <div className="flex-1" />
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold">{t('from')}</span>
-          <Input type="date" className="h-9" value={from ?? ''} max={to} onChange={(event) => params.setFilters({ desde: event.target.value || undefined })} />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold">{t('to')}</span>
-          <Input type="date" className="h-9" value={to ?? ''} min={from} onChange={(event) => params.setFilters({ hasta: event.target.value || undefined })} />
-        </label>
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-sm font-semibold">{t('from')}</span>
+            <Input type="date" className="h-9" value={from ?? ''} max={to} onChange={(event) => params.setFilters({ desde: event.target.value || undefined })} />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className="text-sm font-semibold">{t('to')}</span>
+            <Input type="date" className="h-9" value={to ?? ''} min={from} onChange={(event) => params.setFilters({ hasta: event.target.value || undefined })} />
+          </label>
+        </div>
       </div>
       {audit.isPending ? (
         <PageSkeleton blocks={2} />

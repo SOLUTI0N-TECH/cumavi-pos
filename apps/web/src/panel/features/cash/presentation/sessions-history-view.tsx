@@ -165,17 +165,17 @@ function SessionRow({ session }: { session: CashSession }) {
           {dateTime(session.openedAt, { withTime: false })}
         </Link>
       </TableCell>
-      <TableCell>{session.cashRegisterName}</TableCell>
+      <TableCell className="whitespace-nowrap">{session.cashRegisterName}</TableCell>
       <TableCell className="hidden text-[13px] text-secondary lg:table-cell">
         {session.closedBy && session.closedBy !== session.openedBy
           ? t('openedAndClosed', { opened: session.openedBy, closed: session.closedBy })
           : session.openedBy}
       </TableCell>
-      <TableCell className="text-right tabular-nums">{formatMoney(session.summary.sales.total)}</TableCell>
-      <TableCell className="hidden text-right tabular-nums md:table-cell">
+      <TableCell className="text-right whitespace-nowrap tabular-nums">{formatMoney(session.summary.sales.total)}</TableCell>
+      <TableCell className="hidden text-right whitespace-nowrap tabular-nums md:table-cell">
         {session.expectedAmount === null ? '—' : formatMoney(session.expectedAmount)}
       </TableCell>
-      <TableCell className="hidden text-right tabular-nums md:table-cell">
+      <TableCell className="hidden text-right whitespace-nowrap tabular-nums md:table-cell">
         {session.countedAmount === null ? '—' : formatMoney(session.countedAmount)}
       </TableCell>
       <TableCell className="text-right">

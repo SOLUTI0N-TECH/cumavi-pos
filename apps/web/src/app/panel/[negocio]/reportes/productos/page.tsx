@@ -5,8 +5,8 @@ import { Suspense } from 'react';
 import { ProductsReportView } from '@/panel/features/reports/presentation/products-report-view';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('panel.reports.tabs');
-  return { title: t('products') };
+  const t = await getTranslations('panel.reports');
+  return { title: t('pageTitle', { tab: t('tabs.products') }) };
 }
 
 export default function ProductsReportPage() {

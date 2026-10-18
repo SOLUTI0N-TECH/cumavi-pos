@@ -376,7 +376,7 @@
       "saved": "{name} ahora es {role}"
     },
     "rolesTitle": "Roles de plataforma",
-    "rolesHint": "Plantillas fijas por ahora; editarlas llega con el backend (BP10).",
+    "rolesHint": "Plantillas fijas por ahora: cada persona tiene uno de estos roles.",
     "members": "{count, plural, =0 {Nadie} one {# persona} other {# personas}}",
     "permission": "Permiso",
     "allowed": "Permitido",

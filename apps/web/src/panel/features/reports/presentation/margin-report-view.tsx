@@ -97,6 +97,7 @@ function MarginBody({ report, groupBy }: { report: MarginReport; groupBy: GroupB
       <Card>
         <CardHeader title={t('chartTitle')} />
         <PeriodChart
+          stacked
           label={t('chartTitle')}
           data={report.series.map((item) => ({ label: periodLabel(item.period, groupBy), cost: item.cost, margin: item.margin }))}
           series={[

@@ -5,8 +5,8 @@ import { Suspense } from 'react';
 import { InventoryReportView } from '@/panel/features/reports/presentation/inventory-report-view';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('panel.reports.tabs');
-  return { title: t('inventory') };
+  const t = await getTranslations('panel.reports');
+  return { title: t('pageTitle', { tab: t('tabs.inventory') }) };
 }
 
 export default function InventoryReportPage() {

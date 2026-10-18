@@ -97,10 +97,31 @@ function sessionOf(skeleton: SessionSkeleton, sales: readonly Sale[]): CashSessi
   };
 }
 
+const settled = new WeakSet<SessionSkeleton>();
+
+/**
+ * The skeletons are drawn before their sales, so a demo withdrawal could take
+ * more cash than the register had: cap it to leave Bs 100, or drop it.
+ */
+function settledSkeletons(businessId: string): SessionSkeleton[] {
+  const skeletons = demoSessionSkeletons(businessId);
+  const sales = mockSalesState(businessId);
+  for (const skeleton of skeletons.filter((candidate) => !settled.has(candidate))) {
+    settled.add(skeleton);
+    const withdrawal = skeleton.movements.find((movement) => movement.reason === 'withdrawal');
+    if (!withdrawal) continue;
+    const available = expectedCash(skeleton.openingAmount, summaryOfSession(skeleton, sales)) + withdrawal.amount;
+    const amount = Math.min(withdrawal.amount, Math.floor((available - 100) / 50) * 50);
+    if (amount > 0) withdrawal.amount = amount;
+    else skeleton.movements.splice(skeleton.movements.indexOf(withdrawal), 1);
+  }
+  return skeletons;
+}
+
 /** Sessions of a business as the API would answer them now (open ones recomputed on every read). */
 export function mockCashSessions(businessId: string): CashSession[] {
   const sales = mockSalesState(businessId);
-  return demoSessionSkeletons(businessId).map((skeleton) => sessionOf(skeleton, sales));
+  return settledSkeletons(businessId).map((skeleton) => sessionOf(skeleton, sales));
 }
 
 /**
@@ -112,7 +133,7 @@ export function mockCashOut(
   sessionId: string,
   movement: { amount: number; description: string; userName: string },
 ): { cashRegisterName: string } {
-  const skeleton = demoSessionSkeletons(businessId).find((candidate) => candidate.id === sessionId);
+  const skeleton = settledSkeletons(businessId).find((candidate) => candidate.id === sessionId);
   if (!skeleton?.open) throw new ApiError({ status: 409, code: 'cashSessionNotOpen', message: 'cashSessionNotOpen' });
   const expected = expectedCash(skeleton.openingAmount, summaryOfSession(skeleton, mockSalesState(businessId)));
   if (expected < movement.amount) {
@@ -168,7 +189,7 @@ export class MockCashRepository implements CashRepository {
 
   async listMovements(sessionId: string): Promise<CashMovement[]> {
     await this.delay();
-    const skeleton = demoSessionSkeletons(this.businessId).find((session) => session.id === sessionId);
+    const skeleton = settledSkeletons(this.businessId).find((session) => session.id === sessionId);
     if (!skeleton) throw new ApiError({ status: 404, code: 'cashSessionNotFound', message: 'cashSessionNotFound' });
     return skeleton.movements.map((movement) => ({ ...movement }));
   }

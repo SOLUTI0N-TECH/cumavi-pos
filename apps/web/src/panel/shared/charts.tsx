@@ -19,10 +19,13 @@ export function PeriodChart({
   series,
   label,
   format = formatMoney,
+  stacked = false,
   className,
 }: {
   data: ({ label: string } & Record<string, number | string>)[];
   series: ChartSeries[];
+  /** One bar per period with the series on top of each other. */
+  stacked?: boolean;
   /** Accessible name of the chart; the same numbers are in the tables below it. */
   label: string;
   format?: (value: number) => string;
@@ -60,8 +63,17 @@ export function PeriodChart({
               fontSize: 13,
             }}
           />
-          {series.map((item) => (
-            <Bar key={item.key} dataKey={item.key} name={item.label} fill={item.color} radius={[6, 6, 0, 0]} maxBarSize={36} />
+          {series.map((item, index) => (
+            <Bar
+              key={item.key}
+              dataKey={item.key}
+              name={item.label}
+              fill={item.color}
+              stackId={stacked ? 'stack' : undefined}
+              // Only the top of a stack is rounded.
+              radius={!stacked || index === series.length - 1 ? [6, 6, 0, 0] : 0}
+              maxBarSize={36}
+            />
           ))}
         </BarChart>
       </ResponsiveContainer>

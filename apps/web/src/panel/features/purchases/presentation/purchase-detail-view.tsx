@@ -123,7 +123,7 @@ function PurchaseDetail({ order }: { order: PurchaseOrder }) {
           <p className="text-[15px] text-secondary">{t('subtitle', { supplier: order.supplierName, branch: branchName(order.branchId) })}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {whatsapp && (
+          {whatsapp && order.status !== 'draft' && order.status !== 'cancelled' && (
             <a
               href={whatsappLink(whatsapp, message)}
               target="_blank"

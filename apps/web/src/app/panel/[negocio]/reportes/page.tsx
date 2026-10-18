@@ -5,8 +5,8 @@ import { Suspense } from 'react';
 import { SalesReportView } from '@/panel/features/reports/presentation/sales-report-view';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('panel.reports.tabs');
-  return { title: t('sales') };
+  const t = await getTranslations('panel.reports');
+  return { title: t('pageTitle', { tab: t('tabs.sales') }) };
 }
 
 export default function SalesReportPage() {

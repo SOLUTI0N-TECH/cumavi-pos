@@ -185,7 +185,7 @@ export class MockUsersRepository implements UsersRepository {
         identifier: method === 'phone' ? (user.phone ?? '') : (user.email ?? ''),
         linkedAt: user.createdAt,
       })),
-      devices: user.isActive ? devicesOf(user) : [],
+      devices: user.isActive && extras.activeSessions > 0 ? devicesOf(user) : [],
       ...extras,
     });
   }

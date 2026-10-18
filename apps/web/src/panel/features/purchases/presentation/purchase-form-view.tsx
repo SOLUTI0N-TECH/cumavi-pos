@@ -171,7 +171,7 @@ function PurchaseForm({ order, initial }: { order: PurchaseOrder | null; initial
       </div>
 
       <Card>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid items-start gap-4 md:grid-cols-2">
           <div className="flex items-end gap-2">
             <SelectField
               id="purchase-supplier"

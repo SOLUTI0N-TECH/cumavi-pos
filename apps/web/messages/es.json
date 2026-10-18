@@ -307,7 +307,7 @@
         "dueIn": "{count, plural, one {Vence mañana} other {Vence en # días}}"
       },
       "mix": {
-        "title": "Este mes",
+        "title": "Este mes en todo el negocio",
         "link": "Ver reportes",
         "none": "Todavía no hay ventas este mes.",
         "margin": "Margen bruto: {margin} ({rate})"
@@ -2529,7 +2529,8 @@
           "total": "Total",
           "totals": "Total"
         }
-      }
+      },
+      "pageTitle": "{tab} · Reportes"
     }
   },
   "errors": {

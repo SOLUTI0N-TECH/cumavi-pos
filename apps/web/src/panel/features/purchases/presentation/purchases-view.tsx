@@ -76,21 +76,19 @@ export function PurchasesView() {
   return (
     <RequirePermission anyOf={['purchase.view']}>
       <PurchasesLayout description={t('description')}>
-        <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-end">
+        <div className="mb-3 flex flex-col gap-3">
           <SearchField
             value={params.searchText}
             onValueChange={params.setSearchText}
             label={t('searchLabel')}
             placeholder={t('searchPlaceholder')}
             clearLabel={common('clearSearch')}
-            className="lg:flex-1"
           />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:flex">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
             <Select
               aria-label={t('supplier')}
               value={query.supplierId ?? ''}
               onChange={(event) => params.setFilters({ proveedor: event.target.value || undefined })}
-              className="lg:w-48"
             >
               <option value="">{t('allSuppliers')}</option>
               {suppliers.data?.map((supplier) => (
@@ -103,7 +101,6 @@ export function PurchasesView() {
               aria-label={t('branch')}
               value={query.branchId ?? ''}
               onChange={(event) => params.setFilters({ sucursal: event.target.value || undefined })}
-              className="lg:w-44"
             >
               <option value="">{t('allBranches')}</option>
               {branches.data?.map((branch) => (
@@ -116,7 +113,6 @@ export function PurchasesView() {
               aria-label={t('payment')}
               value={paymentStatus ?? ''}
               onChange={(event) => params.setFilters({ pago: event.target.value || undefined })}
-              className="lg:w-40"
             >
               <option value="">{t('allPayments')}</option>
               {PURCHASE_PAYMENT_STATUSES.map((candidate) => (
@@ -125,12 +121,12 @@ export function PurchasesView() {
                 </option>
               ))}
             </Select>
-            <div className="col-span-2 grid grid-cols-2 gap-3 sm:col-span-1 lg:flex">
+            <div className="col-span-2 grid grid-cols-2 gap-3 md:col-span-3 xl:col-span-2">
               <Input
                 type="date"
                 aria-label={t('from')}
                 title={t('from')}
-                className="h-12 lg:w-40"
+                className="h-12"
                 value={query.from ?? ''}
                 max={query.to}
                 onChange={(event) => params.setFilters({ desde: event.target.value || undefined })}
@@ -139,7 +135,7 @@ export function PurchasesView() {
                 type="date"
                 aria-label={t('to')}
                 title={t('to')}
-                className="h-12 lg:w-40"
+                className="h-12"
                 value={query.to ?? ''}
                 min={query.from}
                 onChange={(event) => params.setFilters({ hasta: event.target.value || undefined })}
