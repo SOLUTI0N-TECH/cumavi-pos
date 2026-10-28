@@ -8,7 +8,7 @@
 | Usuarios | Equipo de Cumavi con fila en `super_admins` |
 | API | Solo `/v1/admin/*` (PLA-R1); ver [plataforma](../modulos/plataforma.md) |
 | Depende de | B1 (superadmin básico, **hecho**); B11 (planes y suscripciones) |
-| Estado | P0 y A1 hechos con datos simulados (2026-10-14); A2–A4 planificados |
+| Estado | P0 y A1–A4 hechos con datos simulados (A4: 2026-10-28) |
 
 ## 1. Objetivo
 
@@ -91,7 +91,7 @@ dueño, NEG-R3).
 
 | Pantalla | Qué hace | Permiso |
 |---|---|---|
-| Planes | Crear y editar planes: nombre, precio mensual y anual en Bs, límites (sucursales, miembros, productos, cajas), funciones (tienda en línea, reportes, compras), días de prueba, visible o no | `platform.plans.manage` |
+| Planes | Crear y editar planes: nombre, precio en Bs, cada cuánto se cobra, días de prueba, por defecto, se ofrece o no; datos de pago de Cumavi (banco, cuenta, titular, WhatsApp, QR) | `platform.plans.manage` |
 | Suscripciones | Una por negocio: plan, estado, periodo actual, próximo cobro; filtros por estado | `platform.subscriptions.view` |
 | Cobros | Generar el cobro del periodo, marcarlo pagado con método, referencia y foto del comprobante (QR o transferencia), anular con motivo; recordatorio por WhatsApp | `platform.subscriptions.manage` |
 | Acciones | Cambiar de plan, extender la prueba, dar meses de cortesía, cancelar | `platform.subscriptions.manage` |
@@ -110,18 +110,43 @@ stateDiagram-v2
   expired --> active : pago
 ```
 
-Reglas propuestas (se confirman con el modelo de precios):
+Modelo decidido el 2026-10-27 (D28): **prueba gratis de unos tres meses (90
+días) y después Bs 100 al mes**. Hoy hay un solo plan, "Mensual", sin límites
+de sucursales, miembros ni productos; el equipo puede crear otros planes
+(precio, cada cuánto se cobra, días de prueba) si el modelo cambia.
 
-- **SUS-R1** Todo negocio tiene una suscripción; el registro la crea en prueba
-  con el plan por defecto.
-- **SUS-R2** El cobro es manual en v1 (QR o transferencia, confirmado por el
-  equipo); la pasarela de pago es posterior.
-- **SUS-R3** Al vencer la gracia (`expired`), el negocio pasa a modo limitado o
-  a suspendido según se decida; no se borra nada (como PLA-R2).
-- **SUS-R4** Los límites del plan los valida el servidor (ej. crear una sucursal
-  más de las permitidas → `planLimitReached`); los paneles y la app solo
+Reglas:
+
+- **SUS-R1** Todo negocio tiene una suscripción; el registro (desde la app o
+  asistido) la crea en prueba con el plan por defecto, desde la fecha de
+  registro.
+- **SUS-R2** El cobro es manual en v1 (QR, transferencia o efectivo,
+  registrado por el equipo). El dueño puede informar su pago desde el panel
+  (BN30) y el equipo lo confirma o lo rechaza con motivo. La pasarela de pago
+  es posterior.
+- **SUS-R3** El cobro vence cuando termina la prueba o el tiempo pagado. Hay 7
+  días de gracia (`past_due`) y después el negocio queda en **solo lectura**
+  (`expired`): ve sus datos pero no vende ni cambia nada (403
+  `subscriptionExpired`); no se borra nada (como PLA-R2). Propuesta de los
+  paneles; se confirma con el backend.
+- **SUS-R4** Este modelo no tiene límites por plan. Si un plan futuro los
+  tiene, los valida el servidor (`planLimitReached`) y los paneles solo
   muestran el aviso.
 - **SUS-R5** Un cambio de plan o de precio no cambia los cobros ya emitidos.
+- **SUS-R6** El servidor emite el cobro del siguiente periodo 7 días antes de
+  que termine la prueba o el tiempo pagado. Si se anula un cobro pendiente, se
+  emite otro con el precio vigente.
+- **SUS-R7** Un pago continúa donde termina el tiempo pagado (pagar durante la
+  gracia no regala días); si el negocio ya estaba en solo lectura, el periodo
+  empieza el día del pago. Se pagan 1, 2, 3, 6 o 12 periodos juntos; un pago
+  hecho durante la prueba empieza cuando la prueba termina.
+- **SUS-R8** La prueba se extiende (7, 15 o 30 días) solo si el negocio nunca
+  pagó; los meses de cortesía (1 a 3) quedan como un cobro pagado de Bs 0 con
+  el motivo. Extender, dar cortesía, anular un cobro, cancelar y rechazar un
+  pago informado piden motivo (ADM-R2) y quedan en la auditoría.
+- **SUS-R9** Cancelar no emite más cobros y anula el pendiente; el negocio
+  funciona hasta el fin del tiempo pagado. Reanudar vuelve a calcular el
+  estado con las fechas.
 
 Tablas propuestas: `plans` (código, nombre, precios, `limits jsonb`,
 `features jsonb`, `trial_days`, `is_public`), `subscriptions` (`business_id`,
@@ -179,7 +204,7 @@ base de datos solo si cambian seguido.
 | A1 | Login, inicio básico, negocios (lista, detalle, suspender, reactivar), usuarios (lista, desactivar) | B1 ✔ + BP1 | M · **Hecho** (2026-10-14, datos simulados) |
 | A2 | Métricas completas, detalle de usuario, cerrar sesiones, equipo de Cumavi, auditoría | BP2–BP5 | M · **Hecho** (2026-10-17, datos simulados) |
 | A3 | Registro asistido, notas internas, (solicitudes si se decide) | BP6–BP7 | M · **Hecho** (2026-10-17, datos simulados; sin solicitudes) |
-| A4 | Planes, suscripciones, cobros manuales, límites | B11 | L |
+| A4 | Planes, suscripciones, cobros manuales | B11 | L · **Hecho** (2026-10-28, datos simulados) |
 
 ## 7. Lo que el panel necesita del backend
 
@@ -192,7 +217,7 @@ base de datos solo si cambian seguido.
 | BP5 | `GET /v1/admin/users/{id}` con identidades, membresías y dispositivos; `POST /v1/admin/users/{id}/sign-out-all` | A2 |
 | BP6 | `POST /v1/admin/businesses` (registro asistido) con invitación de dueño | A3 |
 | BP7 | `GET/POST /v1/admin/businesses/{id}/notes` | A3 |
-| BP8 | Planes, suscripciones y cobros (`/v1/admin/plans`, `/subscriptions`, `/subscription-invoices`) y validación de límites | A4 (B11) |
+| BP8 | Planes, suscripciones, cobros y datos de pago (`/v1/admin/plans`, `/subscriptions`, `/subscription-invoices`, `/billing-settings`), el trabajo diario que emite los cobros y el modo solo lectura (§7.4) | A4 (B11) |
 | BP9 | `CORS_ORIGINS` con el dominio del superadmin | A1 |
 | BP10 | Equipo de Cumavi: `/v1/admin/superadmins` (lista, agregar, cambiar rol, quitar) y `/v1/admin/roles`, con TEAM-R1 y TEAM-R2 | A2 |
 
@@ -307,6 +332,67 @@ Tipos en `apps/superadmin/src/features/businesses/domain/registration.ts`.
 - La auditoría (BP4) suma `business.created` (con `to` = nombre del dueño
   invitado) y `business.owner_invited`.
 
+### 7.4 Contratos que usa A4 (propuestos, BP8)
+
+Tipos en `apps/superadmin/src/features/subscriptions/domain/subscription.ts`.
+
+- `GET /v1/admin/plans` → `[{id, name, description, price, intervalMonths, trialDays, isDefault, isActive, subscriberCount, createdAt}]`;
+  `POST /v1/admin/plans` y `PATCH /v1/admin/plans/{id}` con
+  `{name, description, price, intervalMonths (1|3|6|12), trialDays (0–365), isDefault, isActive}`.
+  Siempre hay un plan por defecto y se ofrece. Errores `planNameRequired`,
+  `planNameTaken`, `invalidPrice`, `invalidInterval`, `invalidTrialDays`,
+  `defaultPlanRequired`, `defaultPlanInactive`, `planNotFound`.
+- `GET /v1/admin/subscriptions?q&status&reported&endingSoon&page&limit` →
+  página de
+  `{businessId, businessName, businessSlug, ownerName, ownerPhone, plan: {id, name, price, intervalMonths}, status, startedAt, trialEndsAt, paidThrough, periodEnd, graceEndsAt, pendingInvoice, paymentReport, lastPaymentAt, cancelledAt, cancelReason}`,
+  ordenada por `periodEnd` (lo que vence antes, primero). `q` busca por
+  nombre, slug, dueño o celular; `reported=true`, con un pago informado sin
+  revisar; `endingSoon=true`, pruebas que terminan en 14 días.
+- `GET /v1/admin/subscriptions/summary` →
+  `{mrr, byStatus, trialsEnding, overdue: {count, amount}, collectedThisMonth: {count, amount}, pendingReports}`
+  (`mrr`: Bs por mes de los activos y con pago vencido).
+- `GET /v1/admin/subscriptions/{businessId}` → lo mismo más `invoices`, el más
+  nuevo primero.
+- `POST /v1/admin/subscriptions/{businessId}/payments`
+  `{periods, method (qr|bank_transfer|cash), reference, paidAt, reportId}`
+  (SUS-R5, SUS-R7): si el cobro pendiente cubre los mismos periodos, lo paga;
+  si no, lo anula (`voidCause: replaced`) y emite uno pagado. Con `reportId`
+  confirma el pago informado (y guarda su foto como `proofUrl`). Errores
+  `subscriptionCancelled`, `invalidPeriods`, `invalidPaidAt`,
+  `paidAtInFuture`, `referenceTooLong`, `reportNotFound`.
+- `POST …/{businessId}/extend-trial` `{days (7|15|30), reason}`
+  (`trialAlreadyPaid`, `invalidDays`); `POST …/courtesy` `{periods (1–3), reason}`
+  → cobro pagado de Bs 0 con `method: courtesy` y el motivo en `note`;
+  `POST …/plan` `{planId}` (`planInactive`); `POST …/cancel` `{reason}`;
+  `POST …/resume` (`subscriptionNotCancelled`);
+  `POST …/payment-report/reject` `{reason}`. Los motivos tienen al menos 10
+  caracteres (`reasonRequired`).
+- `GET /v1/admin/subscription-invoices?q&status (pending|overdue|paid|void)&page&limit`
+  → página de
+  `{id, number, businessId, businessName, planName, periods, periodStart, periodEnd, amount, status, issuedAt, dueAt, paidAt, method, reference, proofUrl, recordedBy, note, voidedAt, voidCause, voidReason}`
+  más `totalAmount` de todo lo filtrado (sin los anulados, salvo con
+  `status=void`). `voidCause`: `manual`, `replaced`, `trial_extended`,
+  `courtesy`, `cancelled`. `POST /v1/admin/subscription-invoices/{id}/void`
+  `{reason}` (`invoiceNotPending`, `invoiceNotFound`).
+- `GET/PATCH /v1/admin/billing-settings`
+  `{bankName, accountNumber, accountHolder, whatsapp}` y
+  `POST /v1/admin/billing-settings/qr` (multipart) →
+  `{bankName, accountNumber, accountHolder, whatsapp, qrImageUrl, updatedAt}`
+  (`billingDetailsRequired`, `invalidMobileNumber`): los datos de pago que ve
+  el dueño en su panel.
+- Permisos: lectura con `platform.subscriptions.view`; acciones con
+  `platform.subscriptions.manage`; planes y datos de pago con
+  `platform.plans.manage`.
+- Un trabajo diario emite los cobros (SUS-R6); el registro (NEG-R3 y BP6) crea
+  la suscripción en prueba (SUS-R1).
+- La auditoría (BP4) suma el grupo `subscriptions`:
+  `subscription.payment_recorded` (`to` = número del cobro),
+  `subscription.invoice_voided`, `subscription.trial_extended` (`to` = nueva
+  fecha `YYYY-MM-DD`), `subscription.courtesy_granted`,
+  `subscription.plan_changed` (`from` → `to`), `subscription.cancelled`,
+  `subscription.resumed`, `subscription.report_rejected`, y `plan.created`,
+  `plan.updated`, `billing.updated` con `targetType: plan`.
+
 ## 8. Fuera de alcance
 
 - Entrar como un negocio para darle soporte (impersonar).
@@ -316,12 +402,13 @@ Tipos en `apps/superadmin/src/features/businesses/domain/registration.ts`.
 
 ## 9. Preguntas abiertas
 
-- **Modelo de precios del SaaS** (gratis hasta N ventas, por sucursal, por
-  usuario): define los límites de los planes. Decidir antes de A4.
+- ~~Modelo de precios del SaaS~~: decidido el 2026-10-27 (D28), prueba
+  gratis de 90 días y Bs 100 al mes (§4.4).
 - ¿Los registros desde la app quedan activos al instante o pasan por revisión?
   Propuesta: activos al instante (la estrategia es sumar negocios) y el equipo
   los acompaña desde la lista.
-- ¿Qué pasa al vencer la gracia: modo solo lectura o suspensión? Propuesta: solo
-  lectura (ve sus datos pero no vende) para no perder al cliente.
+- ¿Qué pasa al vencer la gracia: modo solo lectura o suspensión? Los paneles
+  ya lo muestran como solo lectura (SUS-R3); falta confirmarlo con el backend
+  y la app.
 - ¿Soporte con acceso a los datos del negocio con consentimiento del dueño?
   Posterior; si se hace, con permiso explícito, tiempo limitado y auditoría.

@@ -230,7 +230,10 @@ menos de 2 s y se cobra como venta.
 
 ## B11 · Posterior
 
-- Planes, límites y suscripción del SaaS.
+- Planes y suscripción del SaaS: prueba gratis de 90 días y Bs 100 al mes
+  (D28), cobros manuales y modo solo lectura (SUS-R1 a SUS-R9). Contratos
+  propuestos por los paneles: BP8 ([plataforma](paneles/panel-plataforma.md)
+  §7.4), BN10 y BN30 ([negocio](paneles/panel-negocio.md) §7.11).
 - Promociones (F8; base: motor de promociones de LaCase).
 - Fiado (F10).
 - Sincronización offline (`POST /v1/sync/batch` usando la idempotencia).

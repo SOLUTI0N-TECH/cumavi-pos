@@ -32,7 +32,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     icon: CreditCard,
     anyOf: ['platform.subscriptions.view', 'platform.plans.manage'],
     phase: 'A4',
-    ready: false,
+    ready: true,
   },
   { key: 'users', group: 'platform', href: '/usuarios', icon: UserRound, anyOf: ['platform.users.view'], phase: 'A1', ready: true },
   { key: 'team', group: 'team', href: '/equipo', icon: ShieldCheck, anyOf: ['platform.superadmins.manage'], phase: 'A2', ready: true },

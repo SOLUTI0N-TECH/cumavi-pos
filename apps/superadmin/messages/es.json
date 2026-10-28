@@ -69,7 +69,8 @@
       "active": "Activos",
       "suspended": "Suspendidos",
       "closed": "Cerrados"
-    }
+    },
+    "subscriptionsTitle": "Suscripciones"
   },
   "errors": {
     "unknown": "Algo salió mal. Intenta de nuevo.",
@@ -110,7 +111,30 @@
     "fullNameRequired": "Escribe nombre y apellido.",
     "invitationNotFound": "Este negocio ya no tiene una invitación pendiente.",
     "noteRequired": "Escribe la nota.",
-    "noteTooLong": "La nota puede tener hasta 1000 caracteres."
+    "noteTooLong": "La nota puede tener hasta 1000 caracteres.",
+    "subscriptionNotFound": "No encontramos esta suscripción.",
+    "subscriptionCancelled": "La suscripción está cancelada. Reanúdala primero.",
+    "subscriptionNotCancelled": "La suscripción no está cancelada.",
+    "invalidPeriods": "Elige cuántos meses paga.",
+    "invalidPaidAt": "Elige la fecha del pago.",
+    "paidAtInFuture": "La fecha del pago no puede ser futura.",
+    "referenceTooLong": "La referencia puede tener hasta 60 caracteres.",
+    "reportNotFound": "Ese pago informado ya fue revisado.",
+    "invoiceNotFound": "No encontramos ese cobro.",
+    "invoiceNotPending": "Solo se anulan cobros por cobrar.",
+    "invalidDays": "Elige cuántos días más.",
+    "trialAlreadyPaid": "Este negocio ya pagó: en lugar de extender la prueba, da meses de cortesía.",
+    "planNotFound": "No encontramos ese plan.",
+    "planInactive": "Ese plan ya no se ofrece.",
+    "planNameRequired": "Escribe un nombre de al menos 3 caracteres.",
+    "planNameTaken": "Ya hay un plan con ese nombre.",
+    "invalidPrice": "Escribe un precio mayor a 0, con hasta 2 decimales.",
+    "invalidInterval": "Elige cada cuánto se cobra.",
+    "invalidTrialDays": "Escribe de 0 a 365 días.",
+    "defaultPlanRequired": "Siempre hay un plan por defecto: marca otro como por defecto en lugar de quitarlo.",
+    "defaultPlanInactive": "El plan por defecto tiene que ofrecerse.",
+    "billingDetailsRequired": "Completa el banco, el número de cuenta y el titular.",
+    "reasonRequired": "Escribe un motivo de al menos 10 caracteres."
   },
   "common": {
     "search": "Buscar",
@@ -165,6 +189,39 @@
       "qr": "QR",
       "card": "Tarjeta",
       "bank_transfer": "Transferencia"
+    },
+    "subscriptionStatus": {
+      "trialing": "En prueba",
+      "active": "Activa",
+      "past_due": "Pago vencido",
+      "expired": "Expirada",
+      "cancelled": "Cancelada"
+    },
+    "invoiceStatus": {
+      "pending": "Por cobrar",
+      "overdue": "Vencido",
+      "paid": "Pagado",
+      "void": "Anulado",
+      "courtesy": "Cortesía"
+    },
+    "billingMethods": {
+      "qr": "QR",
+      "bank_transfer": "Transferencia",
+      "cash": "Efectivo",
+      "courtesy": "Cortesía"
+    },
+    "voidCauses": {
+      "manual": "Anulado a mano",
+      "replaced": "Reemplazado por otro pago",
+      "trial_extended": "Prueba extendida",
+      "courtesy": "Meses de cortesía",
+      "cancelled": "Suscripción cancelada"
+    },
+    "intervals": {
+      "month": "mes",
+      "quarter": "3 meses",
+      "semester": "6 meses",
+      "year": "año"
     }
   },
   "businesses": {
@@ -262,7 +319,11 @@
     "notFoundMessage": "Puede que el link esté mal escrito.",
     "privacyNote": "Solo ves cifras agregadas: las ventas, clientes y costos de un negocio no se muestran aquí (PLA-R1).",
     "history": "Historial del equipo",
-    "ordersCount": "{count, plural, one {# pedido en línea} other {# pedidos en línea}}"
+    "ordersCount": "{count, plural, one {# pedido en línea} other {# pedidos en línea}}",
+    "subscription": {
+      "title": "Suscripción",
+      "open": "Ver suscripción"
+    }
   },
   "users": {
     "title": "Usuarios",
@@ -452,7 +513,8 @@
       "all": "Todo",
       "businesses": "Negocios",
       "users": "Usuarios",
-      "team": "Equipo"
+      "team": "Equipo",
+      "subscriptions": "Suscripciones"
     },
     "person": "Persona",
     "everyone": "Todo el equipo",
@@ -479,6 +541,23 @@
         "added": "agregó al equipo a",
         "role_changed": "cambió el rol de",
         "removed": "quitó del equipo a"
+      },
+      "subscription": {
+        "payment_recorded": "registró un pago de",
+        "invoice_voided": "anuló un cobro de",
+        "trial_extended": "extendió la prueba gratis de",
+        "courtesy_granted": "dio meses de cortesía a",
+        "plan_changed": "cambió el plan de",
+        "cancelled": "canceló la suscripción de",
+        "resumed": "reanudó la suscripción de",
+        "report_rejected": "rechazó el pago informado de"
+      },
+      "plan": {
+        "created": "creó el plan",
+        "updated": "editó el plan"
+      },
+      "billing": {
+        "updated": "actualizó los datos de pago de"
       }
     }
   },
@@ -545,5 +624,270 @@
     "added": "Nota guardada",
     "empty": "Todavía no hay notas.",
     "byline": "{name} · {date}"
+  },
+  "subscriptions": {
+    "title": "Suscripciones",
+    "description": "Pruebas gratis, planes y cobros de los negocios. El cobro es manual: QR, transferencia o efectivo.",
+    "tabsLabel": "Secciones de suscripciones",
+    "tabs": {
+      "subscriptions": "Suscripciones",
+      "invoices": "Cobros",
+      "plans": "Planes"
+    },
+    "summary": {
+      "label": "Resumen de suscripciones",
+      "mrr": "Ingreso mensual",
+      "mrrHint": "{count, plural, =0 {Todavía nadie paga} one {# negocio paga} other {# negocios pagan}}",
+      "trialing": "En prueba gratis",
+      "trialingHint": "{count, plural, =0 {Ninguna termina pronto} one {# termina en 14 días} other {# terminan en 14 días}}",
+      "overdue": "Cobros vencidos",
+      "overdueHint": "{amount} por cobrar",
+      "collected": "Cobrado este mes",
+      "collectedHint": "{count, plural, =0 {Sin pagos} one {# pago} other {# pagos}}",
+      "reports": "Pagos por revisar",
+      "reportsHint": "Informados desde el panel"
+    },
+    "count": "{count, plural, one {# negocio} other {# negocios}}",
+    "searchLabel": "Buscar suscripciones",
+    "searchPlaceholder": "Negocio, link, dueño o celular",
+    "filters": {
+      "all": "Todas",
+      "trialing": "En prueba",
+      "active": "Activas",
+      "past_due": "Pago vencido",
+      "expired": "Expiradas",
+      "cancelled": "Canceladas",
+      "reported": "Pago informado",
+      "endingSoon": "Prueba por terminar"
+    },
+    "columns": {
+      "business": "Negocio",
+      "status": "Estado",
+      "plan": "Plan",
+      "until": "Hasta",
+      "next": "Próximo cobro",
+      "lastPayment": "Último pago"
+    },
+    "price": "{amount} / {interval}",
+    "trialUntil": "Prueba hasta el {date}",
+    "paidUntil": "Pagado hasta el {date}",
+    "inDays": "{days, plural, =0 {hoy} one {en # día} other {en # días}}",
+    "daysAgo": "{days, plural, =0 {hoy} one {hace # día} other {hace # días}}",
+    "dueOn": "{amount} · vence el {date}",
+    "noCharge": "Sin cobro pendiente",
+    "reported": "Pago informado",
+    "never": "Todavía no pagó",
+    "emptyTitle": "Sin suscripciones",
+    "emptyMessage": "Cada negocio registrado tiene su suscripción, empezando con la prueba gratis.",
+    "emptyFiltered": "No hay suscripciones con estos filtros.",
+    "pageTitle": "{tab} · Suscripciones"
+  },
+  "invoices": {
+    "searchLabel": "Buscar cobros",
+    "searchPlaceholder": "Número, negocio o referencia",
+    "filters": {
+      "all": "Todos",
+      "pending": "Por cobrar",
+      "overdue": "Vencidos",
+      "paid": "Pagados",
+      "void": "Anulados"
+    },
+    "total": "{count, plural, one {# cobro} other {# cobros}} · {amount}",
+    "columns": {
+      "number": "Cobro",
+      "business": "Negocio",
+      "period": "Periodo",
+      "amount": "Monto",
+      "status": "Estado",
+      "date": "Fecha"
+    },
+    "period": "{from} al {to}",
+    "months": "{months, plural, one {# mes} other {# meses}}",
+    "dueOn": "Vence el {date}",
+    "paidOn": "Pagado el {date} · {method}",
+    "voidedOn": "Anulado el {date} · {cause}",
+    "emptyTitle": "Sin cobros",
+    "emptyMessage": "Cada cobro se emite 7 días antes de que termine la prueba gratis o el tiempo pagado.",
+    "emptyFiltered": "No hay cobros con estos filtros.",
+    "export": "Exportar",
+    "exported": "{count, plural, one {Se exportó # cobro} other {Se exportaron # cobros}}",
+    "csv": {
+      "number": "Cobro",
+      "business": "Negocio",
+      "plan": "Plan",
+      "months": "Meses",
+      "from": "Desde",
+      "to": "Hasta",
+      "amount": "Monto (Bs)",
+      "status": "Estado",
+      "issued": "Emitido",
+      "due": "Vence",
+      "paid": "Pagado",
+      "method": "Método",
+      "reference": "Referencia",
+      "recordedBy": "Registró"
+    }
+  },
+  "plans": {
+    "title": "Planes",
+    "hint": "Cada negocio nuevo empieza con la prueba gratis del plan por defecto y después paga su precio.",
+    "new": "Nuevo plan",
+    "edit": "Editar",
+    "editLabel": "Editar {name}",
+    "default": "Por defecto",
+    "inactive": "Retirado",
+    "trial": "{days, plural, =0 {Sin prueba gratis} one {# día de prueba gratis} other {# días de prueba gratis}}",
+    "subscribers": "{count, plural, =0 {Sin negocios} one {# negocio} other {# negocios}}",
+    "readOnly": "Solo el equipo con permiso de planes puede cambiarlos.",
+    "dialog": {
+      "createTitle": "Nuevo plan",
+      "editTitle": "Editar {name}",
+      "name": "Nombre",
+      "description": "Qué incluye",
+      "descriptionHint": "Opcional. Lo ve el dueño del negocio.",
+      "price": "Precio en Bs",
+      "priceHint": "Vale para los cobros que se emitan desde ahora; los ya emitidos no cambian.",
+      "interval": "Se cobra cada",
+      "trialDays": "Días de prueba gratis",
+      "trialDaysHint": "Para los negocios que se registren desde ahora; no cambia las pruebas ya empezadas. De 0 a 365.",
+      "isDefault": "Plan por defecto",
+      "isDefaultHint": "Lo reciben los negocios nuevos. Siempre hay uno.",
+      "isActive": "Se ofrece",
+      "isActiveHint": "Si lo retiras, sus negocios lo mantienen pero no se puede elegir.",
+      "save": "Guardar plan",
+      "saved": "Plan guardado",
+      "fixErrors": "Revisa los campos marcados."
+    },
+    "billing": {
+      "title": "Datos de pago de CUMAVI",
+      "hint": "El dueño de cada negocio los ve en Configuración → Plan y suscripción para pagar.",
+      "bankName": "Banco",
+      "accountNumber": "Número de cuenta",
+      "accountHolder": "Titular",
+      "whatsapp": "WhatsApp para comprobantes",
+      "whatsappHint": "Opcional. Celular de 8 dígitos.",
+      "qr": "QR de cobro",
+      "qrMissing": "Todavía no subiste el QR.",
+      "qrUpload": "Subir QR",
+      "qrChange": "Cambiar QR",
+      "qrAlt": "QR de cobro de CUMAVI",
+      "qrInvalidType": "Sube una imagen JPG, PNG o WebP.",
+      "qrTooLarge": "La imagen pesa más de 2 MB.",
+      "qrUploaded": "QR actualizado",
+      "edit": "Editar datos",
+      "editTitle": "Datos de pago",
+      "save": "Guardar datos",
+      "saved": "Datos de pago guardados",
+      "updated": "Actualizado el {date}"
+    }
+  },
+  "subscriptionDetail": {
+    "back": "Suscripciones",
+    "viewBusiness": "Ver negocio",
+    "notFoundTitle": "No encontramos esta suscripción",
+    "notFoundMessage": "Revisa el link o búscala en la lista de suscripciones.",
+    "banners": {
+      "trialEnding": "La prueba gratis termina {when}. El cobro de {amount} ya está emitido.",
+      "pastDue": "El cobro venció el {due}. Si no paga, el negocio queda en solo lectura el {grace}.",
+      "expired": "Desde el {date} el negocio está en solo lectura: ve sus datos pero no vende. Vuelve a funcionar cuando registras un pago.",
+      "cancelled": "Cancelada el {date}. Funciona hasta el {until} y después queda en solo lectura."
+    },
+    "plan": "Plan",
+    "since": "Cliente desde el {date}",
+    "dates": "Fechas",
+    "trialEndsAt": "Prueba gratis hasta",
+    "paidThrough": "Pagado hasta",
+    "graceEndsAt": "Solo lectura desde",
+    "lastPayment": "Último pago",
+    "notPaid": "Todavía no pagó",
+    "nextCharge": "Próximo cobro",
+    "nextChargeLater": "Se emite el {date}, 7 días antes de que termine {trial, select, yes {la prueba gratis} other {el tiempo pagado}}.",
+    "nextChargeNone": "Sin cobros: la suscripción está cancelada.",
+    "chargeMonths": "{number} · {months, plural, one {# mes} other {# meses}}",
+    "chargePeriod": "Cubre del {from} al {to}",
+    "remind": "Recordar por WhatsApp",
+    "reminder": "Hola {name}, te escribimos de CUMAVI POS. El pago de {business} es de {amount} y vence el {date}. Puedes pagar por QR o por transferencia a {bank} {account}, a nombre de {holder}, y enviarnos el comprobante por aquí o desde el panel, en Configuración → Plan y suscripción. ¡Gracias!",
+    "void": "Anular cobro",
+    "voidTitle": "Anular {number}",
+    "voidMessage": "Se emite otro cobro con el precio actual del plan. Úsalo si el monto estaba mal; para no cobrar, da meses de cortesía.",
+    "confirmVoid": "Anular cobro",
+    "voided": "Cobro anulado",
+    "report": {
+      "title": "Pago informado por el negocio",
+      "line": "{amount} · {months, plural, one {# mes} other {# meses}} · {method}",
+      "reference": "Referencia: {reference}",
+      "by": "{name} · {date}",
+      "proof": "Ver comprobante",
+      "noProof": "Sin foto del comprobante.",
+      "confirm": "Confirmar pago",
+      "reject": "Rechazar",
+      "rejectTitle": "Rechazar el pago informado",
+      "rejectMessage": "El dueño ve el motivo en su panel y puede informar el pago de nuevo.",
+      "confirmReject": "Rechazar pago",
+      "rejected": "Pago informado rechazado",
+      "rejectedTitle": "Pago informado rechazado",
+      "rejectedReason": "Motivo: {reason}"
+    },
+    "actions": {
+      "label": "Más acciones",
+      "recordPayment": "Registrar pago",
+      "extendTrial": "Extender prueba",
+      "courtesy": "Dar meses de cortesía",
+      "changePlan": "Cambiar plan",
+      "cancel": "Cancelar suscripción",
+      "resume": "Reanudar suscripción"
+    },
+    "cancelTitle": "Cancelar la suscripción de {name}",
+    "cancelMessage": "No se emiten más cobros y se anula el pendiente. El negocio funciona hasta el {date} y luego queda en solo lectura. No se borra nada.",
+    "confirmCancel": "Cancelar suscripción",
+    "cancelled": "Suscripción cancelada",
+    "resumeTitle": "Reanudar la suscripción de {name}",
+    "resumeMessage": "Vuelven los cobros desde donde termina el tiempo pagado.",
+    "confirmResume": "Reanudar",
+    "resumed": "Suscripción reanudada",
+    "invoices": "Cobros",
+    "invoicesEmpty": "Todavía no hay cobros: el primero se emite 7 días antes de que termine la prueba gratis.",
+    "history": "Historial",
+    "paymentDialog": {
+      "title": "Registrar pago",
+      "confirmTitle": "Confirmar el pago informado",
+      "periods": "Meses que paga",
+      "periodOption": "{months, plural, one {# mes} other {# meses}} · {amount}",
+      "covers": "Cubre del {from} al {to}.",
+      "pendingNote": "Paga el cobro {number}.",
+      "replacesNote": "Reemplaza el cobro {number} por uno de {months, plural, one {# mes} other {# meses}}.",
+      "method": "Método",
+      "reference": "Referencia o número de transacción",
+      "referenceHint": "Opcional. Hasta 60 caracteres.",
+      "paidAt": "Fecha del pago",
+      "save": "Registrar pago",
+      "saved": "Pago registrado"
+    },
+    "extendDialog": {
+      "title": "Extender la prueba gratis",
+      "message": "Ahora termina el {date}. Solo para negocios que todavía no pagaron; el cobro emitido se anula y se emite de nuevo con la fecha nueva.",
+      "days": "Días más",
+      "daysOption": "{days} días",
+      "newDate": "Nueva fecha: {date}",
+      "save": "Extender prueba",
+      "saved": "Prueba extendida"
+    },
+    "courtesyDialog": {
+      "title": "Dar meses de cortesía",
+      "message": "Se suman al tiempo pagado sin cobrar y quedan como un cobro de Bs 0 con el motivo.",
+      "periods": "Meses",
+      "periodOption": "{months, plural, one {# mes} other {# meses}}",
+      "covers": "Cubre del {from} al {to}.",
+      "save": "Dar cortesía",
+      "saved": "Meses de cortesía dados"
+    },
+    "planDialog": {
+      "title": "Cambiar de plan",
+      "plan": "Plan",
+      "message": "El cobro pendiente mantiene su precio; los siguientes usan el plan nuevo.",
+      "save": "Cambiar plan",
+      "saved": "Plan cambiado"
+    },
+    "pageTitle": "Suscripción"
   }
 }

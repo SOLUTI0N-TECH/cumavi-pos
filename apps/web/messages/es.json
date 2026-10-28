@@ -443,7 +443,8 @@
         "roles": "Roles y permisos",
         "paymentMethods": "Métodos de pago",
         "team": "Equipo",
-        "audit": "Auditoría"
+        "audit": "Auditoría",
+        "plan": "Plan y suscripción"
       },
       "tabsLabel": "Secciones de configuración"
     },
@@ -2531,6 +2532,125 @@
         }
       },
       "pageTitle": "{tab} · Reportes"
+    },
+    "subscription": {
+      "price": "{amount} {months, plural, one {al mes} other {cada # meses}}",
+      "statusLabel": {
+        "trialing": "Prueba gratis",
+        "active": "Activa",
+        "past_due": "Pago vencido",
+        "expired": "Solo lectura",
+        "cancelled": "Cancelada"
+      },
+      "status": {
+        "trialing": {
+          "title": "{days, plural, =0 {Tu prueba gratis termina hoy} one {Te queda # día de prueba gratis} other {Te quedan # días de prueba gratis}}",
+          "message": "Usas CUMAVI POS sin pagar hasta el {date}. Después, el plan cuesta {price}."
+        },
+        "active": {
+          "title": "Tu suscripción está al día",
+          "message": "Pagado hasta el {date}. Te avisamos antes del próximo cobro."
+        },
+        "past_due": {
+          "title": "Tu pago está vencido",
+          "message": "Venció el {date}. Paga antes del {grace} para seguir vendiendo sin cortes."
+        },
+        "expired": {
+          "title": "Tu negocio está en solo lectura",
+          "message": "Ves tus datos, pero tu equipo no puede vender ni cambiar nada hasta que pagues. No se borró nada."
+        },
+        "cancelled": {
+          "title": "Tu suscripción está cancelada",
+          "message": "Funciona hasta el {date}. Escríbenos por WhatsApp si quieres volver."
+        }
+      },
+      "plan": {
+        "title": "Tu plan",
+        "features": {
+          "app": "App CUMAVI POS para vender desde el celular",
+          "panel": "Este panel para administrar desde la computadora",
+          "store": "Tienda en línea con pedidos por WhatsApp",
+          "branches": "Sucursales, cajas y productos sin límite",
+          "team": "Equipo con roles y permisos",
+          "reports": "Reportes, compras e inventario"
+        }
+      },
+      "pay": {
+        "title": "Próximo pago",
+        "titleNoCharge": "Cómo pagar",
+        "due": "Vence el {date} · {number}",
+        "covers": "Cubre del {from} al {to}",
+        "noCharge": "Todavía no hay un cobro: se emite 7 días antes del {date}. Si quieres, puedes pagar por adelantado.",
+        "qrAlt": "QR de cobro de CUMAVI",
+        "qrMissing": "Paga por transferencia mientras CUMAVI sube su QR.",
+        "bank": "Banco",
+        "account": "Número de cuenta",
+        "holder": "A nombre de",
+        "copy": "Copiar número de cuenta",
+        "copied": "Número de cuenta copiado",
+        "copyFailed": "No pudimos copiarlo; cópialo a mano.",
+        "steps": "Paga por QR o transferencia y después informa el pago con la referencia o la foto del comprobante. Lo revisamos y queda registrado aquí.",
+        "report": "Ya pagué: informar pago",
+        "reportAdvance": "Informar un pago adelantado",
+        "whatsapp": "Escribir a CUMAVI",
+        "whatsappCharge": "Hola, soy de {business}. Te escribo por el cobro {number} de {amount} de CUMAVI POS.",
+        "whatsappGeneral": "Hola, soy de {business}. Te escribo por mi suscripción a CUMAVI POS."
+      },
+      "methods": {
+        "qr": "QR",
+        "bank_transfer": "Transferencia",
+        "cash": "Efectivo",
+        "courtesy": "Cortesía"
+      },
+      "report": {
+        "pending": "Informaste un pago de {amount} el {date}. Lo estamos revisando.",
+        "rejected": "No pudimos confirmar tu pago de {amount}.",
+        "reason": "Motivo: {reason}",
+        "months": "{months, plural, one {# mes} other {# meses}}",
+        "again": "Informar el pago de nuevo"
+      },
+      "reportDialog": {
+        "title": "Informar un pago",
+        "message": "Cuéntanos qué pagaste. El equipo de CUMAVI lo revisa y lo registra; te avisamos si falta algo.",
+        "periods": "¿Cuántos meses pagaste?",
+        "periodOption": "{months, plural, one {# mes} other {# meses}} · {amount}",
+        "method": "¿Cómo pagaste?",
+        "reference": "Referencia o número de transacción",
+        "referenceHint": "La que aparece en el comprobante. Si no la tienes, sube la foto.",
+        "proof": "Foto del comprobante",
+        "proofHint": "JPG, PNG o WebP de hasta 5 MB.",
+        "addProof": "Subir foto",
+        "removeProof": "Quitar",
+        "proofAlt": "Comprobante del pago",
+        "note": "Nota",
+        "noteHint": "Opcional.",
+        "submit": "Informar pago",
+        "sent": "Pago informado. Lo revisamos pronto."
+      },
+      "history": {
+        "title": "Cobros",
+        "empty": "Todavía no hay cobros: el primero llega 7 días antes de que termine tu prueba gratis.",
+        "number": "Cobro",
+        "period": "Periodo",
+        "amount": "Monto",
+        "status": "Estado",
+        "range": "{from} al {to}",
+        "months": "{months, plural, one {# mes} other {# meses}}",
+        "pending": "Por pagar",
+        "overdue": "Vencido",
+        "paid": "Pagado",
+        "courtesy": "Cortesía",
+        "paidOn": "Pagado el {date} · {method}",
+        "dueOn": "Vence el {date}"
+      },
+      "banner": {
+        "trialEnding": "{days, plural, =0 {Tu prueba gratis termina hoy} one {Tu prueba gratis termina mañana} other {Tu prueba gratis termina en # días}} ({date}). Paga para seguir vendiendo sin cortes.",
+        "pastDue": "Tu pago de CUMAVI POS está vencido. Paga antes del {grace} para que tu negocio no quede en solo lectura.",
+        "cancelledEnding": "Tu suscripción está cancelada y termina el {date}.",
+        "expiredOwner": "Tu negocio está en solo lectura: nadie puede vender hasta que pagues la suscripción.",
+        "expiredMember": "El negocio está en solo lectura: no se puede vender ni cambiar nada. Pide al dueño que pague la suscripción.",
+        "open": "Ver plan y pagar"
+      }
     }
   },
   "errors": {
@@ -2641,6 +2761,15 @@
     "countInProgress": "Ya hay un conteo en curso en esta sucursal. Termínalo o cancélalo primero.",
     "countNotFound": "No encontramos ese conteo.",
     "invalidCountTransition": "El conteo ya se aplicó o se canceló. Recarga para verlo.",
-    "nothingCounted": "Cuenta al menos un producto antes de aplicar."
+    "nothingCounted": "Cuenta al menos un producto antes de aplicar.",
+    "invalidPeriods": "Elige cuántos meses pagaste.",
+    "referenceTooLong": "La referencia puede tener hasta 60 caracteres.",
+    "noteTooLong": "La nota es muy larga.",
+    "invalidProofType": "Sube una foto JPG, PNG o WebP.",
+    "proofTooLarge": "La foto pesa más de 5 MB.",
+    "referenceOrProofRequired": "Escribe la referencia o sube la foto del comprobante.",
+    "paymentReportPending": "Ya informaste un pago; espera a que lo revisemos.",
+    "subscriptionExpired": "Tu negocio está en solo lectura hasta que pagues la suscripción.",
+    "reportMethodRequired": "Elige cómo pagaste."
   }
 }

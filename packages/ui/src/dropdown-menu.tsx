@@ -5,8 +5,14 @@ import { type ComponentProps, forwardRef } from 'react';
 
 import { cn } from './lib/cn';
 
-/** Accessible menu (Radix): account menu, business and branch switchers, row actions. */
-export const DropdownMenu = RadixMenu.Root;
+/**
+ * Accessible menu (Radix): account menu, business and branch switchers, row actions.
+ * Not modal by default: a modal menu that opens a dialog from one of its items
+ * can leave `pointer-events: none` on the body after the dialog closes.
+ */
+export function DropdownMenu({ modal = false, ...props }: ComponentProps<typeof RadixMenu.Root>) {
+  return <RadixMenu.Root modal={modal} {...props} />;
+}
 export const DropdownMenuTrigger = RadixMenu.Trigger;
 export const DropdownMenuGroup = RadixMenu.Group;
 export const DropdownMenuRadioGroup = RadixMenu.RadioGroup;

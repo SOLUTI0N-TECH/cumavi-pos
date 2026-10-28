@@ -27,7 +27,7 @@ export const DEMO_ADMINS: DemoAdmin[] = [
     user: { id: 'admin-2', displayName: 'Luis Torrez', phone: '+59170000002', email: 'luis@cumavi.test' },
     admin: {
       role: { id: 'super-role-support', name: 'Soporte' },
-      permissions: ['platform.businesses.view', 'platform.users.view', 'platform.metrics.view', 'platform.audit.view'],
+      permissions: ['platform.businesses.view', 'platform.users.view', 'platform.metrics.view', 'platform.audit.view', 'platform.subscriptions.view'],
     },
   },
 ];

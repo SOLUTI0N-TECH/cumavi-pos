@@ -3,6 +3,7 @@ import { ApiError, type Page } from '@cumavi-pos/api-client';
 import { recordAdminAudit } from '@/features/audit/data/demo-audit';
 import type { AuditActor } from '@/features/audit/domain/admin-audit';
 import { matchesSearch, mockDelay } from '@/shared/search';
+import { pilotOwners } from '@/features/businesses/data/demo-businesses';
 import type { AdminUser, AdminUserDetail, AdminUserDevice, UserQuery, UsersRepository } from '../domain/admin-user';
 
 const ILLIMANI = { businessId: 'business-illimani', businessName: 'Illimani Store' };
@@ -129,6 +130,19 @@ export function demoUsers(): AdminUser[] {
       createdAt: '2026-09-20T12:05:00Z',
       lastLoginAt: '2026-10-14T09:30:00Z',
     },
+    ...pilotOwners().map(
+      (owner): AdminUser => ({
+        id: `user-${owner.phone.slice(-8)}`,
+        displayName: owner.name,
+        phone: owner.phone,
+        email: owner.email,
+        isActive: true,
+        signInMethods: ['phone'],
+        memberships: [{ businessId: owner.businessId, businessName: owner.businessName, roleName: 'Administrador', isOwner: true }],
+        createdAt: owner.createdAt,
+        lastLoginAt: owner.lastActivityAt,
+      }),
+    ),
   ];
 }
 

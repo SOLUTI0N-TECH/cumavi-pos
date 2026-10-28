@@ -8,7 +8,7 @@
 | Usuarios | Dueño y miembros del negocio (principalmente Administrador y Encargado de sucursal) |
 | API | Las mismas rutas de negocio que usa la app POS (`x-business-id`, `x-branch-id`) |
 | Depende de | B1 (sesión, negocio, sucursales); cada sección se conecta cuando su fase del backend está lista |
-| Estado | P0 y N1 hechos con datos simulados (2026-10-14); N2–N11 planificados |
+| Estado | P0 y N1–N11 hechos con datos simulados (N11: 2026-10-28) |
 
 ## 1. Objetivo
 
@@ -225,7 +225,7 @@ agrupación (día, semana, mes). Todos se exportan a CSV y Excel.
 | Métodos de pago | Crear, editar, ordenar, activar, imagen del QR, datos para la web, pide referencia | `payment_method.manage` | `/v1/payment-methods…` | B4 |
 | Equipo | Miembros, invitar por celular (link para WhatsApp), rol y sucursales, suspender, quitar, invitaciones pendientes | `member.*` | `/v1/members…` | B8 |
 | Roles | Lista; matriz de permisos agrupada por módulo, con alcance (negocio o sucursal) y marca de sensibles; crear desde plantilla; borrar | `role.manage` | `/v1/roles`, `/v1/permissions` | B8 (lectura con B1) |
-| Plan y suscripción | Plan actual, uso frente a límites, cobros y comprobantes | dueño | §7 | B11 |
+| Plan y suscripción | Estado y días de prueba, plan, próximo pago y cómo pagar (QR, cuenta, WhatsApp de Cumavi), informar un pago con referencia o foto, cobros; aviso arriba del panel | dueño | BN10, BN30 (§7.11) | B11 |
 | Auditoría | Acciones sensibles (anulaciones, ajustes, cambios de rol y de equipo) con filtros | nuevo permiso, §7 | §7 | B8 |
 
 ### 5.12 Cuenta y notificaciones
@@ -266,7 +266,7 @@ Además de los endpoints ya definidos en `docs/modulos/*`:
 | BN7 | Cambios masivos de productos (`PATCH /v1/products` con ids) | Evitar N llamadas | B2 |
 | BN8 | Importar productos (Excel/CSV) con validación previa y reporte de errores | Decisión abierta "Importar productos desde Excel" | B2 o B10 |
 | BN9 | Exportaciones CSV/Excel de reportes generadas en el servidor | Volúmenes grandes | B10 |
-| BN10 | Plan, uso y cobros del negocio (`GET /v1/business/subscription`) | Pantalla de plan | B11 |
+| BN10 | Plan, estado y cobros del negocio (`GET /v1/business/subscription` para el dueño y `/status` para todos, §7.11) | Pantalla de plan y aviso del panel | B11 |
 | BN11 | Slugs reservados al registrar o editar un negocio (`panel`, `admin`, `api`, `ingresar`, `cuenta`, `ayuda`, `soporte`, `tienda`, `tiendas`, `_next`) → `slugTaken` o un código nuevo `slugReserved` | El panel vive en `/panel` dentro de la misma web que las tiendas (`/<slug>`) | B1 |
 | BN12 | El detalle del producto trae `branchPrices: [{branchId, variantId, price}]` de las sucursales del miembro, y los ítems de la lista traen `stockLevel` con el umbral del negocio | Precios por sucursal y filtro de stock sin llamadas extra | B2 |
 | BN13 | `GET /v1/stock?q&categoryId&stockLevel&allBranches&page&limit` → una fila por variante con `{productId, productName, variantId, variantLabel, categoryId, sku, barcode, imageUrl, unitCost?, stock, stockLevel, stockByBranch?}` | Pantalla de stock y buscador de los formularios de inventario sin pedir cada producto | B3 |
@@ -286,6 +286,7 @@ Además de los endpoints ya definidos en `docs/modulos/*`:
 | BN27 | `/v1/reports/{sales,products,margin,cash,inventory,payables}` con `from`, `to`, `branchId` y `groupBy` | Pestañas de Reportes sin bajar todas las ventas | B10 |
 | BN28 | `unitCost` en cada línea de la venta (el guardado al vender) con `product.view_cost` | Margen por producto y por periodo | B5/B10 |
 | BN29 | `supplierName` en los movimientos de un ingreso con `supplierId` | El historial de movimientos muestra el proveedor | B3/B9 |
+| BN30 | `POST /v1/business/subscription/payment-reports` con la foto del comprobante (§7.11) | El dueño informa su pago y el equipo lo confirma en el superadmin | B11 |
 
 ### 7.1 Contratos que usa N1 (propuestos sobre B1)
 
@@ -596,6 +597,34 @@ Tipos en `apps/web/src/panel/features/reports/domain/report.ts` y
   (BN29); los de un conteo, `sourceId` y `sourceNumber` del conteo.
 - Códigos de error nuevos propuestos: `invalidMinStock`, `countInProgress`,
   `countNotFound`, `invalidCountTransition`, `nothingCounted`.
+
+### 7.11 Contratos que usa N11 (propuestos sobre B11)
+
+Tipos en `apps/web/src/panel/features/subscription/domain/subscription.ts`.
+Modelo y reglas SUS-R1 a SUS-R9 en
+[panel-plataforma.md](panel-plataforma.md) §4.4.
+
+- `GET /v1/business/subscription/status` (cualquier miembro) →
+  `{status, trialEndsAt, periodEnd, graceEndsAt, readOnly}`, para el aviso de
+  arriba del panel: al dueño cuando a la prueba le quedan 7 días o menos, con
+  el pago vencido o con la suscripción cancelada por terminar; a todos cuando
+  el negocio está en solo lectura.
+- `GET /v1/business/subscription` (solo el dueño, `is_owner`; los demás 403
+  `permissionDenied`) (BN10) → lo anterior más
+  `{plan: {name, description, price, intervalMonths}, paidThrough, cancelledAt, pendingInvoice, paymentReport, invoices, instructions: {bankName, accountNumber, accountHolder, whatsapp, qrImageUrl}}`;
+  `invoices` sin los anulados, el más nuevo primero.
+- `POST /v1/business/subscription/payment-reports` (BN30, multipart:
+  `periods`, `method` `qr|bank_transfer`, `reference`, `note`, `proof` imagen
+  JPG, PNG o WebP de hasta 5 MB): uno pendiente a la vez
+  (`paymentReportPending`); pide la referencia o la foto
+  (`referenceOrProofRequired`). El monto es el del cobro pendiente si cubre
+  los mismos meses; si no, precio × meses. Errores `invalidPeriods`,
+  `reportMethodRequired`, `referenceTooLong`, `noteTooLong`,
+  `invalidProofType`, `proofTooLarge`. Responde la suscripción con
+  `paymentReport`; el rechazo del equipo vuelve con `status: rejected` y
+  `rejectedReason`.
+- Con el negocio en solo lectura, las escrituras responden 403
+  `subscriptionExpired` (SUS-R3); el panel ya tiene el texto.
 
 ## 8. Fuera de alcance (v1 del panel)
 

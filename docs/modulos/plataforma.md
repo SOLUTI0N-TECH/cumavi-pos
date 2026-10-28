@@ -100,5 +100,6 @@ El link de un negocio suspendido muestra "Tienda no disponible".
 
 ## 16. Preguntas abiertas
 
-- Modelo de precios del SaaS (gratis hasta N ventas, por sucursal, por
-  usuario): decidir antes de B11.
+- ~~Modelo de precios del SaaS~~: decidido (D28), prueba gratis de 90 días y
+  Bs 100 al mes. Contratos propuestos en
+  [panel de plataforma](../paneles/panel-plataforma.md) §7.4 (BP8).

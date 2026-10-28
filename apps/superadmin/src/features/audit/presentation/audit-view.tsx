@@ -2,7 +2,7 @@
 
 import { Button, Chip, EmptyState, Input, PageHeader, Select } from '@cumavi-pos/ui';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Building2, ScrollText, ShieldCheck, UserRound } from 'lucide-react';
+import { Building2, CreditCard, ScrollText, ShieldCheck, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -14,7 +14,7 @@ import { adminAuditRepository } from '../data';
 import { ADMIN_AUDIT_GROUPS, type AdminAuditEntry, type AdminAuditGroup, type AdminAuditQuery, groupOf } from '../domain/admin-audit';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const ICONS = { businesses: Building2, users: UserRound, team: ShieldCheck } as const;
+const ICONS = { businesses: Building2, subscriptions: CreditCard, users: UserRound, team: ShieldCheck } as const;
 
 /** Entries of the audit log, newest first, a page at a time. */
 export function useAdminAudit(query: Omit<AdminAuditQuery, 'cursor'>, { enabled = true }: { enabled?: boolean } = {}) {
@@ -113,8 +113,18 @@ export function AuditList({ entries }: { entries: AdminAuditEntry[] }) {
     <ol className="flex flex-col divide-y divide-divider-soft rounded-2xl border border-divider bg-surface">
       {entries.map((entry) => {
         const Icon = ICONS[groupOf(entry.action) as AdminAuditGroup];
-        const href = entry.targetType === 'business' ? `/negocios/${entry.targetId}` : `/usuarios/${entry.targetId}`;
-        const change = entry.from && entry.to ? `${entry.from} → ${entry.to}` : (entry.to ?? entry.from);
+        const href =
+          entry.targetType === 'business'
+            ? groupOf(entry.action) === 'subscriptions'
+              ? `/suscripciones/${entry.targetId}`
+              : `/negocios/${entry.targetId}`
+            : entry.targetType === 'plan'
+              ? '/suscripciones/planes'
+              : `/usuarios/${entry.targetId}`;
+        // Dates (a new end of trial) are stored as `YYYY-MM-DD`.
+        const value = (text: string | null) =>
+          text && DATE_PATTERN.test(text) ? format.dateTime(new Date(`${text}T16:00:00Z`), { dateStyle: 'medium' }) : text;
+        const change = entry.from && entry.to ? `${value(entry.from)} → ${value(entry.to)}` : value(entry.to ?? entry.from);
         return (
           <li key={entry.id} className="flex items-start gap-3 px-4 py-3">
             <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-muted">

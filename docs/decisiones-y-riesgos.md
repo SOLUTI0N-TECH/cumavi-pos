@@ -31,6 +31,7 @@
 | D25 | Sesión en los paneles | Refresh token en cookie `HttpOnly` (route handlers de Next); access token en memoria | El refresh nunca queda al alcance de JavaScript |
 | D26 | Datos de los paneles | Repositorios con implementación simulada y HTTP, conectados módulo por módulo | Igual que la app; los paneles avanzan sin esperar al backend |
 | D27 | Panel del negocio | No vende, no cobra pedidos ni abre o cierra caja | Eso es del POS; el panel gestiona y controla |
+| D28 | Modelo de precios del SaaS | Prueba gratis de unos tres meses (90 días) para cada negocio nuevo y después Bs 100 al mes, de momento; cobro manual (QR, transferencia o efectivo). Decidido el 2026-10-27 | Primero adopción (D10): el negocio prueba todo sin límites y paga un precio simple; las reglas SUS-R1 a SUS-R9 están en [panel de plataforma](paneles/panel-plataforma.md) §4.4 |
 
 ## Decisiones abiertas
 
@@ -44,7 +45,7 @@
 | OTP al comprador web | Solo si hay abuso | B7 |
 | RLS en Postgres | Posterior, como defensa extra | Antes del marketplace |
 | Momento de pasar a R2/S3 | Antes del marketplace o al pasar ~20 GB | B11 |
-| Modelo de precios del SaaS | Por definir | Antes de B11 |
+| Qué pasa al vencer la gracia del pago | Solo lectura: ve sus datos pero no vende (SUS-R3); así lo muestran los paneles | Antes de B11 |
 | Hosting de la web sin exportación estática | Netlify con runtime de Next; se adelanta a P0 de los paneles (D23) | P0 |
 | Mover el panel del negocio a un subdominio | Cuando las tiendas necesiten scripts de terceros o HTML, o al llegar el chat del marketplace | Antes de esas funciones |
 | Política de stock negativo en ventas offline | Aceptar y dejar alerta, o rechazar | Al diseñar offline |

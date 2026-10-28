@@ -11,11 +11,22 @@ export type AdminAuditAction =
   | 'user.sessions_revoked'
   | 'superadmin.added'
   | 'superadmin.role_changed'
-  | 'superadmin.removed';
+  | 'superadmin.removed'
+  | 'subscription.payment_recorded'
+  | 'subscription.invoice_voided'
+  | 'subscription.trial_extended'
+  | 'subscription.courtesy_granted'
+  | 'subscription.plan_changed'
+  | 'subscription.cancelled'
+  | 'subscription.resumed'
+  | 'subscription.report_rejected'
+  | 'plan.created'
+  | 'plan.updated'
+  | 'billing.updated';
 
-export type AdminAuditGroup = 'businesses' | 'users' | 'team';
+export type AdminAuditGroup = 'businesses' | 'subscriptions' | 'users' | 'team';
 
-export const ADMIN_AUDIT_GROUPS: readonly AdminAuditGroup[] = ['businesses', 'users', 'team'];
+export const ADMIN_AUDIT_GROUPS: readonly AdminAuditGroup[] = ['businesses', 'subscriptions', 'users', 'team'];
 
 const GROUP_OF: Record<AdminAuditAction, AdminAuditGroup> = {
   'business.created': 'businesses',
@@ -28,6 +39,17 @@ const GROUP_OF: Record<AdminAuditAction, AdminAuditGroup> = {
   'superadmin.added': 'team',
   'superadmin.role_changed': 'team',
   'superadmin.removed': 'team',
+  'subscription.payment_recorded': 'subscriptions',
+  'subscription.invoice_voided': 'subscriptions',
+  'subscription.trial_extended': 'subscriptions',
+  'subscription.courtesy_granted': 'subscriptions',
+  'subscription.plan_changed': 'subscriptions',
+  'subscription.cancelled': 'subscriptions',
+  'subscription.resumed': 'subscriptions',
+  'subscription.report_rejected': 'subscriptions',
+  'plan.created': 'subscriptions',
+  'plan.updated': 'subscriptions',
+  'billing.updated': 'subscriptions',
 };
 
 export function groupOf(action: AdminAuditAction): AdminAuditGroup {
@@ -50,13 +72,14 @@ export interface AdminAuditEntry {
   action: AdminAuditAction;
   actorId: string;
   actorName: string;
-  targetType: 'business' | 'user';
+  /** A plan, or the billing details of Cumavi (`billing-settings`). */
+  targetType: 'business' | 'user' | 'plan';
   targetId: string;
   /** Copied when it happened. */
   targetName: string;
   /** ADM-R2. */
   reason: string | null;
-  /** Role change or the role given: `from` → `to`. */
+  /** Role change, the role given, a plan change, a charge number or a date (`YYYY-MM-DD`): `from` → `to`. */
   from: string | null;
   to: string | null;
   ip: string | null;

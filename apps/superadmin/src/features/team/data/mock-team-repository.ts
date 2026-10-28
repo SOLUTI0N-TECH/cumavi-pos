@@ -31,7 +31,7 @@ const ROLES: StoredRole[] = [
     id: 'super-role-support',
     name: 'Soporte',
     description: 'Ayuda a negocios y usuarios; no suspende ni cobra.',
-    permissions: ['platform.businesses.view', 'platform.users.view', 'platform.metrics.view', 'platform.audit.view'],
+    permissions: ['platform.businesses.view', 'platform.users.view', 'platform.metrics.view', 'platform.audit.view', 'platform.subscriptions.view'],
   },
   {
     id: 'super-role-sales',

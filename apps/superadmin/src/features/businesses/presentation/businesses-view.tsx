@@ -27,6 +27,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { csvMoney, downloadCsv, toCsv } from '@/shared/csv';
 import { ListSkeleton, LoadError } from '@/shared/list-states';
 import { useCanAdmin } from '@/shared/require-permission';
 import { useErrorText } from '@/shared/use-error-text';
@@ -188,11 +189,6 @@ function ExportButton({ filters }: { filters: Omit<BusinessQuery, 'page' | 'limi
         businesses.push(...result.items);
         if (businesses.length >= result.total) break;
       }
-      const cell = (value: string) => {
-        const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-        return /[";\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-      };
-      const money = (value: number) => value.toFixed(2).replace('.', ',');
       const header = [
         t('columns.business'),
         t('csv.slug'),
@@ -219,17 +215,11 @@ function ExportButton({ filters }: { filters: Omit<BusinessQuery, 'page' | 'limi
         catalogs(`businessStatus.${business.status}`),
         business.createdAt.slice(0, 10),
         String(business.metrics.sales30d.count),
-        money(business.metrics.sales30d.amount),
+        csvMoney(business.metrics.sales30d.amount),
         String(business.metrics.orders30d.count),
         business.metrics.lastActivityAt?.slice(0, 10) ?? '',
       ]);
-      const csv = `\uFEFF${[header, ...rows].map((row) => row.map(cell).join(';')).join('\r\n')}\r\n`;
-      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `negocios-${new Date().toISOString().slice(0, 10)}.csv`;
-      link.click();
-      URL.revokeObjectURL(url);
+      downloadCsv('negocios', toCsv([header, ...rows]));
       toast.success(t('exported', { count: businesses.length }));
     } catch (error) {
       toast.error(errorText(error));

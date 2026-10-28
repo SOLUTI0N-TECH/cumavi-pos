@@ -15,13 +15,13 @@ beforeEach(() => resetMockAdminAudit());
 describe('platformMetrics (BP3)', () => {
   it('counts businesses per status, sign-ups per week and activity', () => {
     const metrics = platformMetrics(demoBusinesses(), demoUsers(), { now: NOW, weeks: 4 });
-    expect(metrics.businesses.total).toBe(13);
+    expect(metrics.businesses.total).toBe(18);
     expect(metrics.businesses.byStatus).toMatchObject({ suspended: 2, closed: 1 });
     expect(metrics.signups).toHaveLength(4);
     expect(metrics.signups.at(-1)?.week).toBe('2026-10-12');
-    expect(metrics.signups.reduce((sum, item) => sum + item.count, 0)).toBeLessThanOrEqual(13);
+    expect(metrics.signups.reduce((sum, item) => sum + item.count, 0)).toBeLessThanOrEqual(18);
     expect(metrics.activity.selling30d).toBeLessThanOrEqual(metrics.activity.active);
-    expect(metrics.usage.onlineStores).toBe(3);
+    expect(metrics.usage.onlineStores).toBe(4);
     expect(metrics.byDepartment[0]!.count).toBeGreaterThanOrEqual(metrics.byDepartment.at(-1)!.count);
     expect(metrics.recent).toHaveLength(5);
   });

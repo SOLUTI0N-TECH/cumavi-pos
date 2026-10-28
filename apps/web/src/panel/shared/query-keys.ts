@@ -71,4 +71,7 @@ export const panelKeys = {
   /** Inventory counts of a branch, under inventory so a stock change refreshes them. */
   counts: (businessId: string, branchId: string | null) => ['panel', businessId, 'inventory', 'counts', branchId] as const,
   count: (businessId: string, countId: string) => ['panel', businessId, 'inventory', 'count', countId] as const,
+  /** The status for every member's banner, and the owner's full view below it. */
+  subscription: (businessId: string) => ['panel', businessId, 'subscription'] as const,
+  subscriptionDetail: (businessId: string) => ['panel', businessId, 'subscription', 'detail'] as const,
 };

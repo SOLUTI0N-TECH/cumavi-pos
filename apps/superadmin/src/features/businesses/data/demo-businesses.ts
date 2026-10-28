@@ -254,6 +254,127 @@ const SEEDS: Seed[] = [
   },
 ];
 
+const DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * Businesses of the pilot, registered three to five months before today so the
+ * subscriptions demo has paid, overdue and expired ones. Their dates move with
+ * the clock: `days` before now.
+ */
+export const PILOT_BUSINESSES = [
+  { id: 'business-dona-lucia', registeredDaysAgo: 150 },
+  { id: 'business-san-roque', registeredDaysAgo: 117 },
+  { id: 'business-carmencita', registeredDaysAgo: 112 },
+  { id: 'business-celulares-express', registeredDaysAgo: 94 },
+  { id: 'business-frutos-del-valle', registeredDaysAgo: 85 },
+] as const;
+
+function pilotSeeds(now: number): Seed[] {
+  const ago = (days: number, hours = 0) => new Date(now - days * DAY - hours * 60 * 60 * 1000).toISOString();
+  const registered = (id: string) => ago(PILOT_BUSINESSES.find((pilot) => pilot.id === id)!.registeredDaysAgo);
+  return [
+    {
+      id: 'business-dona-lucia',
+      slug: 'abarrotes-dona-lucia',
+      name: 'Abarrotes Doña Lucía',
+      type: 'neighborhood_store',
+      department: 'la_paz',
+      city: 'El Alto',
+      status: 'active',
+      taxId: '5566778',
+      owner: ['Lucía Ticona', '+59160123456'],
+      createdAt: registered('business-dona-lucia'),
+      branches: [['Villa Dolores', 'Villa Dolores']],
+      members: 2,
+      products: 240,
+      sales: [1_340, 22_480],
+      lastActivityAt: ago(0, 3),
+    },
+    {
+      id: 'business-san-roque',
+      slug: 'farmacia-san-roque',
+      name: 'Farmacia San Roque',
+      type: 'other',
+      department: 'chuquisaca',
+      city: 'Sucre',
+      status: 'active',
+      taxId: '7788990',
+      owner: ['Daniela Ríos', '+59161234567', 'daniela@sanroque.test'],
+      createdAt: registered('business-san-roque'),
+      branches: [
+        ['Mercado Central', 'Centro'],
+        ['Barrio Petrolero', 'Petrolero'],
+      ],
+      members: 4,
+      products: 820,
+      sales: [960, 51_300],
+      lastActivityAt: ago(0, 1),
+      online: true,
+    },
+    {
+      id: 'business-carmencita',
+      slug: 'bazar-carmencita',
+      name: 'Bazar Carmencita',
+      type: 'clothing_and_footwear',
+      department: 'tarija',
+      city: 'Tarija',
+      status: 'active',
+      owner: ['Carmen Vaca', '+59163456789'],
+      createdAt: registered('business-carmencita'),
+      branches: [['Mercado Campesino', 'Centro']],
+      members: 1,
+      products: 95,
+      sales: [0, 0],
+      lastActivityAt: ago(19),
+    },
+    {
+      id: 'business-celulares-express',
+      slug: 'celulares-express',
+      name: 'Celulares Express',
+      type: 'technology',
+      department: 'cochabamba',
+      city: 'Cochabamba',
+      status: 'active',
+      owner: ['Iván Mercado', '+59162345678'],
+      createdAt: registered('business-celulares-express'),
+      branches: [['La Cancha', 'La Cancha']],
+      members: 3,
+      products: 150,
+      sales: [72, 38_900],
+      lastActivityAt: ago(1, 2),
+    },
+    {
+      id: 'business-frutos-del-valle',
+      slug: 'jugos-frutos-del-valle',
+      name: 'Jugos Frutos del Valle',
+      type: 'food_and_drinks',
+      department: 'cochabamba',
+      city: 'Sacaba',
+      status: 'active',
+      owner: ['Wilson Rocha', '+59164567890'],
+      createdAt: registered('business-frutos-del-valle'),
+      branches: [['Plaza principal', 'Centro']],
+      members: 2,
+      products: 26,
+      sales: [2_210, 15_470],
+      lastActivityAt: ago(0, 5),
+    },
+  ];
+}
+
+/** Owners of the pilot businesses, for the users demo. */
+export function pilotOwners(now = Date.now()): { businessId: string; businessName: string; name: string; phone: string; email: string | null; createdAt: string; lastActivityAt: string | null }[] {
+  return pilotSeeds(now).map((seed) => ({
+    businessId: seed.id,
+    businessName: seed.name,
+    name: seed.owner[0],
+    phone: seed.owner[1],
+    email: seed.owner[2] ?? null,
+    createdAt: seed.createdAt,
+    lastActivityAt: seed.lastActivityAt,
+  }));
+}
+
 function branchesOf(seed: Seed): AdminBusinessBranch[] {
   return seed.branches.map(([name, zone], index) => ({
     id: `${seed.id}-branch-${index + 1}`,
@@ -267,8 +388,8 @@ function branchesOf(seed: Seed): AdminBusinessBranch[] {
 }
 
 /** Fresh copy of the demo businesses (the mock repository mutates its own copy). */
-export function demoBusinesses(): AdminBusinessDetail[] {
-  return SEEDS.map((seed) => ({
+export function demoBusinesses(now = Date.now()): AdminBusinessDetail[] {
+  return [...SEEDS, ...pilotSeeds(now)].map((seed) => ({
     id: seed.id,
     slug: seed.slug,
     name: seed.name,

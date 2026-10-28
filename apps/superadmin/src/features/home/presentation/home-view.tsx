@@ -8,10 +8,11 @@ import { useTranslations } from 'next-intl';
 import { useBusinessTotals } from '@/features/businesses/presentation/use-businesses';
 import { MetricsBlocks } from '@/features/metrics/presentation/metrics-blocks';
 import { useSignedInSession } from '@/features/session/presentation/session-provider';
+import { SubscriptionSummaryCards } from '@/features/subscriptions/presentation/subscriptions-layout';
 import { useCanAdmin } from '@/shared/require-permission';
 import { sectionsFor } from '@/shared/shell/navigation';
 
-/** Inicio: businesses per status (A1) and the platform metrics (A2, BP3). */
+/** Inicio: businesses per status (A1), subscriptions (A4) and the platform metrics (A2, BP3). */
 export function HomeView() {
   const t = useTranslations('home');
   const nav = useTranslations('nav.items');
@@ -24,6 +25,12 @@ export function HomeView() {
     <>
       <PageHeader title={t('greeting', { name: firstName })} description={t('subtitle', { role: admin.role.name })} />
       {can('platform.businesses.view') && <BusinessTotals />}
+      {can('platform.subscriptions.view') && (
+        <section className="mb-2" aria-label={t('subscriptionsTitle')}>
+          <CardHeader title={t('subscriptionsTitle')} className="mb-3" />
+          <SubscriptionSummaryCards />
+        </section>
+      )}
       {can('platform.metrics.view') && <MetricsBlocks />}
       <div className="grid gap-4 md:grid-cols-3">
         <Card>

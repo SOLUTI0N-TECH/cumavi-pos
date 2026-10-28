@@ -19,14 +19,15 @@ describe('sectionsFor', () => {
     expect(sectionsFor(support, { includePlanned: true }).map((section) => section.key)).toEqual([
       'home',
       'businesses',
+      'subscriptions',
       'users',
       'audit',
     ]);
   });
 
-  it('keeps planned sections out of the menu', () => {
-    expect(sectionsFor(platformAdmin).map((section) => section.key)).toEqual(['home', 'businesses', 'users', 'team', 'audit']);
-    expect(sectionsFor(support).map((section) => section.key)).toEqual(['home', 'businesses', 'users', 'audit']);
+  it('has every planned section built', () => {
+    expect(sectionsFor(platformAdmin)).toHaveLength(NAV_SECTIONS.length);
+    expect(sectionsFor(support).map((section) => section.key)).toEqual(['home', 'businesses', 'subscriptions', 'users', 'audit']);
   });
 });
 

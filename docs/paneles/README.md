@@ -12,7 +12,7 @@ El backend (`cumavi-shop-backend`) lo construye otra persona; estos documentos
 dicen qué consume cada panel y qué endpoints faltan (sección "Lo que el panel
 necesita del backend" de cada documento).
 
-Última actualización: 2026-10-14.
+Última actualización: 2026-10-28.
 
 ## 1. El sistema completo
 
@@ -323,7 +323,7 @@ L ≈ 2 semanas, una persona).
 | N10 | Reportes con exportación, conteos de inventario, stock mínimo y reposición | B10 | L | **Hecho** (2026-10-17, datos simulados) |
 | A2 | Métricas, detalle de usuario, equipo de Cumavi, auditoría | BP2–BP5 | M | **Hecho** (2026-10-17, datos simulados) |
 | A3 | Registro asistido y notas internas | BP6–BP7 | M | **Hecho** (2026-10-17, datos simulados) |
-| A4 + N11 | Planes, suscripciones y cobros (superadmin) y "Plan y suscripción" (negocio) | B11 | L | Planificado |
+| A4 + N11 | Planes, suscripciones y cobros (superadmin) y "Plan y suscripción" (negocio) | B11 + BP8, BN10, BN30 | L | **Hecho** (2026-10-28, datos simulados) |
 
 Orden sugerido: **P0 → A1 → N1** (se conectan a la API real desde el primer
 día) y después N2 en adelante con datos simulados, adelantándose al backend,
@@ -765,6 +765,52 @@ cuando el backend agrega los endpoints de plataforma.
   hasta recargar la página, como el resto de la demo.
 - Contratos: [panel-plataforma.md](panel-plataforma.md) §7.3.
 
+### A4 + N11 tal como se construyó (2026-10-28)
+
+- **Modelo de precios** decidido (D28): prueba gratis de 90 días y Bs 100 al
+  mes, con un plan "Mensual" sin límites. Reglas SUS-R1 a SUS-R9 en
+  [panel-plataforma.md](panel-plataforma.md) §4.4.
+- **Superadmin → Suscripciones** (`/suscripciones`, con
+  `platform.subscriptions.view`; Soporte la ve sin acciones): resumen (ingreso
+  mensual, en prueba y por terminar, cobros vencidos, cobrado este mes, pagos
+  por revisar), que también aparece en Inicio, y la lista con filtros por
+  estado, "Pago informado" y "Prueba por terminar".
+- **Detalle** (`/suscripciones/[id]`): plan, fechas (prueba, pagado hasta,
+  solo lectura desde), próximo cobro con recordatorio por WhatsApp y anular,
+  el pago informado por el negocio para confirmar o rechazar, cobros y
+  auditoría. Con `platform.subscriptions.manage`: registrar pago (1 a 12
+  meses, método, fecha, referencia), extender la prueba, meses de cortesía,
+  cambiar de plan (si hay otro), cancelar y reanudar.
+- **Cobros** (`/suscripciones/cobros`): todos los cobros con filtros (por
+  cobrar, vencidos, pagados, anulados), el total y exportación CSV.
+- **Planes** (`/suscripciones/planes`, cambios con `platform.plans.manage`):
+  precio, cada cuánto, días de prueba, por defecto y retirado; y los datos de
+  pago de Cumavi (banco, cuenta, titular, WhatsApp, QR) que ve el dueño.
+- El detalle de cada negocio muestra su suscripción; la auditoría suma el
+  grupo Suscripciones.
+- **Panel del negocio → Configuración → Plan y suscripción** (solo el dueño):
+  estado con los días de prueba, el plan, el próximo pago y cómo pagar (QR,
+  número de cuenta para copiar, WhatsApp a Cumavi), "Ya pagué: informar pago"
+  con referencia o foto, el estado de lo informado y los cobros. Arriba de
+  todas las páginas hay un aviso: para el dueño cuando a la prueba le quedan
+  7 días o menos, con el pago vencido o con la suscripción cancelada por
+  terminar; para todos cuando el negocio está en solo lectura.
+- **Datos simulados:** cinco negocios piloto (registrados hace 3 a 5 meses)
+  muestran una suscripción pagada, una por vencer con pago informado, una con
+  pago vencido, una expirada y una prueba por terminar; Ferretería El Tornillo
+  pagó 6 meses por adelantado y Salteñería Don Pepe está cancelada. En el
+  panel, la prueba de Illimani Store termina en 6 días con su primer cobro
+  emitido. Los dos demos no comparten datos: un pago informado en el panel
+  llega al superadmin recién con el backend.
+- **Arreglo general:** los menús desplegables de `packages/ui` ya no son
+  modales; un diálogo abierto desde un menú dejaba la página sin clics al
+  cerrarse.
+- **Pendiente:** el modo solo lectura lo aplica el backend (el panel solo
+  avisa); la app necesita el mismo aviso; recordatorios automáticos por
+  WhatsApp o push; pasarela de pago.
+- Contratos: [panel-plataforma.md](panel-plataforma.md) §7.4 y
+  [panel-negocio.md](panel-negocio.md) §7.11.
+
 ## 11. Pedidos al backend (resumen)
 
 Detalle en [panel-negocio.md](panel-negocio.md) §7 y
@@ -788,5 +834,5 @@ Detalle en [panel-negocio.md](panel-negocio.md) §7 y
 | Cajeros en el panel | Pueden entrar; ven lo que permite su rol | N1 |
 | Importar productos desde Excel | En el panel, con validación previa en el servidor | N2 (con B2) |
 | Revisión de registros nuevos | Activos al instante; el equipo acompaña | A3 |
-| Modelo de precios y qué pasa al vencer el pago | Por definir (ver plataforma) | Antes de A4 |
+| Modelo de precios y qué pasa al vencer el pago | Decidido el precio (D28: 90 días gratis y Bs 100 al mes); al vencer, solo lectura (SUS-R3, propuesto) | Confirmar con el backend en B11 |
 | Entrar al panel con un QR desde la app | Después de la v1 | — |

@@ -32,7 +32,7 @@ describe('MockBusinessesRepository', () => {
     const first = await repository.list({ page: 1, limit: 5 });
     const second = await repository.list({ page: 2, limit: 5 });
     expect(first.items).toHaveLength(5);
-    expect(first.total).toBe(13);
+    expect(first.total).toBe(18);
     expect(first.items[0]!.createdAt >= first.items[4]!.createdAt).toBe(true);
     expect(second.items[0]!.id).not.toBe(first.items[0]!.id);
   });

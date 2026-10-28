@@ -10,6 +10,7 @@ import { type ReactNode, useState } from 'react';
 import { toast } from 'sonner';
 
 import { TargetHistory } from '@/features/audit/presentation/audit-view';
+import { BusinessSubscriptionCard } from '@/features/subscriptions/presentation/business-subscription-card';
 import { ActionDialog } from '@/shared/action-dialog';
 import { adminConfig } from '@/shared/config';
 import { LoadError } from '@/shared/list-states';
@@ -158,6 +159,8 @@ function BusinessDetail({ business }: { business: AdminBusinessDetail }) {
         </Card>
 
         <OwnerCard business={business} />
+
+        {can('platform.subscriptions.view') && <BusinessSubscriptionCard businessId={business.id} className="lg:col-span-2" />}
 
         <Card className="lg:col-span-2">
           <CardHeader title={t('branches')} />
