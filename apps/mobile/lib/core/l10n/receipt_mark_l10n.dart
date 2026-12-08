@@ -1,4 +1,5 @@
 import '../../features/sales/domain/entities/receipt.dart';
+import '../../features/sales/domain/entities/sale.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// Stamp and reference line of a receipt, the same on screen, on paper and
@@ -20,6 +21,19 @@ extension ReceiptMarkL10n on Receipt {
   /// Last line: thanks for the purchase, or a plain goodbye on a return.
   String closingLine(AppLocalizations l10n) =>
       isRefund ? l10n.receiptRefundClosing : l10n.receiptThanks;
+
+  /// The customer line: the business name they asked for, or their name.
+  String? get customerName => switch (customer) {
+    final SaleCustomer customer => customer.invoiceName ?? customer.name,
+    null => null,
+  };
+
+  /// `NIT 1023456029` or `CI 6543210`, when the customer gave one.
+  String? customerDoc(AppLocalizations l10n) => switch (customer) {
+    SaleCustomer(:final String docNumber, :final bool isNit) =>
+      '${isNit ? l10n.receiptNitLabel : l10n.receiptCiLabel} $docNumber',
+    _ => null,
+  };
 
   /// `De la venta #0104`, only for a return.
   String? referenceLabel(AppLocalizations l10n) => switch (refundOf) {

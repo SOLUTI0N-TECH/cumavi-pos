@@ -68,6 +68,8 @@ final class CheckoutState extends Equatable {
     this.updatedPrices = 0,
     this.sale,
     this.failure,
+    this.allowCustomer = false,
+    this.customer,
   });
 
   final Cart cart;
@@ -85,6 +87,10 @@ final class CheckoutState extends Equatable {
   /// Set once the sale is registered.
   final Sale? sale;
   final Failure? failure;
+
+  /// A counter sale may name its customer; an online order has its own.
+  final bool allowCustomer;
+  final SaleCustomer? customer;
 
   double get total => cart.total;
 
@@ -140,6 +146,7 @@ final class CheckoutState extends Equatable {
     int? updatedPrices,
     Sale? sale,
     Failure? failure,
+    SaleCustomer? Function()? customer,
   }) {
     return CheckoutState(
       cart: cart ?? this.cart,
@@ -149,6 +156,8 @@ final class CheckoutState extends Equatable {
       updatedPrices: updatedPrices ?? this.updatedPrices,
       sale: sale ?? this.sale,
       failure: failure,
+      allowCustomer: allowCustomer,
+      customer: customer == null ? this.customer : customer(),
     );
   }
 
@@ -161,5 +170,7 @@ final class CheckoutState extends Equatable {
     updatedPrices,
     sale,
     failure,
+    allowCustomer,
+    customer,
   ];
 }

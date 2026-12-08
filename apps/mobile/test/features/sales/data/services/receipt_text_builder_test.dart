@@ -68,6 +68,32 @@ void main() {
   group('ReceiptTextBuilder', () {
     final ReceiptTextBuilder builder = ReceiptTextBuilder(l10n);
 
+    test('names the customer and their NIT', () {
+      final String text = builder.build(
+        Receipt(
+          sale: Sale(
+            id: receipt.sale.id,
+            number: receipt.sale.number,
+            createdAt: receipt.sale.createdAt,
+            lines: receipt.sale.lines,
+            discount: 0,
+            payments: receipt.sale.payments,
+            cashierName: receipt.sale.cashierName,
+            customer: const SaleCustomer(
+              id: 'cu1',
+              name: 'María Flores',
+              docNumber: '1023456029',
+              isNit: true,
+              invoiceName: 'Flores SRL',
+            ),
+          ),
+        ),
+      );
+
+      expect(text, contains('Cliente: Flores SRL · NIT 1023456029'));
+      expect(builder.build(receipt), isNot(contains('Cliente')));
+    });
+
     test('names each line with its variant', () {
       final String text = builder.build(receipt);
 

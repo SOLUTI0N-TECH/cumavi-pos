@@ -3,8 +3,9 @@
 Plan para construir `cumavi-shop-backend` (`apps/backend`) y conectar la app POS y el catálogo
 web. Estado: **Planificado** · **En curso** · **Hecho**.
 
-Última actualización: 2026-12-08 (B0–B7 hechos en backend, app y web; B8
-parcial; el backend vive en `apps/backend` del monorepo).
+Última actualización: 2026-12-08 (B0–B7 hechos en backend, app y web,
+incluido clientes en la app (F9); B8 parcial; el backend vive en
+`apps/backend` del monorepo).
 
 ## Reglas
 
@@ -26,7 +27,7 @@ parcial; el backend vive en `apps/backend` del monorepo).
 | B3 | Inventario | M/L | F20, F24 | — | F3 | **Hecho** (backend 2026-10-14; app 2026-10-16) |
 | B4 | Caja y métodos de pago | M | F21, F22 | — | — | **Hecho** (backend 2026-10-14; app 2026-10-16) |
 | B5 | Ventas | L | F20, F21, F23 | — | F4, F5 | **Hecho** (backend 2026-10-14; app 2026-10-16) |
-| B6 | Clientes | S | F9 | — | F9 | **Hecho** en backend (2026-10-14); app pendiente (F9) |
+| B6 | Clientes | S | F9 | — | F9 | **Hecho** (backend 2026-10-14; app 2026-12-08) |
 | B7 | Ecommerce y pedidos | L | F11, F12, F26 | API, sin exportación estática | F11, F12, F13 | **Hecho** (backend y web 2026-10-14; app 2026-10-16) |
 | B8 | Equipo y roles | M | F14 | — | F14 | **En curso**: alta y gestión de empleados hechas (backend 2026-10-14, app 2026-10-16); faltan CRUD de roles, PIN y auditoría |
 | B9 | Compras | L | F25 | — | — | Planificado |
@@ -36,7 +37,7 @@ parcial; el backend vive en `apps/backend` del monorepo).
 Hito **MVP para piloto** = B0–B5 (un negocio vende con varias sucursales y
 cajas). Hito **catálogo en línea** = + B6–B7. Hito **gestión completa** = +
 B8–B10. Los hitos **MVP para piloto** y **catálogo en línea** están
-completos en backend, app y web (falta solo clientes en la app, F9).
+completos en backend, app y web.
 
 ```mermaid
 flowchart LR
@@ -286,7 +287,17 @@ varias cajas con cierre ciego, ventas con pago dividido, cotización y
   (`customerPhoneTaken`) y totales netos de compras.
 - `upsertByPhone` crea o reutiliza el cliente de cada pedido web (B7).
 - `customerId` opcional en `POST /v1/sales`.
-- App: pendiente (F9).
+- 2026-12-08: la venta (`SaleDto`, también en el comprobante) trae
+  `customer` `{id, name, phone, docType, docNumber, invoiceName}`, aunque el
+  cliente esté borrado (CLI-R3), y `GET /v1/customers/{id}/sales` da sus
+  compras en todas las sucursales (`customer.view` + `sale.view_all`,
+  cursor). `GET /v1/customers/{id}/orders` queda pendiente: los pedidos
+  cobrados ya aparecen como ventas.
+- **App (F9, 2026-12-08):** Más → Clientes (lista con búsqueda, ficha con
+  totales, WhatsApp, llamar e historial, alta, edición y borrado); cliente
+  opcional en el cobro de mostrador (buscar o crear); el comprobante
+  (pantalla, PDF, ticket y texto) muestra nombre o razón social y CI/NIT, y
+  WhatsApp va al celular del cliente.
 
 ## B7 · Ecommerce y pedidos — L
 

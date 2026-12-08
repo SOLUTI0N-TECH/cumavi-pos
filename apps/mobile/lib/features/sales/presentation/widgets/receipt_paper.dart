@@ -79,7 +79,12 @@ class ReceiptPaper extends StatelessWidget {
                   ),
                 const SizedBox(height: AppSpacing.md),
               ],
-              _ReceiptMeta(sale: sale, number: receipt.number),
+              _ReceiptMeta(
+                sale: sale,
+                number: receipt.number,
+                customerName: receipt.customerName,
+                customerDoc: receipt.customerDoc(l10n),
+              ),
               const SizedBox(height: AppSpacing.md + 2),
               const DashedDivider(),
               const SizedBox(height: AppSpacing.md + 2),
@@ -196,9 +201,18 @@ class _StoreHeader extends StatelessWidget {
 }
 
 class _ReceiptMeta extends StatelessWidget {
-  const _ReceiptMeta({required this.sale, required this.number});
+  const _ReceiptMeta({
+    required this.sale,
+    required this.number,
+    this.customerName,
+    this.customerDoc,
+  });
 
   final Sale sale;
+
+  /// The customer and their CI or NIT, when the sale has one.
+  final String? customerName;
+  final String? customerDoc;
 
   /// `0019`, or `D-0001` for a return.
   final String number;
@@ -235,6 +249,17 @@ class _ReceiptMeta extends StatelessWidget {
           ),
           labelStyle: AppTextStyles.caption,
         ),
+        if (customerName case final String name) ...<Widget>[
+          const SizedBox(height: 6),
+          KeyValueRow(
+            label: l10n.receiptCustomerLabel,
+            value: customerDoc == null ? name : '$name · $customerDoc',
+            valueStyle: AppTextStyles.caption.copyWith(
+              color: AppColors.textPrimary,
+            ),
+            labelStyle: AppTextStyles.caption,
+          ),
+        ],
       ],
     );
   }

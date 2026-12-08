@@ -120,6 +120,7 @@ lib/
     ├── business_rules/     # ajustes del negocio (devoluciones, stock bajo, venta sin caja, costo)
     ├── cash_register/      # cajas, apertura, entradas y salidas, cierre (ciego), historial
     ├── catalog/            # productos, variantes, categorías, códigos, fotos, quitar fondo
+    ├── customers/          # clientes: lista, ficha con compras, alta y edición, selector del cobro
     ├── dashboard/          # pantalla de Inicio
     ├── inventory/          # ingresos, ajustes por conteo, historial de movimientos
     ├── notifications/      # bandeja de notificaciones y push
@@ -174,6 +175,7 @@ según el modo:
 | `SalesRepository`, `CashRegisterRepository`, `PaymentMethodRepository` | `Remote…` | En memoria (ventas de 14 días, caja abierta) |
 | `OrderRepository`, `StoreSettingsRepository`, `NotificationRepository` | `Remote…` + socket | `InMemory…` con *Simular pedido* |
 | `TeamRepository`, `BusinessRulesRepository` | `Remote…` | `InMemory…` |
+| `CustomerRepository` | `RemoteCustomerRepository` | `InMemoryCustomerRepository` (3 clientes; totales con las ventas de demo) |
 
 Con la API:
 
@@ -234,17 +236,15 @@ elegida de la galería; el stock del producto es la suma de sus variantes.
 |---|---|
 | Acceso | Iniciar sesión · Crear cuenta y registrar el negocio · Cambiar contraseña (temporal) · ¿Dónde trabajas hoy? (negocio y sucursal) |
 | Inicio | Resumen del día por método, sucursal activa, stock bajo, pedidos nuevos, campana de notificaciones |
-| Ventas | Elegir caja y abrirla · Venta · Buscador, catálogo y escáner · Elegir variante · Cobro con pago dividido · Venta registrada · Entradas y salidas · Cierre de caja (ciego sin permiso) |
+| Ventas | Elegir caja y abrirla · Venta · Buscador, catálogo y escáner · Elegir variante · Cobro con pago dividido y cliente opcional · Venta registrada · Entradas y salidas · Cierre de caja (ciego sin permiso) |
 | Comprobante | Ver · Imprimir · Compartir (venta y devolución) |
 | Inventario | Lista · Detalle (stock en otras sucursales, precio por sucursal, movimientos) · Crear y editar producto · Ingreso · Ajuste · Quitar fondo |
-| Más | Cuenta · Negocio · Ajustes del negocio · Métodos de pago · Cajas · Categorías · Equipo · Tienda en línea y póster QR · Pedidos en línea · Historial de ventas · Historial de cierres · Movimientos de stock · Transferencias · Cambiar de sucursal |
+| Más | Cuenta · Negocio · Ajustes del negocio · Métodos de pago · Cajas · Categorías · Equipo · Clientes (lista, ficha, alta) · Tienda en línea y póster QR · Pedidos en línea · Historial de ventas · Historial de cierres · Movimientos de stock · Transferencias · Cambiar de sucursal |
 
 ## Pendiente
 
 Plan completo en `../../docs/roadmap.md`. Lo próximo en la app:
 
-- Clientes (F9): el backend ya tiene `/v1/customers` y `customerId` en la
-  venta.
 - Equipo (F14): crear y editar roles y PIN de cambio rápido (esperan B8 en
   el backend).
 - Compras y proveedores (F25), reportes (F15), alertas de stock (F16),

@@ -11,6 +11,42 @@ enum SaleChannel { pos, onlineOrder }
 /// Where a sale stands after it was made.
 enum SaleStatus { completed, cancelled, partiallyReturned, returned }
 
+/// The customer a sale was made to, as the receipt shows them (kept even if
+/// they were deleted later).
+final class SaleCustomer extends Equatable {
+  const SaleCustomer({
+    required this.id,
+    required this.name,
+    this.phone,
+    this.docNumber,
+    this.isNit = false,
+    this.invoiceName,
+  });
+
+  final String id;
+  final String name;
+
+  /// National number (`71234567`), for WhatsApp.
+  final String? phone;
+
+  /// CI or NIT printed on the receipt.
+  final String? docNumber;
+  final bool isNit;
+
+  /// Business name to print instead of [name] ("razón social").
+  final String? invoiceName;
+
+  @override
+  List<Object?> get props => <Object?>[
+    id,
+    name,
+    phone,
+    docNumber,
+    isNit,
+    invoiceName,
+  ];
+}
+
 /// A completed sale, the source of the receipt and of the daily totals.
 final class Sale extends Equatable {
   const Sale({
@@ -30,6 +66,7 @@ final class Sale extends Equatable {
     this.cashSessionId,
     this.displayNumber,
     this.serverStatus,
+    this.customer,
   });
 
   final String id;
@@ -66,6 +103,9 @@ final class Sale extends Equatable {
 
   /// As the server reports it; worked out from the returns otherwise.
   final SaleStatus? serverStatus;
+
+  /// Who it was sold to, when the cashier picked them.
+  final SaleCustomer? customer;
 
   int get itemCount =>
       lines.fold(0, (int total, SaleLine line) => total + line.quantity);
@@ -184,6 +224,7 @@ final class Sale extends Equatable {
         serverStatus: cancellation == null && returns == null
             ? serverStatus
             : null,
+        customer: customer,
       );
 
   @override
@@ -204,5 +245,6 @@ final class Sale extends Equatable {
     cashSessionId,
     displayNumber,
     serverStatus,
+    customer,
   ];
 }

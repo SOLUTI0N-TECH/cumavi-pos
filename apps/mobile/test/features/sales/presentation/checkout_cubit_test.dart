@@ -115,6 +115,32 @@ void main() {
 
   tearDown(() => cubit.close());
 
+  test('a counter sale takes the customer picked', () async {
+    final CheckoutCubit counter = CheckoutCubit(
+      registerSale: register,
+      getPaymentMethods: GetPaymentMethods(
+        InMemoryPaymentMethodRepository(latency: Duration.zero),
+      ),
+      cart: const Cart.empty().addProduct(_shoes),
+      allowCustomer: true,
+    );
+    addTearDown(counter.close);
+    await counter.load();
+    const SaleCustomer maria = SaleCustomer(id: 'cu1', name: 'María Flores');
+
+    counter.customerSelected(maria);
+    await counter.confirm();
+    expect(register.draft?.customer, maria);
+
+    counter.customerSelected(null);
+    expect(counter.state.customer, isNull);
+  });
+
+  test('an online order keeps its own customer', () {
+    cubit.customerSelected(const SaleCustomer(id: 'cu1', name: 'María Flores'));
+    expect(cubit.state.customer, isNull);
+  });
+
   test('one payment in cash covers it all, with change', () async {
     cubit.amountReceivedChanged(200);
 

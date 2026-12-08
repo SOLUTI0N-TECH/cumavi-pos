@@ -78,6 +78,7 @@
   "failureMemberInOtherBusiness": "Trabaja también en otro negocio: pide el cambio a soporte de Cumavi.",
   "failureCustomerNotFound": "No encontramos al cliente.",
   "failureCustomerPhoneTaken": "Ya existe un cliente con ese celular.",
+  "failureCustomerNameTooShort": "Escribe el nombre del cliente (al menos 2 letras).",
   "failureStoreClosed": "La tienda está cerrada en este momento.",
   "failureNotificationNotFound": "No encontramos la notificación.",
   "failureFileNotFound": "No encontramos el archivo.",
@@ -2723,5 +2724,112 @@
   "notificationsEmpty": "No tienes notificaciones",
   "notificationsEmptyHint": "Aquí verás los pedidos nuevos, los cierres con diferencia y las transferencias que te envían.",
   "notificationsLoadMore": "Ver más",
-  "orderOtherBranch": "Puede ser de otra sucursal: cámbiala desde Inicio para verlo."
+  "orderOtherBranch": "Puede ser de otra sucursal: cámbiala desde Inicio para verlo.",
+  "customersTitle": "Clientes",
+  "customersSubtitle": "{count, plural, =0{Ningún cliente} =1{1 cliente} other{{count} clientes}}",
+  "@customersSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "customersSearchHint": "Nombre, celular o CI/NIT",
+  "customersAdd": "Nuevo cliente",
+  "customersLoadFailed": "No pudimos cargar los clientes",
+  "customersEmptyTitle": "Todavía no tienes clientes",
+  "customersEmptyMessage": "Agrégalos al cobrar o desde aquí. Los pedidos en línea los crean solos.",
+  "customersNoResultsTitle": "Sin resultados",
+  "customersNoResultsMessage": "No hay clientes que coincidan con «{query}».",
+  "@customersNoResultsMessage": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "customersPurchases": "{count, plural, =0{Sin compras} =1{1 compra} other{{count} compras}}",
+  "@customersPurchases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "customersSourceOnline": "En línea",
+  "customerPickerTitle": "Cliente de la venta",
+  "customerFormEditTitle": "Editar cliente",
+  "customerFormNameLabel": "Nombre",
+  "customerFormNameHint": "Ej. María Flores",
+  "customerFormPhoneLabel": "Celular",
+  "customerFormPhoneHint": "Ej. 71234567",
+  "customerFormDocLabel": "Documento",
+  "customerFormDocNumberHint": "Número",
+  "customerFormInvoiceNameLabel": "Razón social",
+  "customerFormInvoiceNameHint": "Para el comprobante",
+  "customerFormEmailLabel": "Correo",
+  "customerFormAddressLabel": "Dirección",
+  "customerFormNoteLabel": "Nota",
+  "customerFormSave": "Guardar cliente",
+  "customerSaved": "Cliente guardado",
+  "customerCreated": "Agregaste a {name}",
+  "@customerCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customerDetailSince": "Cliente desde el {date}",
+  "@customerDetailSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "customerDetailSpent": "Total comprado",
+  "customerDetailPurchases": "Compras",
+  "customerDetailLastPurchase": "Última compra",
+  "customerDetailWhatsApp": "WhatsApp",
+  "customerDetailCall": "Llamar",
+  "customerDetailWhatsAppMessage": "Hola {name}, te escribimos de {business}.",
+  "@customerDetailWhatsAppMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "customerDetailHistory": "Historial de compras",
+  "customerDetailHistoryEmpty": "Todavía no tiene compras.",
+  "customerDetailHistoryFailed": "No pudimos cargar sus compras.",
+  "customerDelete": "Borrar cliente",
+  "customerDeleteConfirm": "¿Borrar a {name}? Sus ventas lo seguirán mostrando.",
+  "@customerDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customerDeleted": "Borraste a {name}",
+  "@customerDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountCustomersHint": "Datos, compras y WhatsApp",
+  "salesCheckoutCustomerLabel": "Cliente",
+  "salesCheckoutCustomerAdd": "Agregar cliente (opcional)",
+  "salesCheckoutCustomerRemove": "Quitar cliente",
+  "receiptCustomerLabel": "Cliente",
+  "receiptCiLabel": "CI",
+  "receiptNitLabel": "NIT",
+  "saleDetailCustomer": "Cliente"
 }

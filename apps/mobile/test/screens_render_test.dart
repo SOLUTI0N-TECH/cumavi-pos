@@ -1,7 +1,9 @@
 import 'package:cumavi_pos_mobile/app/di/dependency_injection.dart';
 import 'package:cumavi_pos_mobile/core/domain/payment_method.dart';
+import 'package:cumavi_pos_mobile/core/error/failure.dart';
 import 'package:cumavi_pos_mobile/core/l10n/l10n.dart';
 import 'package:cumavi_pos_mobile/core/theme/app_theme.dart';
+import 'package:cumavi_pos_mobile/core/utils/result.dart';
 import 'package:cumavi_pos_mobile/features/auth/presentation/cubit/registration_cubit.dart';
 import 'package:cumavi_pos_mobile/features/auth/presentation/cubit/session_cubit.dart';
 import 'package:cumavi_pos_mobile/features/auth/presentation/screens/business_profile_screen.dart';
@@ -21,6 +23,12 @@ import 'package:cumavi_pos_mobile/features/catalog/presentation/cubit/product_fo
 import 'package:cumavi_pos_mobile/features/catalog/presentation/screens/background_removal_screen.dart';
 import 'package:cumavi_pos_mobile/features/catalog/presentation/screens/inventory_screen.dart';
 import 'package:cumavi_pos_mobile/features/catalog/presentation/screens/product_form_screen.dart';
+import 'package:cumavi_pos_mobile/features/customers/domain/customers.dart';
+import 'package:cumavi_pos_mobile/features/customers/presentation/customer_detail_cubit.dart';
+import 'package:cumavi_pos_mobile/features/customers/presentation/customer_detail_screen.dart';
+import 'package:cumavi_pos_mobile/features/customers/presentation/customer_form_screen.dart';
+import 'package:cumavi_pos_mobile/features/customers/presentation/customers_cubit.dart';
+import 'package:cumavi_pos_mobile/features/customers/presentation/customers_screen.dart';
 import 'package:cumavi_pos_mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:cumavi_pos_mobile/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:cumavi_pos_mobile/features/orders/presentation/cubit/orders_badge_cubit.dart';
@@ -293,6 +301,110 @@ void main() {
     await tester.tap(find.byTooltip('Quitar este pago').last);
     await tester.pumpAndSettle();
     expect(find.text('Cambio a devolver'), findsOneWidget);
+  });
+
+  testWidgets('checkout names the customer picked', (
+    WidgetTester tester,
+  ) async {
+    final Cart cart = buildCartWithProducts();
+    await pumpScreen(
+      tester,
+      CheckoutScreen(
+        onBack: () {},
+        onCompleted: (_) {},
+        onPickCustomer: () async => const SaleCustomer(
+          id: 'customer-3',
+          name: 'Ferretería El Sol',
+          docNumber: '1023456029',
+          isNit: true,
+        ),
+      ),
+      providers: <AnyBlocProvider>[
+        BlocProvider<CheckoutCubit>(
+          create: (_) => injector<CheckoutCubit>(param1: cart),
+        ),
+      ],
+    );
+
+    await tester.tap(find.text('Agregar cliente (opcional)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ferretería El Sol'), findsOneWidget);
+    expect(find.text('NIT 1023456029'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Quitar cliente'));
+    await tester.pumpAndSettle();
+    expect(find.text('Agregar cliente (opcional)'), findsOneWidget);
+  });
+
+  testWidgets('customers render', (WidgetTester tester) async {
+    await pumpScreen(
+      tester,
+      CustomersScreen(
+        onBack: () {},
+        onOpenCustomer: (_) async {},
+        onAddCustomer: () async {},
+      ),
+      providers: <AnyBlocProvider>[
+        BlocProvider<CustomersCubit>(create: (_) => injector<CustomersCubit>()),
+      ],
+    );
+
+    expect(find.text('3 clientes'), findsOneWidget);
+    expect(find.text('María Flores'), findsOneWidget);
+    expect(find.text('En línea'), findsOneWidget);
+  });
+
+  testWidgets('customer card renders', (WidgetTester tester) async {
+    await pumpScreen(
+      tester,
+      CustomerDetailScreen(
+        onBack: () {},
+        onOpenSale: (_) {},
+        onWhatsApp: (_) {},
+        onCall: (_) {},
+        onEdit: (_) async {},
+        canDelete: true,
+        showSales: true,
+      ),
+      providers: <AnyBlocProvider>[
+        BlocProvider<CustomerDetailCubit>(
+          create: (_) => injector<CustomerDetailCubit>(param1: 'customer-1'),
+        ),
+      ],
+    );
+
+    expect(find.text('María Flores'), findsOneWidget);
+    expect(find.text('Total comprado'), findsOneWidget);
+    expect(find.text('CI 6543210'), findsOneWidget);
+    expect(find.text('WhatsApp'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Borrar cliente'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Todavía no tiene compras.'), findsOneWidget);
+  });
+
+  testWidgets('customer form renders', (WidgetTester tester) async {
+    await pumpScreen(
+      tester,
+      CustomerFormScreen(
+        onSave: (_) async =>
+            const Failed<Customer>(ValidationFailure(FailureCode.invalidEmail)),
+        onSaved: (_) {},
+      ),
+    );
+
+    expect(find.text('Nuevo cliente'), findsOneWidget);
+    expect(
+      find.textContaining('Razón social', findRichText: true),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byType(TextField).first, 'María');
+    await tester.pump();
+    await tester.tap(find.text('Guardar cliente'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ingresa un correo válido.'), findsOneWidget);
   });
 
   testWidgets('sale completed renders', (WidgetTester tester) async {

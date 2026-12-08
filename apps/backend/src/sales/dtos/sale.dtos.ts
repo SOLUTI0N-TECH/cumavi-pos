@@ -214,6 +214,21 @@ export class ListSalesQuery {
   limit?: number;
 }
 
+export class CustomerSalesQuery {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  cursor?: string;
+
+  @ApiPropertyOptional({ default: 30, maximum: 100 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit?: number;
+}
+
 export class SalesSummaryQuery {
   @ApiPropertyOptional({
     example: '2026-10-14',

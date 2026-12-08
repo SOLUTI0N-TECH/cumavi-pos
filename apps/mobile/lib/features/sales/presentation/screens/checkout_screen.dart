@@ -28,6 +28,7 @@ class CheckoutScreen extends StatefulWidget {
     required this.onBack,
     required this.onCompleted,
     this.onCartChanged,
+    this.onPickCustomer,
     super.key,
   });
 
@@ -38,6 +39,10 @@ class CheckoutScreen extends StatefulWidget {
 
   /// Called with the registered sale so the caller can show the receipt.
   final void Function(Sale sale) onCompleted;
+
+  /// Searches or creates the customer of a counter sale; `null` hides the
+  /// option (an online order, or no `customer.view`).
+  final Future<SaleCustomer?> Function()? onPickCustomer;
 
   @override
   State<CheckoutScreen> createState() => _CheckoutScreenState();
@@ -136,6 +141,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         total: state.total,
                         onSeeDetail: widget.onBack,
                       ),
+                      if (widget.onPickCustomer case final pick?
+                          when state.allowCustomer) ...<Widget>[
+                        const SizedBox(height: AppSpacing.md),
+                        _CustomerTile(
+                          customer: state.customer,
+                          onPick: () async {
+                            final SaleCustomer? customer = await pick();
+                            if (customer != null) {
+                              cubit.customerSelected(customer);
+                            }
+                          },
+                          onClear: () => cubit.customerSelected(null),
+                        ),
+                      ],
                       const SizedBox(height: AppSpacing.xxl),
                       if (state.isSplit)
                         ..._splitPayments(context, state, cubit)
@@ -585,6 +604,86 @@ class _TotalCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Cliente" of a counter sale: add one, or the one picked with its
+/// document and a button to take it out.
+class _CustomerTile extends StatelessWidget {
+  const _CustomerTile({
+    required this.customer,
+    required this.onPick,
+    required this.onClear,
+  });
+
+  final SaleCustomer? customer;
+  final VoidCallback onPick;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final SaleCustomer? picked = customer;
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.xl),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        onTap: onPick,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          child: Row(
+            children: <Widget>[
+              Icon(
+                picked == null
+                    ? Icons.person_add_alt_outlined
+                    : Icons.person_rounded,
+                color: AppColors.inkSoft,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: picked == null
+                    ? Text(
+                        l10n.salesCheckoutCustomerAdd,
+                        style: AppTextStyles.body,
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            l10n.salesCheckoutCustomerLabel,
+                            style: AppTextStyles.captionSmall,
+                          ),
+                          Text(
+                            picked.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.bodyStrong,
+                          ),
+                          if (picked.docNumber case final String doc)
+                            Text(
+                              '${picked.isNit ? l10n.receiptNitLabel : l10n.receiptCiLabel} $doc',
+                              style: AppTextStyles.captionSmall,
+                            ),
+                        ],
+                      ),
+              ),
+              if (picked != null)
+                IconButton(
+                  tooltip: l10n.salesCheckoutCustomerRemove,
+                  onPressed: onClear,
+                  icon: const Icon(Icons.close_rounded),
+                )
+              else
+                const Icon(Icons.chevron_right_rounded),
+            ],
+          ),
+        ),
       ),
     );
   }

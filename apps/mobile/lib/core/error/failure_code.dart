@@ -148,6 +148,7 @@ enum FailureCode {
   memberInOtherBusiness,
   customerNotFound,
   customerPhoneTaken,
+  customerNameTooShort,
   storeClosed,
   notificationNotFound,
   fileNotFound,

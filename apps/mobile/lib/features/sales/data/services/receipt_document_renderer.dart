@@ -121,6 +121,11 @@ final class _ReceiptLayout {
             DateFormatter.receiptStamp(sale.createdAt),
           ),
           _pair(l10n.receiptCashierLabel, sale.cashierName),
+          // A name can be long: on its own line, not squeezed in a pair.
+          if (receipt.customerName case final String name)
+            pw.Text('${l10n.receiptCustomerLabel}: $name', style: _body(8)),
+          if (receipt.customerDoc(l10n) case final String doc)
+            pw.Text(doc, style: _body(8)),
           _divider(),
           for (final SaleLine line in sale.lines) ...<pw.Widget>[
             pw.Row(

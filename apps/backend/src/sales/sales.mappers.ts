@@ -1,5 +1,6 @@
 import { formatDocumentNumber } from '../common/sequences/document-sequence.service';
 import { centsToNumber, sumCents, toCents } from '../common/money/money';
+import { nationalNumber } from '../common/text/text';
 import {
   type ApiPaymentMethodType,
   toApiPaymentMethodType,
@@ -84,6 +85,17 @@ export interface SaleReturnDto {
   }>;
 }
 
+/** Cliente de la venta para el comprobante (aunque esté borrado, CLI-R3). */
+export interface SaleCustomerDto {
+  id: string;
+  name: string;
+  /** Número nacional (8 dígitos). */
+  phone: string | null;
+  docType: 'ci' | 'nit' | null;
+  docNumber: string | null;
+  invoiceName: string | null;
+}
+
 export interface SaleDto {
   id: string;
   number: number;
@@ -97,6 +109,8 @@ export interface SaleDto {
   createdAt: string;
   cashier: { id: string; name: string };
   customerId: string | null;
+  /** Con la relación `customer` cargada; null sin cliente. */
+  customer: SaleCustomerDto | null;
   orderId: string | null;
   itemCount: number;
   subtotal: number;
@@ -195,7 +209,10 @@ export function toSaleReturnDto(
   };
 }
 
-/** Venta con `lines`, `payments` y `returns.lines` cargadas. */
+/**
+ * Venta con `lines`, `payments`, `returns.lines` y `customer` (con
+ * `withDeleted`) cargadas.
+ */
 export function toSaleDto(sale: Sale, withCost: boolean): SaleDto {
   const lines = [...sale.lines].sort((a, b) => a.position - b.position);
   const returns = [...(sale.returns ?? [])].sort(
@@ -214,6 +231,18 @@ export function toSaleDto(sale: Sale, withCost: boolean): SaleDto {
     createdAt: sale.created_at.toISOString(),
     cashier: { id: sale.cashier_user_id, name: sale.cashier_name },
     customerId: sale.customer_id,
+    customer: sale.customer
+      ? {
+          id: sale.customer.id,
+          name: sale.customer.name,
+          phone: sale.customer.phone_e164
+            ? nationalNumber(sale.customer.phone_e164)
+            : null,
+          docType: sale.customer.doc_type,
+          docNumber: sale.customer.doc_number,
+          invoiceName: sale.customer.invoice_name,
+        }
+      : null,
     orderId: sale.order_id,
     itemCount: sumCents(lines.map((line) => line.quantity)),
     subtotal: bs(sale.subtotal),

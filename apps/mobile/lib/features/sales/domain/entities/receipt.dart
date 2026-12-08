@@ -84,6 +84,9 @@ final class Receipt extends Equatable {
 
   bool get isRefund => refundOf != null;
 
+  /// Who the sale was for (a return keeps the original's).
+  SaleCustomer? get customer => (refundOf ?? sale).customer;
+
   /// `0019`, or `D-0001` for a return.
   String get number {
     final String digits = sale.number.toString().padLeft(4, '0');

@@ -57,6 +57,7 @@ final class InMemorySalesDataSource implements SalesDataSource {
           : SaleChannel.onlineOrder,
       orderId: draft.orderId,
       orderNumber: draft.orderNumber,
+      customer: draft.customer,
     );
     _sales.add(sale);
     return sale;

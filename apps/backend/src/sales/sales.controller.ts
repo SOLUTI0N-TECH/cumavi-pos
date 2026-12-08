@@ -25,6 +25,7 @@ import {
   CancelSaleDto,
   CreateReturnDto,
   CreateSaleDto,
+  CustomerSalesQuery,
   ListReturnsQuery,
   ListSalesQuery,
   QuoteSaleDto,
@@ -37,6 +38,7 @@ import {
   SalesQueriesService,
   SalesSummaryDto,
 } from './sales-queries.service';
+import { CustomersService } from '../customers/customers.service';
 import { SaleQuoteDto, SalesService } from './sales.service';
 
 /** Ventas de la sucursal activa (docs/modulos/ventas.md §7). */
@@ -163,5 +165,31 @@ export class SalesController {
   @RequirePermission('sale.view_all')
   listReturns(@Ctx() ctx: TenantContext, @Query() query: ListReturnsQuery) {
     return this.queries.listReturns(ctx, query);
+  }
+}
+
+/**
+ * Historial de compras de un cliente en todas las sucursales
+ * (docs/modulos/clientes.md §7). Vive aquí porque ventas ya depende de
+ * clientes.
+ */
+@ApiTags('customers')
+@Controller('customers')
+@BusinessScoped()
+export class CustomerSalesController {
+  constructor(
+    private readonly customers: CustomersService,
+    private readonly queries: SalesQueriesService,
+  ) {}
+
+  @Get(':id/sales')
+  @RequirePermission('customer.view', 'sale.view_all')
+  async list(
+    @Ctx() ctx: TenantContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: CustomerSalesQuery,
+  ): Promise<CursorPage<SaleDto>> {
+    await this.customers.findOwned(ctx, id);
+    return this.queries.listByCustomer(ctx, id, query);
   }
 }

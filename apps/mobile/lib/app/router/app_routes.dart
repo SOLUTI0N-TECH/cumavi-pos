@@ -36,6 +36,8 @@ abstract final class AppRoutes {
   static const String cashRegisters = '/more/cash-registers';
   static const String businessRules = '/more/settings';
   static const String team = '/more/team';
+  static const String customers = '/more/customers';
+  static const String customerDetail = '/more/customers/:id';
   static const String categories = '/categories';
   static const String scan = '/scan';
   static const String orders = '/orders';
@@ -59,6 +61,9 @@ abstract final class AppRoutes {
   static const String transferDetail = '/transfers/:id';
 
   static String saleDetailPath(String saleId) => '/sales/history/$saleId';
+
+  static String customerDetailPath(String customerId) =>
+      '$customers/$customerId';
 
   static String orderDetailPath(String orderId) => '/orders/$orderId';
 

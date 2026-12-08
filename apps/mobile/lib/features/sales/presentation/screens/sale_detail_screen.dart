@@ -260,6 +260,10 @@ class _SaleDetails extends StatelessWidget {
             ],
             const SizedBox(height: AppSpacing.sm),
             KeyValueRow(label: l10n.saleDetailCashier, value: sale.cashierName),
+            if (sale.customer case final SaleCustomer customer) ...<Widget>[
+              const SizedBox(height: AppSpacing.sm),
+              KeyValueRow(label: l10n.saleDetailCustomer, value: customer.name),
+            ],
             if (sale.orderNumber case final int number) ...<Widget>[
               const SizedBox(height: AppSpacing.sm),
               KeyValueRow(

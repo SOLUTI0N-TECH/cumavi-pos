@@ -264,6 +264,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ya existe un cliente con ese celular.';
 
   @override
+  String get failureCustomerNameTooShort =>
+      'Escribe el nombre del cliente (al menos 2 letras).';
+
+  @override
   String get failureStoreClosed => 'La tienda está cerrada en este momento.';
 
   @override
@@ -4109,4 +4113,179 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get orderOtherBranch =>
       'Puede ser de otra sucursal: cámbiala desde Inicio para verlo.';
+
+  @override
+  String get customersTitle => 'Clientes';
+
+  @override
+  String customersSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clientes',
+      one: '1 cliente',
+      zero: 'Ningún cliente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customersSearchHint => 'Nombre, celular o CI/NIT';
+
+  @override
+  String get customersAdd => 'Nuevo cliente';
+
+  @override
+  String get customersLoadFailed => 'No pudimos cargar los clientes';
+
+  @override
+  String get customersEmptyTitle => 'Todavía no tienes clientes';
+
+  @override
+  String get customersEmptyMessage =>
+      'Agrégalos al cobrar o desde aquí. Los pedidos en línea los crean solos.';
+
+  @override
+  String get customersNoResultsTitle => 'Sin resultados';
+
+  @override
+  String customersNoResultsMessage(String query) {
+    return 'No hay clientes que coincidan con «$query».';
+  }
+
+  @override
+  String customersPurchases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count compras',
+      one: '1 compra',
+      zero: 'Sin compras',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customersSourceOnline => 'En línea';
+
+  @override
+  String get customerPickerTitle => 'Cliente de la venta';
+
+  @override
+  String get customerFormEditTitle => 'Editar cliente';
+
+  @override
+  String get customerFormNameLabel => 'Nombre';
+
+  @override
+  String get customerFormNameHint => 'Ej. María Flores';
+
+  @override
+  String get customerFormPhoneLabel => 'Celular';
+
+  @override
+  String get customerFormPhoneHint => 'Ej. 71234567';
+
+  @override
+  String get customerFormDocLabel => 'Documento';
+
+  @override
+  String get customerFormDocNumberHint => 'Número';
+
+  @override
+  String get customerFormInvoiceNameLabel => 'Razón social';
+
+  @override
+  String get customerFormInvoiceNameHint => 'Para el comprobante';
+
+  @override
+  String get customerFormEmailLabel => 'Correo';
+
+  @override
+  String get customerFormAddressLabel => 'Dirección';
+
+  @override
+  String get customerFormNoteLabel => 'Nota';
+
+  @override
+  String get customerFormSave => 'Guardar cliente';
+
+  @override
+  String get customerSaved => 'Cliente guardado';
+
+  @override
+  String customerCreated(String name) {
+    return 'Agregaste a $name';
+  }
+
+  @override
+  String customerDetailSince(String date) {
+    return 'Cliente desde el $date';
+  }
+
+  @override
+  String get customerDetailSpent => 'Total comprado';
+
+  @override
+  String get customerDetailPurchases => 'Compras';
+
+  @override
+  String get customerDetailLastPurchase => 'Última compra';
+
+  @override
+  String get customerDetailWhatsApp => 'WhatsApp';
+
+  @override
+  String get customerDetailCall => 'Llamar';
+
+  @override
+  String customerDetailWhatsAppMessage(String name, String business) {
+    return 'Hola $name, te escribimos de $business.';
+  }
+
+  @override
+  String get customerDetailHistory => 'Historial de compras';
+
+  @override
+  String get customerDetailHistoryEmpty => 'Todavía no tiene compras.';
+
+  @override
+  String get customerDetailHistoryFailed => 'No pudimos cargar sus compras.';
+
+  @override
+  String get customerDelete => 'Borrar cliente';
+
+  @override
+  String customerDeleteConfirm(String name) {
+    return '¿Borrar a $name? Sus ventas lo seguirán mostrando.';
+  }
+
+  @override
+  String customerDeleted(String name) {
+    return 'Borraste a $name';
+  }
+
+  @override
+  String get accountCustomersHint => 'Datos, compras y WhatsApp';
+
+  @override
+  String get salesCheckoutCustomerLabel => 'Cliente';
+
+  @override
+  String get salesCheckoutCustomerAdd => 'Agregar cliente (opcional)';
+
+  @override
+  String get salesCheckoutCustomerRemove => 'Quitar cliente';
+
+  @override
+  String get receiptCustomerLabel => 'Cliente';
+
+  @override
+  String get receiptCiLabel => 'CI';
+
+  @override
+  String get receiptNitLabel => 'NIT';
+
+  @override
+  String get saleDetailCustomer => 'Cliente';
 }

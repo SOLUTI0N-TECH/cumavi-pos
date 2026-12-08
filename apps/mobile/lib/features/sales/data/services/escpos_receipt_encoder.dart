@@ -74,6 +74,11 @@ final class EscPosReceiptEncoder {
         DateFormatter.receiptStamp(sale.createdAt),
       ),
       ..._pair(ticket, _l10n.receiptCashierLabel, sale.cashierName),
+      // A name can be long: on its own line, not squeezed in a pair.
+      if (receipt.customerName case final String name)
+        ...ticket.text(_printable('${_l10n.receiptCustomerLabel}: $name')),
+      if (receipt.customerDoc(_l10n) case final String doc)
+        ...ticket.text(_printable(doc)),
       ...ticket.hr(),
     ];
 

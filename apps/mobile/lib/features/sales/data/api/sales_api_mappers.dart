@@ -71,6 +71,20 @@ abstract final class SalesApiMappers {
         : orderNumber ?? _orderNumberIn(json.strOrNull('note')),
     cashSessionId: json.strOrNull('cashSessionId'),
     serverStatus: SaleStatus.values.asNameMap()[json.strOrNull('status')],
+    customer: switch (json.objOrNull('customer')) {
+      final Json customer => saleCustomer(customer),
+      null => null,
+    },
+  );
+
+  /// `SaleCustomerDto` (`{id, name, phone, docType, docNumber, invoiceName}`).
+  static SaleCustomer saleCustomer(Json json) => SaleCustomer(
+    id: json.str('id'),
+    name: json.str('name'),
+    phone: json.strOrNull('phone'),
+    docNumber: json.strOrNull('docNumber'),
+    isNit: json.strOrNull('docType') == 'nit',
+    invoiceName: json.strOrNull('invoiceName'),
   );
 
   static int? _orderNumberIn(String? note) => switch (note) {

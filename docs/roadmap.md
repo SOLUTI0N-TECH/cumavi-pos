@@ -3,7 +3,8 @@
 What is new or planned for the POS app (`apps/mobile`), phase by phase.
 Status legend: **Planned** · **In progress** · **Done**.
 
-Last update: 2026-12-08 (Phase 5 done: the app runs against the API of
+Last update: 2026-12-08 (F9 Customers done against the API; Phase 5 done:
+the app runs against the API of
 `apps/backend` for auth, catalog, inventory, transfers, payment methods,
 cash registers, sales, online store, orders, notifications and team; the
 mock flavor stays for demos and tests. Backend plan in
@@ -40,7 +41,7 @@ mock flavor stays for demos and tests. Backend plan in
 | 2 · Sell better | 6 | Barcode and SKU | M | **Done** |
 | | 7 | Price per variant | S | **Done** (with the API catalog, plus price per branch) |
 | | 8 | Promotions | M | Planned |
-| | 9 | Customers | M | Planned (backend ready: B6) |
+| | 9 | Customers | M | **Done** (API, 2026-12-08) |
 | | 10 | Fiado (credit sales) | L | Planned |
 | 3 · Online orders | 11 | Online store settings + QR poster | M | **Done** (API) |
 | | 12 | Orders inbox | L | **Done** (API + socket) |
@@ -329,6 +330,32 @@ a code is taken. The mock seeds EAN-13 codes with Bolivia's GS1 prefix 777.
 **Android:** ML Kit comes from Google Play services
 (`dev.steenbakker.mobile_scanner.useUnbundled=true`), so the APK doesn't
 bundle the model.
+
+### 9. Customers — M · Done (2026-12-08, API and demo)
+
+**What the seller gets**
+- **Más → Clientes:** the business's customers by name (shared by all
+  branches), searchable by name, phone or CI/NIT, with what each one bought.
+  Online orders create them on their own ("En línea").
+- **Customer card:** total spent, purchases and last purchase (cancelled
+  sales don't count, returns are subtracted); WhatsApp and call buttons;
+  their data; their purchases in every branch (with `sale.view_all`), each
+  opening its receipt. Edit and delete with `customer.manage`; a deleted
+  customer still shows on their sales.
+- **Checkout:** "Agregar cliente (opcional)" on a counter sale searches a
+  customer or creates one on the spot; an online order keeps its own.
+- **Receipt** (screen, PDF, thermal ticket and shared text): the customer's
+  name, or the business name they asked for ("razón social"), and their CI
+  or NIT. "Enviar por WhatsApp" starts with the customer's phone.
+
+**Rules (docs/modulos/clientes.md):** name of 2+ letters; optional Bolivian
+mobile, unique in the business (`customerPhoneTaken`); email checked. New
+app-only failure code `customerNameTooShort`.
+
+**API contract:** `/v1/customers` (list with `q` and `page`, create with the
+app's id + `Idempotency-Key`, detail, `PATCH`, `DELETE`);
+`GET /v1/customers/{id}/sales` (cursor); `customerId` on `POST /v1/sales`
+and `customer` on every sale.
 
 **Data:** `sku` and `barcode` on product and variant; `price` on variant;
 `Promotion`; `Customer`; `CreditSale`; `CreditPayment`.

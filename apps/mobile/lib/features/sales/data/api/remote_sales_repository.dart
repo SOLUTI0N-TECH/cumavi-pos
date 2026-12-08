@@ -69,6 +69,7 @@ final class RemoteSalesRepository implements SalesRepository {
       body: <String, Object?>{
         'id': id,
         'cashSessionId': draft.cashSessionId,
+        'customerId': ?draft.customer?.id,
         'soldAt': (draft.soldAt ?? DateTime.now()).toUtc().toIso8601String(),
         if (draft.cart.discount > 0) 'discount': draft.cart.discount,
         'lines': <Json>[

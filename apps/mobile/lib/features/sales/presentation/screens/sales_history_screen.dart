@@ -15,10 +15,9 @@ import '../../../../core/widgets/filter_chip_bar.dart';
 import '../../../../core/widgets/load_more_listener.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../domain/entities/sale.dart';
-import '../../domain/entities/sale_line.dart';
 import '../../domain/entities/sales_day.dart';
 import '../cubit/sales_history_cubit.dart';
-import '../view_data/payment_method_view_data.dart';
+import '../widgets/sale_row.dart';
 
 /// "Historial de ventas": past sales grouped by day, filtered by period and
 /// payment method, or found by their number.
@@ -280,7 +279,7 @@ class _HistoryBody extends StatelessWidget {
                         indent: AppSpacing.lg,
                         endIndent: AppSpacing.lg,
                       ),
-                    _SaleRow(
+                    SaleRow(
                       sale: day.sales[i],
                       onTap: () => onOpenSale(day.sales[i]),
                     ),
@@ -324,104 +323,6 @@ class _DayHeader extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _SaleRow extends StatelessWidget {
-  const _SaleRow({required this.sale, required this.onTap});
-
-  final Sale sale;
-  final VoidCallback onTap;
-
-  /// `Polera básica (Negra · M) y 1 producto más`
-  static String summaryOf(AppLocalizations l10n, Sale sale) {
-    final SaleLine first = sale.lines.first;
-    final String name = first.variantLabel == null
-        ? first.productName
-        : l10n.salesVariantProductName(first.productName, first.variantLabel!);
-    final int others = sale.lines.length - 1;
-    return others == 0 ? name : l10n.salesHistoryMoreProducts(others, name);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    final PaymentMethod method = sale.paymentMethod;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.xl),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md + 2),
-        child: Row(
-          children: <Widget>[
-            Container(
-              height: 42,
-              width: 42,
-              decoration: BoxDecoration(
-                color: method.tintSurface,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: Icon(method.icon, size: 20, color: method.tintColor),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    '${sale.formattedNumber} · ${DateFormatter.time(sale.createdAt)}',
-                    style: AppTextStyles.bodyStrong,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    summaryOf(l10n, sale),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.captionSmall,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: <Widget>[
-                Text(
-                  MoneyFormatter.format(sale.total),
-                  style: AppTextStyles.bodyStrong.copyWith(
-                    decoration: sale.isCancelled
-                        ? TextDecoration.lineThrough
-                        : null,
-                    color: sale.isCancelled ? AppColors.textSecondary : null,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  switch (sale.status) {
-                    SaleStatus.cancelled => l10n.saleStatusCancelled,
-                    SaleStatus.partiallyReturned =>
-                      l10n.saleStatusPartiallyReturned,
-                    SaleStatus.returned => l10n.saleStatusReturned,
-                    SaleStatus.completed => method.localizedName(l10n),
-                  },
-                  style: switch (sale.status) {
-                    SaleStatus.completed => AppTextStyles.captionSmall,
-                    SaleStatus.cancelled =>
-                      AppTextStyles.captionSmallStrong.copyWith(
-                        color: AppColors.errorText,
-                      ),
-                    _ => AppTextStyles.captionSmallStrong.copyWith(
-                      color: AppColors.infoText,
-                    ),
-                  },
-                ),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }

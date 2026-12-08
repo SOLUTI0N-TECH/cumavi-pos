@@ -248,6 +248,14 @@ describe('Team (B8 mínimo) and customers (B6)', () => {
     });
     expect(sale.status).toBe(201);
     expect(sale.body.data.customerId).toBe(id);
+    expect(sale.body.data.customer).toEqual({
+      id,
+      name: 'María Flores',
+      phone: '71234567',
+      docType: null,
+      docNumber: '1234567',
+      invoiceName: null,
+    });
 
     const detail = await api.get(`/v1/customers/${id}`, pos.as());
     expect(detail.body.data.totals).toMatchObject({ purchases: 1, spent: 160 });
@@ -259,5 +267,41 @@ describe('Team (B8 mínimo) and customers (B6)', () => {
       payments: [{ paymentMethodId: cash.id, amount: 80 }],
     });
     expect(unknown.body.code).toBe('customerNotFound');
+
+    // Historial del cliente (todas las sucursales, más recientes primero).
+    const history = await api.get(`/v1/customers/${id}/sales`, pos.as());
+    expect(history.status).toBe(200);
+    expect(history.body.data.items.map((s: { id: string }) => s.id)).toEqual([
+      sale.body.data.id,
+    ]);
+    expect(
+      (await api.get(`/v1/customers/${randomUUID()}/sales`, pos.as())).body
+        .code,
+    ).toBe('customerNotFound');
+
+    // Borrado lógico: la venta conserva el cliente (CLI-R3).
+    expect((await api.delete(`/v1/customers/${id}`, pos.as())).status).toBe(
+      204,
+    );
+    const kept = await api.get(`/v1/sales/${sale.body.data.id}`, pos.as());
+    expect(kept.body.data.customer).toMatchObject({ id, name: 'María Flores' });
+  });
+
+  it('hides the purchase history without sale.view_all', async () => {
+    const owner = await fixtures.ownerWithBusiness();
+    const pos = new Pos(api, owner);
+    const customer = await api.post(
+      '/v1/customers',
+      { name: 'Luis Mamani' },
+      pos.as(),
+    );
+    const cashier = await fixtures.addMember(owner.businessId, 'cashier', [
+      owner.mainBranchId,
+    ]);
+    const denied = await api.get(
+      `/v1/customers/${customer.body.data.id}/sales`,
+      pos.as(owner.mainBranchId, cashier),
+    );
+    expect(denied.status).toBe(403);
   });
 });

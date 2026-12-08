@@ -11,7 +11,7 @@ import { SaleReturnLine } from './entities/sale-return-line.entity';
 import { SaleReturn } from './entities/sale-return.entity';
 import { Sale } from './entities/sale.entity';
 import { SaleCorrectionsService } from './sale-corrections.service';
-import { SalesController } from './sales.controller';
+import { CustomerSalesController, SalesController } from './sales.controller';
 import { SalesQueriesService } from './sales-queries.service';
 import { SalesService } from './sales.service';
 
@@ -31,7 +31,7 @@ import { SalesService } from './sales.service';
     CashModule,
     CustomersModule,
   ],
-  controllers: [SalesController],
+  controllers: [SalesController, CustomerSalesController],
   providers: [SalesService, SaleCorrectionsService, SalesQueriesService],
   exports: [SalesService, SalesQueriesService],
 })

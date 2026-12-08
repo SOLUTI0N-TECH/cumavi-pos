@@ -22,6 +22,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     required Cart cart,
     PaymentMethod? paymentMethod,
     QuoteSale? quoteSale,
+    bool allowCustomer = false,
   }) : _registerSale = registerSale,
        _getPaymentMethods = getPaymentMethods,
        _quoteSale = quoteSale,
@@ -36,6 +37,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
                amount: cart.total,
              ),
            ],
+           allowCustomer: allowCustomer,
          ),
        );
 
@@ -101,6 +103,8 @@ class CheckoutCubit extends Cubit<CheckoutState> {
           ),
         ],
         updatedPrices: changed,
+        allowCustomer: state.allowCustomer,
+        customer: state.customer,
         status: failure == null
             ? CheckoutStatus.editing
             : CheckoutStatus.failure,
@@ -108,6 +112,14 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       ),
     );
     return true;
+  }
+
+  /// Who the counter sale is for; `null` takes the customer out.
+  void customerSelected(SaleCustomer? customer) {
+    if (!state.allowCustomer) return;
+    emit(
+      state.copyWith(customer: () => customer, status: CheckoutStatus.editing),
+    );
   }
 
   /// Single payment: pays it all with [method].
@@ -186,7 +198,11 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     emit(state.copyWith(status: CheckoutStatus.submitting));
 
     final Result<Sale> result = await _registerSale(
-      SaleDraft(cart: state.cart, payments: state.salePayments),
+      SaleDraft(
+        cart: state.cart,
+        payments: state.salePayments,
+        customer: state.customer,
+      ),
     );
 
     switch (result) {

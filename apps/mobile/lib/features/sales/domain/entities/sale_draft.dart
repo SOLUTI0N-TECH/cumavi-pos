@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'cart.dart';
+import 'sale.dart';
 import 'sale_payment.dart';
 
 /// Everything the checkout screen collected to register a sale.
@@ -12,6 +13,7 @@ final class SaleDraft extends Equatable {
     this.soldAt,
     this.orderId,
     this.orderNumber,
+    this.customer,
   });
 
   final Cart cart;
@@ -29,6 +31,9 @@ final class SaleDraft extends Equatable {
   final String? orderId;
   final int? orderNumber;
 
+  /// Optional customer of a counter sale (an online order brings its own).
+  final SaleCustomer? customer;
+
   SaleDraft copyWith({String? cashSessionId, DateTime? soldAt}) => SaleDraft(
     cart: cart,
     payments: payments,
@@ -36,6 +41,7 @@ final class SaleDraft extends Equatable {
     soldAt: soldAt ?? this.soldAt,
     orderId: orderId,
     orderNumber: orderNumber,
+    customer: customer,
   );
 
   /// Same draft, charging online order [orderId].
@@ -47,6 +53,7 @@ final class SaleDraft extends Equatable {
         soldAt: soldAt,
         orderId: orderId,
         orderNumber: orderNumber,
+        customer: customer,
       );
 
   @override
@@ -57,5 +64,6 @@ final class SaleDraft extends Equatable {
     soldAt,
     orderId,
     orderNumber,
+    customer,
   ];
 }

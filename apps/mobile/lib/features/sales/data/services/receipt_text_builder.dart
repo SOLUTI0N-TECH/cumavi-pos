@@ -26,9 +26,16 @@ final class ReceiptTextBuilder {
     if (receipt.referenceLabel(_l10n) case final String reference) {
       buffer.writeln(reference);
     }
-    buffer
-      ..writeln(DateFormatter.receiptStamp(sale.createdAt))
-      ..writeln();
+    buffer.writeln(DateFormatter.receiptStamp(sale.createdAt));
+    if (receipt.customerName case final String name) {
+      buffer.writeln(
+        <String>[
+          '${_l10n.receiptCustomerLabel}: $name',
+          ?receipt.customerDoc(_l10n),
+        ].join(' · '),
+      );
+    }
+    buffer.writeln();
 
     for (final SaleLine line in sale.lines) {
       buffer.writeln(

@@ -82,6 +82,10 @@ import '../../features/catalog/presentation/cubit/product_form_cubit.dart';
 import '../../features/catalog/presentation/scanner/barcode_camera.dart';
 import '../../features/catalog/presentation/scanner/demo_barcode_camera.dart';
 import '../../features/catalog/presentation/scanner/mobile_scanner_camera.dart';
+import '../../features/customers/data/customer_repositories.dart';
+import '../../features/customers/domain/customers.dart';
+import '../../features/customers/presentation/customer_detail_cubit.dart';
+import '../../features/customers/presentation/customers_cubit.dart';
 import '../../features/dashboard/domain/usecases/get_dashboard_snapshot.dart';
 import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../../features/inventory/data/api/remote_inventory_repository.dart';
@@ -398,6 +402,11 @@ void _registerRepositories(DataMode dataMode) {
               sessionRepository: injector<SessionRepository>(),
             ),
     )
+    ..registerLazySingleton<CustomerRepository>(
+      () => dataMode == DataMode.api
+          ? RemoteCustomerRepository(client: injector<ApiClient>())
+          : InMemoryCustomerRepository(sales: injector<SalesDataSource>()),
+    )
     ..registerLazySingleton<TeamRepository>(
       () => dataMode == DataMode.api
           ? RemoteTeamRepository(client: injector<ApiClient>())
@@ -588,6 +597,21 @@ void _registerUseCases() {
     )
     ..registerLazySingleton<GetStockMovementPage>(
       () => GetStockMovementPage(injector<InventoryRepository>()),
+    )
+    ..registerLazySingleton<SearchCustomers>(
+      () => SearchCustomers(injector<CustomerRepository>()),
+    )
+    ..registerLazySingleton<GetCustomer>(
+      () => GetCustomer(injector<CustomerRepository>()),
+    )
+    ..registerLazySingleton<SaveCustomer>(
+      () => SaveCustomer(injector<CustomerRepository>()),
+    )
+    ..registerLazySingleton<DeleteCustomer>(
+      () => DeleteCustomer(injector<CustomerRepository>()),
+    )
+    ..registerLazySingleton<GetCustomerSales>(
+      () => GetCustomerSales(injector<CustomerRepository>()),
     )
     ..registerLazySingleton<GetTeam>(() => GetTeam(injector<TeamRepository>()))
     ..registerLazySingleton<GetPermissionCatalog>(
@@ -962,6 +986,18 @@ void _registerCubits() {
         productId: productId,
       ),
     )
+    ..registerFactory<CustomersCubit>(
+      () => CustomersCubit(searchCustomers: injector<SearchCustomers>()),
+    )
+    ..registerFactoryParam<CustomerDetailCubit, String, void>(
+      (String customerId, _) => CustomerDetailCubit(
+        customerId: customerId,
+        getCustomer: injector<GetCustomer>(),
+        getCustomerSales: injector<GetCustomerSales>(),
+        saveCustomer: injector<SaveCustomer>(),
+        deleteCustomer: injector<DeleteCustomer>(),
+      ),
+    )
     ..registerFactory<TeamCubit>(
       () => TeamCubit(
         getTeam: injector<GetTeam>(),
@@ -1048,6 +1084,7 @@ void _registerCubits() {
         getPaymentMethods: injector<GetPaymentMethods>(),
         quoteSale: injector<QuoteSale>(),
         cart: cart,
+        allowCustomer: true,
       ),
     );
 }

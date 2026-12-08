@@ -71,6 +71,7 @@ extension FailureMessages on Failure {
       FailureCode.memberInOtherBusiness => l10n.failureMemberInOtherBusiness,
       FailureCode.customerNotFound => l10n.failureCustomerNotFound,
       FailureCode.customerPhoneTaken => l10n.failureCustomerPhoneTaken,
+      FailureCode.customerNameTooShort => l10n.failureCustomerNameTooShort,
       FailureCode.storeClosed => l10n.failureStoreClosed,
       FailureCode.notificationNotFound => l10n.failureNotificationNotFound,
       FailureCode.fileNotFound => l10n.failureFileNotFound,

@@ -520,6 +520,12 @@ abstract class AppLocalizations {
   /// **'Ya existe un cliente con ese celular.'**
   String get failureCustomerPhoneTaken;
 
+  /// No description provided for @failureCustomerNameTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del cliente (al menos 2 letras).'**
+  String get failureCustomerNameTooShort;
+
   /// No description provided for @failureStoreClosed.
   ///
   /// In es, this message translates to:
@@ -6683,6 +6689,294 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Puede ser de otra sucursal: cámbiala desde Inicio para verlo.'**
   String get orderOtherBranch;
+
+  /// No description provided for @customersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Clientes'**
+  String get customersTitle;
+
+  /// No description provided for @customersSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ningún cliente} =1{1 cliente} other{{count} clientes}}'**
+  String customersSubtitle(int count);
+
+  /// No description provided for @customersSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre, celular o CI/NIT'**
+  String get customersSearchHint;
+
+  /// No description provided for @customersAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo cliente'**
+  String get customersAdd;
+
+  /// No description provided for @customersLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los clientes'**
+  String get customersLoadFailed;
+
+  /// No description provided for @customersEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tienes clientes'**
+  String get customersEmptyTitle;
+
+  /// No description provided for @customersEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrégalos al cobrar o desde aquí. Los pedidos en línea los crean solos.'**
+  String get customersEmptyMessage;
+
+  /// No description provided for @customersNoResultsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get customersNoResultsTitle;
+
+  /// No description provided for @customersNoResultsMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay clientes que coincidan con «{query}».'**
+  String customersNoResultsMessage(String query);
+
+  /// No description provided for @customersPurchases.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin compras} =1{1 compra} other{{count} compras}}'**
+  String customersPurchases(int count);
+
+  /// No description provided for @customersSourceOnline.
+  ///
+  /// In es, this message translates to:
+  /// **'En línea'**
+  String get customersSourceOnline;
+
+  /// No description provided for @customerPickerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente de la venta'**
+  String get customerPickerTitle;
+
+  /// No description provided for @customerFormEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar cliente'**
+  String get customerFormEditTitle;
+
+  /// No description provided for @customerFormNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get customerFormNameLabel;
+
+  /// No description provided for @customerFormNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. María Flores'**
+  String get customerFormNameHint;
+
+  /// No description provided for @customerFormPhoneLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Celular'**
+  String get customerFormPhoneLabel;
+
+  /// No description provided for @customerFormPhoneHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. 71234567'**
+  String get customerFormPhoneHint;
+
+  /// No description provided for @customerFormDocLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Documento'**
+  String get customerFormDocLabel;
+
+  /// No description provided for @customerFormDocNumberHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Número'**
+  String get customerFormDocNumberHint;
+
+  /// No description provided for @customerFormInvoiceNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Razón social'**
+  String get customerFormInvoiceNameLabel;
+
+  /// No description provided for @customerFormInvoiceNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para el comprobante'**
+  String get customerFormInvoiceNameHint;
+
+  /// No description provided for @customerFormEmailLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get customerFormEmailLabel;
+
+  /// No description provided for @customerFormAddressLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección'**
+  String get customerFormAddressLabel;
+
+  /// No description provided for @customerFormNoteLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota'**
+  String get customerFormNoteLabel;
+
+  /// No description provided for @customerFormSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cliente'**
+  String get customerFormSave;
+
+  /// No description provided for @customerSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente guardado'**
+  String get customerSaved;
+
+  /// No description provided for @customerCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregaste a {name}'**
+  String customerCreated(String name);
+
+  /// No description provided for @customerDetailSince.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente desde el {date}'**
+  String customerDetailSince(String date);
+
+  /// No description provided for @customerDetailSpent.
+  ///
+  /// In es, this message translates to:
+  /// **'Total comprado'**
+  String get customerDetailSpent;
+
+  /// No description provided for @customerDetailPurchases.
+  ///
+  /// In es, this message translates to:
+  /// **'Compras'**
+  String get customerDetailPurchases;
+
+  /// No description provided for @customerDetailLastPurchase.
+  ///
+  /// In es, this message translates to:
+  /// **'Última compra'**
+  String get customerDetailLastPurchase;
+
+  /// No description provided for @customerDetailWhatsApp.
+  ///
+  /// In es, this message translates to:
+  /// **'WhatsApp'**
+  String get customerDetailWhatsApp;
+
+  /// No description provided for @customerDetailCall.
+  ///
+  /// In es, this message translates to:
+  /// **'Llamar'**
+  String get customerDetailCall;
+
+  /// No description provided for @customerDetailWhatsAppMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola {name}, te escribimos de {business}.'**
+  String customerDetailWhatsAppMessage(String name, String business);
+
+  /// No description provided for @customerDetailHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de compras'**
+  String get customerDetailHistory;
+
+  /// No description provided for @customerDetailHistoryEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tiene compras.'**
+  String get customerDetailHistoryEmpty;
+
+  /// No description provided for @customerDetailHistoryFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar sus compras.'**
+  String get customerDetailHistoryFailed;
+
+  /// No description provided for @customerDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar cliente'**
+  String get customerDelete;
+
+  /// No description provided for @customerDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar a {name}? Sus ventas lo seguirán mostrando.'**
+  String customerDeleteConfirm(String name);
+
+  /// No description provided for @customerDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Borraste a {name}'**
+  String customerDeleted(String name);
+
+  /// No description provided for @accountCustomersHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos, compras y WhatsApp'**
+  String get accountCustomersHint;
+
+  /// No description provided for @salesCheckoutCustomerLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente'**
+  String get salesCheckoutCustomerLabel;
+
+  /// No description provided for @salesCheckoutCustomerAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar cliente (opcional)'**
+  String get salesCheckoutCustomerAdd;
+
+  /// No description provided for @salesCheckoutCustomerRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar cliente'**
+  String get salesCheckoutCustomerRemove;
+
+  /// No description provided for @receiptCustomerLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente'**
+  String get receiptCustomerLabel;
+
+  /// No description provided for @receiptCiLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'CI'**
+  String get receiptCiLabel;
+
+  /// No description provided for @receiptNitLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'NIT'**
+  String get receiptNitLabel;
+
+  /// No description provided for @saleDetailCustomer.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente'**
+  String get saleDetailCustomer;
 }
 
 class _AppLocalizationsDelegate

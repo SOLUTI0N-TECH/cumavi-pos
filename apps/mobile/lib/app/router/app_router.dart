@@ -52,6 +52,12 @@ import '../../features/catalog/presentation/screens/categories_screen.dart';
 import '../../features/catalog/presentation/screens/inventory_screen.dart';
 import '../../features/catalog/presentation/screens/product_detail_screen.dart';
 import '../../features/catalog/presentation/screens/product_form_screen.dart';
+import '../../features/customers/domain/customers.dart';
+import '../../features/customers/presentation/customer_detail_cubit.dart';
+import '../../features/customers/presentation/customer_detail_screen.dart';
+import '../../features/customers/presentation/customer_form_screen.dart';
+import '../../features/customers/presentation/customers_cubit.dart';
+import '../../features/customers/presentation/customers_screen.dart';
 import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/inventory/presentation/cubit/adjust_stock_cubit.dart';
@@ -812,6 +818,10 @@ List<RouteBase> _salesRoutes() {
           child: CheckoutScreen(
             onBack: () => context.pop(),
             onCartChanged: cartCubit.replaceCart,
+            onPickCustomer:
+                context.read<SessionCubit>().state.can('customer.view')
+                ? () => _pickCustomer(context)
+                : null,
             onCompleted: (Sale sale) {
               cartCubit.clear();
               unawaited(context.read<DashboardCubit>().load());
@@ -951,6 +961,7 @@ List<RouteBase> _accountRoutes() {
             onOpenCashRegisters: () => context.push(AppRoutes.cashRegisters),
             onOpenBusinessRules: () => context.push(AppRoutes.businessRules),
             onOpenTeam: () => context.push(AppRoutes.team),
+            onOpenCustomers: () => context.push(AppRoutes.customers),
             onOpenCashSessions: () => context.push(AppRoutes.cashSessions),
             onOpenTransfers: _canTransfer(context)
                 ? () => context.push(AppRoutes.transfers)
@@ -962,6 +973,66 @@ List<RouteBase> _accountRoutes() {
               await context.read<SessionCubit>().refresh();
               if (context.mounted) context.go(AppRoutes.signIn);
             },
+          ),
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.customers,
+      builder: (BuildContext context, GoRouterState state) {
+        final SessionInfo session = context.read<SessionCubit>().state;
+        return BlocProvider<CustomersCubit>(
+          create: (_) => injector<CustomersCubit>(),
+          child: CustomersScreen(
+            onBack: () => context.pop(),
+            onOpenCustomer: (Customer customer) =>
+                context.push<void>(AppRoutes.customerDetailPath(customer.id)),
+            onAddCustomer: session.can('customer.manage')
+                ? () async {
+                    final Customer? created = await _createCustomer(context);
+                    if (created != null && context.mounted) {
+                      _toast(
+                        context,
+                        context.l10n.customerCreated(created.name),
+                      );
+                    }
+                  }
+                : null,
+          ),
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.customerDetail,
+      builder: (BuildContext context, GoRouterState state) {
+        final SessionInfo session = context.read<SessionCubit>().state;
+        final bool canManage = session.can('customer.manage');
+        return BlocProvider<CustomerDetailCubit>(
+          create: (_) =>
+              injector<CustomerDetailCubit>(param1: state.pathParameters['id']),
+          child: Builder(
+            builder: (BuildContext innerContext) => CustomerDetailScreen(
+              onBack: () => innerContext.pop(),
+              onOpenSale: (Sale sale) =>
+                  innerContext.push(AppRoutes.salesReceipt, extra: sale),
+              onWhatsApp: (Customer customer) => unawaited(
+                injector<ExternalLauncher>().openWhatsApp(
+                  phone: customer.phone!,
+                  message: innerContext.l10n.customerDetailWhatsAppMessage(
+                    customer.name,
+                    session.business?.name ??
+                        innerContext.l10n.commonDefaultBusinessName,
+                  ),
+                ),
+              ),
+              onCall: (String phone) =>
+                  unawaited(injector<ExternalLauncher>().callPhone(phone)),
+              onEdit: canManage
+                  ? (Customer customer) => _editCustomer(innerContext, customer)
+                  : null,
+              canDelete: canManage,
+              showSales: session.can('sale.view_all'),
+            ),
           ),
         );
       },
@@ -1102,3 +1173,51 @@ String notificationPath(NotificationTarget target) => switch (target) {
   CashSessionTarget(:final String id) => AppRoutes.cashSessionDetailPath(id),
   TransferTarget(:final String id) => AppRoutes.transferDetailPath(id),
 };
+
+void _toast(BuildContext context, String message) =>
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+
+/// "Nuevo cliente" over [context]'s navigator; the customer created, or
+/// `null` if it was closed.
+Future<Customer?> _createCustomer(BuildContext context) =>
+    Navigator.of(context).push<Customer>(
+      MaterialPageRoute<Customer>(
+        builder: (BuildContext formContext) => CustomerFormScreen(
+          onSave: (CustomerDraft draft) =>
+              injector<SaveCustomer>()((id: null, draft: draft)),
+          onSaved: (Customer customer) =>
+              Navigator.of(formContext).pop(customer),
+        ),
+      ),
+    );
+
+/// "Editar cliente" of the card's [CustomerDetailCubit].
+Future<void> _editCustomer(BuildContext context, Customer customer) {
+  final CustomerDetailCubit cubit = context.read<CustomerDetailCubit>();
+  return Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (BuildContext formContext) => CustomerFormScreen(
+        initial: customer.toDraft(),
+        onSave: cubit.save,
+        onSaved: (_) {
+          Navigator.of(formContext).pop();
+          _toast(context, context.l10n.customerSaved);
+        },
+      ),
+    ),
+  );
+}
+
+/// The checkout's customer: search one, or create it if allowed.
+Future<SaleCustomer?> _pickCustomer(BuildContext context) async {
+  final bool canCreate = context.read<SessionCubit>().state.can(
+    'customer.manage',
+  );
+  final Customer? customer = await CustomerPickerSheet.show(
+    context,
+    createCubit: () => injector<CustomersCubit>(),
+    onCreate: canCreate ? _createCustomer : null,
+  );
+  return customer?.toSaleCustomer();
+}

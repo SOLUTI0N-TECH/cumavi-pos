@@ -15,6 +15,7 @@ import {
   toApiPaymentMethodType,
 } from '../payments/payment-method.constants';
 import {
+  CustomerSalesQuery,
   ListReturnsQuery,
   ListSalesQuery,
   SalesSummaryQuery,
@@ -71,6 +72,7 @@ const SALE_RELATIONS = {
   lines: true,
   payments: true,
   returns: { lines: true },
+  customer: true,
 } as const;
 
 /**
@@ -130,6 +132,46 @@ export class SalesQueriesService {
         { methodId: query.paymentMethodId },
       );
     }
+    const cursor = decodeCursor(query.cursor);
+    if (cursor) {
+      qb.andWhere(
+        "(date_trunc('milliseconds', s.sold_at), s.id) < (:cursorAt::timestamptz, :cursorId::uuid)",
+        { cursorAt: cursor.at, cursorId: cursor.id },
+      );
+    }
+    const rows = await qb.getMany();
+    const page = rows.slice(0, limit);
+    const last = page[page.length - 1];
+    return {
+      items: await this.load(
+        ctx,
+        page.map((row) => row.id),
+      ),
+      nextCursor:
+        rows.length > limit && last
+          ? encodeCursor(last.sold_at, last.id)
+          : null,
+    };
+  }
+
+  /**
+   * Compras de un cliente en todas las sucursales (más recientes primero),
+   * para su ficha. Exige `sale.view_all` (lo pide la ruta).
+   */
+  async listByCustomer(
+    ctx: TenantContext,
+    customerId: string,
+    query: CustomerSalesQuery,
+  ): Promise<CursorPage<SaleDto>> {
+    const limit = query.limit ?? 30;
+    const qb = this.sales
+      .createQueryBuilder('s')
+      .select(['s.id', 's.sold_at'])
+      .where('s.business_id = :businessId', { businessId: ctx.businessId })
+      .andWhere('s.customer_id = :customerId', { customerId })
+      .orderBy("date_trunc('milliseconds', s.sold_at)", 'DESC')
+      .addOrderBy('s.id', 'DESC')
+      .limit(limit + 1);
     const cursor = decodeCursor(query.cursor);
     if (cursor) {
       qb.andWhere(
@@ -332,6 +374,8 @@ export class SalesQueriesService {
     const sale = await this.sales.findOne({
       where: { id, business_id: ctx.businessId },
       relations: SALE_RELATIONS,
+      // El cliente borrado se sigue mostrando (CLI-R3).
+      withDeleted: true,
     });
     if (
       !sale ||
@@ -349,6 +393,7 @@ export class SalesQueriesService {
     const rows = await this.sales.find({
       where: { id: In(ids), business_id: ctx.businessId },
       relations: SALE_RELATIONS,
+      withDeleted: true,
     });
     const withCost = can(ctx, 'product.view_cost');
     const byId = new Map(rows.map((row) => [row.id, row]));

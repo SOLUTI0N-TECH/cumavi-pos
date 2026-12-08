@@ -7,7 +7,7 @@
 | Fase backend | B5 |
 | Features móviles | F4, F5 (hechas, se conectan), F21, F23 |
 | Depende de | [productos](productos.md), [inventario](inventario.md), [caja](caja.md), [métodos de pago](metodos-de-pago.md); [clientes](clientes.md) opcional |
-| Estado | Hecho en backend (2026-10-14; `customerId` desde B6) y en la app (F20, F21, F23, 2026-10-16); cliente en la venta pendiente en la app (F9) |
+| Estado | Hecho en backend (2026-10-14; `customerId` desde B6) y en la app (F20, F21, F23, 2026-10-16); cliente en la venta en la app (F9, 2026-12-08) |
 
 ## 1. Objetivo
 
