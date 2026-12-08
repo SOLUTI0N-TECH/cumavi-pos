@@ -18,7 +18,9 @@ se adaptan.
 4. El `CLAUDE.md` de LaCase (trampas de DI, transacciones, envelope) se adapta
    como `CLAUDE.md` del nuevo backend.
 
-## Estado actual de `cumavi-shop-backend` (qué hacer en B0)
+## Estado de `cumavi-shop-backend` antes de B0 (histórico)
+
+> El backend se rehízo en B0 y hoy vive en `apps/backend` de este monorepo.
 
 | Hallazgo | Acción |
 |---|---|

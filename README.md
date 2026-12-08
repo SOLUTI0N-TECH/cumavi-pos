@@ -1,24 +1,28 @@
 # CUMAVI POS
 
-Un solo repositorio para el punto de venta y el catálogo de pedidos:
+Un solo repositorio para el punto de venta, el catálogo de pedidos y su API:
 
 | Carpeta | Qué es | Tecnología |
 |---|---|---|
+| `apps/backend` | API multi-negocio y multi-sucursal (`cumavi-shop-backend`): auth, catálogo, inventario, caja, ventas, tienda en línea, pedidos | NestJS 11 + PostgreSQL 16 + Redis (npm) |
 | `apps/mobile` | App POS del dueño de la tienda: ventas, caja, inventario con variantes | Flutter 3.47.4 (fvm) |
 | `apps/web` | Catálogo público de cada tienda: el cliente arma su pedido sin cuenta | Next.js 16 + TypeScript |
 | `packages/mock-catalog` | Tiendas y productos de demo (los mismos del POS) + fotos | JSON |
 | `packages/design-tokens` | Colores y radios del POS para la web | CSS |
 
-Todavía no hay backend: las dos apps usan datos simulados detrás de
-interfaces (repositorios), así conectar la API solo cambia la capa de datos.
+Las dos apps hablan con `apps/backend` y conservan datos simulados detrás
+de las mismas interfaces (repositorios) para demos y pruebas.
 
-Novedades y plan de funciones nuevas: [`docs/roadmap.md`](docs/roadmap.md).
+Novedades y plan de funciones nuevas: [`docs/roadmap.md`](docs/roadmap.md)
+(app) y [`docs/backend-roadmap.md`](docs/backend-roadmap.md) (API).
 
 ## Requisitos
 
 - Node 22 (`.nvmrc`) y pnpm 10. Una sola vez, en una terminal como
   administrador: `corepack enable` (Turborepo necesita `pnpm` en el PATH).
 - Flutter con [fvm](https://fvm.app): `apps/mobile/.fvmrc` fija la versión.
+- Backend: npm 10 y Docker (Postgres y Redis). `apps/backend` **no** es parte
+  del workspace de pnpm ni de turbo: tiene su propio `package-lock.json`.
 
 ## Comandos
 
@@ -34,7 +38,17 @@ cd apps/mobile
 fvm flutter pub get
 fvm flutter run         # POS en el celular o emulador
 fvm flutter test
+
+cd apps/backend
+cp .env.template .env   # y completar JWT_ACCESS_SECRET
+docker compose up -d cumavi-postgres cumavi-redis   # Postgres en el puerto 5433
+npm install
+npm run migration:run && npm run seed && npm run seed:demo
+npm run start:dev       # API en http://localhost:3000/v1, Swagger en /docs
 ```
+
+Detalle del backend (usuarios de demo, pruebas, migraciones) en
+`apps/backend/README.md`.
 
 La tienda de demo está en `/illimani-store`. La raíz `/` lista las tiendas.
 
@@ -64,7 +78,7 @@ recargar.
 
 - **Sin `NEXT_PUBLIC_API_URL`**: catálogo de `packages/mock-catalog` y
   pedidos en el navegador (export estático, como hasta ahora).
-- **Con `NEXT_PUBLIC_API_URL=http://localhost:3000`** (`cumavi-shop-backend`):
+- **Con `NEXT_PUBLIC_API_URL=http://localhost:3000`** (`apps/backend`):
   tienda, sucursales, métodos de pago y productos de la API pública; las
   páginas se generan al visitarlas y se regeneran cada minuto (ISR). El
   pedido va a `POST /v1/public/stores/{slug}/orders`: el servidor recalcula
@@ -126,6 +140,7 @@ antes de `dev` y `build`.
 
 ## CI
 
-`.github/workflows/web.yml` y `mobile.yml` corren solo cuando cambia su parte
-del repositorio (lint, tipos, pruebas y build; format, analyze y pruebas en
-Flutter).
+`.github/workflows/web.yml`, `mobile.yml` y `backend.yml` corren solo cuando
+cambia su parte del repositorio (lint, tipos, pruebas y build; format,
+analyze y pruebas en Flutter; en el backend, las pruebas unitarias; las de
+integración necesitan Postgres y se corren en local con `npm run test:int`).

@@ -79,5 +79,5 @@ Las reglas numeradas existen para poder citarlas en PRs, tests y tickets
   son el contrato con el backend), `apps/mobile/lib/core/error/failure_code.dart`.
 - Catálogo web: `apps/web/src/features/catalog/domain/entities.ts`,
   `apps/web/src/features/ordering/domain/order.ts`.
-- Backend: `cumavi-shop-backend` (a reconstruir) y `lacase-backend` (base a
+- Backend: `apps/backend` (paquete `cumavi-shop-backend`) y `lacase-backend` (base a
   reciclar, no se modifica).

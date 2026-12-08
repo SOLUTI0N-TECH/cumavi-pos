@@ -10,10 +10,10 @@ import { variantSku } from '../../catalog/products/sku';
 import type { TenantContext } from '../../common/tenancy/tenant-context';
 import { TransfersService } from '../../inventory/transfers.service';
 
-/** Catálogo compartido con la web (`cumavi-pos/packages/mock-catalog`). */
+/** Catálogo compartido con la web (`packages/mock-catalog` del monorepo). */
 const MOCK_CATALOG_DIR = path.resolve(
   process.cwd(),
-  '../cumavi-pos/packages/mock-catalog',
+  '../../packages/mock-catalog',
 );
 
 interface MockProduct {

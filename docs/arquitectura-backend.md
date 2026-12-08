@@ -1,6 +1,6 @@
 # Arquitectura del backend
 
-Repositorio: `cumavi-shop-backend` (se reconstruye en la fase B0 tomando piezas
+Carpeta: `apps/backend` del monorepo (paquete `cumavi-shop-backend`; se reconstruyó en la fase B0 tomando piezas
 de `lacase-backend`, ver [reutilizacion-lacase.md](reutilizacion-lacase.md)).
 
 ## 1. Stack

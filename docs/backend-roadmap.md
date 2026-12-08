@@ -1,6 +1,6 @@
 # Roadmap del backend
 
-Plan para construir `cumavi-shop-backend` y conectar la app POS y el catálogo
+Plan para construir `cumavi-shop-backend` (`apps/backend`) y conectar la app POS y el catálogo
 web. Estado: **Planificado** · **En curso** · **Hecho**.
 
 Última actualización: 2026-10-14 (B0 a B5 hechos en el backend: MVP para piloto).

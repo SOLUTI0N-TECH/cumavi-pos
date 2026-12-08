@@ -3,8 +3,8 @@
 API del POS y del catálogo en línea de Cumavi Shop: multi-negocio,
 multi-sucursal. NestJS 11 (Fastify) + TypeORM + PostgreSQL 16 + Redis.
 
-El alcance funcional, el modelo de datos y el roadmap están en el repositorio
-de la app: `cumavi-pos/docs` (`arquitectura-backend.md`,
+El alcance funcional, el modelo de datos y el roadmap están en la carpeta
+del monorepo: `docs/` en la raíz (`arquitectura-backend.md`,
 `modelo-de-datos.md`, `backend-roadmap.md`, `modulos/*.md`).
 
 ## Requisitos
@@ -55,7 +55,7 @@ C2 Miraflores), todos con la contraseña `Demo1234`:
 | almacen@illimani.test | Jorge Rojas | Almacén | C1, C2 |
 
 El demo también carga los 14 productos de
-`../cumavi-pos/packages/mock-catalog` (variantes, fotos, SKU y stock en C1),
+`packages/mock-catalog` del monorepo (variantes, fotos, SKU y stock en C1),
 un precio propio en C2 y una transferencia C1 → C2 enviada para recibirla como
 `almacen@illimani.test`. Las rutas de catálogo e inventario necesitan
 `x-branch-id` (stock y precio de esa sucursal).

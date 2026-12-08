@@ -1,7 +1,7 @@
 {
   "name": "cumavi-pos",
   "private": true,
-  "description": "CUMAVI POS: Flutter point of sale (apps/mobile) and Next.js catalog for customer orders (apps/web).",
+  "description": "CUMAVI POS: Flutter point of sale (apps/mobile), Next.js catalog for customer orders (apps/web) and NestJS API (apps/backend, npm, outside the pnpm workspace).",
   "packageManager": "pnpm@10.18.0",
   "engines": {
     "node": ">=22"

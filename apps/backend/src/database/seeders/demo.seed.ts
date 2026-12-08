@@ -25,7 +25,7 @@ import { seedDemoStore } from './demo-store';
 
 /**
  * Negocio de demo con los datos de "Illimani Store" del mock
- * (`cumavi-pos/packages/mock-catalog/catalog.json`): 2 sucursales y un
+ * (`packages/mock-catalog/catalog.json` del monorepo): 2 sucursales y un
  * usuario por rol, con su catálogo, fotos, stock, caja y ventas. Usa los servicios reales
  * (mismo registro que la app).
  * Solo desarrollo. Todos entran con POST /v1/auth/login y la contraseña

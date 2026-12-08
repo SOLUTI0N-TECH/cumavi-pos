@@ -1,10 +1,10 @@
-# CLAUDE.md — cumavi-shop-backend
+# CLAUDE.md — cumavi-shop-backend (`apps/backend`)
 
 API de Cumavi Shop (POS + catálogo en línea, multi-negocio y multi-sucursal).
 NestJS 11 sobre Fastify, TypeORM 0.3 + PostgreSQL 16, Redis. Base técnica
 reciclada de `lacase-backend` (no se modifica ese proyecto).
 
-**Fuente de verdad del alcance:** `../cumavi-pos/docs` —
+**Fuente de verdad del alcance:** `../../docs` (en la raíz del monorepo) —
 `arquitectura-backend.md` (convenciones, auth, tenancy, errores),
 `modelo-de-datos.md` (tablas), `modulos/*.md` (reglas numeradas, endpoints,
 criterios de aceptación), `backend-roadmap.md` (fases). Antes de implementar
