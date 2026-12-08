@@ -7,7 +7,7 @@
 | Fase backend | B6 (creación automática desde pedidos en B7) |
 | Features móviles | F9 |
 | Depende de | [ventas](ventas.md) |
-| Estado | Planificado |
+| Estado | Hecho en backend (2026-10-14: CRUD, búsqueda, celular único, totales, cliente en la venta, alta automática desde pedidos web); app pendiente (F9) |
 
 ## 1. Objetivo
 

@@ -7,7 +7,7 @@
 | Fase backend | B1 (membresía del dueño, guards), B8 (equipo completo) |
 | Features móviles | F14, F19 |
 | Depende de | [auth y negocio](auth-y-negocio.md), [roles](roles.md), [sucursales](sucursales.md) |
-| Estado | Membresías y `/me/memberships` hechos (2026-10-06); alta de empleados, PIN y gestión en B8 |
+| Estado | Membresías y `/me/memberships` (2026-10-06); alta, edición, suspensión, baja y reset de contraseña de empleados (B8 parcial, 2026-10-14) y su pantalla en la app (F14 parcial, 2026-10-16); PIN y auditoría pendientes |
 
 ## 1. Objetivo
 

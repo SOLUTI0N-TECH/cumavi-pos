@@ -7,7 +7,7 @@
 | Fase backend | B3 (stock, movimientos, transferencias), B10 (conteos, alertas) |
 | Features móviles | F3 (hecha, se conecta), F16, F24 |
 | Depende de | [productos](productos.md), [sucursales](sucursales.md) |
-| Estado | Hecho en backend (2026-10-14; stock mínimo en B10); app pendiente (F3 conectar, F24) |
+| Estado | Hecho en backend (2026-10-14) y en la app (F3 conectada, F24, 2026-10-16); stock mínimo, alertas y conteos en B10 |
 
 ## 1. Objetivo
 

@@ -77,8 +77,9 @@ Superadmin: `SUPERADMIN_EMAIL` con la contraseña temporal
 `PUT /v1/me/password`). No hay recuperación por correo: el superadmin genera
 una contraseña temporal con `POST /v1/admin/users/{id}/reset-password`.
 
-Firebase (`FIREBASE_CREDENTIALS_PATH`) solo se usará para notificaciones push
-(FCM, fase B7); sin credenciales el push queda deshabilitado.
+Firebase (`FIREBASE_CREDENTIALS_PATH`) se usa solo para notificaciones push
+(FCM); sin credenciales el push queda deshabilitado y las notificaciones
+siguen llegando por la bandeja y el socket.
 
 ## Comandos
 

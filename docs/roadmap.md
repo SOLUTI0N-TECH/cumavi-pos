@@ -3,9 +3,12 @@
 What is new or planned for the POS app (`apps/mobile`), phase by phase.
 Status legend: **Planned** · **In progress** · **Done**.
 
-Last update: 2026-10-10 (Phase 3 online orders done against B7-shaped mocks;
-backend plan in [backend-roadmap.md](backend-roadmap.md), module scope docs
-listed in the [docs index](README.md)).
+Last update: 2026-12-08 (Phase 5 done: the app runs against the API of
+`apps/backend` for auth, catalog, inventory, transfers, payment methods,
+cash registers, sales, online store, orders, notifications and team; the
+mock flavor stays for demos and tests. Backend plan in
+[backend-roadmap.md](backend-roadmap.md), module scope docs listed in the
+[docs index](README.md)).
 
 ## Ground rules
 
@@ -35,26 +38,26 @@ listed in the [docs index](README.md)).
 | | 4 | Sales history | M | **Done** |
 | | 5 | Cancel and return sales | M/L | **Done** |
 | 2 · Sell better | 6 | Barcode and SKU | M | **Done** |
-| | 7 | Price per variant | S | Planned |
+| | 7 | Price per variant | S | **Done** (with the API catalog, plus price per branch) |
 | | 8 | Promotions | M | Planned |
-| | 9 | Customers | M | Planned |
+| | 9 | Customers | M | Planned (backend ready: B6) |
 | | 10 | Fiado (credit sales) | L | Planned |
-| 3 · Online orders | 11 | Online store settings + QR poster | M | **Done** (mock) |
-| | 12 | Orders inbox | L | **Done** (mock) |
-| | 13 | Order import by link (WhatsApp → POS) | M | **Done** (lite) |
-| 4 · Team and insight | 14 | Users and roles | L | Planned |
+| 3 · Online orders | 11 | Online store settings + QR poster | M | **Done** (API) |
+| | 12 | Orders inbox | L | **Done** (API + socket) |
+| | 13 | Order import by link (WhatsApp → POS) | M | Superseded by B7 (kept in demo mode) |
+| 4 · Team and insight | 14 | Users and roles | L | In progress (team members done; role editing and PIN pending) |
 | | 15 | Reports | L | Planned |
 | | 16 | Stock alerts and reorder list | S | Planned |
-| 5 · Ajustes para el backend | 17 | API foundation | M | Planned |
-| | 18 | Real sign-in and registration | M | Planned |
-| | 19 | Business, branch and cash register selector | M | Planned |
-| | 20 | Swap mock repositories for the API | L | Planned |
-| | 21 | Configurable payment methods + split payments | M | Planned |
-| | 22 | Several cash registers + cash in/out | M | Planned |
-| | 23 | Contract fixes | S | Planned |
-| | 24 | Stock per branch + transfers | M | Planned |
+| 5 · Ajustes para el backend | 17 | API foundation | M | **Done** |
+| | 18 | Real sign-in and registration | M | **Done** |
+| | 19 | Business, branch and cash register selector | M | **Done** |
+| | 20 | Swap mock repositories for the API | L | **Done** |
+| | 21 | Configurable payment methods + split payments | M | **Done** |
+| | 22 | Several cash registers + cash in/out | M | **Done** |
+| | 23 | Contract fixes | S | **Done** |
+| | 24 | Stock per branch + transfers | M | **Done** |
 | | 25 | Purchases and suppliers | L | Planned |
-| | 26 | Push, realtime and orders inbox | M | In progress (inbox + in-app events; FCM pending) |
+| | 26 | Push, realtime and orders inbox | M | **Done** |
 
 **Backend phase for each feature** (see [backend-roadmap.md](backend-roadmap.md)):
 
@@ -356,7 +359,7 @@ and error codes as in [modulos/ecommerce.md](modulos/ecommerce.md)). A
 light version of 13 is built too, so web orders reach the POS before the API
 exists. No design existed: screens follow the app's current style.
 
-### 12. Orders inbox — L · Done (2026-10-10, mock)
+### 12. Orders inbox — L · Done (2026-10-10 mock; 2026-10-16 API)
 
 **What the seller gets**
 - **Pedidos en línea** from a card on Inicio (badge with new orders) and from
@@ -389,11 +392,11 @@ failure codes: `orderNotFound`, `invalidOrderTransition`, `orderNotEditable`,
 `orderId`, `orderNumber` — **to confirm with the backend** (B5/B7 docs don't
 list `deliveryFee`/`orderNumber` on the sale yet).
 
-**Simplifications until the API:** one branch; no customer record (CLI-R2
+**Simplifications until the API** (lifted on 2026-10-16 by features 21, 26 and the B7 API; customers still wait for feature 9): one branch; no customer record (CLI-R2
 comes with feature 9); payment methods are the enum and one payment per
 order (feature 21); no FCM push (feature 26).
 
-### 11. Online store settings + QR poster — M · Done (2026-10-10, mock)
+### 11. Online store settings + QR poster — M · Done (2026-10-10 mock; 2026-10-16 API)
 
 - Más → Negocio → **Tienda en línea**: store on/off, link (Copiar /
   Compartir / Abrir) and "Abierta ahora / Cerrada ahora", tagline, WhatsApp
@@ -411,7 +414,7 @@ order (feature 21); no FCM push (feature 26).
 - The web catalog still reads its own demo data; it reads these settings
   when B7 exists.
 
-### 13. Order import by link — M · Done (2026-10-10, lite)
+### 13. Order import by link — M · Done (2026-10-10, lite) · superseded by B7, demo mode only
 
 - The web's WhatsApp message now ends with "Ábrelo en Cumavi POS: <link>".
   The link (`/<store>/pedido/importar/?d=…`) carries the order as compact
@@ -475,6 +478,41 @@ payments, purchases). Runs alongside backend phases B0–B9.
 **Tests:** repository tests against recorded API responses; flavor switch;
 refresh-token rotation; split-payment totals and change; blind close hides
 the expected amount.
+
+**As built (2026-10-14 → 2026-10-16):**
+- **17:** `core/network` — `ApiClient` (dio) unwraps the envelope, sends the
+  token and `x-business-id` / `x-branch-id`, refreshes once on 401 (single
+  flight) and maps the API `code` to `FailureCode` (`networkUnavailable`
+  offline, `sessionExpired` when refresh fails). `ApiSession` in secure
+  storage; `DataMode` mock | api from `--dart-define=CUMAVI_API_URL`.
+- **18:** email + password only (no Google, no SMS); registration creates
+  the business in one call with its categories and payment methods; forced
+  password change on `mustChangePassword`; "Olvidé mi contraseña" explains
+  that the owner issues a temporary one.
+- **19:** "¿Dónde trabajas hoy?" (business if several, then branch) after
+  sign-in and from Más; actions hidden without their permission.
+- **20 / 23:** catalog (paginated search, photos uploaded, variants with
+  their own price, price per branch, stock in other branches), inventory
+  (receipts, counts computed by the server, cursor history), sales (quote on
+  checkout, `priceChanged` re-confirm, server number, `saleLineId` returns,
+  receipt with the branch from `GET /sales/:id/receipt`), business settings
+  (return window, low-stock threshold, sell without a cash session, cost
+  mode).
+- **21:** payment methods as business entities (QR, required reference,
+  `showOnline`); checkout with "Agregar otro pago"; change only in cash.
+- **22:** pick the register when opening, "Cambiar de caja", cash in/out with
+  reason and photo, blind close without `cash.view_expected`, closing
+  history, "Cajas" screen.
+- **24:** transfers (Por recibir / Enviadas, draft, send, receive line by
+  line with shortages, cancel).
+- **26 (and 11, 12):** online store against the API (pickup, delivery and
+  hours per branch), orders inbox with Socket.IO (resync on reconnect) and
+  checkout through `POST /orders/:id/checkout`; notifications inbox and FCM
+  push (`--dart-define CUMAVI_FIREBASE_*`, off without them); tapping a push
+  opens the order, close or transfer, switching business if needed.
+- **14 (part):** Más → Equipo — add a member with a password set by the
+  owner, change role and branches, suspend, reset password, remove; roles
+  read-only.
 
 ---
 

@@ -1,9 +1,11 @@
 # Documentación de Cumavi Shop
 
-Alcance funcional y técnico para arrancar el backend del POS de Cumavi Shop y
-conectar la app POS (`apps/mobile`) y el catálogo web (`apps/web`).
+Alcance funcional y técnico del backend de Cumavi Shop (`apps/backend`) y de
+su conexión con la app POS (`apps/mobile`) y el catálogo web (`apps/web`).
+Cada módulo indica su estado en la ficha (sección 0).
 
-Última actualización: 2026-10-05.
+Última actualización: 2026-12-08 (B0–B7 hechos en backend, app y web; B8
+parcial; siguen B8, B9 Compras y B10 Reportes).
 
 ## Cómo leer estos documentos
 

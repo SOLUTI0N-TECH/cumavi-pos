@@ -133,8 +133,9 @@ Bluetooth, WhatsApp).
 ## Datos simulados compartidos
 
 `packages/mock-catalog/catalog.json` replica el seed del POS
-(`apps/mobile/lib/features/catalog/data/datasources/catalog_seed_data.dart`).
-Hasta que exista la API, si cambias uno, cambia el otro. Las fotos viven en
+(`apps/mobile/lib/features/catalog/data/datasources/catalog_seed_data.dart`)
+y es también lo que carga `npm run seed:demo` del backend: si cambias uno,
+cambia el otro. Las fotos viven en
 `packages/mock-catalog/images` y se copian a `apps/web/public/mock-catalog`
 antes de `dev` y `build`.
 

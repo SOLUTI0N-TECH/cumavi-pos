@@ -1,8 +1,9 @@
 # Cumavi POS
 
-Punto de venta móvil para los vendedores de Cumavi Shop (Bolivia). Replica las
-pantallas del prototipo de diseño con datos simulados mientras no existe el
-backend.
+Punto de venta móvil para los vendedores de Cumavi Shop (Bolivia): ventas
+con pago dividido, varias cajas, inventario por sucursal, transferencias,
+pedidos en línea en tiempo real y equipo. Trabaja contra la API de
+`apps/backend` o, sin ella, con datos simulados en memoria (demo y pruebas).
 
 - **Flutter** 3.47.4 (fijado con `fvm`, ver `.fvmrc`)
 - **Estado:** `flutter_bloc` (Cubits)
@@ -11,7 +12,9 @@ backend.
 - **Tipografía:** Outfit, la misma de Cumavi Shop, incluida como asset para
   que la app se vea bien sin conexión
 - **Textos:** `flutter gen-l10n` con archivos ARB (`lib/l10n/`)
-- **Dispositivo:** `image_picker` + `image_background_remover` (quitar fondo en
+- **Red:** `dio` (API), `socket_io_client` (tiempo real),
+  `flutter_secure_storage` (sesión), `firebase_messaging` (solo push)
+- **Dispositivo:** `mobile_scanner` (códigos de barras), `image_picker` + `image_background_remover` (quitar fondo en
   el celular), `print_bluetooth_thermal` + `esc_pos_utils_plus` (impresoras
   térmicas), `pdf`/`printing` (comprobante en PDF e imagen), `share_plus`,
   `url_launcher` (WhatsApp y correo) y `gal` (guardar en la galería)
@@ -21,16 +24,33 @@ backend.
 ```bash
 fvm install        # instala 3.47.4 si falta
 fvm flutter pub get  # también genera AppLocalizations
-fvm flutter run
+fvm flutter run      # modo demo (datos en memoria)
+fvm flutter run --dart-define=CUMAVI_API_URL=http://10.0.2.2:3000   # contra la API
 fvm flutter test
 fvm flutter analyze
 ```
 
+### Modo demo (sin `CUMAVI_API_URL`)
+
 La app arranca en *Iniciar sesión*. Cualquier correo válido con una contraseña
-de 8+ caracteres entra, igual que "Continuar con Google". Con teléfono (para
-ingresar o registrarse) no se envían SMS: cualquier celular boliviano sirve y
-el código es siempre **123456**. La pantalla lo muestra en un aviso de modo demo
-con el botón *Usar*, que lo completa.
+de 8+ caracteres entra como dueña de Illimani Store, con todos los permisos.
+Los datos (productos, ventas, caja, pedidos, equipo, transferencias entre
+dos sucursales) viven en memoria; en Pedidos un aviso ofrece *Simular pedido*.
+
+### Contra la API
+
+Con `--dart-define=CUMAVI_API_URL=...` la app usa el backend (`10.0.2.2` es el
+`localhost` de la PC desde el emulador de Android). Levantar la API y el seed
+de demo como dice `apps/backend/README.md`; los usuarios de demo
+(`duena@`, `encargado@`, `cajero@`, `almacen@illimani.test`, contraseña
+`Demo1234`) tienen roles distintos, así se prueba qué ve cada uno. Login y
+registro son con correo y contraseña propios (sin Google ni SMS); la
+contraseña olvidada la resetea el dueño o el superadmin con una temporal.
+
+Push (FCM) opcional con `--dart-define=CUMAVI_FIREBASE_API_KEY=...`,
+`CUMAVI_FIREBASE_APP_ID`, `CUMAVI_FIREBASE_SENDER_ID` y
+`CUMAVI_FIREBASE_PROJECT_ID`; sin ellos la bandeja y el socket funcionan
+igual.
 
 ## Textos y traducciones
 
@@ -52,11 +72,15 @@ Ningún texto de la interfaz está escrito en los widgets: todos viven en
 
 ## Pruebas
 
-- `test/features/**`: reglas de negocio (carrito, registrar venta, imprimir y
-  compartir comprobante) y formato de moneda y celulares.
+- `test/features/**`: casos de uso, cubits y reglas de cada feature, y los
+  repositorios remotos contra respuestas grabadas de la API
+  (`test/helpers/fake_api.dart`).
+- `test/core/**`: cliente HTTP (envelope, refresh, códigos de error), socket,
+  formato de moneda y celulares.
 - `test/screens_render_test.dart`: dibuja cada pantalla a 390×844 con la
   fuente real; si algo se desborda, la prueba falla.
-- `test/app/app_smoke_test.dart`: la app arranca en *Iniciar sesión*.
+- `test/app/`: la app arranca en *Iniciar sesión* y las redirecciones de
+  sesión.
 
 ## Arquitectura
 
@@ -75,25 +99,41 @@ presentation  →  domain  ←  data
 lib/
 ├── app/                    # composición: DI, router, MaterialApp
 │   ├── di/dependency_injection.dart
-│   └── router/{app_router,app_routes}.dart
+│   ├── router/{app_router,app_routes,session_redirect}.dart
+│   └── push_coordinator.dart  # push: token del dispositivo y apertura al tocar
 ├── core/                   # código compartido sin lógica de negocio
+│   ├── config/             # Firebase (push) y enlaces
 │   ├── constants/          # rutas de assets
 │   ├── domain/             # entidades usadas por varias features (PaymentMethod)
 │   ├── error/              # Failure + FailureCode (dominio) y DataSourceException (datos)
 │   ├── l10n/               # context.l10n y traducción de errores y métodos de pago
+│   ├── network/            # ApiClient (dio), ApiSession, RealtimeClient (socket), guardApi
+│   ├── services/           # push, datos del dispositivo, abrir apps externas
 │   ├── theme/              # colores, tipografía, espaciado, radios, ThemeData
 │   ├── usecases/           # contrato UseCase<Output, Input>
 │   ├── utils/              # Result<T>, formato de moneda es-BO y fechas
 │   └── widgets/            # kit de UI reutilizable
 ├── l10n/                   # app_es.arb (+ código generado en l10n/generated)
 └── features/
-    ├── auth/               # login, registro en 4 pasos, sesión
-    ├── cash_register/      # apertura y cierre de caja (sin turnos)
-    ├── catalog/            # productos, categorías, inventario, quitar fondo
+    ├── account/            # "Más": cuenta, negocio, ajustes del negocio, cerrar sesión
+    ├── auth/               # login, registro, cambio de contraseña, selector de negocio y sucursal
+    ├── business_rules/     # ajustes del negocio (devoluciones, stock bajo, venta sin caja, costo)
+    ├── cash_register/      # cajas, apertura, entradas y salidas, cierre (ciego), historial
+    ├── catalog/            # productos, variantes, categorías, códigos, fotos, quitar fondo
     ├── dashboard/          # pantalla de Inicio
-    ├── sales/              # carrito, catálogo de venta, cobro, comprobante
-    └── shell/              # barra de navegación flotante
+    ├── inventory/          # ingresos, ajustes por conteo, historial de movimientos
+    ├── notifications/      # bandeja de notificaciones y push
+    ├── online_store/       # tienda en línea, sucursales, horarios, póster QR
+    ├── orders/             # bandeja de pedidos en línea y cobro
+    ├── payment_methods/    # métodos de pago del negocio (QR, referencia)
+    ├── sales/              # carrito, cobro con pago dividido, comprobante, historial, anular, devolver
+    ├── shell/              # barra de navegación flotante
+    ├── team/               # equipo: miembros, roles (solo lectura), sucursales
+    └── transfers/          # transferencias entre sucursales
 ```
+
+Cada feature con datos tiene `data/api/` (`Remote*Repository` + mappers del
+JSON de la API) y la versión en memoria (`InMemory*`).
 
 ### Reglas que sigue el código
 
@@ -120,26 +160,39 @@ lib/
 | `RegistrationCubit`, `ProductFormCubit` | Un flujo (`ShellRoute`) | Un solo estado para varios pasos |
 | El resto | Una pantalla | Se crea y se descarta con la ruta |
 
-## Datos simulados y cómo conectar el backend
+## Datos: API o demo
 
-Todo lo simulado vive en `data/` y está registrado en
-`app/di/dependency_injection.dart`:
+`DataMode` (`app/di/dependency_injection.dart`) es `api` cuando la app se
+compila con `CUMAVI_API_URL` y `mock` si no. Cada repositorio se registra
+según el modo:
 
-| Contrato | Implementación actual |
-|---|---|
-| `ProductDataSource` | `InMemoryProductDataSource` (14 productos de ejemplo, la mayoría con variantes) |
-| `SalesDataSource` | `InMemorySalesDataSource` (18 ventas del día) |
-| `CashRegisterDataSource` | `InMemoryCashRegisterDataSource` (caja abierta 08:30, Bs 200) |
-| `AuthRepository` | `MockAuthRepository` |
-| `SessionRepository` | `InMemorySessionStore` (Illimani Store / Carla Mamani) |
+| Contrato | `api` | `mock` |
+|---|---|---|
+| `AuthRepository`, `SessionRepository` | `ApiAuthRepository`, `ApiSessionStore` | `MockAuthRepository`, `InMemorySessionStore` (Illimani Store / Carla Mamani) |
+| `ProductRepository` | `RemoteProductRepository` | `InMemoryProductDataSource` (14 productos, la mayoría con variantes) |
+| `InventoryRepository`, `TransferRepository` | `Remote…` | `InMemory…` (dos sucursales de demo) |
+| `SalesRepository`, `CashRegisterRepository`, `PaymentMethodRepository` | `Remote…` | En memoria (ventas de 14 días, caja abierta) |
+| `OrderRepository`, `StoreSettingsRepository`, `NotificationRepository` | `Remote…` + socket | `InMemory…` con *Simular pedido* |
+| `TeamRepository`, `BusinessRulesRepository` | `Remote…` | `InMemory…` |
 
-Los mocks simulan latencia y guardan estado en memoria: una venta descuenta
-stock y se refleja en Inicio y en el cierre de caja, igual que lo haría el
-backend.
+Con la API:
 
-Para integrar el backend basta con escribir otra implementación de cada
-contrato (por ejemplo `RemoteProductDataSource` con `dio`) y cambiar el
-registro en `dependency_injection.dart`. Dominio y presentación no cambian.
+- `ApiClient` desenvuelve `{ok, data}`, manda el token y los headers
+  `x-business-id` / `x-branch-id`, refresca el token una vez ante un 401 y
+  convierte el `code` de error del servidor en `FailureCode`.
+- Las escrituras que se pueden reintentar llevan un id generado en el
+  celular (UUID v7) e `Idempotency-Key`.
+- Precios, totales, número de venta, stock y esperado de caja los calcula el
+  servidor; el cobro cotiza el carrito y, ante `priceChanged`, pide confirmar
+  con los precios nuevos.
+- El socket (`/realtime`) trae pedidos y notificaciones mientras la app está
+  abierta; los permisos de `/me/memberships` ocultan acciones (el servidor
+  los aplica igual).
+
+Los mocks simulan latencia, aplican las mismas reglas que el backend y
+guardan estado en memoria: una venta descuenta stock y se refleja en Inicio
+y en el cierre de caja. Al cambiar un contrato hay que actualizar las dos
+implementaciones.
 
 ## Servicios del celular
 
@@ -179,14 +232,21 @@ elegida de la galería; el stock del producto es la suma de sus variantes.
 
 | Flujo | Pantallas |
 |---|---|
-| Acceso | Iniciar sesión · Crear cuenta · Verificación SMS · Tu negocio · Cómo vendes · Negocio listo |
-| Inicio | Resumen del día, métodos de pago, alerta de stock bajo |
-| Ventas | Apertura de caja · Venta (carrito vacío / con productos) · Buscador y catálogo · Elegir variante · Cobro · Venta registrada · Cierre de caja |
-| Comprobante | Ver · Imprimir · Compartir |
-| Inventario | Lista · Detalle del producto · Crear y editar producto (fotos y variantes) · Quitar fondo |
+| Acceso | Iniciar sesión · Crear cuenta y registrar el negocio · Cambiar contraseña (temporal) · ¿Dónde trabajas hoy? (negocio y sucursal) |
+| Inicio | Resumen del día por método, sucursal activa, stock bajo, pedidos nuevos, campana de notificaciones |
+| Ventas | Elegir caja y abrirla · Venta · Buscador, catálogo y escáner · Elegir variante · Cobro con pago dividido · Venta registrada · Entradas y salidas · Cierre de caja (ciego sin permiso) |
+| Comprobante | Ver · Imprimir · Compartir (venta y devolución) |
+| Inventario | Lista · Detalle (stock en otras sucursales, precio por sucursal, movimientos) · Crear y editar producto · Ingreso · Ajuste · Quitar fondo |
+| Más | Cuenta · Negocio · Ajustes del negocio · Métodos de pago · Cajas · Categorías · Equipo · Tienda en línea y póster QR · Pedidos en línea · Historial de ventas · Historial de cierres · Movimientos de stock · Transferencias · Cambiar de sucursal |
 
-## Pendiente para producción
+## Pendiente
 
-- Backend real (autenticación, catálogo, ventas, caja).
+Plan completo en `../../docs/roadmap.md`. Lo próximo en la app:
+
+- Clientes (F9): el backend ya tiene `/v1/customers` y `customerId` en la
+  venta.
+- Equipo (F14): crear y editar roles y PIN de cambio rápido (esperan B8 en
+  el backend).
+- Compras y proveedores (F25), reportes (F15), alertas de stock (F16),
+  promociones (F8) y fiado (F10).
 - Probar la impresión con las impresoras térmicas que usarán los vendedores.
-- Subir las fotos de productos al backend (hoy quedan en el celular).

@@ -111,5 +111,5 @@ contrato, actualizar las dos implementaciones.
   fuente real; un desborde falla la prueba.
 - `test/app/`: arranque y redirecciones de sesión.
 
-`README.md` de esta carpeta describe la etapa solo-mock (pantallas, variantes,
-servicios del celular); para el estado actual manda este archivo y `docs/`.
+`README.md` de esta carpeta: pantallas, modos de datos, servicios del
+celular y lo pendiente. Mantenerlo al día al terminar una feature.

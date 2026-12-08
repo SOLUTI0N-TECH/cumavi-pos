@@ -7,7 +7,7 @@
 | Fase backend | B2 |
 | Features móviles | F6 (hecha, se conecta), F7, F20, F23 |
 | Depende de | [categorías](categorias.md), [archivos](archivos-y-notificaciones.md) |
-| Estado | Hecho en backend (2026-10-14); app pendiente (F20, F23, F7) |
+| Estado | Hecho en backend (2026-10-14) y en la app (F20, F23, F7: precio por variante y por sucursal, 2026-10-16) |
 
 ## 1. Objetivo
 

@@ -7,7 +7,7 @@
 | Fase backend | B1 (catálogo, plantillas, guards), B8 (CRUD de roles) |
 | Features móviles | F14 |
 | Depende de | [usuarios](usuarios.md) |
-| Estado | Base hecha en backend (2026-10-06: catálogo, plantillas, guards, GET /roles); resto en B8 |
+| Estado | Catálogo, plantillas, guards y `GET /roles` hechos (2026-10-06); la app muestra los roles en solo lectura (2026-10-16); CRUD de roles pendiente (B8) |
 
 ## 1. Objetivo
 

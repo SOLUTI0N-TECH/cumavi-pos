@@ -7,7 +7,7 @@
 | Fase backend | B7 |
 | Features móviles | F11, F12 (F13 queda reemplazada), F26 |
 | Depende de | [productos](productos.md), [inventario](inventario.md), [sucursales](sucursales.md), [métodos de pago](metodos-de-pago.md), [ventas](ventas.md), [clientes](clientes.md), [notificaciones](archivos-y-notificaciones.md) |
-| Estado | Planificado |
+| Estado | Hecho en backend (2026-10-14), en la app (F11, F12, F26, 2026-10-16) y en la web (2026-10-14) |
 
 ## 1. Objetivo
 

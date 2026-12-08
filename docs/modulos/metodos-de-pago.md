@@ -7,7 +7,7 @@
 | Fase backend | B4 (creación inicial en B1 con el registro) |
 | Features móviles | F21 |
 | Depende de | [auth y negocio](auth-y-negocio.md) |
-| Estado | Hecho en backend (2026-10-14); app pendiente (F21) |
+| Estado | Hecho en backend (2026-10-14) y en la app (F21, 2026-10-16) |
 
 ## 1. Objetivo
 

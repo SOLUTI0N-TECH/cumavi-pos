@@ -7,7 +7,7 @@
 | Fase backend | B0 (archivos), B1 (dispositivos), B7 (push y tiempo real de pedidos) |
 | Features móviles | F20 (subida de fotos), F26 |
 | Depende de | [auth y negocio](auth-y-negocio.md) |
-| Estado | Planificado |
+| Estado | Hecho: archivos (B0), dispositivos (B1), notificaciones, socket y push FCM (B7, 2026-10-14); en la app, bandeja y push (F26, 2026-10-16) |
 
 ## 1. Objetivo
 

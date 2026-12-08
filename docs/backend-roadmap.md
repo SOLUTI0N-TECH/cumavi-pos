@@ -3,7 +3,8 @@
 Plan para construir `cumavi-shop-backend` (`apps/backend`) y conectar la app POS y el catálogo
 web. Estado: **Planificado** · **En curso** · **Hecho**.
 
-Última actualización: 2026-10-14 (B0 a B5 hechos en el backend: MVP para piloto).
+Última actualización: 2026-12-08 (B0–B7 hechos en backend, app y web; B8
+parcial; el backend vive en `apps/backend` del monorepo).
 
 ## Reglas
 
@@ -20,21 +21,22 @@ web. Estado: **Planificado** · **En curso** · **Hecho**.
 | Fase | Contenido | Tamaño | App POS | Web | Features móviles | Estado |
 |---|---|---|---|---|---|---|
 | B0 | Limpieza y fundación | M | — | — | — | **Hecho** (2026-10-06) |
-| B1 | Identidad, negocio, sucursales, equipo base | L | F17, F18, F19 | — | F1 | **Hecho** en backend (2026-10-06); app pendiente |
-| B2 | Catálogo | L | F20, F23 | — | F2, F6, F7 | **Hecho** en backend (2026-10-14); app pendiente |
-| B3 | Inventario | M/L | F20, F24 | — | F3 | **Hecho** en backend (2026-10-14); app pendiente |
-| B4 | Caja y métodos de pago | M | F21, F22 | — | — | **Hecho** en backend (2026-10-14); app pendiente |
-| B5 | Ventas | L | F20, F21, F23 | — | F4, F5 | **Hecho** en backend (2026-10-14); app pendiente |
-| B6 | Clientes | S | F9 | — | F9 | Planificado |
-| B7 | Ecommerce y pedidos | L | F11, F12, F26 | API, sin exportación estática | F11, F12, F13 | Planificado |
-| B8 | Equipo y roles | M | F14 | — | F14 | Planificado |
+| B1 | Identidad, negocio, sucursales, equipo base | L | F17, F18, F19 | — | F1 | **Hecho** (backend 2026-10-06; app 2026-10-14) |
+| B2 | Catálogo | L | F20, F23 | — | F2, F6, F7 | **Hecho** (backend 2026-10-14; app 2026-10-16) |
+| B3 | Inventario | M/L | F20, F24 | — | F3 | **Hecho** (backend 2026-10-14; app 2026-10-16) |
+| B4 | Caja y métodos de pago | M | F21, F22 | — | — | **Hecho** (backend 2026-10-14; app 2026-10-16) |
+| B5 | Ventas | L | F20, F21, F23 | — | F4, F5 | **Hecho** (backend 2026-10-14; app 2026-10-16) |
+| B6 | Clientes | S | F9 | — | F9 | **Hecho** en backend (2026-10-14); app pendiente (F9) |
+| B7 | Ecommerce y pedidos | L | F11, F12, F26 | API, sin exportación estática | F11, F12, F13 | **Hecho** (backend y web 2026-10-14; app 2026-10-16) |
+| B8 | Equipo y roles | M | F14 | — | F14 | **En curso**: alta y gestión de empleados hechas (backend 2026-10-14, app 2026-10-16); faltan CRUD de roles, PIN y auditoría |
 | B9 | Compras | L | F25 | — | — | Planificado |
 | B10 | Reportes y alertas | M/L | F15, F16 | — | F15, F16 | Planificado |
 | B11 | Posterior | — | F8, F10 | marketplace | F8, F10 | — |
 
 Hito **MVP para piloto** = B0–B5 (un negocio vende con varias sucursales y
 cajas). Hito **catálogo en línea** = + B6–B7. Hito **gestión completa** = +
-B8–B10.
+B8–B10. Los hitos **MVP para piloto** y **catálogo en línea** están
+completos en backend, app y web (falta solo clientes en la app, F9).
 
 ```mermaid
 flowchart LR
@@ -129,9 +131,12 @@ probado (32 pruebas de integración); falta el lado app (F17–F19).
 - El registro siempre crea el método **Efectivo** aunque no se elija (PAG-R2).
 - Suspender un negocio invalida el cache de contexto antes de responder (no
   por evento asíncrono).
-- Pendiente para fases siguientes: alta de empleados, PIN y CRUD de roles (B8);
-  validar sesiones de caja abiertas al desactivar sucursal o caja (B4) y
-  pedidos pendientes (B7).
+- Pendiente para fases siguientes: alta de empleados (hecha en B8 parcial),
+  PIN y CRUD de roles (B8); validar sesiones de caja abiertas al desactivar
+  sucursal o caja (hecho en B4) y pedidos pendientes (B7).
+- App (F17–F19, 2026-10-14): cliente HTTP con refresh, login y registro con
+  correo, cambio de contraseña obligatorio, selector de negocio y sucursal y
+  acciones ocultas según permisos.
 - Demo: `npm run seed:demo` crea Illimani Store con C1 Sopocachi y C2
   Miraflores y un usuario por rol (`duena@`, `encargado@`, `cajero@`,
   `almacen@illimani.test`, contraseña `Demo1234`).
@@ -228,7 +233,7 @@ salidas, y el cierre ciego funciona (F22).
   caja de F19). No se puede desactivar una caja ni una sucursal con sesión
   abierta (`cashSessionHasPendingWork`).
 - `insufficientCash` también aplica a los reembolsos en efectivo.
-- Push al cerrar con diferencia: pendiente para B7 (hoy solo se audita).
+- Push al cerrar con diferencia: hecho con B7 (notificación, socket y push).
 
 ## B5 · Ventas — L
 
@@ -263,7 +268,10 @@ la sesión cerrada y devoluciones acumuladas; la app vende con pago dividido
   (para el cierre); sin `sale.view_all`, solo las ventas propias.
 - `customerId` en la venta llega con B6.
 
-**Hito MVP para piloto** (backend completo el 2026-10-14; falta conectar la app, F17–F23).
+**Hito MVP para piloto:** backend completo el 2026-10-14; app conectada el
+2026-10-16 (F17–F24: catálogo, inventario, transferencias, métodos de pago,
+varias cajas con cierre ciego, ventas con pago dividido, cotización y
+`priceChanged`, comprobante con la sucursal, ajustes del negocio).
 
 ## B6 · Clientes — S
 
@@ -271,6 +279,13 @@ la sesión cerrada y devoluciones acumuladas; la app vende con pago dividido
   venta.
 
 **Docs:** [clientes](modulos/clientes.md).
+
+**Tal como se construyó (2026-10-14, commit `388eca4`):**
+- `/v1/customers`: CRUD con búsqueda, celular único por negocio
+  (`customerPhoneTaken`) y totales netos de compras.
+- `upsertByPhone` crea o reutiliza el cliente de cada pedido web (B7).
+- `customerId` opcional en `POST /v1/sales`.
+- App: pendiente (F9).
 
 ## B7 · Ecommerce y pedidos — L
 
@@ -286,6 +301,28 @@ la sesión cerrada y devoluciones acumuladas; la app vende con pago dividido
 **Listo cuando:** un pedido hecho en la web aparece en la bandeja del POS en
 menos de 2 s y se cobra como venta.
 
+**Tal como se construyó (backend 2026-10-14, commits `3ec6445` y `8ee8bc8`):**
+- Tienda: `/v1/online-store` (configuración) y API pública `/v1/public/*`
+  (directorio, tienda con sucursales, horarios y métodos con `showOnline`,
+  productos sin costo, pedido y estado por `publicToken`), con límites por IP
+  y por celular. Listado de productos con filtro `showOnline`.
+- Pedidos: número desde 1001, precios y stock del servidor sin reservar,
+  cliente por celular; bandeja por sucursal con estados, edición, envío y
+  `POST /v1/orders/{id}/checkout`, que crea la venta (`channel: onlineOrder`,
+  `delivery_fee`) con `SalesService.create`.
+- Tiempo real: Socket.IO en `/realtime` con salas `user:`, `business:` y
+  `branch:`; notificaciones (bandeja + socket + push FCM) de pedido nuevo,
+  cierre de caja con diferencia y transferencia por recibir. Avisos solo
+  después del commit.
+- Demo: tienda habilitada y 3 pedidos en C1.
+- **Web (2026-10-14):** con `NEXT_PUBLIC_API_URL` lee la API pública con ISR,
+  elige sucursal de retiro, maneja `priceChanged` e `insufficientStock` y
+  muestra el estado por token; sin la variable sigue el mock estático.
+- **App (2026-10-16):** tienda en línea con retiro, envío y horarios por
+  sucursal; bandeja de pedidos con socket y cobro; bandeja de notificaciones
+  y push FCM (con `--dart-define`). F13 (importar por enlace) queda solo en el
+  modo demo.
+
 ## B8 · Equipo y roles — M
 
 - Alta de empleados por el dueño (correo + contraseña temporal; si el correo
@@ -296,6 +333,18 @@ menos de 2 s y se cobra como venta.
 - Auditoría de acciones sensibles.
 
 **Docs:** [usuarios](modulos/usuarios.md), [roles](modulos/roles.md).
+
+**Hecho hasta ahora (backend 2026-10-14, commit `388eca4`; app 2026-10-16):**
+- `/v1/members`: el dueño crea la cuenta con contraseña temporal (o agrega la
+  membresía si el correo ya existe), cambia rol y sucursales, suspende,
+  quita y resetea la contraseña (solo si el empleado no trabaja en otro
+  negocio). El dueño no se toca; el cache de permisos se invalida al
+  instante.
+- App: Más → Equipo con esas acciones; los roles se ven en solo lectura
+  ("Ver permisos").
+
+**Falta:** CRUD de roles, PIN de cambio rápido y auditoría de acciones
+sensibles.
 
 ## B9 · Compras — L
 
@@ -330,20 +379,20 @@ menos de 2 s y se cobra como venta.
 
 Detalle en [roadmap.md](roadmap.md), fase 5.
 
-| Feature | Qué cambia | Fase backend |
-|---|---|---|
-| F17 | Cliente HTTP (dio), tokens, headers `x-business-id`/`x-branch-id`, `code` → `FailureCode`, UUID + `Idempotency-Key`, flavors mock/api | B0–B1 |
-| F18 | Login y registro con correo y contraseña contra la API (sin SMS ni Google) | B1 |
-| F19 | Selector de negocio, sucursal y caja | B1, B4 |
-| F20 | Repositorios mock → API, módulo por módulo | B2–B5 |
-| F21 | Métodos de pago como entidad; pago dividido | B4–B5 |
-| F22 | Varias cajas; entradas y salidas; cierre ciego | B4 |
-| F23 | Ajustes de contrato: `saleLineId`, `cashSessionId`, `unitCost`, uuid de variante, variante por defecto | B2–B5 |
-| F24 | Stock por sucursal y transferencias | B3 |
-| F25 | Compras | B9 |
-| F26 | Push, socket y bandeja de pedidos | B7 |
+| Feature | Qué cambia | Fase backend | Estado |
+|---|---|---|---|
+| F17 | Cliente HTTP (dio), tokens, headers `x-business-id`/`x-branch-id`, `code` → `FailureCode`, UUID + `Idempotency-Key`, flavors mock/api | B0–B1 | **Hecho** (2026-10-14/16) |
+| F18 | Login y registro con correo y contraseña contra la API (sin SMS ni Google) | B1 | **Hecho** (2026-10-14/16) |
+| F19 | Selector de negocio, sucursal y caja | B1, B4 | **Hecho** (2026-10-14/16) |
+| F20 | Repositorios mock → API, módulo por módulo | B2–B5 | **Hecho** (2026-10-14/16) |
+| F21 | Métodos de pago como entidad; pago dividido | B4–B5 | **Hecho** (2026-10-14/16) |
+| F22 | Varias cajas; entradas y salidas; cierre ciego | B4 | **Hecho** (2026-10-14/16) |
+| F23 | Ajustes de contrato: `saleLineId`, `cashSessionId`, `unitCost`, uuid de variante, variante por defecto | B2–B5 | **Hecho** (2026-10-14/16) |
+| F24 | Stock por sucursal y transferencias | B3 | **Hecho** (2026-10-14/16) |
+| F25 | Compras | B9 | Planificado |
+| F26 | Push, socket y bandeja de pedidos | B7 | **Hecho** (2026-10-14/16) |
 
-## Cambios que la web necesita (B7)
+## Cambios que la web necesita (B7) — hechos el 2026-10-14
 
 - `catalogRepository()` y `orderRepository()` → HTTP.
 - Quitar la exportación estática; ISR o SSR.

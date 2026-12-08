@@ -7,7 +7,7 @@
 | Fase backend | B1 |
 | Features móviles | F1 (hecha, se conecta), F17, F18 |
 | Depende de | B0 (fundación), [roles](roles.md), [sucursales](sucursales.md) |
-| Estado | Hecho en backend (2026-10-06; login con correo y contraseña desde el commit `e0097db`); app pendiente (F17, F18) |
+| Estado | Hecho en backend (2026-10-06; login con correo y contraseña desde el commit `e0097db`) y en la app (F17, F18, 2026-10-14) |
 
 ## 1. Objetivo
 

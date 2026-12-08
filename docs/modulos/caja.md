@@ -7,7 +7,7 @@
 | Fase backend | B4 |
 | Features móviles | caja actual (se conecta), F22 |
 | Depende de | [sucursales](sucursales.md) (cajas), [métodos de pago](metodos-de-pago.md) |
-| Estado | Hecho en backend (2026-10-14); app pendiente (F22) |
+| Estado | Hecho en backend (2026-10-14) y en la app (F22, 2026-10-16) |
 
 ## 1. Objetivo
 

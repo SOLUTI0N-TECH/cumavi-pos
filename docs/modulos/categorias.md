@@ -7,7 +7,7 @@
 | Fase backend | B2 |
 | Features móviles | F2 (hecha, se conecta) |
 | Depende de | [auth y negocio](auth-y-negocio.md) |
-| Estado | Hecho en backend (2026-10-14); app pendiente (F20) |
+| Estado | Hecho en backend (2026-10-14) y en la app (F20, 2026-10-16) |
 
 ## 1. Objetivo
 
