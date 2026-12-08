@@ -76,8 +76,9 @@ común.
 levanta API, Postgres y Redis; `/v1/health` responde; Swagger en `/docs`.
 
 **Tal como se construyó (2026-10-06, commit `02d0fc1`):**
-- Proyecto rehecho desde cero en la misma carpeta (respaldo del clon viejo en
-  `cumavi-shop/_backup/`); `git init` local, sin remote todavía.
+- Proyecto rehecho desde cero en la misma carpeta (el respaldo del clon viejo
+  se borró el 2026-12-08); `git init` local, sin remote. El 2026-12-08 pasó a
+  `apps/backend` del monorepo con su historial (`git subtree`).
 - Docker: Postgres 16 expone el puerto **5433** en el host (5432 suele estar
   ocupado por un Postgres local) y crea también `cumavi_shop_test`. La API en
   contenedor es opcional (`docker compose --profile api up`).
