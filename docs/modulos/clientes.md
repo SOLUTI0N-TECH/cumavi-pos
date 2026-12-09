@@ -84,7 +84,7 @@ Ninguno en v1.
 
 ## 11. Auditoría
 
-Borrado de clientes.
+Borrado de clientes: `customer.deleted` (con el nombre).
 
 ## 12. Impacto en la app POS
 

@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { createHash, randomBytes, randomUUID } from 'crypto';
 import { IsNull, Not, Repository } from 'typeorm';
+import { AuditService } from '../common/audit/audit.service';
 import { unauthorized } from '../common/errors/app-error';
 import { envs } from '../config/envs.config';
 import { RefreshToken } from './entities/refresh-token.entity';
@@ -45,6 +46,7 @@ export class TokenService {
     private readonly jwt: JwtService,
     @InjectRepository(RefreshToken)
     private readonly tokens: Repository<RefreshToken>,
+    private readonly audit: AuditService,
   ) {}
 
   async issue(
@@ -120,11 +122,18 @@ export class TokenService {
     if (!row) {
       const existing = await this.tokens.findOne({
         where: { token_hash: hash },
-        select: { id: true, family_id: true, used_at: true },
+        select: { id: true, user_id: true, family_id: true, used_at: true },
       });
       if (existing?.used_at) {
         // Un token ya usado volvió: posible robo. Se corta toda la sesión.
         await this.revokeFamily(existing.family_id, 'reuse');
+        await this.audit.log({
+          userId: existing.user_id,
+          action: 'auth.refresh_reused',
+          entity: 'session',
+          entityId: existing.family_id,
+          ip: meta.ip ?? null,
+        });
         throw unauthorized(
           'refreshTokenReused',
           'Refresh token already used; session revoked',

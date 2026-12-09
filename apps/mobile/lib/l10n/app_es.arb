@@ -2972,5 +2972,233 @@
   "receiptCustomerLabel": "Cliente",
   "receiptCiLabel": "CI",
   "receiptNitLabel": "NIT",
-  "saleDetailCustomer": "Cliente"
+  "saleDetailCustomer": "Cliente",
+  "activityTitle": "Actividad",
+  "accountActivityHint": "Anulaciones, ajustes, cambios del equipo y accesos",
+  "activityFilterAll": "Todo",
+  "activityFilterSales": "Ventas",
+  "activityFilterCash": "Caja",
+  "activityFilterInventory": "Inventario",
+  "activityFilterTeam": "Equipo",
+  "activityFilterAccess": "Acceso",
+  "activityLoadFailed": "No pudimos cargar la actividad",
+  "activityEmptyTitle": "Nada por aquí todavía",
+  "activityEmptyMessage": "Aquí verás las anulaciones, los ajustes de stock, los cambios del equipo y los accesos.",
+  "activityToday": "Hoy",
+  "activityYesterday": "Ayer",
+  "activitySomeone": "Alguien",
+  "activityDetailWho": "Quién",
+  "activityDetailWhen": "Cuándo",
+  "activityDetailAction": "Acción",
+  "activityActionSaleCancelled": "{name} anuló una venta",
+  "@activityActionSaleCancelled": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionSaleReturned": "{name} registró una devolución",
+  "@activityActionSaleReturned": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionCashWithdrawn": "{name} sacó efectivo de la caja",
+  "@activityActionCashWithdrawn": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionCashClosedWithDifference": "{name} cerró la caja con diferencia",
+  "@activityActionCashClosedWithDifference": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionStockAdjusted": "{name} ajustó el stock",
+  "@activityActionStockAdjusted": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionProductArchived": "{name} archivó un producto",
+  "@activityActionProductArchived": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionProductRestored": "{name} reactivó un producto",
+  "@activityActionProductRestored": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionProductPriceChanged": "{name} cambió un precio",
+  "@activityActionProductPriceChanged": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionProductCostChanged": "{name} cambió un costo",
+  "@activityActionProductCostChanged": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionMemberCreated": "{name} agregó a un miembro",
+  "@activityActionMemberCreated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionMemberUpdated": "{name} cambió el acceso de un miembro",
+  "@activityActionMemberUpdated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionMemberRoleChanged": "{name} cambió el rol de un miembro",
+  "@activityActionMemberRoleChanged": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionMemberSuspended": "{name} suspendió a un miembro",
+  "@activityActionMemberSuspended": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionMemberRemoved": "{name} quitó a un miembro",
+  "@activityActionMemberRemoved": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionRoleCreated": "{name} creó un rol",
+  "@activityActionRoleCreated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionRoleUpdated": "{name} cambió los permisos de un rol",
+  "@activityActionRoleUpdated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionRoleDeleted": "{name} borró un rol",
+  "@activityActionRoleDeleted": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPasswordChanged": "{name} cambió su contraseña",
+  "@activityActionPasswordChanged": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPasswordReset": "{name} reseteó una contraseña",
+  "@activityActionPasswordReset": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionAccountLocked": "La cuenta de {name} se bloqueó por intentos fallidos",
+  "@activityActionAccountLocked": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPinSet": "{name} definió su PIN",
+  "@activityActionPinSet": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPinCleared": "{name} borró el PIN de un miembro",
+  "@activityActionPinCleared": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPinFailed": "PIN incorrecto en el celular de {name}",
+  "@activityActionPinFailed": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPinLocked": "PIN bloqueado por intentos en el celular de {name}",
+  "@activityActionPinLocked": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPinSwitch": "{name} tomó el celular con su PIN",
+  "@activityActionPinSwitch": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionBusinessCreated": "{name} registró el negocio",
+  "@activityActionBusinessCreated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionBusinessUpdated": "{name} editó los datos del negocio",
+  "@activityActionBusinessUpdated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionBusinessSuspended": "{name} suspendió el negocio",
+  "@activityActionBusinessSuspended": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionBusinessReactivated": "{name} reactivó el negocio",
+  "@activityActionBusinessReactivated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionBranchDeactivated": "{name} desactivó una sucursal",
+  "@activityActionBranchDeactivated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionBranchDefaultChanged": "{name} cambió la sucursal principal",
+  "@activityActionBranchDefaultChanged": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionCustomerDeleted": "{name} borró un cliente",
+  "@activityActionCustomerDeleted": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPaymentMethodUpdated": "{name} cambió un método de pago",
+  "@activityActionPaymentMethodUpdated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionStoreUpdated": "{name} cambió la tienda en línea",
+  "@activityActionStoreUpdated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionUnknown": "{name}: {action}",
+  "@activityActionUnknown": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "action": {"type": "String"}
+    }
+  }
 }

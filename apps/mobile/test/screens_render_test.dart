@@ -4,6 +4,8 @@ import 'package:cumavi_pos_mobile/core/error/failure.dart';
 import 'package:cumavi_pos_mobile/core/l10n/l10n.dart';
 import 'package:cumavi_pos_mobile/core/theme/app_theme.dart';
 import 'package:cumavi_pos_mobile/core/utils/result.dart';
+import 'package:cumavi_pos_mobile/features/activity/presentation/activity_cubit.dart';
+import 'package:cumavi_pos_mobile/features/activity/presentation/activity_screen.dart';
 import 'package:cumavi_pos_mobile/features/auth/presentation/cubit/registration_cubit.dart';
 import 'package:cumavi_pos_mobile/features/auth/presentation/cubit/session_cubit.dart';
 import 'package:cumavi_pos_mobile/features/auth/presentation/screens/business_profile_screen.dart';
@@ -496,6 +498,38 @@ void main() {
     );
     expect(find.text('Cambia tu PIN'), findsOneWidget);
     expect(find.text('Guardar PIN'), findsOneWidget);
+  });
+
+  testWidgets('activity renders by day with its filters', (
+    WidgetTester tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      ActivityScreen(onBack: () {}),
+      providers: <AnyBlocProvider>[
+        BlocProvider<ActivityCubit>(create: (_) => injector<ActivityCubit>()),
+      ],
+    );
+    expect(find.text('Actividad'), findsOneWidget);
+    expect(find.text('HOY'), findsOneWidget);
+    expect(find.text('Jorge Quispe anuló una venta'), findsOneWidget);
+
+    await tester.tap(find.text('Jorge Quispe anuló una venta'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cobró dos veces'), findsWidgets);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Equipo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Equipo'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Jorge Quispe anuló una venta'), findsNothing);
+    expect(
+      find.text('Carla Mamani cambió los permisos de un rol'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('sale completed renders', (WidgetTester tester) async {

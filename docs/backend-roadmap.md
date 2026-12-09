@@ -3,8 +3,8 @@
 Plan para construir `cumavi-shop-backend` (`apps/backend`) y conectar la app POS y el catálogo
 web. Estado: **Planificado** · **En curso** · **Hecho**.
 
-Última actualización: 2026-12-08 (B0–B7 hechos en backend, app y web,
-incluido clientes en la app (F9); B8 parcial; el backend vive en
+Última actualización: 2026-12-09 (B0–B8 hechos en backend, app y web,
+incluido clientes en la app (F9); el backend vive en
 `apps/backend` del monorepo).
 
 ## Reglas
@@ -29,7 +29,7 @@ incluido clientes en la app (F9); B8 parcial; el backend vive en
 | B5 | Ventas | L | F20, F21, F23 | — | F4, F5 | **Hecho** (backend 2026-10-14; app 2026-10-16) |
 | B6 | Clientes | S | F9 | — | F9 | **Hecho** (backend 2026-10-14; app 2026-12-08) |
 | B7 | Ecommerce y pedidos | L | F11, F12, F26 | API, sin exportación estática | F11, F12, F13 | **Hecho** (backend y web 2026-10-14; app 2026-10-16) |
-| B8 | Equipo y roles | M | F14 | — | F14 | **En curso**: empleados (2026-10-14/16), CRUD de roles y PIN de cambio rápido (2026-12-09) hechos; falta la auditoría |
+| B8 | Equipo y roles | M | F14 | — | F14 | **Hecho** (empleados 2026-10-14/16; roles, PIN y auditoría 2026-12-09) |
 | B9 | Compras | L | F25 | — | — | Planificado |
 | B10 | Reportes y alertas | M/L | F15, F16 | — | F15, F16 | Planificado |
 | B11 | Posterior | — | F8, F10 | marketplace | F8, F10 | — |
@@ -376,8 +376,17 @@ menos de 2 s y se cobra como venta.
 - App: `features/quick_switch` (hoja de cambio, `/lock`, Mi PIN, bloqueo
   automático), "Borrar PIN" en el detalle del miembro.
 
-**Falta:** auditoría de acciones sensibles (`GET /audit-logs`, permiso
-`audit.view`, pantalla Actividad).
+**Auditoría (2026-12-09):**
+- Permiso `audit.view` (negocio, sensible), solo para el Administrador; la
+  migración `AuditView` lo da a los Administradores que ya existían.
+- `GET /v1/audit-logs?action&userId&from&to&cursor&limit`: más nuevo
+  primero, paginación por cursor, con el nombre de quien lo hizo y sin la
+  IP. `action` acepta varias separadas por coma y `recurso.*`.
+- Acciones nuevas: `customer.deleted`, `branch.deactivated`,
+  `branch.default_changed`, `auth.refresh_reused` (sin negocio: no sale en
+  la lista del negocio).
+- App: Más → Actividad (`features/activity`), agrupada por día, con filtros
+  Ventas, Caja, Inventario, Equipo y Acceso.
 
 ## B9 · Compras — L
 

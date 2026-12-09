@@ -178,6 +178,7 @@ según el modo:
 | `OrderRepository`, `StoreSettingsRepository`, `NotificationRepository` | `Remote…` + socket | `InMemory…` con *Simular pedido* |
 | `TeamRepository`, `BusinessRulesRepository` | `Remote…` | `InMemory…` |
 | `QuickSwitchRepository` | `RemoteQuickSwitchRepository` (`/auth/pin-switch`) | `InMemoryQuickSwitchRepository` (PIN 2580) |
+| `ActivityRepository` | `RemoteActivityRepository` (`/audit-logs`, permiso `audit.view`) | `InMemoryActivityRepository` (una semana de ejemplo) |
 | `CustomerRepository` | `RemoteCustomerRepository` | `InMemoryCustomerRepository` (3 clientes; totales con las ventas de demo) |
 
 Con la API:
@@ -242,14 +243,12 @@ elegida de la galería; el stock del producto es la suma de sus variantes.
 | Ventas | Elegir caja y abrirla · Venta · Buscador, catálogo y escáner · Elegir variante · Cobro con pago dividido y cliente opcional · Venta registrada · Entradas y salidas · Cierre de caja (ciego sin permiso) |
 | Comprobante | Ver · Imprimir · Compartir (venta y devolución) |
 | Inventario | Lista · Detalle (stock en otras sucursales, precio por sucursal, movimientos) · Crear y editar producto · Ingreso · Ajuste · Quitar fondo |
-| Más | Cuenta · Cambiar usuario con PIN · Bloquear · Mi PIN · Bloqueo automático · Negocio · Ajustes del negocio · Métodos de pago · Cajas · Categorías · Equipo (miembros, roles, borrar PIN) · Clientes (lista, ficha, alta) · Tienda en línea y póster QR · Pedidos en línea · Historial de ventas · Historial de cierres · Movimientos de stock · Transferencias · Cambiar de sucursal |
+| Más | Cuenta · Cambiar usuario con PIN · Bloquear · Mi PIN · Bloqueo automático · Negocio · Ajustes del negocio · Métodos de pago · Cajas · Categorías · Equipo (miembros, roles, borrar PIN) · Actividad · Clientes (lista, ficha, alta) · Tienda en línea y póster QR · Pedidos en línea · Historial de ventas · Historial de cierres · Movimientos de stock · Transferencias · Cambiar de sucursal |
 
 ## Pendiente
 
 Plan completo en `../../docs/roadmap.md`. Lo próximo en la app:
 
-- Equipo (F14): pantalla Actividad con la auditoría (espera el resto de B8
-  en el backend).
 - Compras y proveedores (F25), reportes (F15), alertas de stock (F16),
   promociones (F8) y fiado (F10).
 - Probar la impresión con las impresoras térmicas que usarán los vendedores.

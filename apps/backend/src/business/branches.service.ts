@@ -13,6 +13,7 @@ import {
   canAccessBranch,
   type TenantContext,
 } from '../common/tenancy/tenant-context';
+import { AuditService } from '../common/audit/audit.service';
 import { cleanText, normalizeName, toBolivianE164 } from '../common/text/text';
 import { DEFAULT_CASH_REGISTER_NAME } from './business.constants';
 import { BranchDto, toBranchDto } from './business.mappers';
@@ -69,6 +70,7 @@ export class BranchesService {
     private readonly hours: Repository<BranchOpeningHour>,
     @InjectRepository(CashRegister)
     private readonly cashRegisters: Repository<CashRegister>,
+    private readonly audit: AuditService,
   ) {}
 
   /**
@@ -139,6 +141,8 @@ export class BranchesService {
     dto: UpdateBranchDto,
   ): Promise<BranchDto> {
     const branch = await this.findOwned(ctx, id);
+    const wasActive = branch.is_active;
+    const wasDefault = branch.is_default;
 
     if (dto.name !== undefined) {
       branch.name = this.validName(dto.name);
@@ -201,6 +205,22 @@ export class BranchesService {
     }
 
     await this.branches.save(branch);
+    const action =
+      wasActive && !branch.is_active
+        ? 'branch.deactivated'
+        : !wasDefault && branch.is_default
+          ? 'branch.default_changed'
+          : null;
+    if (action) {
+      await this.audit.log({
+        businessId: ctx.businessId,
+        userId: ctx.userId,
+        action,
+        entity: 'branch',
+        entityId: id,
+        data: { name: branch.name },
+      });
+    }
     return this.get(ctx, id);
   }
 

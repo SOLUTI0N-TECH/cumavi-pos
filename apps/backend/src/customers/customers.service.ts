@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'crypto';
 import { Repository } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
+import { AuditService } from '../common/audit/audit.service';
 import type { Paginated } from '../common/dtos/pagination.dto';
 import { notFound, unprocessable } from '../common/errors/app-error';
 import { centsToNumber, toCents } from '../common/money/money';
@@ -53,6 +54,7 @@ export class CustomersService {
   constructor(
     @InjectRepository(Customer)
     private readonly customers: Repository<Customer>,
+    private readonly audit: AuditService,
   ) {}
 
   async list(
@@ -131,9 +133,18 @@ export class CustomersService {
   }
 
   /** Borrado lógico (CLI-R3): las ventas conservan el cliente. */
+  @Transactional()
   async remove(ctx: TenantContext, id: string): Promise<void> {
-    await this.findOwned(ctx, id);
+    const customer = await this.findOwned(ctx, id);
     await this.customers.softDelete(id);
+    await this.audit.log({
+      businessId: ctx.businessId,
+      userId: ctx.userId,
+      action: 'customer.deleted',
+      entity: 'customer',
+      entityId: id,
+      data: { name: customer.name },
+    });
   }
 
   /**

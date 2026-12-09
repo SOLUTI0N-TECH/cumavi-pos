@@ -86,7 +86,10 @@ class CashSessionsCubit extends Cubit<CashSessionsState> {
           ...state.sessions,
           ...?result.valueOrNull?.items,
         ],
-        nextCursor: result.valueOrNull?.nextCursor ?? state.nextCursor,
+        // The last page has no cursor; a failure keeps it to retry.
+        nextCursor: result is Success<CashSessionPage>
+            ? result.value.nextCursor
+            : state.nextCursor,
         failure: result.failureOrNull,
       ),
     );

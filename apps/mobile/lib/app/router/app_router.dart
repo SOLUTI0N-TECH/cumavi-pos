@@ -12,6 +12,8 @@ import '../../features/account/presentation/cubit/business_settings_cubit.dart';
 import '../../features/account/presentation/cubit/sign_out_cubit.dart';
 import '../../features/account/presentation/screens/business_settings_screen.dart';
 import '../../features/account/presentation/screens/more_screen.dart';
+import '../../features/activity/presentation/activity_cubit.dart';
+import '../../features/activity/presentation/activity_screen.dart';
 import '../../features/auth/domain/entities/session_info.dart';
 import '../../features/auth/domain/repositories/session_repository.dart';
 import '../../features/auth/domain/usecases/context_usecases.dart';
@@ -990,6 +992,7 @@ List<RouteBase> _accountRoutes() {
               onOpenCashRegisters: () => context.push(AppRoutes.cashRegisters),
               onOpenBusinessRules: () => context.push(AppRoutes.businessRules),
               onOpenTeam: () => context.push(AppRoutes.team),
+              onOpenActivity: () => context.push(AppRoutes.activity),
               onOpenCustomers: () => context.push(AppRoutes.customers),
               onOpenCashSessions: () => context.push(AppRoutes.cashSessions),
               onOpenTransfers: _canTransfer(context)
@@ -1018,6 +1021,15 @@ List<RouteBase> _accountRoutes() {
                   unawaited(lock.setAutoLock(minutes)),
             ),
           ),
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.activity,
+      builder: (BuildContext context, GoRouterState state) {
+        return BlocProvider<ActivityCubit>(
+          create: (_) => injector<ActivityCubit>(),
+          child: ActivityScreen(onBack: () => context.pop()),
         );
       },
     ),

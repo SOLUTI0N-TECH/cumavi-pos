@@ -45,6 +45,7 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
   ),
   p('member.remove', 'team', 'business', 'Quitar miembros'),
   p('role.manage', 'team', 'business', 'Crear y editar roles'),
+  p('audit.view', 'team', 'business', 'Ver la actividad del negocio', true),
   // Categorías
   p('category.manage', 'catalog', 'business', 'Gestionar categorías'),
   // Productos

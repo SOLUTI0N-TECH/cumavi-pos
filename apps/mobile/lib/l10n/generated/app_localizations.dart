@@ -7403,6 +7403,318 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cliente'**
   String get saleDetailCustomer;
+
+  /// No description provided for @activityTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Actividad'**
+  String get activityTitle;
+
+  /// No description provided for @accountActivityHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Anulaciones, ajustes, cambios del equipo y accesos'**
+  String get accountActivityHint;
+
+  /// No description provided for @activityFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo'**
+  String get activityFilterAll;
+
+  /// No description provided for @activityFilterSales.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas'**
+  String get activityFilterSales;
+
+  /// No description provided for @activityFilterCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja'**
+  String get activityFilterCash;
+
+  /// No description provided for @activityFilterInventory.
+  ///
+  /// In es, this message translates to:
+  /// **'Inventario'**
+  String get activityFilterInventory;
+
+  /// No description provided for @activityFilterTeam.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo'**
+  String get activityFilterTeam;
+
+  /// No description provided for @activityFilterAccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso'**
+  String get activityFilterAccess;
+
+  /// No description provided for @activityLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar la actividad'**
+  String get activityLoadFailed;
+
+  /// No description provided for @activityEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada por aquí todavía'**
+  String get activityEmptyTitle;
+
+  /// No description provided for @activityEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí verás las anulaciones, los ajustes de stock, los cambios del equipo y los accesos.'**
+  String get activityEmptyMessage;
+
+  /// No description provided for @activityToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get activityToday;
+
+  /// No description provided for @activityYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get activityYesterday;
+
+  /// No description provided for @activitySomeone.
+  ///
+  /// In es, this message translates to:
+  /// **'Alguien'**
+  String get activitySomeone;
+
+  /// No description provided for @activityDetailWho.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién'**
+  String get activityDetailWho;
+
+  /// No description provided for @activityDetailWhen.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuándo'**
+  String get activityDetailWhen;
+
+  /// No description provided for @activityDetailAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Acción'**
+  String get activityDetailAction;
+
+  /// No description provided for @activityActionSaleCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} anuló una venta'**
+  String activityActionSaleCancelled(String name);
+
+  /// No description provided for @activityActionSaleReturned.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} registró una devolución'**
+  String activityActionSaleReturned(String name);
+
+  /// No description provided for @activityActionCashWithdrawn.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} sacó efectivo de la caja'**
+  String activityActionCashWithdrawn(String name);
+
+  /// No description provided for @activityActionCashClosedWithDifference.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cerró la caja con diferencia'**
+  String activityActionCashClosedWithDifference(String name);
+
+  /// No description provided for @activityActionStockAdjusted.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ajustó el stock'**
+  String activityActionStockAdjusted(String name);
+
+  /// No description provided for @activityActionProductArchived.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} archivó un producto'**
+  String activityActionProductArchived(String name);
+
+  /// No description provided for @activityActionProductRestored.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} reactivó un producto'**
+  String activityActionProductRestored(String name);
+
+  /// No description provided for @activityActionProductPriceChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió un precio'**
+  String activityActionProductPriceChanged(String name);
+
+  /// No description provided for @activityActionProductCostChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió un costo'**
+  String activityActionProductCostChanged(String name);
+
+  /// No description provided for @activityActionMemberCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} agregó a un miembro'**
+  String activityActionMemberCreated(String name);
+
+  /// No description provided for @activityActionMemberUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió el acceso de un miembro'**
+  String activityActionMemberUpdated(String name);
+
+  /// No description provided for @activityActionMemberRoleChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió el rol de un miembro'**
+  String activityActionMemberRoleChanged(String name);
+
+  /// No description provided for @activityActionMemberSuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} suspendió a un miembro'**
+  String activityActionMemberSuspended(String name);
+
+  /// No description provided for @activityActionMemberRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} quitó a un miembro'**
+  String activityActionMemberRemoved(String name);
+
+  /// No description provided for @activityActionRoleCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} creó un rol'**
+  String activityActionRoleCreated(String name);
+
+  /// No description provided for @activityActionRoleUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió los permisos de un rol'**
+  String activityActionRoleUpdated(String name);
+
+  /// No description provided for @activityActionRoleDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} borró un rol'**
+  String activityActionRoleDeleted(String name);
+
+  /// No description provided for @activityActionPasswordChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió su contraseña'**
+  String activityActionPasswordChanged(String name);
+
+  /// No description provided for @activityActionPasswordReset.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} reseteó una contraseña'**
+  String activityActionPasswordReset(String name);
+
+  /// No description provided for @activityActionAccountLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'La cuenta de {name} se bloqueó por intentos fallidos'**
+  String activityActionAccountLocked(String name);
+
+  /// No description provided for @activityActionPinSet.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} definió su PIN'**
+  String activityActionPinSet(String name);
+
+  /// No description provided for @activityActionPinCleared.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} borró el PIN de un miembro'**
+  String activityActionPinCleared(String name);
+
+  /// No description provided for @activityActionPinFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN incorrecto en el celular de {name}'**
+  String activityActionPinFailed(String name);
+
+  /// No description provided for @activityActionPinLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN bloqueado por intentos en el celular de {name}'**
+  String activityActionPinLocked(String name);
+
+  /// No description provided for @activityActionPinSwitch.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} tomó el celular con su PIN'**
+  String activityActionPinSwitch(String name);
+
+  /// No description provided for @activityActionBusinessCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} registró el negocio'**
+  String activityActionBusinessCreated(String name);
+
+  /// No description provided for @activityActionBusinessUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} editó los datos del negocio'**
+  String activityActionBusinessUpdated(String name);
+
+  /// No description provided for @activityActionBusinessSuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} suspendió el negocio'**
+  String activityActionBusinessSuspended(String name);
+
+  /// No description provided for @activityActionBusinessReactivated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} reactivó el negocio'**
+  String activityActionBusinessReactivated(String name);
+
+  /// No description provided for @activityActionBranchDeactivated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} desactivó una sucursal'**
+  String activityActionBranchDeactivated(String name);
+
+  /// No description provided for @activityActionBranchDefaultChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió la sucursal principal'**
+  String activityActionBranchDefaultChanged(String name);
+
+  /// No description provided for @activityActionCustomerDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} borró un cliente'**
+  String activityActionCustomerDeleted(String name);
+
+  /// No description provided for @activityActionPaymentMethodUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió un método de pago'**
+  String activityActionPaymentMethodUpdated(String name);
+
+  /// No description provided for @activityActionStoreUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió la tienda en línea'**
+  String activityActionStoreUpdated(String name);
+
+  /// No description provided for @activityActionUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}: {action}'**
+  String activityActionUnknown(String name, String action);
 }
 
 class _AppLocalizationsDelegate

@@ -7,7 +7,7 @@
 | Fase backend | B1 (membresía del dueño, guards), B8 (equipo completo) |
 | Features móviles | F14, F19 |
 | Depende de | [auth y negocio](auth-y-negocio.md), [roles](roles.md), [sucursales](sucursales.md) |
-| Estado | Membresías y `/me/memberships` (2026-10-06); alta, edición, suspensión, baja y reset de contraseña de empleados (B8 parcial, 2026-10-14) y su pantalla en la app (F14 parcial, 2026-10-16); PIN de cambio rápido y bloqueo del celular (2026-12-09); auditoría pendiente |
+| Estado | Membresías y `/me/memberships` (2026-10-06); alta, edición, suspensión, baja y reset de contraseña de empleados (B8 parcial, 2026-10-14) y su pantalla en la app (F14 parcial, 2026-10-16); PIN de cambio rápido, bloqueo del celular y auditoría con la pantalla Actividad (2026-12-09) |
 
 ## 1. Objetivo
 
@@ -133,7 +133,14 @@ PIN: `weakPin` (422), `currentPasswordInvalid` (422), `invalidPin` (422, con
 
 `member.created`, `member.role_changed`, `member.suspended`, `member.removed`,
 `auth.password_reset`, `auth.pin_set`, `auth.pin_cleared`, `auth.pin_failed`,
-`auth.pin_locked`, `auth.pin_switch` (con `fromUserId`).
+`auth.pin_locked`, `auth.pin_switch` (con `fromUserId`), `auth.refresh_reused`
+(sin negocio).
+
+Lectura: `GET /v1/audit-logs` con `audit.view` (solo el Administrador). Filtros
+`action` (varias separadas por coma; `recurso.*` toma todo el recurso),
+`userId`, `from`, `to`; paginación por cursor, más nuevo primero. Cada fila
+trae `{id, action, entity, entityId, data, user: {id, name} | null,
+createdAt}`; la IP no sale. En la app: Más → Actividad.
 
 ## 12. Impacto en la app POS
 

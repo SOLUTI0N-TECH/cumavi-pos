@@ -46,7 +46,7 @@ mock flavor stays for demos and tests. Backend plan in
 | 3 · Online orders | 11 | Online store settings + QR poster | M | **Done** (API) |
 | | 12 | Orders inbox | L | **Done** (API + socket) |
 | | 13 | Order import by link (WhatsApp → POS) | M | Superseded by B7 (kept in demo mode) |
-| 4 · Team and insight | 14 | Users and roles | L | In progress (members, roles and PIN done; activity log pending) |
+| 4 · Team and insight | 14 | Users and roles | L | **Done** (API, 2026-12-09: members, roles, PIN switch, activity log) |
 | | 15 | Reports | L | Planned |
 | | 16 | Stock alerts and reorder list | S | Planned |
 | 5 · Ajustes para el backend | 17 | API foundation | M | **Done** |
@@ -543,6 +543,9 @@ the expected amount.
   delete roles; quick user switch with a PIN (Más → Cambiar usuario, Mi PIN,
   Bloquear, auto-lock after 2/5/15 idle minutes, `/lock` survives restarts);
   a manager can clear a member's forgotten PIN.
+- **14 (done, 2026-12-09):** Más → Actividad (`audit.view`): the audit log
+  by day with filters (sales, cash, inventory, team, access) and the detail
+  of each entry.
 
 ---
 

@@ -41,6 +41,11 @@ abstract final class TeamSeedData {
         ),
         PermissionInfo(key: 'member.remove', description: 'Quitar miembros'),
         PermissionInfo(key: 'role.manage', description: 'Crear y editar roles'),
+        PermissionInfo(
+          key: 'audit.view',
+          description: 'Ver la actividad del negocio',
+          sensitive: true,
+        ),
       ],
     ),
     PermissionGroup(

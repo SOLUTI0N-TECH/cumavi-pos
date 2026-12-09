@@ -30,7 +30,12 @@ describe('permission catalog', () => {
   });
 
   it('gives only the administrator the business-level management permissions', () => {
-    for (const key of ['role.manage', 'branch.manage', 'business.update']) {
+    for (const key of [
+      'role.manage',
+      'branch.manage',
+      'business.update',
+      'audit.view',
+    ]) {
       const holders = ROLE_TEMPLATES.filter((t) => t.permissions.includes(key));
       expect(holders.map((t) => t.key)).toEqual(['admin']);
     }

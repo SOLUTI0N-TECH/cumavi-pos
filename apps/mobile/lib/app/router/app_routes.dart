@@ -40,6 +40,7 @@ abstract final class AppRoutes {
   static const String businessRules = '/more/settings';
   static const String team = '/more/team';
   static const String myPin = '/more/pin';
+  static const String activity = '/more/activity';
   static const String customers = '/more/customers';
   static const String customerDetail = '/more/customers/:id';
   static const String categories = '/categories';

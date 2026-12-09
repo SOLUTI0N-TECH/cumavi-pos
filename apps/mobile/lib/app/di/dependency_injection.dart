@@ -15,6 +15,9 @@ import '../../core/services/push_service.dart';
 import '../../features/account/domain/usecases/pick_business_logo.dart';
 import '../../features/account/presentation/cubit/business_settings_cubit.dart';
 import '../../features/account/presentation/cubit/sign_out_cubit.dart';
+import '../../features/activity/data/activity_repositories.dart';
+import '../../features/activity/domain/activity.dart';
+import '../../features/activity/presentation/activity_cubit.dart';
 import '../../features/auth/data/api/api_auth_repository.dart';
 import '../../features/auth/data/api/api_session_store.dart';
 import '../../features/auth/data/datasources/in_memory_session_store.dart';
@@ -433,6 +436,11 @@ void _registerRepositories(DataMode dataMode) {
               team: injector<TeamRepository>(),
             ),
     )
+    ..registerLazySingleton<ActivityRepository>(
+      () => dataMode == DataMode.api
+          ? RemoteActivityRepository(injector<ApiClient>())
+          : InMemoryActivityRepository(),
+    )
     ..registerLazySingleton<DeviceLock>(
       () => DeviceLock(injector<DeviceLockStore>()),
     )
@@ -670,6 +678,9 @@ void _registerUseCases() {
     )
     ..registerLazySingleton<SetPin>(
       () => SetPin(injector<QuickSwitchRepository>()),
+    )
+    ..registerLazySingleton<GetActivityPage>(
+      () => GetActivityPage(injector<ActivityRepository>()),
     )
     ..registerLazySingleton<GetBusinessRules>(
       () => GetBusinessRules(injector<BusinessRulesRepository>()),
@@ -1052,6 +1063,9 @@ void _registerCubits() {
         deleteRole: injector<DeleteRole>(),
         clearMemberPin: injector<ClearMemberPin>(),
       ),
+    )
+    ..registerFactory<ActivityCubit>(
+      () => ActivityCubit(getActivityPage: injector<GetActivityPage>()),
     )
     ..registerFactory<QuickSwitchCubit>(
       () => QuickSwitchCubit(

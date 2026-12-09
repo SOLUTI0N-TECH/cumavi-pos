@@ -4547,4 +4547,232 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get saleDetailCustomer => 'Cliente';
+
+  @override
+  String get activityTitle => 'Actividad';
+
+  @override
+  String get accountActivityHint =>
+      'Anulaciones, ajustes, cambios del equipo y accesos';
+
+  @override
+  String get activityFilterAll => 'Todo';
+
+  @override
+  String get activityFilterSales => 'Ventas';
+
+  @override
+  String get activityFilterCash => 'Caja';
+
+  @override
+  String get activityFilterInventory => 'Inventario';
+
+  @override
+  String get activityFilterTeam => 'Equipo';
+
+  @override
+  String get activityFilterAccess => 'Acceso';
+
+  @override
+  String get activityLoadFailed => 'No pudimos cargar la actividad';
+
+  @override
+  String get activityEmptyTitle => 'Nada por aquí todavía';
+
+  @override
+  String get activityEmptyMessage =>
+      'Aquí verás las anulaciones, los ajustes de stock, los cambios del equipo y los accesos.';
+
+  @override
+  String get activityToday => 'Hoy';
+
+  @override
+  String get activityYesterday => 'Ayer';
+
+  @override
+  String get activitySomeone => 'Alguien';
+
+  @override
+  String get activityDetailWho => 'Quién';
+
+  @override
+  String get activityDetailWhen => 'Cuándo';
+
+  @override
+  String get activityDetailAction => 'Acción';
+
+  @override
+  String activityActionSaleCancelled(String name) {
+    return '$name anuló una venta';
+  }
+
+  @override
+  String activityActionSaleReturned(String name) {
+    return '$name registró una devolución';
+  }
+
+  @override
+  String activityActionCashWithdrawn(String name) {
+    return '$name sacó efectivo de la caja';
+  }
+
+  @override
+  String activityActionCashClosedWithDifference(String name) {
+    return '$name cerró la caja con diferencia';
+  }
+
+  @override
+  String activityActionStockAdjusted(String name) {
+    return '$name ajustó el stock';
+  }
+
+  @override
+  String activityActionProductArchived(String name) {
+    return '$name archivó un producto';
+  }
+
+  @override
+  String activityActionProductRestored(String name) {
+    return '$name reactivó un producto';
+  }
+
+  @override
+  String activityActionProductPriceChanged(String name) {
+    return '$name cambió un precio';
+  }
+
+  @override
+  String activityActionProductCostChanged(String name) {
+    return '$name cambió un costo';
+  }
+
+  @override
+  String activityActionMemberCreated(String name) {
+    return '$name agregó a un miembro';
+  }
+
+  @override
+  String activityActionMemberUpdated(String name) {
+    return '$name cambió el acceso de un miembro';
+  }
+
+  @override
+  String activityActionMemberRoleChanged(String name) {
+    return '$name cambió el rol de un miembro';
+  }
+
+  @override
+  String activityActionMemberSuspended(String name) {
+    return '$name suspendió a un miembro';
+  }
+
+  @override
+  String activityActionMemberRemoved(String name) {
+    return '$name quitó a un miembro';
+  }
+
+  @override
+  String activityActionRoleCreated(String name) {
+    return '$name creó un rol';
+  }
+
+  @override
+  String activityActionRoleUpdated(String name) {
+    return '$name cambió los permisos de un rol';
+  }
+
+  @override
+  String activityActionRoleDeleted(String name) {
+    return '$name borró un rol';
+  }
+
+  @override
+  String activityActionPasswordChanged(String name) {
+    return '$name cambió su contraseña';
+  }
+
+  @override
+  String activityActionPasswordReset(String name) {
+    return '$name reseteó una contraseña';
+  }
+
+  @override
+  String activityActionAccountLocked(String name) {
+    return 'La cuenta de $name se bloqueó por intentos fallidos';
+  }
+
+  @override
+  String activityActionPinSet(String name) {
+    return '$name definió su PIN';
+  }
+
+  @override
+  String activityActionPinCleared(String name) {
+    return '$name borró el PIN de un miembro';
+  }
+
+  @override
+  String activityActionPinFailed(String name) {
+    return 'PIN incorrecto en el celular de $name';
+  }
+
+  @override
+  String activityActionPinLocked(String name) {
+    return 'PIN bloqueado por intentos en el celular de $name';
+  }
+
+  @override
+  String activityActionPinSwitch(String name) {
+    return '$name tomó el celular con su PIN';
+  }
+
+  @override
+  String activityActionBusinessCreated(String name) {
+    return '$name registró el negocio';
+  }
+
+  @override
+  String activityActionBusinessUpdated(String name) {
+    return '$name editó los datos del negocio';
+  }
+
+  @override
+  String activityActionBusinessSuspended(String name) {
+    return '$name suspendió el negocio';
+  }
+
+  @override
+  String activityActionBusinessReactivated(String name) {
+    return '$name reactivó el negocio';
+  }
+
+  @override
+  String activityActionBranchDeactivated(String name) {
+    return '$name desactivó una sucursal';
+  }
+
+  @override
+  String activityActionBranchDefaultChanged(String name) {
+    return '$name cambió la sucursal principal';
+  }
+
+  @override
+  String activityActionCustomerDeleted(String name) {
+    return '$name borró un cliente';
+  }
+
+  @override
+  String activityActionPaymentMethodUpdated(String name) {
+    return '$name cambió un método de pago';
+  }
+
+  @override
+  String activityActionStoreUpdated(String name) {
+    return '$name cambió la tienda en línea';
+  }
+
+  @override
+  String activityActionUnknown(String name, String action) {
+    return '$name: $action';
+  }
 }

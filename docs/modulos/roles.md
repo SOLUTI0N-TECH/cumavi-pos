@@ -7,7 +7,7 @@
 | Fase backend | B1 (catálogo, plantillas, guards), B8 (CRUD de roles) |
 | Features móviles | F14 |
 | Depende de | [usuarios](usuarios.md) |
-| Estado | Catálogo, plantillas, guards y `GET /roles` (2026-10-06); CRUD de roles en el backend y en la app (Equipo → Roles) (2026-12-08) |
+| Estado | Catálogo, plantillas, guards y `GET /roles` (2026-10-06); CRUD de roles en el backend y en la app (Equipo → Roles) (2026-12-08); permiso `audit.view` (2026-12-09) |
 
 ## 1. Objetivo
 
@@ -60,7 +60,7 @@ Alcance: **N** = negocio, **S** = sucursal; * = sensible (va a auditoría).
 |---|---|
 | Negocio | `business.update` N, `business.settings` N |
 | Sucursales | `branch.manage` N, `cash_register.manage` S |
-| Equipo | `member.view` N, `member.invite` N (alta de empleados), `member.update` N, `member.remove` N, `role.manage` N |
+| Equipo | `member.view` N, `member.invite` N (alta de empleados), `member.update` N, `member.remove` N, `role.manage` N, `audit.view` N* |
 | Categorías | `category.manage` N |
 | Productos | `product.view` N, `product.create` N, `product.update` N, `product.archive` N, `product.view_cost`* N, `product.branch_price` S |
 | Inventario | `stock.view_all_branches` N, `stock.receive` S, `stock.adjust`* S, `stock.transfer_send` S, `stock.transfer_receive` S, `stock.movements_view` S, `stock.count` S (B10), `stock.count_apply`* S (B10) |
@@ -77,7 +77,7 @@ Alcance: **N** = negocio, **S** = sucursal; * = sensible (va a auditoría).
 | Permiso / grupo | Administrador | Encargado de sucursal | Cajero / Vendedor | Almacén |
 |---|---|---|---|---|
 | Sucursales por defecto | todas | asignadas | asignadas | asignadas |
-| `business.*`, `role.manage`, `payment_method.manage`, `branch.manage` | ✔ | — | — | — |
+| `business.*`, `role.manage`, `audit.view`, `payment_method.manage`, `branch.manage` | ✔ | — | — | — |
 | `member.view` | ✔ | ✔ | — | — |
 | `member.invite/update/remove` | ✔ | — | — | — |
 | `category.manage`, `product.create/update` | ✔ | ✔ | — | ✔ |

@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { addTransactionalDataSource } from 'typeorm-transactional';
+import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { BusinessModule } from './business/business.module';
@@ -56,6 +57,7 @@ import { UsersModule } from './users/users.module';
     FirebaseModule,
     UsersModule,
     TeamModule,
+    AuditModule,
     AuthModule,
     BusinessModule,
     CatalogModule,
