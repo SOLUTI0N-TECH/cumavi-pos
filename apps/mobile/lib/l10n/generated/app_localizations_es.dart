@@ -286,6 +286,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get failureRoleNeedsPermission => 'Elige al menos un permiso.';
 
   @override
+  String get failureWeakPin =>
+      'Usa de 4 a 6 números que no sean fáciles (ni 1111 ni 1234).';
+
+  @override
+  String get failureInvalidPin => 'PIN incorrecto.';
+
+  @override
+  String get failurePinLocked =>
+      'Demasiados intentos: el PIN quedó bloqueado por unos minutos.';
+
+  @override
+  String get failurePinUserNotFound =>
+      'Esa persona ya no tiene PIN en este negocio.';
+
+  @override
+  String get failurePinMismatch => 'Los dos PIN no coinciden.';
+
+  @override
   String get failureCustomerNameTooShort =>
       'Escribe el nombre del cliente (al menos 2 letras).';
 
@@ -4073,6 +4091,144 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get teamModuleReports => 'Reportes';
+
+  @override
+  String get quickSwitchTitle => '¿Quién usa el celular?';
+
+  @override
+  String get quickSwitchSubtitle => 'Elige tu nombre y escribe tu PIN';
+
+  @override
+  String get quickSwitchLoadFailed => 'No pudimos cargar al equipo';
+
+  @override
+  String get quickSwitchEmpty =>
+      'Nadie tiene PIN en esta sucursal todavía. Cada persona lo crea en Más → Mi PIN.';
+
+  @override
+  String get quickSwitchYou => 'Tú';
+
+  @override
+  String quickSwitchEnterPin(String name) {
+    return 'PIN de $name';
+  }
+
+  @override
+  String quickSwitchAttemptsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Te quedan $count intentos.',
+      one: 'Te queda 1 intento.',
+    );
+    return 'PIN incorrecto. $_temp0';
+  }
+
+  @override
+  String quickSwitchLockedFor(int minutes) {
+    return 'Demasiados intentos. Prueba de nuevo en $minutes min.';
+  }
+
+  @override
+  String get quickSwitchSignInWithEmail => 'Entrar con correo y contraseña';
+
+  @override
+  String get quickSwitchErase => 'Borrar';
+
+  @override
+  String get quickSwitchConfirm => 'Entrar';
+
+  @override
+  String get quickSwitchBack => 'Elegir a otra persona';
+
+  @override
+  String quickSwitchWelcome(String name) {
+    return 'Hola, $name';
+  }
+
+  @override
+  String get lockTitle => 'Celular bloqueado';
+
+  @override
+  String get lockSubtitle => 'Elige tu nombre y escribe tu PIN para seguir';
+
+  @override
+  String get accountSwitchUser => 'Cambiar usuario';
+
+  @override
+  String get accountLock => 'Bloquear';
+
+  @override
+  String get accountSectionDevice => 'Este celular';
+
+  @override
+  String get accountPinTitle => 'Mi PIN';
+
+  @override
+  String get accountPinHintSet =>
+      'Para cambiar de usuario sin escribir tu correo';
+
+  @override
+  String get accountPinHintMissing => 'Créalo para cambiar rápido de usuario';
+
+  @override
+  String get accountAutoLockTitle => 'Bloqueo automático';
+
+  @override
+  String get accountAutoLockNever => 'Nunca';
+
+  @override
+  String accountAutoLockAfter(int minutes) {
+    return 'Tras $minutes min sin usarlo';
+  }
+
+  @override
+  String get accountAutoLockNeedsPin =>
+      'Crea tu PIN primero: sin él no podrías volver a entrar.';
+
+  @override
+  String get pinFormTitle => 'Mi PIN';
+
+  @override
+  String get pinFormSubtitleNew => 'Crea tu PIN';
+
+  @override
+  String get pinFormSubtitleChange => 'Cambia tu PIN';
+
+  @override
+  String get pinFormIntro =>
+      'Con tu PIN cambias de usuario en un celular compartido sin escribir tu correo, y desbloqueas el celular. Vale solo para este negocio.';
+
+  @override
+  String get pinFormPinLabel => 'PIN nuevo (4 a 6 números)';
+
+  @override
+  String get pinFormConfirmLabel => 'Repite el PIN';
+
+  @override
+  String get pinFormPasswordLabel => 'Tu contraseña actual';
+
+  @override
+  String get pinFormSave => 'Guardar PIN';
+
+  @override
+  String get pinFormSaved => 'PIN guardado';
+
+  @override
+  String get teamClearPin => 'Borrar PIN';
+
+  @override
+  String teamClearPinConfirm(String name) {
+    return '$name tendrá que crear un PIN nuevo para cambiar de usuario en el celular.';
+  }
+
+  @override
+  String teamPinCleared(String name) {
+    return 'PIN de $name borrado';
+  }
+
+  @override
+  String get teamHasPin => 'Tiene PIN para cambiar de usuario';
 
   @override
   String get teamTabMembers => 'Miembros';

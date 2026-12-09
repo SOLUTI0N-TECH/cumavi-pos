@@ -39,7 +39,7 @@ final class InMemorySessionStore implements SessionRepository {
     taxId: '1020304050',
   );
 
-  /// The demo owner: every permission, two branches.
+  /// The demo owner: every permission, two branches and the demo PIN.
   static const Membership demoMembership = Membership(
     id: 'membership-demo',
     businessId: 'business-demo',
@@ -48,6 +48,7 @@ final class InMemorySessionStore implements SessionRepository {
     isOwner: true,
     roleName: 'Administrador',
     roleTemplate: 'admin',
+    hasPin: true,
     permissions: <String>{},
     branches: <BranchRef>[
       BranchRef(id: 'branch-1', name: 'Sopocachi', code: 'C1', isDefault: true),
@@ -125,4 +126,17 @@ final class InMemorySessionStore implements SessionRepository {
   @override
   void selectCashRegister(String? cashRegisterId) =>
       _activeCashRegisterId = cashRegisterId;
+
+  /// The demo's PIN switch: [user] takes the phone with [membership] (same
+  /// business); the branch and register stay when they may use them.
+  void switchTo(UserAccount user, Membership membership) {
+    final String? branchId = _activeBranchId;
+    _user = user;
+    _memberships = <Membership>[membership];
+    _activeBusinessId = membership.businessId;
+    if (!membership.branches.any((BranchRef b) => b.id == branchId)) {
+      _activeBranchId = membership.branches.firstOrNull?.id;
+      _activeCashRegisterId = null;
+    }
+  }
 }

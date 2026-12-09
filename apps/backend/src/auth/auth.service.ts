@@ -193,7 +193,8 @@ export class AuthService {
     });
   }
 
-  private async startSession(
+  /** Tokens nuevos para [user] en este dispositivo (login, cambio por PIN). */
+  async startSession(
     user: User,
     device: DeviceDto | undefined,
     meta: ClientMeta,

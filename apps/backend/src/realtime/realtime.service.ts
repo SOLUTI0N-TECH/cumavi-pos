@@ -28,4 +28,12 @@ export class RealtimeService {
     if (!this.server || !userIds.length) return;
     this.server.to(userIds.map(rooms.user)).emit(event, payload);
   }
+
+  /**
+   * Cierra los sockets del usuario (suspendido o quitado, USR-R5): al
+   * reconectar, `subscribe` ya no lo deja entrar al negocio.
+   */
+  disconnectUser(userId: string) {
+    this.server?.in(rooms.user(userId)).disconnectSockets(true);
+  }
 }

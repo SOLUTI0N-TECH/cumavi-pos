@@ -8,6 +8,7 @@ import { AuthService } from '../auth/auth.service';
 import { PasswordService } from '../auth/password.service';
 import { Branch } from '../business/entities/branch.entity';
 import { AuditService } from '../common/audit/audit.service';
+import { afterCommit } from '../common/events/after-commit';
 import {
   conflict,
   forbidden,
@@ -28,6 +29,7 @@ import {
   TenantContextService,
   type TenantInvalidateEvent,
 } from '../team/tenant-context.service';
+import { RealtimeService } from '../realtime/realtime.service';
 import { UsersService } from '../users/users.service';
 import { CreateMemberDto, UpdateMemberDto } from './dtos/member.dtos';
 
@@ -42,6 +44,8 @@ export interface MemberDto {
   role: { id: string; name: string; templateKey: string | null };
   allBranches: boolean;
   branches: Array<{ id: string; name: string; code: string }>;
+  /** Definió su PIN de cambio rápido (el PIN nunca sale). */
+  hasPin: boolean;
   joinedAt: string;
   lastLoginAt: string | null;
 }
@@ -67,6 +71,7 @@ export class MembersService {
     private readonly audit: AuditService,
     private readonly events: EventEmitter2,
     private readonly tenants: TenantContextService,
+    private readonly realtime: RealtimeService,
   ) {}
 
   /** Activos y suspendidos (los quitados no se listan). */
@@ -200,6 +205,7 @@ export class MembersService {
       data: { ...dto },
     });
     await this.invalidate(ctx.businessId, member.user_id);
+    if (patch.status === 'suspended') this.disconnect(member.user_id);
     return this.get(ctx, id);
   }
 
@@ -216,6 +222,7 @@ export class MembersService {
       entityId: id,
     });
     await this.invalidate(ctx.businessId, member.user_id);
+    this.disconnect(member.user_id);
   }
 
   /**
@@ -324,6 +331,11 @@ export class MembersService {
     });
   }
 
+  /** Cierra sus sockets al confirmar (USR-R5). */
+  private disconnect(userId: string) {
+    afterCommit(() => this.realtime.disconnectUser(userId));
+  }
+
   private toDto(member: Membership): MemberDto {
     return {
       id: member.id,
@@ -339,6 +351,7 @@ export class MembersService {
         templateKey: member.role.template_key,
       },
       allBranches: member.is_owner || member.all_branches,
+      hasPin: member.pin_hash !== null,
       branches: member.branches
         .filter((mb) => mb.branch)
         .map((mb) => ({

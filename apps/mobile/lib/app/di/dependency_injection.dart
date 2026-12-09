@@ -121,6 +121,11 @@ import '../../features/payment_methods/data/remote_payment_method_repository.dar
 import '../../features/payment_methods/domain/repositories/payment_method_repository.dart';
 import '../../features/payment_methods/domain/usecases/payment_method_usecases.dart';
 import '../../features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
+import '../../features/quick_switch/data/device_lock_store.dart';
+import '../../features/quick_switch/data/quick_switch_repositories.dart';
+import '../../features/quick_switch/domain/quick_switch.dart';
+import '../../features/quick_switch/presentation/device_lock.dart';
+import '../../features/quick_switch/presentation/quick_switch_cubit.dart';
 import '../../features/sales/data/api/remote_sales_repository.dart';
 import '../../features/sales/data/datasources/in_memory_sales_data_source.dart';
 import '../../features/sales/data/datasources/sales_data_source.dart';
@@ -300,6 +305,7 @@ void _registerDeviceServices(DeviceServices deviceServices) {
         ..registerLazySingleton<DeviceInfoProvider>(
           StoredDeviceInfoProvider.new,
         )
+        ..registerLazySingleton<DeviceLockStore>(SecureDeviceLockStore.new)
         // Push only with a Firebase project (`--dart-define`).
         ..registerLazySingleton<PushService>(
           () => FirebaseConfig.isConfigured
@@ -322,6 +328,7 @@ void _registerDeviceServices(DeviceServices deviceServices) {
             DeviceInfo(installationId: 'demo-device', platform: 'android'),
           ),
         )
+        ..registerLazySingleton<DeviceLockStore>(InMemoryDeviceLockStore.new)
         ..registerLazySingleton<PushService>(DisabledPushService.new);
   }
 }
@@ -411,6 +418,23 @@ void _registerRepositories(DataMode dataMode) {
       () => dataMode == DataMode.api
           ? RemoteTeamRepository(client: injector<ApiClient>())
           : InMemoryTeamRepository(session: injector<SessionRepository>()),
+    )
+    ..registerLazySingleton<QuickSwitchRepository>(
+      () => dataMode == DataMode.api
+          ? RemoteQuickSwitchRepository(
+              client: injector<ApiClient>(),
+              session: injector<ApiSession>(),
+              store: injector<SessionRepository>(),
+              deviceInfo: injector<DeviceInfoProvider>(),
+              push: injector<PushService>(),
+            )
+          : InMemoryQuickSwitchRepository(
+              session: injector<SessionRepository>() as InMemorySessionStore,
+              team: injector<TeamRepository>(),
+            ),
+    )
+    ..registerLazySingleton<DeviceLock>(
+      () => DeviceLock(injector<DeviceLockStore>()),
     )
     ..registerLazySingleton<BusinessRulesRepository>(
       () => dataMode == DataMode.api
@@ -634,6 +658,18 @@ void _registerUseCases() {
     )
     ..registerLazySingleton<DeleteRole>(
       () => DeleteRole(injector<TeamRepository>()),
+    )
+    ..registerLazySingleton<ClearMemberPin>(
+      () => ClearMemberPin(injector<TeamRepository>()),
+    )
+    ..registerLazySingleton<GetPinUsers>(
+      () => GetPinUsers(injector<QuickSwitchRepository>()),
+    )
+    ..registerLazySingleton<SwitchUser>(
+      () => SwitchUser(injector<QuickSwitchRepository>()),
+    )
+    ..registerLazySingleton<SetPin>(
+      () => SetPin(injector<QuickSwitchRepository>()),
     )
     ..registerLazySingleton<GetBusinessRules>(
       () => GetBusinessRules(injector<BusinessRulesRepository>()),
@@ -1014,6 +1050,13 @@ void _registerCubits() {
         resetMemberPassword: injector<ResetMemberPassword>(),
         saveRole: injector<SaveRole>(),
         deleteRole: injector<DeleteRole>(),
+        clearMemberPin: injector<ClearMemberPin>(),
+      ),
+    )
+    ..registerFactory<QuickSwitchCubit>(
+      () => QuickSwitchCubit(
+        getPinUsers: injector<GetPinUsers>(),
+        switchUser: injector<SwitchUser>(),
       ),
     )
     ..registerFactory<CashMovementsCubit>(

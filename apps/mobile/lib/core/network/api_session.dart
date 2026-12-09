@@ -43,6 +43,12 @@ final class ApiSession {
 
   String? get accessToken => _session?.accessToken;
 
+  /// The signed-in user (changes with a PIN switch).
+  String? get userId => switch (_session?.payload['user']) {
+    {'id': final String id} => id,
+    _ => null,
+  };
+
   String? get businessId => _session?.businessId;
 
   String? get branchId => _session?.branchId;

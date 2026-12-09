@@ -38,6 +38,7 @@ final class InMemoryTeamRepository implements TeamRepository {
     _members.addAll(<TeamMember>[
       TeamMember(
         id: 'member-owner',
+        hasPin: true,
         displayName: 'Carla Mamani',
         email: 'carla@illimani.bo',
         phone: '76543210',
@@ -51,6 +52,7 @@ final class InMemoryTeamRepository implements TeamRepository {
       ),
       TeamMember(
         id: 'member-manager',
+        hasPin: true,
         displayName: 'Jorge Quispe',
         email: 'jorge@illimani.bo',
         roleId: 'role-branch-manager',
@@ -61,6 +63,7 @@ final class InMemoryTeamRepository implements TeamRepository {
       ),
       TeamMember(
         id: 'member-cashier',
+        hasPin: true,
         displayName: 'Lucía Condori',
         email: 'lucia@illimani.bo',
         phone: '71234567',
@@ -154,6 +157,7 @@ final class InMemoryTeamRepository implements TeamRepository {
               : _branchesOf(allBranches, changes.branchIds ?? const <String>[]),
           joinedAt: current.joinedAt,
           lastLoginAt: current.lastLoginAt,
+          hasPin: current.hasPin,
         );
         _members[_members.indexOf(current)] = updated;
         return updated;
@@ -224,6 +228,16 @@ final class InMemoryTeamRepository implements TeamRepository {
     _roles.remove(role);
   });
 
+  @override
+  Future<Result<void>> clearPin(String memberId) => guardApi(() async {
+    await Future<void>.delayed(_latency);
+    final TeamMember member = _members.firstWhere(
+      (TeamMember m) => m.id == memberId,
+      orElse: () => throw const DataSourceException(FailureCode.memberNotFound),
+    );
+    _members[_members.indexOf(member)] = _copy(member, hasPin: false);
+  });
+
   int _membersWith(String roleId) =>
       _members.where((TeamMember m) => m.roleId == roleId).length;
 
@@ -236,20 +250,25 @@ final class InMemoryTeamRepository implements TeamRepository {
     }
   }
 
-  TeamMember _withRoleName(TeamMember member, String roleName) => TeamMember(
-    id: member.id,
-    displayName: member.displayName,
-    email: member.email,
-    phone: member.phone,
-    isOwner: member.isOwner,
-    status: member.status,
-    roleId: member.roleId,
-    roleName: roleName,
-    allBranches: member.allBranches,
-    branches: member.branches,
-    joinedAt: member.joinedAt,
-    lastLoginAt: member.lastLoginAt,
-  );
+  TeamMember _withRoleName(TeamMember member, String roleName) =>
+      _copy(member, roleName: roleName);
+
+  TeamMember _copy(TeamMember member, {String? roleName, bool? hasPin}) =>
+      TeamMember(
+        id: member.id,
+        displayName: member.displayName,
+        email: member.email,
+        phone: member.phone,
+        isOwner: member.isOwner,
+        status: member.status,
+        roleId: member.roleId,
+        roleName: roleName ?? member.roleName,
+        allBranches: member.allBranches,
+        branches: member.branches,
+        joinedAt: member.joinedAt,
+        lastLoginAt: member.lastLoginAt,
+        hasPin: hasPin ?? member.hasPin,
+      );
 
   /// Anyone but the owner, who cannot be changed from here.
   TeamMember _find(String id) {
@@ -389,6 +408,10 @@ final class RemoteTeamRepository implements TeamRepository {
   Future<Result<void>> deleteRole(String id) =>
       guardApi(() => _client.delete('/roles/$id'));
 
+  @override
+  Future<Result<void>> clearPin(String memberId) =>
+      guardApi(() => _client.delete('/members/$memberId/pin'));
+
   static Map<String, Object?> _roleBody(RoleDraft draft) => <String, Object?>{
     'name': draft.name,
     'description': draft.description.isEmpty ? null : draft.description,
@@ -432,6 +455,7 @@ final class RemoteTeamRepository implements TeamRepository {
       ],
       joinedAt: json.date('joinedAt'),
       lastLoginAt: json.dateOrNull('lastLoginAt'),
+      hasPin: json.flag('hasPin'),
     );
   }
 }

@@ -9,6 +9,9 @@ abstract final class AppRoutes {
   static const String changePassword = '/change-password';
   static const String selectContext = '/select';
 
+  /// The shared phone is locked until someone types their PIN.
+  static const String lock = '/lock';
+
   /// Routes a signed-out user may see.
   static bool isPublic(String location) =>
       location == signIn || location.startsWith(register);
@@ -36,6 +39,7 @@ abstract final class AppRoutes {
   static const String cashRegisters = '/more/cash-registers';
   static const String businessRules = '/more/settings';
   static const String team = '/more/team';
+  static const String myPin = '/more/pin';
   static const String customers = '/more/customers';
   static const String customerDetail = '/more/customers/:id';
   static const String categories = '/categories';

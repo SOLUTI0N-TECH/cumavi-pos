@@ -556,6 +556,36 @@ abstract class AppLocalizations {
   /// **'Elige al menos un permiso.'**
   String get failureRoleNeedsPermission;
 
+  /// No description provided for @failureWeakPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa de 4 a 6 números que no sean fáciles (ni 1111 ni 1234).'**
+  String get failureWeakPin;
+
+  /// No description provided for @failureInvalidPin.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN incorrecto.'**
+  String get failureInvalidPin;
+
+  /// No description provided for @failurePinLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos: el PIN quedó bloqueado por unos minutos.'**
+  String get failurePinLocked;
+
+  /// No description provided for @failurePinUserNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa persona ya no tiene PIN en este negocio.'**
+  String get failurePinUserNotFound;
+
+  /// No description provided for @failurePinMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Los dos PIN no coinciden.'**
+  String get failurePinMismatch;
+
   /// No description provided for @failureCustomerNameTooShort.
   ///
   /// In es, this message translates to:
@@ -6629,6 +6659,234 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Reportes'**
   String get teamModuleReports;
+
+  /// No description provided for @quickSwitchTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quién usa el celular?'**
+  String get quickSwitchTitle;
+
+  /// No description provided for @quickSwitchSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige tu nombre y escribe tu PIN'**
+  String get quickSwitchSubtitle;
+
+  /// No description provided for @quickSwitchLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar al equipo'**
+  String get quickSwitchLoadFailed;
+
+  /// No description provided for @quickSwitchEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie tiene PIN en esta sucursal todavía. Cada persona lo crea en Más → Mi PIN.'**
+  String get quickSwitchEmpty;
+
+  /// No description provided for @quickSwitchYou.
+  ///
+  /// In es, this message translates to:
+  /// **'Tú'**
+  String get quickSwitchYou;
+
+  /// No description provided for @quickSwitchEnterPin.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN de {name}'**
+  String quickSwitchEnterPin(String name);
+
+  /// No description provided for @quickSwitchAttemptsLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN incorrecto. {count, plural, =1{Te queda 1 intento.} other{Te quedan {count} intentos.}}'**
+  String quickSwitchAttemptsLeft(int count);
+
+  /// No description provided for @quickSwitchLockedFor.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Prueba de nuevo en {minutes} min.'**
+  String quickSwitchLockedFor(int minutes);
+
+  /// No description provided for @quickSwitchSignInWithEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar con correo y contraseña'**
+  String get quickSwitchSignInWithEmail;
+
+  /// No description provided for @quickSwitchErase.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar'**
+  String get quickSwitchErase;
+
+  /// No description provided for @quickSwitchConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar'**
+  String get quickSwitchConfirm;
+
+  /// No description provided for @quickSwitchBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir a otra persona'**
+  String get quickSwitchBack;
+
+  /// No description provided for @quickSwitchWelcome.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola, {name}'**
+  String quickSwitchWelcome(String name);
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Celular bloqueado'**
+  String get lockTitle;
+
+  /// No description provided for @lockSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige tu nombre y escribe tu PIN para seguir'**
+  String get lockSubtitle;
+
+  /// No description provided for @accountSwitchUser.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar usuario'**
+  String get accountSwitchUser;
+
+  /// No description provided for @accountLock.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquear'**
+  String get accountLock;
+
+  /// No description provided for @accountSectionDevice.
+  ///
+  /// In es, this message translates to:
+  /// **'Este celular'**
+  String get accountSectionDevice;
+
+  /// No description provided for @accountPinTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi PIN'**
+  String get accountPinTitle;
+
+  /// No description provided for @accountPinHintSet.
+  ///
+  /// In es, this message translates to:
+  /// **'Para cambiar de usuario sin escribir tu correo'**
+  String get accountPinHintSet;
+
+  /// No description provided for @accountPinHintMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Créalo para cambiar rápido de usuario'**
+  String get accountPinHintMissing;
+
+  /// No description provided for @accountAutoLockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueo automático'**
+  String get accountAutoLockTitle;
+
+  /// No description provided for @accountAutoLockNever.
+  ///
+  /// In es, this message translates to:
+  /// **'Nunca'**
+  String get accountAutoLockNever;
+
+  /// No description provided for @accountAutoLockAfter.
+  ///
+  /// In es, this message translates to:
+  /// **'Tras {minutes} min sin usarlo'**
+  String accountAutoLockAfter(int minutes);
+
+  /// No description provided for @accountAutoLockNeedsPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu PIN primero: sin él no podrías volver a entrar.'**
+  String get accountAutoLockNeedsPin;
+
+  /// No description provided for @pinFormTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi PIN'**
+  String get pinFormTitle;
+
+  /// No description provided for @pinFormSubtitleNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu PIN'**
+  String get pinFormSubtitleNew;
+
+  /// No description provided for @pinFormSubtitleChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambia tu PIN'**
+  String get pinFormSubtitleChange;
+
+  /// No description provided for @pinFormIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Con tu PIN cambias de usuario en un celular compartido sin escribir tu correo, y desbloqueas el celular. Vale solo para este negocio.'**
+  String get pinFormIntro;
+
+  /// No description provided for @pinFormPinLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN nuevo (4 a 6 números)'**
+  String get pinFormPinLabel;
+
+  /// No description provided for @pinFormConfirmLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Repite el PIN'**
+  String get pinFormConfirmLabel;
+
+  /// No description provided for @pinFormPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu contraseña actual'**
+  String get pinFormPasswordLabel;
+
+  /// No description provided for @pinFormSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar PIN'**
+  String get pinFormSave;
+
+  /// No description provided for @pinFormSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN guardado'**
+  String get pinFormSaved;
+
+  /// No description provided for @teamClearPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar PIN'**
+  String get teamClearPin;
+
+  /// No description provided for @teamClearPinConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} tendrá que crear un PIN nuevo para cambiar de usuario en el celular.'**
+  String teamClearPinConfirm(String name);
+
+  /// No description provided for @teamPinCleared.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN de {name} borrado'**
+  String teamPinCleared(String name);
+
+  /// No description provided for @teamHasPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiene PIN para cambiar de usuario'**
+  String get teamHasPin;
 
   /// No description provided for @teamTabMembers.
   ///

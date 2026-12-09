@@ -42,6 +42,7 @@ const Set<FailureCode> _conflicts = <FailureCode>{
   FailureCode.roleInUse,
   FailureCode.roleNameTaken,
   FailureCode.systemRoleCannotBeDeleted,
+  FailureCode.pinLocked,
   FailureCode.customerPhoneTaken,
   FailureCode.storeClosed,
   FailureCode.invalidOrderTransition,

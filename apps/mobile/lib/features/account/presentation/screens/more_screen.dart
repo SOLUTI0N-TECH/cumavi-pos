@@ -38,8 +38,29 @@ class MoreScreen extends StatelessWidget {
     required this.onOpenOnlineStore,
     required this.onSignedOut,
     this.onSwitchContext,
+    this.onSwitchUser,
+    this.onLock,
+    this.onOpenPin,
+    this.autoLockMinutes,
+    this.onAutoLockChanged,
     super.key,
   });
+
+  /// "Cambiar usuario": someone else takes this phone with their PIN.
+  final VoidCallback? onSwitchUser;
+
+  /// "Bloquear": nobody uses the phone until a PIN is typed.
+  final VoidCallback? onLock;
+
+  /// "Mi PIN".
+  final VoidCallback? onOpenPin;
+
+  /// "Bloqueo automático" of this phone (0 = never) and its choices.
+  final int? autoLockMinutes;
+  final ValueChanged<int>? onAutoLockChanged;
+
+  /// The choices of "Bloqueo automático", in minutes (0 = never).
+  static const List<int> autoLockChoices = <int>[0, 2, 5, 15];
 
   /// Opens the business and branch selector (several to choose from).
   final VoidCallback? onSwitchContext;
@@ -109,10 +130,43 @@ class MoreScreen extends StatelessWidget {
     }
   }
 
+  void _needsPin(BuildContext context) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(content: Text(context.l10n.accountAutoLockNeedsPin)),
+    );
+
+  Future<void> _chooseAutoLock(BuildContext context) async {
+    final AppLocalizations l10n = context.l10n;
+    final int? minutes = await showDialog<int>(
+      context: context,
+      builder: (BuildContext dialogContext) => SimpleDialog(
+        title: Text(l10n.accountAutoLockTitle),
+        children: <Widget>[
+          for (final int choice in autoLockChoices)
+            ListTile(
+              title: Text(_autoLockLabel(l10n, choice)),
+              trailing: choice == autoLockMinutes
+                  ? const Icon(Icons.check_rounded, color: AppColors.ink)
+                  : null,
+              onTap: () => Navigator.of(dialogContext).pop(choice),
+            ),
+        ],
+      ),
+    );
+    if (minutes != null) onAutoLockChanged?.call(minutes);
+  }
+
+  static String _autoLockLabel(AppLocalizations l10n, int minutes) =>
+      minutes == 0
+      ? l10n.accountAutoLockNever
+      : l10n.accountAutoLockAfter(minutes);
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final SessionInfo session = context.watch<SessionCubit>().state;
+    final bool hasPin = session.membership?.hasPin ?? false;
 
     return BlocListener<SignOutCubit, SignOutState>(
       listener: (BuildContext context, SignOutState state) {
@@ -137,6 +191,31 @@ class MoreScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.xl),
               if (session.user case final UserAccount user)
                 _ProfileCard(user: user),
+              if (onSwitchUser != null || onLock != null) ...<Widget>[
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: <Widget>[
+                    if (onSwitchUser != null)
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: onSwitchUser,
+                          icon: const Icon(Icons.switch_account_outlined),
+                          label: Text(l10n.accountSwitchUser),
+                        ),
+                      ),
+                    if (onSwitchUser != null && onLock != null)
+                      const SizedBox(width: AppSpacing.sm),
+                    if (onLock != null)
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: hasPin ? onLock : () => _needsPin(context),
+                          icon: const Icon(Icons.lock_outline_rounded),
+                          label: Text(l10n.accountLock),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
               const SizedBox(height: AppSpacing.xl),
               _SectionTitle(l10n.accountSectionBusiness),
               if (session.business case final BusinessProfile business)
@@ -246,6 +325,28 @@ class MoreScreen extends StatelessWidget {
                   subtitle: l10n.accountOperationCategoriesHint,
                   onTap: onOpenCategories,
                 ),
+              if (onOpenPin != null || onAutoLockChanged != null) ...<Widget>[
+                const SizedBox(height: AppSpacing.xl),
+                _SectionTitle(l10n.accountSectionDevice),
+                if (onOpenPin != null)
+                  _MenuTile(
+                    icon: Icons.pin_outlined,
+                    title: l10n.accountPinTitle,
+                    subtitle: hasPin
+                        ? l10n.accountPinHintSet
+                        : l10n.accountPinHintMissing,
+                    onTap: onOpenPin!,
+                  ),
+                if (onAutoLockChanged != null)
+                  _MenuTile(
+                    icon: Icons.timer_outlined,
+                    title: l10n.accountAutoLockTitle,
+                    subtitle: _autoLockLabel(l10n, autoLockMinutes ?? 0),
+                    onTap: hasPin
+                        ? () => _chooseAutoLock(context)
+                        : () => _needsPin(context),
+                  ),
+              ],
               const SizedBox(height: AppSpacing.xxl),
               BlocBuilder<SignOutCubit, SignOutState>(
                 builder: (BuildContext context, SignOutState state) {

@@ -33,6 +33,7 @@ final class Membership extends Equatable {
     this.businessSlug = '',
     this.logoUrl,
     this.roleTemplate,
+    this.hasPin = false,
   });
 
   final String id;
@@ -52,6 +53,23 @@ final class Membership extends Equatable {
   /// Active branches the user may enter, the default one first.
   final List<BranchRef> branches;
 
+  /// Set a quick-switch PIN in this business (it can lock the phone).
+  final bool hasPin;
+
+  Membership copyWith({bool? hasPin}) => Membership(
+    id: id,
+    businessId: businessId,
+    businessName: businessName,
+    businessSlug: businessSlug,
+    logoUrl: logoUrl,
+    isOwner: isOwner,
+    roleName: roleName,
+    roleTemplate: roleTemplate,
+    permissions: permissions,
+    branches: branches,
+    hasPin: hasPin ?? this.hasPin,
+  );
+
   bool can(String permission) => isOwner || permissions.contains(permission);
 
   @override
@@ -66,5 +84,6 @@ final class Membership extends Equatable {
     roleTemplate,
     permissions,
     branches,
+    hasPin,
   ];
 }

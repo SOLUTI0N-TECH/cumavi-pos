@@ -71,9 +71,19 @@ export class Membership extends TimestampedEntity {
   @Column({ type: 'varchar', length: 10, default: 'active' })
   status: MembershipStatus;
 
-  /** PIN de cambio rápido de usuario (bcrypt, B8). */
-  @Column({ type: 'varchar', length: 100, nullable: true })
+  /** PIN de cambio rápido de usuario (scrypt, USR-R6). Nunca sale en la API. */
+  @Column({ type: 'varchar', length: 255, nullable: true })
   pin_hash: string | null;
+
+  /** Fallos seguidos del PIN; al llegar a 5 se bloquea 15 minutos. */
+  @Column({ type: 'integer', default: 0 })
+  pin_failed_attempts: number;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  pin_locked_until: Date | null;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  pin_updated_at: Date | null;
 
   @Column({ type: 'timestamptz', default: () => 'now()' })
   joined_at: Date;

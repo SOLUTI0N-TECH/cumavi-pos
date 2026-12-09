@@ -20,6 +20,8 @@ export interface MembershipSummaryDto {
     status: Business['status'];
   };
   role: { id: string; name: string; templateKey: string | null };
+  /** Definió su PIN de cambio rápido en este negocio. */
+  hasPin: boolean;
   /** Permisos efectivos (el dueño tiene todos). */
   permissions: string[];
   /** Sucursales activas a las que puede entrar. */
@@ -121,6 +123,7 @@ export class MembershipsService {
           name: m.role.name,
           templateKey: m.role.template_key,
         },
+        hasPin: m.pin_hash !== null,
         permissions: m.is_owner
           ? [...ALL_PERMISSION_KEYS]
           : m.role.role_permissions.map((rp) => rp.permission_key).sort(),

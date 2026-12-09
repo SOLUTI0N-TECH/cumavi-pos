@@ -149,6 +149,61 @@ void main() {
     expect(session.currentBusiness, InMemorySessionStore.demoBusiness);
   });
 
+  testWidgets('"Este celular": switch user, lock, PIN and auto-lock', (
+    WidgetTester tester,
+  ) async {
+    final List<String> calls = <String>[];
+    await pump(
+      tester,
+      MoreScreen(
+        onBack: () {},
+        onEditBusiness: () {},
+        onOpenCategories: () {},
+        onOpenSalesHistory: () {},
+        onOpenStockMovements: () {},
+        onOpenOrders: () {},
+        onOpenOnlineStore: () {},
+        onSignedOut: () {},
+        onSwitchUser: () => calls.add('switch'),
+        onLock: () => calls.add('lock'),
+        onOpenPin: () => calls.add('pin'),
+        autoLockMinutes: 0,
+        onAutoLockChanged: (int minutes) => calls.add('auto $minutes'),
+      ),
+      providers: <AnyBlocProvider>[
+        BlocProvider<SignOutCubit>(create: (_) => injector<SignOutCubit>()),
+      ],
+    );
+
+    await tester.tap(find.text('Cambiar usuario'));
+    await tester.tap(find.text('Bloquear'));
+    await tester.scrollUntilVisible(
+      find.text('Mi PIN'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    // The demo owner has a PIN.
+    expect(
+      find.text('Para cambiar de usuario sin escribir tu correo'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Mi PIN'));
+    await tester.scrollUntilVisible(
+      find.text('Bloqueo automático'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Nunca'), findsOneWidget);
+    await tester.tap(find.text('Bloqueo automático'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tras 5 min sin usarlo'));
+    await tester.pumpAndSettle();
+
+    expect(calls, <String>['switch', 'lock', 'pin', 'auto 5']);
+  });
+
   testWidgets('business settings save the new data', (
     WidgetTester tester,
   ) async {

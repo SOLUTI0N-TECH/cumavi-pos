@@ -46,7 +46,7 @@ mock flavor stays for demos and tests. Backend plan in
 | 3 · Online orders | 11 | Online store settings + QR poster | M | **Done** (API) |
 | | 12 | Orders inbox | L | **Done** (API + socket) |
 | | 13 | Order import by link (WhatsApp → POS) | M | Superseded by B7 (kept in demo mode) |
-| 4 · Team and insight | 14 | Users and roles | L | In progress (team members done; role editing and PIN pending) |
+| 4 · Team and insight | 14 | Users and roles | L | In progress (members, roles and PIN done; activity log pending) |
 | | 15 | Reports | L | Planned |
 | | 16 | Stock alerts and reorder list | S | Planned |
 | 5 · Ajustes para el backend | 17 | API foundation | M | **Done** |
@@ -538,8 +538,11 @@ the expected amount.
   push (`--dart-define CUMAVI_FIREBASE_*`, off without them); tapping a push
   opens the order, close or transfer, switching business if needed.
 - **14 (part):** Más → Equipo — add a member with a password set by the
-  owner, change role and branches, suspend, reset password, remove; roles
-  read-only.
+  owner, change role and branches, suspend, reset password, remove; Roles
+  tab to create, edit (permissions by module, copy from another role) and
+  delete roles; quick user switch with a PIN (Más → Cambiar usuario, Mi PIN,
+  Bloquear, auto-lock after 2/5/15 idle minutes, `/lock` survives restarts);
+  a manager can clear a member's forgotten PIN.
 
 ---
 

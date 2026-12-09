@@ -84,6 +84,11 @@
   "failureUnknownPermission": "Uno de los permisos ya no existe: actualiza la app.",
   "failureRoleNameTooShort": "Escribe el nombre del rol (al menos 2 letras).",
   "failureRoleNeedsPermission": "Elige al menos un permiso.",
+  "failureWeakPin": "Usa de 4 a 6 números que no sean fáciles (ni 1111 ni 1234).",
+  "failureInvalidPin": "PIN incorrecto.",
+  "failurePinLocked": "Demasiados intentos: el PIN quedó bloqueado por unos minutos.",
+  "failurePinUserNotFound": "Esa persona ya no tiene PIN en este negocio.",
+  "failurePinMismatch": "Los dos PIN no coinciden.",
   "failureCustomerNameTooShort": "Escribe el nombre del cliente (al menos 2 letras).",
   "failureStoreClosed": "La tienda está cerrada en este momento.",
   "failureNotificationNotFound": "No encontramos la notificación.",
@@ -2708,6 +2713,93 @@
   "teamModulePurchases": "Compras",
   "teamModuleEcommerce": "Tienda en línea",
   "teamModuleReports": "Reportes",
+  "quickSwitchTitle": "¿Quién usa el celular?",
+  "quickSwitchSubtitle": "Elige tu nombre y escribe tu PIN",
+  "quickSwitchLoadFailed": "No pudimos cargar al equipo",
+  "quickSwitchEmpty": "Nadie tiene PIN en esta sucursal todavía. Cada persona lo crea en Más → Mi PIN.",
+  "quickSwitchYou": "Tú",
+  "quickSwitchEnterPin": "PIN de {name}",
+  "@quickSwitchEnterPin": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quickSwitchAttemptsLeft": "PIN incorrecto. {count, plural, =1{Te queda 1 intento.} other{Te quedan {count} intentos.}}",
+  "@quickSwitchAttemptsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSwitchLockedFor": "Demasiados intentos. Prueba de nuevo en {minutes} min.",
+  "@quickSwitchLockedFor": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSwitchSignInWithEmail": "Entrar con correo y contraseña",
+  "quickSwitchErase": "Borrar",
+  "quickSwitchConfirm": "Entrar",
+  "quickSwitchBack": "Elegir a otra persona",
+  "quickSwitchWelcome": "Hola, {name}",
+  "@quickSwitchWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lockTitle": "Celular bloqueado",
+  "lockSubtitle": "Elige tu nombre y escribe tu PIN para seguir",
+  "accountSwitchUser": "Cambiar usuario",
+  "accountLock": "Bloquear",
+  "accountSectionDevice": "Este celular",
+  "accountPinTitle": "Mi PIN",
+  "accountPinHintSet": "Para cambiar de usuario sin escribir tu correo",
+  "accountPinHintMissing": "Créalo para cambiar rápido de usuario",
+  "accountAutoLockTitle": "Bloqueo automático",
+  "accountAutoLockNever": "Nunca",
+  "accountAutoLockAfter": "Tras {minutes} min sin usarlo",
+  "@accountAutoLockAfter": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "accountAutoLockNeedsPin": "Crea tu PIN primero: sin él no podrías volver a entrar.",
+  "pinFormTitle": "Mi PIN",
+  "pinFormSubtitleNew": "Crea tu PIN",
+  "pinFormSubtitleChange": "Cambia tu PIN",
+  "pinFormIntro": "Con tu PIN cambias de usuario en un celular compartido sin escribir tu correo, y desbloqueas el celular. Vale solo para este negocio.",
+  "pinFormPinLabel": "PIN nuevo (4 a 6 números)",
+  "pinFormConfirmLabel": "Repite el PIN",
+  "pinFormPasswordLabel": "Tu contraseña actual",
+  "pinFormSave": "Guardar PIN",
+  "pinFormSaved": "PIN guardado",
+  "teamClearPin": "Borrar PIN",
+  "teamClearPinConfirm": "{name} tendrá que crear un PIN nuevo para cambiar de usuario en el celular.",
+  "@teamClearPinConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamPinCleared": "PIN de {name} borrado",
+  "@teamPinCleared": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamHasPin": "Tiene PIN para cambiar de usuario",
   "teamTabMembers": "Miembros",
   "teamTabRoles": "Roles",
   "teamRoleAddTitle": "Nuevo rol",

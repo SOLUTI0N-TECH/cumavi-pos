@@ -9,8 +9,10 @@ import { TeamModule } from '../team/team.module';
 import { UsersModule } from '../users/users.module';
 import { MembersController } from './members.controller';
 import { MembersService } from './members.service';
+import { PinController } from './pin.controller';
+import { PinService } from './pin.service';
 
-/** Alta y gestión de empleados (B8 mínimo). */
+/** Alta y gestión de empleados y PIN de cambio rápido (B8). */
 @Module({
   imports: [
     TypeOrmModule.forFeature([Membership, MembershipBranch, Role, Branch]),
@@ -18,7 +20,7 @@ import { MembersService } from './members.service';
     TeamModule,
     UsersModule,
   ],
-  controllers: [MembersController],
-  providers: [MembersService],
+  controllers: [MembersController, PinController],
+  providers: [MembersService, PinService],
 })
 export class MembersModule {}

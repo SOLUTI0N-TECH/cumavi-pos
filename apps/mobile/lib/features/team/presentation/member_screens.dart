@@ -406,6 +406,25 @@ class _MemberDetailScreenState extends State<MemberDetailScreen> {
     Navigator.of(context).pop();
   }
 
+  Future<void> _clearPin(TeamMember member) async {
+    final TeamCubit cubit = context.read<TeamCubit>();
+    final AppLocalizations l10n = context.l10n;
+    final bool? confirmed = await _confirm(
+      title: l10n.teamClearPin,
+      message: l10n.teamClearPinConfirm(member.displayName),
+      action: l10n.teamClearPin,
+    );
+    if (confirmed != true || !mounted) return;
+    final bool cleared = await cubit.clearPin(member.id);
+    if (!mounted) return;
+    _toast(
+      context,
+      cleared
+          ? l10n.teamPinCleared(member.displayName)
+          : cubit.state.failure!.localizedMessage(l10n),
+    );
+  }
+
   Future<bool?> _confirm({
     required String title,
     required String message,
@@ -485,6 +504,26 @@ class _MemberDetailScreenState extends State<MemberDetailScreen> {
                       background: AppColors.errorSurface,
                       foreground: AppColors.errorText,
                     ),
+                  if (member.hasPin)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.sm),
+                      child: Row(
+                        children: <Widget>[
+                          const Icon(
+                            Icons.pin_outlined,
+                            size: 16,
+                            color: AppColors.textSecondary,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              l10n.teamHasPin,
+                              style: AppTextStyles.captionSmall,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   const SizedBox(height: AppSpacing.md),
                   if (canUpdate) ...<Widget>[
                     RolePicker(
@@ -562,6 +601,16 @@ class _MemberDetailScreenState extends State<MemberDetailScreen> {
                       icon: const Icon(Icons.key_rounded),
                       label: Text(l10n.teamResetPassword),
                     ),
+                    if (member.hasPin) ...<Widget>[
+                      const SizedBox(height: AppSpacing.sm),
+                      OutlinedButton.icon(
+                        onPressed: state.isBusy
+                            ? null
+                            : () => _clearPin(member),
+                        icon: const Icon(Icons.pin_outlined),
+                        label: Text(l10n.teamClearPin),
+                      ),
+                    ],
                   ],
                   if (canRemove) ...<Widget>[
                     const SizedBox(height: AppSpacing.sm),

@@ -32,6 +32,9 @@ import 'package:cumavi_pos_mobile/features/customers/presentation/customers_scre
 import 'package:cumavi_pos_mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:cumavi_pos_mobile/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:cumavi_pos_mobile/features/orders/presentation/cubit/orders_badge_cubit.dart';
+import 'package:cumavi_pos_mobile/features/quick_switch/presentation/quick_switch_cubit.dart';
+import 'package:cumavi_pos_mobile/features/quick_switch/presentation/quick_switch_view.dart';
+import 'package:cumavi_pos_mobile/features/quick_switch/presentation/set_pin_screen.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/cart.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/receipt.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale.dart';
@@ -433,6 +436,66 @@ void main() {
     );
     expect(find.text('Cajero / Vendedor'), findsOneWidget);
     expect(find.text('Lucía Condori'), findsOneWidget);
+  });
+
+  testWidgets('quick switch, lock screen and "Mi PIN" render', (
+    WidgetTester tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      LockScreen(onSwitched: (_) {}, onSignInWithEmail: () {}),
+      providers: <AnyBlocProvider>[
+        BlocProvider<QuickSwitchCubit>(
+          create: (_) => injector<QuickSwitchCubit>()..load(),
+        ),
+      ],
+    );
+    expect(find.text('Celular bloqueado'), findsOneWidget);
+    expect(find.text('Lucía Condori'), findsOneWidget);
+
+    await tester.tap(find.text('Lucía Condori'));
+    await tester.pumpAndSettle();
+    expect(find.text('PIN de Lucía Condori'), findsOneWidget);
+    for (final String digit in <String>['2', '5', '8']) {
+      await tester.tap(find.text(digit));
+    }
+    await tester.pumpAndSettle();
+
+    await pumpScreen(
+      tester,
+      Builder(
+        builder: (BuildContext context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () => QuickSwitchSheet.show(
+                context,
+                createCubit: () => injector<QuickSwitchCubit>(),
+                onSwitched: (_) {},
+                onSignInWithEmail: () {},
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Quién usa el celular?'), findsOneWidget);
+    expect(find.text('Jorge Quispe'), findsOneWidget);
+
+    await pumpScreen(
+      tester,
+      SetPinScreen(
+        hasPin: true,
+        onSave: (_) async => const Success<void>(null),
+        onSaved: () {},
+        onBack: () {},
+      ),
+    );
+    expect(find.text('Cambia tu PIN'), findsOneWidget);
+    expect(find.text('Guardar PIN'), findsOneWidget);
   });
 
   testWidgets('sale completed renders', (WidgetTester tester) async {

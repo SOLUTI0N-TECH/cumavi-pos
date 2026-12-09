@@ -73,6 +73,7 @@ class TeamCubit extends Cubit<TeamState> {
     required ResetMemberPassword resetMemberPassword,
     required SaveRole saveRole,
     required DeleteRole deleteRole,
+    required ClearMemberPin clearMemberPin,
   }) : _getTeam = getTeam,
        _getPermissionCatalog = getPermissionCatalog,
        _addMember = addMember,
@@ -81,6 +82,7 @@ class TeamCubit extends Cubit<TeamState> {
        _resetMemberPassword = resetMemberPassword,
        _saveRole = saveRole,
        _deleteRole = deleteRole,
+       _clearMemberPin = clearMemberPin,
        super(const TeamState());
 
   final GetTeam _getTeam;
@@ -91,6 +93,7 @@ class TeamCubit extends Cubit<TeamState> {
   final ResetMemberPassword _resetMemberPassword;
   final SaveRole _saveRole;
   final DeleteRole _deleteRole;
+  final ClearMemberPin _clearMemberPin;
 
   Future<void> load() async {
     switch (await _getTeam(const NoParams())) {
@@ -167,6 +170,9 @@ class TeamCubit extends Cubit<TeamState> {
 
   Future<bool> deleteRole(String id) =>
       _run(() async => (await _deleteRole(id)).failureOrNull);
+
+  Future<bool> clearPin(String memberId) =>
+      _run(() async => (await _clearMemberPin(memberId)).failureOrNull);
 
   Future<bool> _run(Future<Failure?> Function() action) async {
     emit(state.copyWith(isBusy: true));

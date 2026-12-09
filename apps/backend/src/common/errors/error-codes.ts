@@ -118,6 +118,10 @@ export const ERROR_CODES = [
   'roleNameTaken',
   'systemRoleCannotBeDeleted',
   'unknownPermission',
+  'weakPin',
+  'invalidPin',
+  'pinLocked',
+  'pinUserNotFound',
   // Clientes
   'customerNotFound',
   'customerPhoneTaken',

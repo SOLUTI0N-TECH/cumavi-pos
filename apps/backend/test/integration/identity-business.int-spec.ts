@@ -252,9 +252,14 @@ describe('Identity and business (B1)', () => {
       });
 
       const memberships = await api.get('/v1/me/memberships', { token });
+      // Every suite registers "Ferretería El Clavo" in the same database:
+      // the suffix depends on which one runs first.
       expect(memberships.body.data[0]).toMatchObject({
         isOwner: true,
-        business: { id: businessId, slug: 'ferreteria-el-clavo' },
+        business: {
+          id: businessId,
+          slug: expect.stringMatching(/^ferreteria-el-clavo(-\d+)?$/),
+        },
         role: { templateKey: 'admin' },
       });
     });

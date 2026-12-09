@@ -86,6 +86,10 @@ final class RealtimeClient {
 
   /// `businessId/branchId` of the rooms joined.
   String? _subscribedTo;
+
+  /// The user whose token opened the socket: another user (PIN switch)
+  /// needs a new connection, not just new rooms.
+  String? _connectedAs;
   bool _subscribedOnce = false;
   bool _paused = false;
   bool _retriedAuth = false;
@@ -125,7 +129,12 @@ final class RealtimeClient {
       _subscribedTo = null;
       return;
     }
+    if (_socket.connected && _connectedAs != _session.userId) {
+      _socket.disconnect();
+      _subscribedTo = null;
+    }
     if (!_socket.connected) {
+      _connectedAs = _session.userId;
       _socket.connect();
     } else if (_subscribedTo != context) {
       _subscribe();

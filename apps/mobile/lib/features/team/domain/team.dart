@@ -79,6 +79,7 @@ final class TeamMember extends Equatable {
     this.allBranches = false,
     this.branches = const <BranchRef>[],
     this.lastLoginAt,
+    this.hasPin = false,
   });
 
   final String id;
@@ -95,6 +96,9 @@ final class TeamMember extends Equatable {
   final List<BranchRef> branches;
   final DateTime joinedAt;
   final DateTime? lastLoginAt;
+
+  /// Has a quick-switch PIN (never shown).
+  final bool hasPin;
 
   bool get isSuspended => status == MemberStatus.suspended;
 
@@ -121,6 +125,7 @@ final class TeamMember extends Equatable {
     branches,
     joinedAt,
     lastLoginAt,
+    hasPin,
   ];
 }
 
@@ -244,6 +249,9 @@ abstract interface class TeamRepository {
   /// `systemRoleCannotBeDeleted` for the templates, `roleInUse` while it
   /// has members.
   Future<Result<void>> deleteRole(String id);
+
+  /// Forgets a member's PIN (they forgot it); they create a new one.
+  Future<Result<void>> clearPin(String memberId);
 }
 
 final RegExp _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -416,4 +424,13 @@ final class DeleteRole implements UseCase<void, String> {
 
   @override
   Future<Result<void>> call(String input) => _repository.deleteRole(input);
+}
+
+final class ClearMemberPin implements UseCase<void, String> {
+  const ClearMemberPin(this._repository);
+
+  final TeamRepository _repository;
+
+  @override
+  Future<Result<void>> call(String input) => _repository.clearPin(input);
 }

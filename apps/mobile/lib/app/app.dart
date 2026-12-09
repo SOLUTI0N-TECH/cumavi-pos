@@ -18,6 +18,8 @@ import '../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../features/notifications/domain/notifications.dart';
 import '../features/notifications/presentation/notifications_cubit.dart';
 import '../features/orders/presentation/cubit/orders_badge_cubit.dart';
+import '../features/quick_switch/presentation/device_lock.dart';
+import '../features/quick_switch/presentation/inactivity_lock.dart';
 import '../features/sales/presentation/cubit/cart_cubit.dart';
 import 'di/dependency_injection.dart';
 import 'push_coordinator.dart';
@@ -107,6 +109,7 @@ class _CumaviPosAppState extends State<CumaviPosApp> {
       injector<SessionRepository>(),
       changes: api ? injector<ApiSession>().expired : null,
       resumeSession: api,
+      lock: injector<DeviceLock>(),
     );
   }
 
@@ -130,14 +133,22 @@ class _CumaviPosAppState extends State<CumaviPosApp> {
           create: (_) => injector<OrdersBadgeCubit>()..load(),
         ),
       ],
-      child: MaterialApp.router(
-        onGenerateTitle: (BuildContext context) => context.l10n.appTitle,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        routerConfig: _router,
-        locale: AppLocale.bolivianSpanish,
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      child: InactivityLock(
+        lock: injector<DeviceLock>(),
+        canLock: () {
+          final SessionRepository session = injector<SessionRepository>();
+          return session.isSignedIn &&
+              (session.activeMembership?.hasPin ?? false);
+        },
+        child: MaterialApp.router(
+          onGenerateTitle: (BuildContext context) => context.l10n.appTitle,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          routerConfig: _router,
+          locale: AppLocale.bolivianSpanish,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+        ),
       ),
     );
   }

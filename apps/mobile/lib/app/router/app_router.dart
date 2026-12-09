@@ -15,6 +15,7 @@ import '../../features/account/presentation/screens/more_screen.dart';
 import '../../features/auth/domain/entities/session_info.dart';
 import '../../features/auth/domain/repositories/session_repository.dart';
 import '../../features/auth/domain/usecases/context_usecases.dart';
+import '../../features/auth/domain/usecases/sign_out.dart';
 import '../../features/auth/presentation/cubit/change_password_cubit.dart';
 import '../../features/auth/presentation/cubit/context_selector_cubit.dart';
 import '../../features/auth/presentation/cubit/registration_cubit.dart';
@@ -67,6 +68,7 @@ import '../../features/inventory/presentation/screens/adjust_stock_screen.dart';
 import '../../features/inventory/presentation/screens/receive_stock_screen.dart';
 import '../../features/inventory/presentation/screens/stock_movements_screen.dart';
 import '../../features/notifications/domain/notifications.dart';
+import '../../features/notifications/presentation/notifications_cubit.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/online_store/domain/services/store_poster_service.dart';
 import '../../features/online_store/presentation/cubit/online_store_cubit.dart';
@@ -76,6 +78,7 @@ import '../../features/orders/domain/entities/order.dart';
 import '../../features/orders/domain/usecases/order_usecases.dart';
 import '../../features/orders/presentation/cubit/import_order_cubit.dart';
 import '../../features/orders/presentation/cubit/order_detail_cubit.dart';
+import '../../features/orders/presentation/cubit/orders_badge_cubit.dart';
 import '../../features/orders/presentation/cubit/orders_inbox_cubit.dart';
 import '../../features/orders/presentation/screens/import_order_screen.dart';
 import '../../features/orders/presentation/screens/order_detail_screen.dart';
@@ -83,6 +86,11 @@ import '../../features/orders/presentation/screens/orders_inbox_screen.dart';
 import '../../features/payment_methods/domain/usecases/payment_method_usecases.dart';
 import '../../features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import '../../features/payment_methods/presentation/screens/payment_methods_screen.dart';
+import '../../features/quick_switch/domain/quick_switch.dart';
+import '../../features/quick_switch/presentation/device_lock.dart';
+import '../../features/quick_switch/presentation/quick_switch_cubit.dart';
+import '../../features/quick_switch/presentation/quick_switch_view.dart';
+import '../../features/quick_switch/presentation/set_pin_screen.dart';
 import '../../features/sales/domain/entities/receipt.dart';
 import '../../features/sales/domain/entities/sale.dart';
 import '../../features/sales/domain/usecases/get_sales.dart';
@@ -135,7 +143,11 @@ GoRouter createAppRouter({SessionRedirect? redirect}) {
           return BlocProvider<SignInCubit>(
             create: (_) => injector<SignInCubit>(),
             child: SignInScreen(
-              onSignedIn: () => context.go(guard.landing()),
+              onSignedIn: () async {
+                // Whoever signs in with their password owns the phone now.
+                await injector<DeviceLock>().unlock();
+                if (context.mounted) context.go(guard.landing());
+              },
               onCreateAccount: () => context.go(AppRoutes.register),
             ),
           );
@@ -158,6 +170,19 @@ GoRouter createAppRouter({SessionRedirect? redirect}) {
                 await context.read<DashboardCubit>().load();
                 if (context.mounted) context.go(AppRoutes.home);
               },
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.lock,
+        builder: (BuildContext context, GoRouterState state) {
+          return BlocProvider<QuickSwitchCubit>(
+            create: (_) => injector<QuickSwitchCubit>()..load(),
+            child: LockScreen(
+              onSwitched: (PinUser user) =>
+                  unawaited(_afterUserSwitch(context, user)),
+              onSignInWithEmail: () => unawaited(_signInWithEmail(context)),
             ),
           );
         },
@@ -947,33 +972,72 @@ List<RouteBase> _accountRoutes() {
     GoRoute(
       path: AppRoutes.more,
       builder: (BuildContext context, GoRouterState state) {
+        final DeviceLock lock = injector<DeviceLock>();
         return BlocProvider<SignOutCubit>(
           create: (_) => injector<SignOutCubit>(),
-          child: MoreScreen(
-            onBack: () => context.pop(),
-            onEditBusiness: () => context.push(AppRoutes.moreBusiness),
-            onOpenCategories: () => context.push(AppRoutes.categories),
-            onOpenSalesHistory: () => context.push(AppRoutes.salesHistory),
-            onOpenStockMovements: () =>
-                context.push(AppRoutes.stockMovementsPath()),
-            onOpenOrders: () => context.push(AppRoutes.orders),
-            onOpenPaymentMethods: () => context.push(AppRoutes.paymentMethods),
-            onOpenCashRegisters: () => context.push(AppRoutes.cashRegisters),
-            onOpenBusinessRules: () => context.push(AppRoutes.businessRules),
-            onOpenTeam: () => context.push(AppRoutes.team),
-            onOpenCustomers: () => context.push(AppRoutes.customers),
-            onOpenCashSessions: () => context.push(AppRoutes.cashSessions),
-            onOpenTransfers: _canTransfer(context)
-                ? () => context.push(AppRoutes.transfers)
-                : null,
-            onOpenOnlineStore: () => context.push(AppRoutes.onlineStore),
-            onSwitchContext: () => context.push(AppRoutes.selectContext),
-            onSignedOut: () async {
-              context.read<CartCubit>().clear();
-              await context.read<SessionCubit>().refresh();
-              if (context.mounted) context.go(AppRoutes.signIn);
-            },
+          child: ListenableBuilder(
+            listenable: lock,
+            builder: (BuildContext context, _) => MoreScreen(
+              onBack: () => context.pop(),
+              onEditBusiness: () => context.push(AppRoutes.moreBusiness),
+              onOpenCategories: () => context.push(AppRoutes.categories),
+              onOpenSalesHistory: () => context.push(AppRoutes.salesHistory),
+              onOpenStockMovements: () =>
+                  context.push(AppRoutes.stockMovementsPath()),
+              onOpenOrders: () => context.push(AppRoutes.orders),
+              onOpenPaymentMethods: () =>
+                  context.push(AppRoutes.paymentMethods),
+              onOpenCashRegisters: () => context.push(AppRoutes.cashRegisters),
+              onOpenBusinessRules: () => context.push(AppRoutes.businessRules),
+              onOpenTeam: () => context.push(AppRoutes.team),
+              onOpenCustomers: () => context.push(AppRoutes.customers),
+              onOpenCashSessions: () => context.push(AppRoutes.cashSessions),
+              onOpenTransfers: _canTransfer(context)
+                  ? () => context.push(AppRoutes.transfers)
+                  : null,
+              onOpenOnlineStore: () => context.push(AppRoutes.onlineStore),
+              onSwitchContext: () => context.push(AppRoutes.selectContext),
+              onSignedOut: () async {
+                context.read<CartCubit>().clear();
+                await injector<DeviceLock>().unlock();
+                if (!context.mounted) return;
+                await context.read<SessionCubit>().refresh();
+                if (context.mounted) context.go(AppRoutes.signIn);
+              },
+              onSwitchUser: () => QuickSwitchSheet.show(
+                context,
+                createCubit: () => injector<QuickSwitchCubit>(),
+                onSwitched: (PinUser user) =>
+                    unawaited(_afterUserSwitch(context, user)),
+                onSignInWithEmail: () => unawaited(_signInWithEmail(context)),
+              ),
+              onLock: () => unawaited(injector<DeviceLock>().lock()),
+              onOpenPin: () => context.push(AppRoutes.myPin),
+              autoLockMinutes: lock.autoLockMinutes,
+              onAutoLockChanged: (int minutes) =>
+                  unawaited(lock.setAutoLock(minutes)),
+            ),
           ),
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.myPin,
+      builder: (BuildContext context, GoRouterState state) {
+        final SessionInfo session = context.read<SessionCubit>().state;
+        return SetPinScreen(
+          hasPin: session.membership?.hasPin ?? false,
+          onSave: injector<SetPin>().call,
+          onSaved: () async {
+            final ScaffoldMessengerState messenger = ScaffoldMessenger.of(
+              context,
+            );
+            final String saved = context.l10n.pinFormSaved;
+            await context.read<SessionCubit>().refresh();
+            messenger.showSnackBar(SnackBar(content: Text(saved)));
+            if (context.mounted) context.pop();
+          },
+          onBack: () => context.pop(),
         );
       },
     ),
@@ -1173,6 +1237,36 @@ String notificationPath(NotificationTarget target) => switch (target) {
   CashSessionTarget(:final String id) => AppRoutes.cashSessionDetailPath(id),
   TransferTarget(:final String id) => AppRoutes.transferDetailPath(id),
 };
+
+/// Someone else took the phone with their PIN: cart, cash and figures
+/// belong to the previous user, as when changing branch.
+Future<void> _afterUserSwitch(BuildContext context, PinUser user) async {
+  final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+  final String welcome = context.l10n.quickSwitchWelcome(user.name);
+  context.read<CartCubit>().clear();
+  await context.read<SessionCubit>().refresh();
+  if (!context.mounted) return;
+  unawaited(context.read<BusinessRulesCubit>().load());
+  unawaited(context.read<NotificationsCubit>().load());
+  unawaited(context.read<OrdersBadgeCubit>().load());
+  await context.read<CashRegisterCubit>().load();
+  if (!context.mounted) return;
+  await context.read<DashboardCubit>().load();
+  await injector<DeviceLock>().unlock();
+  if (context.mounted) context.go(AppRoutes.home);
+  messenger.showSnackBar(SnackBar(content: Text(welcome)));
+}
+
+/// "Entrar con correo y contraseña" from the PIN pad: the current session
+/// ends here.
+Future<void> _signInWithEmail(BuildContext context) async {
+  context.read<CartCubit>().clear();
+  await injector<SignOut>()(const NoParams());
+  await injector<DeviceLock>().unlock();
+  if (!context.mounted) return;
+  await context.read<SessionCubit>().refresh();
+  if (context.mounted) context.go(AppRoutes.signIn);
+}
 
 void _toast(BuildContext context, String message) =>
     ScaffoldMessenger.of(context)

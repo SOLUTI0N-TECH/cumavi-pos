@@ -29,7 +29,7 @@ incluido clientes en la app (F9); B8 parcial; el backend vive en
 | B5 | Ventas | L | F20, F21, F23 | — | F4, F5 | **Hecho** (backend 2026-10-14; app 2026-10-16) |
 | B6 | Clientes | S | F9 | — | F9 | **Hecho** (backend 2026-10-14; app 2026-12-08) |
 | B7 | Ecommerce y pedidos | L | F11, F12, F26 | API, sin exportación estática | F11, F12, F13 | **Hecho** (backend y web 2026-10-14; app 2026-10-16) |
-| B8 | Equipo y roles | M | F14 | — | F14 | **En curso**: alta y gestión de empleados hechas (backend 2026-10-14, app 2026-10-16); faltan CRUD de roles, PIN y auditoría |
+| B8 | Equipo y roles | M | F14 | — | F14 | **En curso**: empleados (2026-10-14/16), CRUD de roles y PIN de cambio rápido (2026-12-09) hechos; falta la auditoría |
 | B9 | Compras | L | F25 | — | — | Planificado |
 | B10 | Reportes y alertas | M/L | F15, F16 | — | F15, F16 | Planificado |
 | B11 | Posterior | — | F8, F10 | marketplace | F8, F10 | — |
@@ -352,11 +352,32 @@ menos de 2 s y se cobra como venta.
   quita y resetea la contraseña (solo si el empleado no trabaja en otro
   negocio). El dueño no se toca; el cache de permisos se invalida al
   instante.
-- App: Más → Equipo con esas acciones; los roles se ven en solo lectura
-  ("Ver permisos").
+- App: Más → Equipo con esas acciones.
 
-**Falta:** CRUD de roles, PIN de cambio rápido y auditoría de acciones
-sensibles.
+**CRUD de roles (2026-12-09):**
+- `POST /roles` (id del cliente, idempotente), `PATCH /roles/{id}`
+  (reemplaza los permisos y audita `added`/`removed`), `DELETE /roles/{id}`
+  (no las plantillas; `roleInUse` con miembros activos o suspendidos; las
+  membresías quitadas pasan al rol Cajero). Todo con `role.manage`; el cache
+  de permisos de todo el negocio se invalida.
+- App: pestaña Roles en Equipo con alta, edición y borrado.
+
+**PIN de cambio rápido (2026-12-09):**
+- Migración `TeamPin`: `pin_failed_attempts`, `pin_locked_until`,
+  `pin_updated_at`; `pin_hash` pasa a `varchar(255)` (el hash scrypt mide
+  136).
+- `PinService` (`members/`): definir con la contraseña actual, borrar
+  (`member.update`), lista de candidatos de la sucursal y cambio con bloqueo
+  atómico (5 fallos → 15 min). El cambio revoca la sesión de quien tenía el
+  celular y desactiva su dispositivo. Detalle en
+  [usuarios](modulos/usuarios.md) USR-R6.
+- Suspender o quitar a un miembro cierra sus sockets después del commit
+  (USR-R5).
+- App: `features/quick_switch` (hoja de cambio, `/lock`, Mi PIN, bloqueo
+  automático), "Borrar PIN" en el detalle del miembro.
+
+**Falta:** auditoría de acciones sensibles (`GET /audit-logs`, permiso
+`audit.view`, pantalla Actividad).
 
 ## B9 · Compras — L
 

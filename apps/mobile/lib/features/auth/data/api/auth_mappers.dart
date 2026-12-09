@@ -26,6 +26,7 @@ abstract final class AuthMappers {
       roleName: role.str('name'),
       roleTemplate: role.strOrNull('templateKey'),
       permissions: json.strings('permissions').toSet(),
+      hasPin: json.flag('hasPin'),
       branches: <BranchRef>[
         for (final Json branch in json.list('branches'))
           BranchRef(

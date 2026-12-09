@@ -7,6 +7,7 @@ import 'app/app.dart';
 import 'app/di/dependency_injection.dart';
 import 'core/network/api_session.dart';
 import 'core/theme/app_colors.dart';
+import 'features/quick_switch/presentation/device_lock.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,6 +31,8 @@ Future<void> main() async {
   if (DataMode.fromEnvironment == DataMode.api) {
     await injector<ApiSession>().restore();
   }
+  // A locked shared phone stays locked after a restart.
+  await injector<DeviceLock>().restore();
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
