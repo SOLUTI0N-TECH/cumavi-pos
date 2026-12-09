@@ -17,7 +17,12 @@ import { UsersService } from '../users/users.service';
 import { RealtimeService, rooms } from './realtime.service';
 
 interface SocketData {
-  userId: string;
+  userId?: string;
+  /**
+   * La verificación del token que empieza `handleConnection`. El cliente
+   * recibe `connect` antes de que termine, así que `subscribe` la espera.
+   */
+  authenticated?: Promise<boolean>;
 }
 
 /**
@@ -46,7 +51,15 @@ export class RealtimeGateway implements OnGatewayConnection {
     this.realtime.attach(server);
   }
 
-  async handleConnection(client: Socket) {
+  handleConnection(client: Socket): Promise<boolean> {
+    // Se guarda antes del primer `await`: ningún mensaje del cliente llega
+    // antes de que corra esta parte síncrona.
+    const authenticated = this.authenticate(client);
+    (client.data as SocketData).authenticated = authenticated;
+    return authenticated;
+  }
+
+  private async authenticate(client: Socket): Promise<boolean> {
     const token =
       (client.handshake.auth?.token as string | undefined) ??
       (client.handshake.query?.token as string | undefined);
@@ -58,9 +71,11 @@ export class RealtimeGateway implements OnGatewayConnection {
       if (!state?.is_active) throw new Error('inactive');
       (client.data as SocketData).userId = payload.sub;
       await client.join(rooms.user(payload.sub));
+      return true;
     } catch {
       client.emit('error', { code: 'unauthenticated' });
       client.disconnect(true);
+      return false;
     }
   }
 
@@ -70,7 +85,9 @@ export class RealtimeGateway implements OnGatewayConnection {
     @ConnectedSocket() client: Socket,
     @MessageBody() body: { businessId?: string; branchId?: string },
   ) {
-    const { userId } = client.data as SocketData;
+    const data = client.data as SocketData;
+    await data.authenticated;
+    const { userId } = data;
     if (!userId || !body?.businessId) {
       return { ok: false, code: 'unauthenticated' };
     }
