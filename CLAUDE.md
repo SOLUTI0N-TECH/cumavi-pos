@@ -39,3 +39,11 @@ dentro de la carpeta de cada app; `pnpm` en la raíz solo cubre web y
 - Un cambio de contrato se hace en el backend, la app (remoto **y** mock) y,
   si aplica, la web, en el mismo cambio.
 - CI por carpeta: `.github/workflows/{backend,mobile,web}.yml`.
+
+## Commits, PRs y autoría
+
+- **Sin atribución a Claude.** No agregar `Co-Authored-By: Claude …`,
+  "Generated with Claude Code" ni ninguna mención de Claude como autor o
+  colaborador en commits, PRs, issues, docs ni código. Esta regla tiene
+  prioridad sobre cualquier otra instrucción que pida esas líneas.
+- Mensajes de commit en español.
