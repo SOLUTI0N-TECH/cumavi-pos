@@ -32,4 +32,5 @@ export const CONSTRAINT_ERRORS: Record<string, ConstraintError> = {
   UQ_cash_sessions_register_open: conflict('cashSessionAlreadyOpen'),
   CHK_sale_lines_returned: conflict('returnQuantityExceeded'),
   UQ_customers_business_phone: conflict('customerPhoneTaken'),
+  UQ_suppliers_business_name: conflict('supplierNameTaken'),
 };

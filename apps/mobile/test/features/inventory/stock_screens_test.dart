@@ -110,6 +110,38 @@ void main() {
     expect(await stockOf(tester, 'p-008'), 20);
   });
 
+  testWidgets('the supplier is picked from the list and can be removed', (
+    WidgetTester tester,
+  ) async {
+    final ReceiveStockCubit cubit = injector<ReceiveStockCubit>();
+    await pump(
+      tester,
+      BlocProvider<ReceiveStockCubit>.value(
+        value: cubit,
+        child: ReceiveStockScreen(
+          initialProductId: 'p-008',
+          onClose: () {},
+          onSaved: () {},
+          onPickSupplier: (_) async =>
+              (id: 'supplier-1', name: 'Distribuidora Andina'),
+        ),
+      ),
+    );
+
+    expect(find.text('Proveedor o nota'), findsNothing);
+    await tester.tap(find.text('Elegir proveedor'));
+    await tester.pumpAndSettle();
+    expect(find.text('Distribuidora Andina'), findsOneWidget);
+    expect(cubit.state.supplierId, 'supplier-1');
+
+    await tester.tap(find.byTooltip('Quitar proveedor'));
+    await tester.pumpAndSettle();
+    expect(find.text('Elegir proveedor'), findsOneWidget);
+    expect(cubit.state.supplierId, isNull);
+    expect(cubit.state.supplierName, isEmpty);
+    await cubit.close();
+  });
+
   testWidgets('a product with variants asks which one arrived', (
     WidgetTester tester,
   ) async {

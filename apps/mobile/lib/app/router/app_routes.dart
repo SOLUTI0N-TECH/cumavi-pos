@@ -43,6 +43,7 @@ abstract final class AppRoutes {
   static const String activity = '/more/activity';
   static const String customers = '/more/customers';
   static const String customerDetail = '/more/customers/:id';
+  static const String purchases = '/more/purchases';
   static const String categories = '/categories';
   static const String scan = '/scan';
   static const String orders = '/orders';

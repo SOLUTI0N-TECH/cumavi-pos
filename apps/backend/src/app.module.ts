@@ -16,6 +16,7 @@ import { CashModule } from './cash/cash.module';
 import { SalesModule } from './sales/sales.module';
 import { MembersModule } from './members/members.module';
 import { CustomersModule } from './customers/customers.module';
+import { PurchasesModule } from './purchases/purchases.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { StoreModule } from './store/store.module';
@@ -67,6 +68,7 @@ import { UsersModule } from './users/users.module';
     SalesModule,
     MembersModule,
     CustomersModule,
+    PurchasesModule,
     RealtimeModule,
     NotificationsModule,
     StoreModule,

@@ -4,8 +4,11 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   PrimaryColumn,
 } from 'typeorm';
+import { Supplier } from '../../purchases/suppliers/entities/supplier.entity';
 
 export type StockBatchKind = 'receipt' | 'adjustment';
 
@@ -28,6 +31,17 @@ export class StockBatch {
 
   @Column({ type: 'varchar', length: 15 })
   kind: StockBatchKind;
+
+  /** Proveedor elegido en la app (B9); `supplier_name` guarda su nombre. */
+  @Column({ type: 'uuid', nullable: true })
+  supplier_id: string | null;
+
+  @ManyToOne(() => Supplier, { onDelete: 'RESTRICT' })
+  @JoinColumn({
+    name: 'supplier_id',
+    foreignKeyConstraintName: 'FK_stock_batches_supplier',
+  })
+  supplier?: Supplier;
 
   @Column({ type: 'varchar', length: 120, nullable: true })
   supplier_name: string | null;

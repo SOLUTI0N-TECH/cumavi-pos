@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
 import { AuditService } from '../common/audit/audit.service';
 import { unprocessable } from '../common/errors/app-error';
-import { fromCents, toCents } from '../common/money/money';
+import { toCents } from '../common/money/money';
 import {
   activeBranch,
   assertPermission,
@@ -12,6 +12,8 @@ import {
 } from '../common/tenancy/tenant-context';
 import { cleanText } from '../common/text/text';
 import { ProductsService } from '../catalog/products/products.service';
+import { SuppliersService } from '../purchases/suppliers/suppliers.service';
+import { CostService } from './cost.service';
 import {
   CreateStockMovementsDto,
   ListStockMovementsQuery,
@@ -44,6 +46,8 @@ export class StockMovementsService {
     private readonly movements: Repository<StockMovement>,
     private readonly stock: StockService,
     private readonly products: ProductsService,
+    private readonly costs: CostService,
+    private readonly suppliers: SuppliersService,
     private readonly audit: AuditService,
   ) {}
 
@@ -85,18 +89,35 @@ export class StockMovementsService {
         ? this.receiptLines(resolved)
         : await this.adjustmentLines(ctx, branchId, resolved);
 
+    const supplier =
+      dto.kind === 'receipt' && dto.supplierId
+        ? await this.suppliers.findUsable(ctx.businessId, dto.supplierId)
+        : null;
+
     await this.batches.insert({
       id: dto.id,
       business_id: ctx.businessId,
       branch_id: branchId,
       kind: dto.kind,
-      supplier_name: dto.supplierName ? cleanText(dto.supplierName) : null,
+      supplier_id: supplier?.id ?? null,
+      supplier_name:
+        supplier?.name ??
+        (dto.supplierName ? cleanText(dto.supplierName) : null),
       note: dto.note ? cleanText(dto.note) : null,
       user_id: ctx.userId,
     });
 
     if (dto.kind === 'receipt') {
-      await this.updateCosts(ctx, lines);
+      await this.costs.applyReceiptCosts(
+        ctx.businessId,
+        lines
+          .filter((l) => l.unitCostCents != null)
+          .map((l) => ({
+            variantId: l.variantId,
+            quantity: l.delta,
+            unitCostCents: l.unitCostCents!,
+          })),
+      );
     }
 
     const movements = await this.stock.apply({
@@ -261,52 +282,6 @@ export class StockMovementsService {
         note: input.note ? cleanText(input.note) : null,
       };
     });
-  }
-
-  /**
-   * Un ingreso con costo actualiza el costo de la variante según
-   * `business_settings.cost_update_mode` (INV-R6): `last` (último costo),
-   * `average` (promedio ponderado con el stock de todas las sucursales) o
-   * `manual` (no cambia).
-   */
-  private async updateCosts(
-    ctx: TenantContext,
-    lines: StockLine[],
-  ): Promise<void> {
-    const withCost = lines.filter((l) => l.unitCostCents != null);
-    if (!withCost.length) return;
-    const [settings]: Array<{ cost_update_mode: string }> =
-      await this.movements.query(
-        `SELECT cost_update_mode FROM business_settings WHERE business_id = $1`,
-        [ctx.businessId],
-      );
-    const mode = settings?.cost_update_mode ?? 'last';
-    if (mode === 'manual') return;
-
-    for (const line of withCost) {
-      let cents = line.unitCostCents!;
-      if (mode === 'average') {
-        const [row]: Array<{ cost: string; total: string }> =
-          await this.movements.query(
-            `SELECT v.cost, COALESCE(SUM(bs.quantity), 0) AS total
-             FROM product_variants v
-             LEFT JOIN branch_stock bs ON bs.variant_id = v.id
-             WHERE v.id = $1 GROUP BY v.cost`,
-            [line.variantId],
-          );
-        const total = Number(row?.total ?? 0);
-        if (total > 0) {
-          cents = Math.round(
-            (total * toCents(row.cost) + line.delta * cents) /
-              (total + line.delta),
-          );
-        }
-      }
-      await this.movements.query(
-        `UPDATE product_variants SET cost = $2, updated_at = now() WHERE id = $1`,
-        [line.variantId, fromCents(cents)],
-      );
-    }
   }
 
   private async movementsOfBatch(batchId: string) {

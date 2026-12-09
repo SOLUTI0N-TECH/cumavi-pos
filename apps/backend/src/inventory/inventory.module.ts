@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BusinessModule } from '../business/business.module';
 import { CatalogModule } from '../catalog/catalog.module';
+import { SuppliersModule } from '../purchases/suppliers/suppliers.module';
 import { BranchStock } from './entities/branch-stock.entity';
 import { StockBatch } from './entities/stock-batch.entity';
 import { StockMovement } from './entities/stock-movement.entity';
@@ -26,6 +27,7 @@ import { TransfersService } from './transfers.service';
     StockModule,
     CatalogModule,
     BusinessModule,
+    SuppliersModule,
   ],
   controllers: [InventoryController],
   providers: [StockMovementsService, TransfersService, StockQueriesService],

@@ -30,7 +30,11 @@ final class RemoteInventoryRepository implements InventoryRepository {
         final String? note = receipt.movementNote;
         return _record(<String, Object?>{
           'kind': 'receipt',
-          'supplierName': ?receipt.supplierName,
+          // With a supplier of the business the server keeps its name.
+          if (receipt.supplierId case final String id)
+            'supplierId': id
+          else
+            'supplierName': ?receipt.supplierName,
           'note': ?receipt.note,
           'lines': <Json>[
             for (final ReceivingLine line in receipt.lines)

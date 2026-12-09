@@ -592,6 +592,30 @@ abstract class AppLocalizations {
   /// **'Escribe el nombre del cliente (al menos 2 letras).'**
   String get failureCustomerNameTooShort;
 
+  /// No description provided for @failureSupplierNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos al proveedor.'**
+  String get failureSupplierNotFound;
+
+  /// No description provided for @failureSupplierNameTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay un proveedor con ese nombre.'**
+  String get failureSupplierNameTaken;
+
+  /// No description provided for @failureSupplierInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese proveedor está desactivado: actívalo o elige otro.'**
+  String get failureSupplierInactive;
+
+  /// No description provided for @failureSupplierNameTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del proveedor (al menos 2 letras).'**
+  String get failureSupplierNameTooShort;
+
   /// No description provided for @failureStoreClosed.
   ///
   /// In es, this message translates to:
@@ -3973,6 +3997,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ej.: Importadora Andina'**
   String get inventorySupplierHint;
+
+  /// No description provided for @inventorySupplierPickLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedor'**
+  String get inventorySupplierPickLabel;
+
+  /// No description provided for @inventorySupplierPick.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir proveedor'**
+  String get inventorySupplierPick;
+
+  /// No description provided for @inventorySupplierRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar proveedor'**
+  String get inventorySupplierRemove;
 
   /// No description provided for @inventoryStockNow.
   ///
@@ -7715,6 +7757,150 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{name}: {action}'**
   String activityActionUnknown(String name, String action);
+
+  /// No description provided for @purchasesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Compras'**
+  String get purchasesTitle;
+
+  /// No description provided for @accountPurchasesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedores'**
+  String get accountPurchasesHint;
+
+  /// No description provided for @suppliersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedores'**
+  String get suppliersTitle;
+
+  /// No description provided for @suppliersSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ningún proveedor} =1{1 proveedor} other{{count} proveedores}}'**
+  String suppliersSubtitle(int count);
+
+  /// No description provided for @suppliersSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre o NIT'**
+  String get suppliersSearchHint;
+
+  /// No description provided for @suppliersAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo proveedor'**
+  String get suppliersAdd;
+
+  /// No description provided for @suppliersLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los proveedores'**
+  String get suppliersLoadFailed;
+
+  /// No description provided for @suppliersEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay proveedores'**
+  String get suppliersEmptyTitle;
+
+  /// No description provided for @suppliersEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega a quienes te venden mercadería para usarlos en tus compras e ingresos.'**
+  String get suppliersEmptyMessage;
+
+  /// No description provided for @suppliersNoResultsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get suppliersNoResultsTitle;
+
+  /// No description provided for @suppliersNoResultsMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay proveedores que coincidan con «{query}».'**
+  String suppliersNoResultsMessage(String query);
+
+  /// No description provided for @suppliersInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Inactivo'**
+  String get suppliersInactive;
+
+  /// No description provided for @supplierPickerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedor'**
+  String get supplierPickerTitle;
+
+  /// No description provided for @supplierFormEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar proveedor'**
+  String get supplierFormEditTitle;
+
+  /// No description provided for @supplierFormNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get supplierFormNameLabel;
+
+  /// No description provided for @supplierFormNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: Distribuidora Andina'**
+  String get supplierFormNameHint;
+
+  /// No description provided for @supplierFormContactLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contacto'**
+  String get supplierFormContactLabel;
+
+  /// No description provided for @supplierFormPhoneLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Celular (WhatsApp)'**
+  String get supplierFormPhoneLabel;
+
+  /// No description provided for @supplierFormNoteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: entrega martes y viernes'**
+  String get supplierFormNoteHint;
+
+  /// No description provided for @supplierFormActiveLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get supplierFormActiveLabel;
+
+  /// No description provided for @supplierFormActiveHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Un proveedor inactivo no aparece al elegir proveedor.'**
+  String get supplierFormActiveHint;
+
+  /// No description provided for @supplierFormSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar proveedor'**
+  String get supplierFormSave;
+
+  /// No description provided for @supplierCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregaste a {name}'**
+  String supplierCreated(String name);
+
+  /// No description provided for @supplierSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardaste los cambios de {name}'**
+  String supplierSaved(String name);
 }
 
 class _AppLocalizationsDelegate

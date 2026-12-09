@@ -17,9 +17,17 @@ final class ReceivingLine {
 
 /// Goods received at once, e.g. from one supplier.
 final class GoodsReceipt {
-  const GoodsReceipt({required this.lines, this.supplierName, this.note});
+  const GoodsReceipt({
+    required this.lines,
+    this.supplierId,
+    this.supplierName,
+    this.note,
+  });
 
   final List<ReceivingLine> lines;
+
+  /// A supplier of the business (Compras); its name is [supplierName].
+  final String? supplierId;
   final String? supplierName;
 
   /// Any remark about the receipt.

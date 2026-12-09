@@ -36,6 +36,7 @@ class MoreScreen extends StatelessWidget {
     this.onOpenTeam,
     this.onOpenActivity,
     this.onOpenCustomers,
+    this.onOpenPurchases,
     required this.onOpenOnlineStore,
     required this.onSignedOut,
     this.onSwitchContext,
@@ -95,6 +96,9 @@ class MoreScreen extends StatelessWidget {
 
   /// "Clientes".
   final VoidCallback? onOpenCustomers;
+
+  /// "Compras" (`purchase.view`).
+  final VoidCallback? onOpenPurchases;
   final VoidCallback onOpenOrders;
   final VoidCallback onOpenOnlineStore;
 
@@ -297,6 +301,13 @@ class MoreScreen extends StatelessWidget {
                   title: l10n.customersTitle,
                   subtitle: l10n.accountCustomersHint,
                   onTap: onOpenCustomers!,
+                ),
+              if (onOpenPurchases != null && session.can('purchase.view'))
+                _MenuTile(
+                  icon: Icons.inventory_outlined,
+                  title: l10n.purchasesTitle,
+                  subtitle: l10n.accountPurchasesHint,
+                  onTap: onOpenPurchases!,
                 ),
               if (session.can('sale.view_own') || session.can('sale.view_all'))
                 _MenuTile(

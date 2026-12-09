@@ -58,6 +58,7 @@ final class ReceiveStockState extends Equatable {
   const ReceiveStockState({
     this.status = ReceiveStockStatus.loading,
     this.lines = const <ReceiptLine>[],
+    this.supplierId,
     this.supplierName = '',
     this.note = '',
     this.failure,
@@ -66,6 +67,10 @@ final class ReceiveStockState extends Equatable {
   final ReceiveStockStatus status;
   final List<ReceiptLine> lines;
 
+  /// The supplier picked from the list (Compras), if any.
+  final String? supplierId;
+
+  /// Its name, or what was typed without a list.
   final String supplierName;
 
   /// Any remark about the receipt.
@@ -83,12 +88,14 @@ final class ReceiveStockState extends Equatable {
   ReceiveStockState copyWith({
     ReceiveStockStatus? status,
     List<ReceiptLine>? lines,
+    String? Function()? supplierId,
     String? supplierName,
     String? note,
     Failure? failure,
   }) => ReceiveStockState(
     status: status ?? this.status,
     lines: lines ?? this.lines,
+    supplierId: supplierId == null ? this.supplierId : supplierId(),
     supplierName: supplierName ?? this.supplierName,
     note: note ?? this.note,
     failure: failure,
@@ -98,6 +105,7 @@ final class ReceiveStockState extends Equatable {
   List<Object?> get props => <Object?>[
     status,
     lines,
+    supplierId,
     supplierName,
     note,
     failure,
@@ -202,6 +210,11 @@ class ReceiveStockCubit extends Cubit<ReceiveStockState> {
   void supplierChanged(String supplierName) =>
       emit(state.copyWith(supplierName: supplierName));
 
+  /// A supplier of the list, or `null` to remove it.
+  void supplierPicked({String? id, String? name}) => emit(
+    state.copyWith(supplierId: () => id, supplierName: id == null ? '' : name),
+  );
+
   void noteChanged(String note) => emit(state.copyWith(note: note));
 
   Future<void> submit() async {
@@ -209,6 +222,7 @@ class ReceiveStockCubit extends Cubit<ReceiveStockState> {
     emit(state.copyWith(status: ReceiveStockStatus.saving));
     final Result<List<StockMovement>> result = await _receiveStock(
       GoodsReceipt(
+        supplierId: state.supplierId,
         supplierName: state.supplierName,
         note: state.note,
         lines: <ReceivingLine>[

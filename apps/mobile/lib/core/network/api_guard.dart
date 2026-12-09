@@ -44,6 +44,8 @@ const Set<FailureCode> _conflicts = <FailureCode>{
   FailureCode.systemRoleCannotBeDeleted,
   FailureCode.pinLocked,
   FailureCode.customerPhoneTaken,
+  FailureCode.supplierNameTaken,
+  FailureCode.supplierInactive,
   FailureCode.storeClosed,
   FailureCode.invalidOrderTransition,
   FailureCode.orderNotEditable,

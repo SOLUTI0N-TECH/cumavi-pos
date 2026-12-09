@@ -48,7 +48,10 @@ cambio de stock tenga un registro** con motivo, persona y documento de origen.
 - **INV-R5** Un ajuste con diferencia 0 se rechaza (`noStockChange`); cantidades
   enteras > 0 (`invalidStockQuantity`); ingreso vacío → `emptyGoodsReceipt`.
 - **INV-R6** El ingreso sin orden de compra puede actualizar el costo de la
-  variante si se indica `unitCost` (según `cost_update_mode`).
+  variante si se indica `unitCost` (según `cost_update_mode`, con
+  `CostService`, el mismo de las compras). Puede llevar un proveedor del
+  negocio (`supplierId`, activo: `supplierInactive`); el lote guarda su nombre
+  en `supplier_name`.
 - **INV-R7** Transferencia: al **enviar** sale el stock del origen
   (`transfer_out`); al **recibir** entra en el destino lo recibido
   (`transfer_in`). La diferencia entre enviado y recibido no genera otro
@@ -80,7 +83,7 @@ stateDiagram-v2
 
 | Método | Ruta | Permiso | Idempotente | Descripción |
 |---|---|---|---|---|
-| POST | `/v1/stock-movements` | `stock.receive` o `stock.adjust` | sí | Lote: `{id, kind: receipt \| adjustment, supplierName?, note?, lines: [{productId, variantId?, quantity \| delta \| countedQuantity, reason?, unitCost?, note?}]}`; el `id` del lote evita duplicados |
+| POST | `/v1/stock-movements` | `stock.receive` o `stock.adjust` | sí | Lote: `{id, kind: receipt \| adjustment, supplierId?, supplierName?, note?, lines: [{productId, variantId?, quantity \| delta \| countedQuantity, reason?, unitCost?, note?}]}`; el `id` del lote evita duplicados |
 | GET | `/v1/stock-movements?productId&variantId&types&from&to&cursor&limit` | `stock.movements_view` | — | Historial de la sucursal: `{items, nextCursor}` |
 | GET | `/v1/stock?variantIds=` | `stock.view_all_branches` | — | Stock por sucursal de esas variantes |
 | POST | `/v1/stock-transfers` | `stock.transfer_send` | sí | Crear borrador `{toBranchId, lines, note}` |

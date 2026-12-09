@@ -81,7 +81,12 @@ export class CreateStockMovementsDto {
   @IsIn(['receipt', 'adjustment'])
   kind: 'receipt' | 'adjustment';
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Proveedor del negocio (B9)' })
+  @IsOptional()
+  @IsUUID()
+  supplierId?: string;
+
+  @ApiPropertyOptional({ description: 'Texto libre si no hay supplierId' })
   @IsOptional()
   @IsString()
   @MaxLength(120)

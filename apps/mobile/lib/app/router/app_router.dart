@@ -88,6 +88,10 @@ import '../../features/orders/presentation/screens/orders_inbox_screen.dart';
 import '../../features/payment_methods/domain/usecases/payment_method_usecases.dart';
 import '../../features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import '../../features/payment_methods/presentation/screens/payment_methods_screen.dart';
+import '../../features/purchases/domain/suppliers.dart';
+import '../../features/purchases/presentation/supplier_form_screen.dart';
+import '../../features/purchases/presentation/suppliers_cubit.dart';
+import '../../features/purchases/presentation/suppliers_screen.dart';
 import '../../features/quick_switch/domain/quick_switch.dart';
 import '../../features/quick_switch/presentation/device_lock.dart';
 import '../../features/quick_switch/presentation/quick_switch_cubit.dart';
@@ -491,6 +495,12 @@ List<RouteBase> _stockRoutes() {
           child: ReceiveStockScreen(
             initialProductId: state.uri.queryParameters['product'],
             onScan: () => _scan(context, ScanPurpose.find),
+            onPickSupplier: (BuildContext context) async {
+              final Supplier? supplier = await _pickSupplier(context);
+              return supplier == null
+                  ? null
+                  : (id: supplier.id, name: supplier.name);
+            },
             onClose: () => context.pop(),
             onSaved: () => context.pop(),
           ),
@@ -994,6 +1004,7 @@ List<RouteBase> _accountRoutes() {
               onOpenTeam: () => context.push(AppRoutes.team),
               onOpenActivity: () => context.push(AppRoutes.activity),
               onOpenCustomers: () => context.push(AppRoutes.customers),
+              onOpenPurchases: () => context.push(AppRoutes.purchases),
               onOpenCashSessions: () => context.push(AppRoutes.cashSessions),
               onOpenTransfers: _canTransfer(context)
                   ? () => context.push(AppRoutes.transfers)
@@ -1070,6 +1081,34 @@ List<RouteBase> _accountRoutes() {
                       _toast(
                         context,
                         context.l10n.customerCreated(created.name),
+                      );
+                    }
+                  }
+                : null,
+          ),
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.purchases,
+      builder: (BuildContext context, GoRouterState state) {
+        final bool canManage = context.read<SessionCubit>().state.can(
+          'supplier.manage',
+        );
+        return BlocProvider<SuppliersCubit>(
+          create: (_) => injector<SuppliersCubit>(param1: true),
+          child: SuppliersScreen(
+            onBack: () => context.pop(),
+            onOpenSupplier: canManage
+                ? (Supplier supplier) => _editSupplier(context, supplier)
+                : null,
+            onAddSupplier: canManage
+                ? () async {
+                    final Supplier? created = await _createSupplier(context);
+                    if (created != null && context.mounted) {
+                      _toast(
+                        context,
+                        context.l10n.supplierCreated(created.name),
                       );
                     }
                   }
@@ -1314,6 +1353,47 @@ Future<void> _editCustomer(BuildContext context, Customer customer) {
     ),
   );
 }
+
+/// "Nuevo proveedor" over [context]'s navigator; the supplier created, or
+/// `null` if it was closed.
+Future<Supplier?> _createSupplier(BuildContext context) =>
+    Navigator.of(context).push<Supplier>(
+      MaterialPageRoute<Supplier>(
+        builder: (BuildContext formContext) => SupplierFormScreen(
+          onSave: (SupplierDraft draft) =>
+              injector<SaveSupplier>()((id: null, draft: draft)),
+          onSaved: (Supplier supplier) =>
+              Navigator.of(formContext).pop(supplier),
+        ),
+      ),
+    );
+
+/// "Editar proveedor" (also deactivates it).
+Future<void> _editSupplier(BuildContext context, Supplier supplier) =>
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (BuildContext formContext) => SupplierFormScreen(
+          initial: supplier.toDraft(),
+          onSave: (SupplierDraft draft) =>
+              injector<SaveSupplier>()((id: supplier.id, draft: draft)),
+          onSaved: (Supplier saved) {
+            Navigator.of(formContext).pop();
+            _toast(context, context.l10n.supplierSaved(saved.name));
+          },
+        ),
+      ),
+    );
+
+/// The supplier of a purchase or a goods receipt: search one, or create it
+/// if allowed.
+Future<Supplier?> _pickSupplier(BuildContext context) =>
+    SupplierPickerSheet.show(
+      context,
+      createCubit: () => injector<SuppliersCubit>(param1: false),
+      onCreate: context.read<SessionCubit>().state.can('supplier.manage')
+          ? _createSupplier
+          : null,
+    );
 
 /// The checkout's customer: search one, or create it if allowed.
 Future<SaleCustomer?> _pickCustomer(BuildContext context) async {

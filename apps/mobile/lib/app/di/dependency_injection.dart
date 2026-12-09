@@ -124,6 +124,9 @@ import '../../features/payment_methods/data/remote_payment_method_repository.dar
 import '../../features/payment_methods/domain/repositories/payment_method_repository.dart';
 import '../../features/payment_methods/domain/usecases/payment_method_usecases.dart';
 import '../../features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
+import '../../features/purchases/data/supplier_repositories.dart';
+import '../../features/purchases/domain/suppliers.dart';
+import '../../features/purchases/presentation/suppliers_cubit.dart';
 import '../../features/quick_switch/data/device_lock_store.dart';
 import '../../features/quick_switch/data/quick_switch_repositories.dart';
 import '../../features/quick_switch/domain/quick_switch.dart';
@@ -417,6 +420,11 @@ void _registerRepositories(DataMode dataMode) {
           ? RemoteCustomerRepository(client: injector<ApiClient>())
           : InMemoryCustomerRepository(sales: injector<SalesDataSource>()),
     )
+    ..registerLazySingleton<SupplierRepository>(
+      () => dataMode == DataMode.api
+          ? RemoteSupplierRepository(client: injector<ApiClient>())
+          : InMemorySupplierRepository(),
+    )
     ..registerLazySingleton<TeamRepository>(
       () => dataMode == DataMode.api
           ? RemoteTeamRepository(client: injector<ApiClient>())
@@ -644,6 +652,12 @@ void _registerUseCases() {
     )
     ..registerLazySingleton<GetCustomerSales>(
       () => GetCustomerSales(injector<CustomerRepository>()),
+    )
+    ..registerLazySingleton<SearchSuppliers>(
+      () => SearchSuppliers(injector<SupplierRepository>()),
+    )
+    ..registerLazySingleton<SaveSupplier>(
+      () => SaveSupplier(injector<SupplierRepository>()),
     )
     ..registerLazySingleton<GetTeam>(() => GetTeam(injector<TeamRepository>()))
     ..registerLazySingleton<GetPermissionCatalog>(
@@ -1041,6 +1055,13 @@ void _registerCubits() {
     )
     ..registerFactory<CustomersCubit>(
       () => CustomersCubit(searchCustomers: injector<SearchCustomers>()),
+    )
+    // param1: also the inactive ones ("Proveedores"), not in the picker.
+    ..registerFactoryParam<SuppliersCubit, bool, void>(
+      (bool includeInactive, _) => SuppliersCubit(
+        searchSuppliers: injector<SearchSuppliers>(),
+        includeInactive: includeInactive,
+      ),
     )
     ..registerFactoryParam<CustomerDetailCubit, String, void>(
       (String customerId, _) => CustomerDetailCubit(

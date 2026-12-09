@@ -129,6 +129,7 @@ lib/
     ├── online_store/       # tienda en línea, sucursales, horarios, póster QR
     ├── orders/             # bandeja de pedidos en línea y cobro
     ├── payment_methods/    # métodos de pago del negocio (QR, referencia)
+    ├── purchases/          # compras: proveedores y selector del ingreso
     ├── sales/              # carrito, cobro con pago dividido, comprobante, historial, anular, devolver
     ├── shell/              # barra de navegación flotante
     ├── team/               # equipo: miembros, roles (solo lectura), sucursales
@@ -180,6 +181,7 @@ según el modo:
 | `QuickSwitchRepository` | `RemoteQuickSwitchRepository` (`/auth/pin-switch`) | `InMemoryQuickSwitchRepository` (PIN 2580) |
 | `ActivityRepository` | `RemoteActivityRepository` (`/audit-logs`, permiso `audit.view`) | `InMemoryActivityRepository` (una semana de ejemplo) |
 | `CustomerRepository` | `RemoteCustomerRepository` | `InMemoryCustomerRepository` (3 clientes; totales con las ventas de demo) |
+| `SupplierRepository` | `RemoteSupplierRepository` | `InMemorySupplierRepository` (3 proveedores: Distribuidora Andina, Importadora Illimani, Lácteos del Valle) |
 
 Con la API:
 
@@ -243,7 +245,7 @@ elegida de la galería; el stock del producto es la suma de sus variantes.
 | Ventas | Elegir caja y abrirla · Venta · Buscador, catálogo y escáner · Elegir variante · Cobro con pago dividido y cliente opcional · Venta registrada · Entradas y salidas · Cierre de caja (ciego sin permiso) |
 | Comprobante | Ver · Imprimir · Compartir (venta y devolución) |
 | Inventario | Lista · Detalle (stock en otras sucursales, precio por sucursal, movimientos) · Crear y editar producto · Ingreso · Ajuste · Quitar fondo |
-| Más | Cuenta · Cambiar usuario con PIN · Bloquear · Mi PIN · Bloqueo automático · Negocio · Ajustes del negocio · Métodos de pago · Cajas · Categorías · Equipo (miembros, roles, borrar PIN) · Actividad · Clientes (lista, ficha, alta) · Tienda en línea y póster QR · Pedidos en línea · Historial de ventas · Historial de cierres · Movimientos de stock · Transferencias · Cambiar de sucursal |
+| Más | Cuenta · Cambiar usuario con PIN · Bloquear · Mi PIN · Bloqueo automático · Negocio · Ajustes del negocio · Métodos de pago · Cajas · Categorías · Equipo (miembros, roles, borrar PIN) · Actividad · Clientes (lista, ficha, alta) · Compras (proveedores) · Tienda en línea y póster QR · Pedidos en línea · Historial de ventas · Historial de cierres · Movimientos de stock · Transferencias · Cambiar de sucursal |
 
 ## Pendiente
 

@@ -7,7 +7,7 @@
 | Fase backend | B9 |
 | Features móviles | F25 (nueva) |
 | Depende de | [productos](productos.md), [inventario](inventario.md), [caja](caja.md), [métodos de pago](metodos-de-pago.md) |
-| Estado | Planificado |
+| Estado | En curso: proveedores e ingreso con proveedor hechos (2026-12-09) |
 
 ## 1. Objetivo
 
@@ -28,7 +28,7 @@ que el stock y el costo de los productos se actualicen solos.
 - **Pagos a proveedor**: varios abonos; estado de pago (sin pagar, parcial,
   pagado); "pagar desde caja" genera una salida de efectivo.
 - Cuentas por pagar: OCs con saldo, por proveedor y vencimiento.
-- Compartir la OC por WhatsApp al proveedor (texto o PDF generado en la app).
+- Compartir la OC por WhatsApp al proveedor (texto armado en la app).
 
 ## 3. Fuera de alcance
 
@@ -63,8 +63,12 @@ que el stock y el costo de los productos se actualicen solos.
 - **COM-R8** Un pago con un método `is_cash` y la opción "desde caja" exige una
   sesión abierta en la caja elegida y crea una salida `supplier_payment`
   (`cashSessionNotOpen`, `insufficientCash`).
-- **COM-R9** Proveedor con nombre único en el negocio (`supplierNameTaken`); no
-  se borra si tiene OCs (se desactiva).
+- **COM-R9** Proveedor con nombre único en el negocio, sin importar mayúsculas,
+  tildes ni espacios (`supplierNameTaken`). No se borra: se desactiva con
+  `PATCH {isActive: false}`. Uno inactivo no aparece en la lista (salvo
+  `includeInactive=true`) ni se puede elegir en una OC nueva o en un ingreso
+  (`supplierInactive`). Celular boliviano y correo opcionales
+  (`invalidMobileNumber`, `validationFailed`).
 
 ## 5. Estados
 
@@ -91,8 +95,10 @@ Estado de pago independiente: `unpaid → partial → paid`.
 
 | Método | Ruta | Permiso | Idempotente | Descripción |
 |---|---|---|---|---|
-| GET/POST | `/v1/suppliers` | `purchase.view` / `supplier.manage` | sí (POST) | |
-| PATCH | `/v1/suppliers/{id}` | `supplier.manage` | — | |
+| GET | `/v1/suppliers?q&includeInactive&page&limit` | `purchase.view` o `stock.receive` | — | Por nombre o NIT, activos primero; `stock.receive` para el selector del ingreso |
+| POST | `/v1/suppliers` | `supplier.manage` | sí (`id` del cliente) | |
+| GET | `/v1/suppliers/{id}` | `purchase.view` o `stock.receive` | — | |
+| PATCH | `/v1/suppliers/{id}` | `supplier.manage` | — | También `isActive` |
 | GET | `/v1/purchase-orders?status&paymentStatus&supplierId&branchId&from&to` | `purchase.view` | — | |
 | POST | `/v1/purchase-orders` | `purchase.create` | sí | Borrador con líneas |
 | PUT | `/v1/purchase-orders/{id}` | `purchase.create` | — | Editar borrador |
@@ -106,6 +112,7 @@ Estado de pago independiente: `unpaid → partial → paid`.
 ## 8. Errores
 
 `supplierNotFound`, `purchaseOrderNotFound` (404); `supplierNameTaken`,
+`supplierInactive`,
 `invalidPurchaseTransition`, `receiveQuantityExceeded`, `paymentExceedsDue`,
 `cashSessionNotOpen`, `insufficientCash` (409); `emptyGoodsReceipt` (422).
 
@@ -124,7 +131,11 @@ Vencimientos próximos → recordatorio (B10).
 - Recepción: `FOR UPDATE` en la OC; `quantity_received` con condición en el
   `UPDATE`; stock por `StockService`; costo en la misma transacción.
 - Numeración `OC-0001` con `document_sequences` (LaCase usa `MAX()+1`).
-- Auditoría: confirmaciones, cancelaciones, pagos.
+- Auditoría: `supplier.created`, `supplier.updated`, `supplier.deactivated`;
+  confirmaciones, cancelaciones, pagos.
+- Costo (`CostService`, compartido con el ingreso rápido): bloquea las
+  variantes (`FOR UPDATE`, en orden) antes de leer costo y stock, así dos
+  recepciones simultáneas de la misma variante no promedian con datos viejos.
 
 ## 12. Impacto en la app POS
 
@@ -157,7 +168,10 @@ negocio en lugar del enum fijo, secuencias sin `MAX()+1`.
 - Un pago de Bs 50 desde caja crea una salida de Bs 50 en esa sesión y baja el
   esperado.
 
-## 16. Preguntas abiertas
+## 16. Decisiones
 
-- ¿El costo promedio se calcula con el stock de todo el negocio o de la sucursal
-  destino? Propuesta: negocio, porque el costo es único por variante.
+- El costo promedio se calcula con el stock de **todo el negocio**, porque el
+  costo es único por variante.
+- Quien tiene `purchase.view` ve costos y totales de las compras, aunque no
+  tenga `product.view_cost` (una OC sin montos no sirve). En el catálogo sigue
+  rigiendo `product.view_cost`.

@@ -90,6 +90,10 @@
   "failurePinUserNotFound": "Esa persona ya no tiene PIN en este negocio.",
   "failurePinMismatch": "Los dos PIN no coinciden.",
   "failureCustomerNameTooShort": "Escribe el nombre del cliente (al menos 2 letras).",
+  "failureSupplierNotFound": "No encontramos al proveedor.",
+  "failureSupplierNameTaken": "Ya hay un proveedor con ese nombre.",
+  "failureSupplierInactive": "Ese proveedor está desactivado: actívalo o elige otro.",
+  "failureSupplierNameTooShort": "Escribe el nombre del proveedor (al menos 2 letras).",
   "failureStoreClosed": "La tienda está cerrada en este momento.",
   "failureNotificationNotFound": "No encontramos la notificación.",
   "failureFileNotFound": "No encontramos el archivo.",
@@ -1670,6 +1674,9 @@
   },
   "inventorySupplierLabel": "Proveedor o nota",
   "inventorySupplierHint": "Ej.: Importadora Andina",
+  "inventorySupplierPickLabel": "Proveedor",
+  "inventorySupplierPick": "Elegir proveedor",
+  "inventorySupplierRemove": "Quitar proveedor",
   "inventoryStockNow": "Stock actual: {count}",
   "@inventoryStockNow": {
     "placeholders": {
@@ -3199,6 +3206,50 @@
     "placeholders": {
       "name": {"type": "String"},
       "action": {"type": "String"}
+    }
+  },
+  "purchasesTitle": "Compras",
+  "accountPurchasesHint": "Proveedores",
+  "suppliersTitle": "Proveedores",
+  "suppliersSubtitle": "{count, plural, =0{Ningún proveedor} =1{1 proveedor} other{{count} proveedores}}",
+  "@suppliersSubtitle": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "suppliersSearchHint": "Buscar por nombre o NIT",
+  "suppliersAdd": "Nuevo proveedor",
+  "suppliersLoadFailed": "No pudimos cargar los proveedores",
+  "suppliersEmptyTitle": "Todavía no hay proveedores",
+  "suppliersEmptyMessage": "Agrega a quienes te venden mercadería para usarlos en tus compras e ingresos.",
+  "suppliersNoResultsTitle": "Sin resultados",
+  "suppliersNoResultsMessage": "No hay proveedores que coincidan con «{query}».",
+  "@suppliersNoResultsMessage": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "suppliersInactive": "Inactivo",
+  "supplierPickerTitle": "Proveedor",
+  "supplierFormEditTitle": "Editar proveedor",
+  "supplierFormNameLabel": "Nombre",
+  "supplierFormNameHint": "Ej.: Distribuidora Andina",
+  "supplierFormContactLabel": "Contacto",
+  "supplierFormPhoneLabel": "Celular (WhatsApp)",
+  "supplierFormNoteHint": "Ej.: entrega martes y viernes",
+  "supplierFormActiveLabel": "Activo",
+  "supplierFormActiveHint": "Un proveedor inactivo no aparece al elegir proveedor.",
+  "supplierFormSave": "Guardar proveedor",
+  "supplierCreated": "Agregaste a {name}",
+  "@supplierCreated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "supplierSaved": "Guardaste los cambios de {name}",
+  "@supplierSaved": {
+    "placeholders": {
+      "name": {"type": "String"}
     }
   }
 }

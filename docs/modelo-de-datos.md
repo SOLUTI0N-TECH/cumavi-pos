@@ -140,7 +140,7 @@ corrige algo.
 
 | Tabla | Columnas clave | Restricciones |
 |---|---|---|
-| `suppliers` | `business_id`, `name`, `nit`, `contact_name`, `phone`, `email`, `address`, `note`, `is_active`, `deleted_at` | UNIQUE(`business_id`, lower(`name`)) |
+| `suppliers` | `business_id`, `name`, `name_normalized`, `nit`, `contact_name`, `phone_e164`, `email`, `address`, `note`, `is_active` | UNIQUE(`business_id`, `name_normalized`); sin borrado (se desactiva) |
 | `purchase_orders` | `business_id`, `branch_id` (destino), `supplier_id`, `number`, `status` (draft/confirmed/partially_received/received/cancelled), `payment_status` (unpaid/partial/paid), `order_date`, `expected_date`, `due_date`, `subtotal`, `discount_amount`, `tax_amount`, `total`, `paid_amount`, `note`, `created_by`, `confirmed_at`, `confirmed_by`, `cancelled_at`, `cancelled_by`, `cancel_reason` | UNIQUE(`business_id`, `number`) |
 | `purchase_order_lines` | `purchase_order_id`, `product_id`, `variant_id`, `product_name` snap, `variant_label` snap, `quantity_ordered`, `quantity_received` (0), `unit_cost`, `discount_amount`, `line_total` | CHECK(`quantity_received <= quantity_ordered`) |
 | `purchase_receipts` (cid) | `purchase_order_id`, `branch_id`, `received_by`, `received_at`, `note` | |

@@ -212,7 +212,7 @@ Error (se extiende el `HttpExceptionFilter` de LaCase con `code` y `details`):
 | `roleInUse`, `roleNameTaken`, `systemRoleCannotBeDeleted` | 409 | Roles |
 | `fileNotFound` / `fileTooLarge` / `unsupportedFileType` | 404 / 413 / 415 | Archivos |
 | `invalidOrderTransition`, `storeClosed`, `storeDisabled` | 409 | Pedidos |
-| `invalidPurchaseTransition`, `receiveQuantityExceeded`, `paymentExceedsDue` | 409 | Compras |
+| `invalidPurchaseTransition`, `receiveQuantityExceeded`, `paymentExceedsDue`, `supplierInactive` | 409 | Compras |
 | `transferSameBranch` / `invalidTransferTransition` / `transferNotFound` | 422 / 409 / 404 | Transferencias |
 | `tooManyImages` / `imageNotFound` | 422 / 404 | Fotos de productos (máximo 10) |
 | `productArchived` | 409 | No se vende un producto o variante archivado |

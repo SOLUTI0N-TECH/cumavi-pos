@@ -125,6 +125,10 @@ export const ERROR_CODES = [
   // Clientes
   'customerNotFound',
   'customerPhoneTaken',
+  // Compras
+  'supplierNotFound',
+  'supplierNameTaken',
+  'supplierInactive',
   // Tienda en línea y pedidos
   'storeDisabled',
   'storeClosed',

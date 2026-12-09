@@ -30,7 +30,7 @@ incluido clientes en la app (F9); el backend vive en
 | B6 | Clientes | S | F9 | — | F9 | **Hecho** (backend 2026-10-14; app 2026-12-08) |
 | B7 | Ecommerce y pedidos | L | F11, F12, F26 | API, sin exportación estática | F11, F12, F13 | **Hecho** (backend y web 2026-10-14; app 2026-10-16) |
 | B8 | Equipo y roles | M | F14 | — | F14 | **Hecho** (empleados 2026-10-14/16; roles, PIN y auditoría 2026-12-09) |
-| B9 | Compras | L | F25 | — | — | Planificado |
+| B9 | Compras | L | F25 | — | — | **En curso** (proveedores 2026-12-09) |
 | B10 | Reportes y alertas | M/L | F15, F16 | — | F15, F16 | Planificado |
 | B11 | Posterior | — | F8, F10 | marketplace | F8, F10 | — |
 
@@ -394,6 +394,25 @@ menos de 2 s y se cobra como venta.
   "desde caja"); actualización de costo; cuentas por pagar.
 
 **Docs:** [compras](modulos/compras.md).
+
+**Proveedores (2026-12-09):**
+
+- Módulo `purchases/` con `suppliers/` (entidad, servicio, controlador).
+  Migración `Suppliers`: tabla `suppliers` (único
+  `UQ_suppliers_business_name` sobre `name_normalized`) y
+  `stock_batches.supplier_id`.
+- `GET/POST /v1/suppliers`, `GET/PATCH /v1/suppliers/:id`. Leer pide
+  `purchase.view` o `stock.receive` (selector del ingreso); escribir,
+  `supplier.manage`. No hay `DELETE`: `isActive: false` lo desactiva.
+- El ingreso rápido acepta `supplierId` (activo) y guarda su nombre.
+- `CostService` (en `StockModule`) reemplaza el cálculo privado del ingreso:
+  bloquea las variantes antes de promediar y aplica en orden varias líneas de
+  la misma variante. Lo usarán las recepciones de compras.
+- Errores `supplierNotFound`, `supplierNameTaken`, `supplierInactive`.
+  Auditoría `supplier.created`, `supplier.updated`, `supplier.deactivated`.
+- App: Más → Compras abre "Proveedores" (lista con buscador, inactivos al
+  final, formulario con interruptor "Activo"); el ingreso de mercadería elige
+  el proveedor de la lista (`SupplierPickerSheet`).
 
 ## B10 · Reportes y alertas — M/L
 

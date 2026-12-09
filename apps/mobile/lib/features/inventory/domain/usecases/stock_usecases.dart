@@ -35,6 +35,7 @@ final class ReceiveStock implements UseCase<List<StockMovement>, GoodsReceipt> {
     return _repository.receive(
       GoodsReceipt(
         lines: input.lines,
+        supplierId: input.supplierId,
         supplierName: _clean(input.supplierName),
         note: _clean(input.note),
       ),

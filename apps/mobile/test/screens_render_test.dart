@@ -34,6 +34,10 @@ import 'package:cumavi_pos_mobile/features/customers/presentation/customers_scre
 import 'package:cumavi_pos_mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:cumavi_pos_mobile/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:cumavi_pos_mobile/features/orders/presentation/cubit/orders_badge_cubit.dart';
+import 'package:cumavi_pos_mobile/features/purchases/domain/suppliers.dart';
+import 'package:cumavi_pos_mobile/features/purchases/presentation/supplier_form_screen.dart';
+import 'package:cumavi_pos_mobile/features/purchases/presentation/suppliers_cubit.dart';
+import 'package:cumavi_pos_mobile/features/purchases/presentation/suppliers_screen.dart';
 import 'package:cumavi_pos_mobile/features/quick_switch/presentation/quick_switch_cubit.dart';
 import 'package:cumavi_pos_mobile/features/quick_switch/presentation/quick_switch_view.dart';
 import 'package:cumavi_pos_mobile/features/quick_switch/presentation/set_pin_screen.dart';
@@ -412,6 +416,73 @@ void main() {
     await tester.tap(find.text('Guardar cliente'));
     await tester.pumpAndSettle();
     expect(find.text('Ingresa un correo válido.'), findsOneWidget);
+  });
+
+  testWidgets('suppliers render', (WidgetTester tester) async {
+    await pumpScreen(
+      tester,
+      SuppliersScreen(
+        onBack: () {},
+        onOpenSupplier: (_) async {},
+        onAddSupplier: () async {},
+      ),
+      providers: <AnyBlocProvider>[
+        BlocProvider<SuppliersCubit>(
+          create: (_) => injector<SuppliersCubit>(param1: true),
+        ),
+      ],
+    );
+
+    expect(find.text('Proveedores'), findsOneWidget);
+    expect(find.text('3 proveedores'), findsOneWidget);
+    expect(find.text('Distribuidora Andina'), findsOneWidget);
+    expect(find.byTooltip('Nuevo proveedor'), findsOneWidget);
+  });
+
+  testWidgets('supplier form and picker render', (WidgetTester tester) async {
+    await pumpScreen(
+      tester,
+      SupplierFormScreen(
+        initial: const SupplierDraft(name: 'Distribuidora Andina'),
+        onSave: (_) async => const Failed<Supplier>(
+          ConflictFailure(FailureCode.supplierNameTaken),
+        ),
+        onSaved: (_) {},
+      ),
+    );
+
+    expect(find.text('Editar proveedor'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Activo'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Guardar proveedor'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ya hay un proveedor con ese nombre.'), findsOneWidget);
+
+    await pumpScreen(
+      tester,
+      Builder(
+        builder: (BuildContext context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () => SupplierPickerSheet.show(
+                context,
+                createCubit: () => injector<SuppliersCubit>(param1: false),
+                onCreate: (_) async => null,
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Importadora Illimani'), findsOneWidget);
+    expect(find.text('Nuevo proveedor'), findsOneWidget);
   });
 
   testWidgets('role form and detail render', (WidgetTester tester) async {

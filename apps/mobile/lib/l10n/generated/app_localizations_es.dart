@@ -308,6 +308,20 @@ class AppLocalizationsEs extends AppLocalizations {
       'Escribe el nombre del cliente (al menos 2 letras).';
 
   @override
+  String get failureSupplierNotFound => 'No encontramos al proveedor.';
+
+  @override
+  String get failureSupplierNameTaken => 'Ya hay un proveedor con ese nombre.';
+
+  @override
+  String get failureSupplierInactive =>
+      'Ese proveedor está desactivado: actívalo o elige otro.';
+
+  @override
+  String get failureSupplierNameTooShort =>
+      'Escribe el nombre del proveedor (al menos 2 letras).';
+
+  @override
   String get failureStoreClosed => 'La tienda está cerrada en este momento.';
 
   @override
@@ -2400,6 +2414,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inventorySupplierHint => 'Ej.: Importadora Andina';
+
+  @override
+  String get inventorySupplierPickLabel => 'Proveedor';
+
+  @override
+  String get inventorySupplierPick => 'Elegir proveedor';
+
+  @override
+  String get inventorySupplierRemove => 'Quitar proveedor';
 
   @override
   String inventoryStockNow(int count) {
@@ -4774,5 +4797,94 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String activityActionUnknown(String name, String action) {
     return '$name: $action';
+  }
+
+  @override
+  String get purchasesTitle => 'Compras';
+
+  @override
+  String get accountPurchasesHint => 'Proveedores';
+
+  @override
+  String get suppliersTitle => 'Proveedores';
+
+  @override
+  String suppliersSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count proveedores',
+      one: '1 proveedor',
+      zero: 'Ningún proveedor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get suppliersSearchHint => 'Buscar por nombre o NIT';
+
+  @override
+  String get suppliersAdd => 'Nuevo proveedor';
+
+  @override
+  String get suppliersLoadFailed => 'No pudimos cargar los proveedores';
+
+  @override
+  String get suppliersEmptyTitle => 'Todavía no hay proveedores';
+
+  @override
+  String get suppliersEmptyMessage =>
+      'Agrega a quienes te venden mercadería para usarlos en tus compras e ingresos.';
+
+  @override
+  String get suppliersNoResultsTitle => 'Sin resultados';
+
+  @override
+  String suppliersNoResultsMessage(String query) {
+    return 'No hay proveedores que coincidan con «$query».';
+  }
+
+  @override
+  String get suppliersInactive => 'Inactivo';
+
+  @override
+  String get supplierPickerTitle => 'Proveedor';
+
+  @override
+  String get supplierFormEditTitle => 'Editar proveedor';
+
+  @override
+  String get supplierFormNameLabel => 'Nombre';
+
+  @override
+  String get supplierFormNameHint => 'Ej.: Distribuidora Andina';
+
+  @override
+  String get supplierFormContactLabel => 'Contacto';
+
+  @override
+  String get supplierFormPhoneLabel => 'Celular (WhatsApp)';
+
+  @override
+  String get supplierFormNoteHint => 'Ej.: entrega martes y viernes';
+
+  @override
+  String get supplierFormActiveLabel => 'Activo';
+
+  @override
+  String get supplierFormActiveHint =>
+      'Un proveedor inactivo no aparece al elegir proveedor.';
+
+  @override
+  String get supplierFormSave => 'Guardar proveedor';
+
+  @override
+  String supplierCreated(String name) {
+    return 'Agregaste a $name';
+  }
+
+  @override
+  String supplierSaved(String name) {
+    return 'Guardaste los cambios de $name';
   }
 }
