@@ -35,6 +35,20 @@ Map<String, Object?> memberDto({
   'lastLoginAt': lastLoginAt,
 };
 
+Map<String, Object?> roleDto({
+  String id = 'r-night',
+  String name = 'Turno noche',
+  List<String> permissions = const <String>['sale.create'],
+}) => <String, Object?>{
+  'id': id,
+  'name': name,
+  'description': null,
+  'templateKey': null,
+  'isSystem': false,
+  'permissions': permissions,
+  'memberCount': 0,
+};
+
 const MemberDraft lucia = MemberDraft(
   displayName: 'Lucía Condori',
   email: 'lucia@illimani.bo',
@@ -45,6 +59,23 @@ const MemberDraft lucia = MemberDraft(
 
 final class _Recorder extends Fake implements TeamRepository {
   MemberDraft? draft;
+  final List<String> roleCalls = <String>[];
+
+  @override
+  Future<Result<TeamRole>> createRole(RoleDraft draft) async {
+    roleCalls.add('create ${draft.name}|${draft.description}');
+    return Success<TeamRole>(
+      TeamRole(id: 'r', name: draft.name, permissions: draft.permissions),
+    );
+  }
+
+  @override
+  Future<Result<TeamRole>> updateRole(String id, RoleDraft draft) async {
+    roleCalls.add('update $id ${draft.name}|${draft.description}');
+    return Success<TeamRole>(
+      TeamRole(id: id, name: draft.name, permissions: draft.permissions),
+    );
+  }
 
   @override
   Future<Result<MemberAdded>> addMember(MemberDraft draft) async {
@@ -89,6 +120,7 @@ void main() {
       expect(member.branches.single.code, 'C2');
       expect(member.lastLoginAt, isNotNull);
       expect(role.permissions, <String>{'sale.create', 'cash.open'});
+      expect(role.isSystem, isTrue);
       expect(role.memberCount, 2);
       expect(adapter.requests.first.uri.path, '/v1/members');
     });
@@ -177,6 +209,76 @@ void main() {
         'branchIds': <String>['c1'],
       });
     });
+
+    test('creates, edits and deletes roles', () async {
+      final FakeAdapter adapter = FakeAdapter((RequestOptions request) {
+        if (request.method == 'DELETE') return ResponseBody.fromString('', 204);
+        return ok(
+          roleDto(permissions: <String>['sale.create', 'sale.discount']),
+          status: request.method == 'POST' ? 201 : 200,
+        );
+      });
+      final RemoteTeamRepository repository = RemoteTeamRepository(
+        client: await fakeClient(adapter),
+      );
+
+      final TeamRole created = (await repository.createRole(
+        const RoleDraft(
+          name: 'Turno noche',
+          permissions: <String>{'sale.discount', 'sale.create'},
+        ),
+      )).valueOrNull!;
+      await repository.updateRole(
+        'r-night',
+        const RoleDraft(
+          name: 'Noche',
+          description: 'Cierra la tienda',
+          permissions: <String>{'sale.create'},
+        ),
+      );
+      final Result<void> deleted = await repository.deleteRole('r-night');
+
+      expect(created.isSystem, isFalse);
+      expect(created.permissions, <String>{'sale.create', 'sale.discount'});
+      expect(deleted, isA<Success<void>>());
+      final RequestOptions post = adapter.requests[0];
+      expect(post.method, 'POST');
+      expect(post.uri.path, '/v1/roles');
+      final Map<String, Object?> body = post.data as Map<String, Object?>;
+      expect(body['id'], post.headers['Idempotency-Key']);
+      expect(body['permissionKeys'], <String>['sale.create', 'sale.discount']);
+      expect(body['description'], isNull);
+      expect(adapter.requests[1].data, <String, Object?>{
+        'name': 'Noche',
+        'description': 'Cierra la tienda',
+        'permissionKeys': <String>['sale.create'],
+      });
+      expect(
+        '${adapter.requests[2].method} ${adapter.requests[2].uri.path}',
+        'DELETE /v1/roles/r-night',
+      );
+    });
+
+    test('a role with members is a conflict', () async {
+      final FakeAdapter adapter = FakeAdapter(
+        (RequestOptions request) => json(409, <String, Object?>{
+          'ok': false,
+          'statusCode': 409,
+          'code': 'roleInUse',
+          'message': 'Reassign its members first',
+          'details': <String, Object?>{'memberCount': 2},
+        }),
+      );
+      final RemoteTeamRepository repository = RemoteTeamRepository(
+        client: await fakeClient(adapter),
+      );
+
+      final Failure? failure = (await repository.deleteRole('r-night'))
+          .failureOrNull;
+
+      expect(failure, isA<ConflictFailure>());
+      expect(failure?.code, FailureCode.roleInUse);
+    });
   });
 
   group('adding a member', () {
@@ -260,6 +362,50 @@ void main() {
     });
   });
 
+  group('saving a role', () {
+    test('needs a name and at least one permission', () async {
+      final SaveRole save = SaveRole(_Recorder());
+
+      expect(
+        (await save((
+          id: null,
+          draft: const RoleDraft(name: ' x ', permissions: <String>{'a'}),
+        ))).failureOrNull?.code,
+        FailureCode.roleNameTooShort,
+      );
+      expect(
+        (await save((
+          id: null,
+          draft: const RoleDraft(name: 'Noche', permissions: <String>{}),
+        ))).failureOrNull?.code,
+        FailureCode.roleNeedsPermission,
+      );
+    });
+
+    test('tidies the name and creates or replaces', () async {
+      final _Recorder recorder = _Recorder();
+      final SaveRole save = SaveRole(recorder);
+
+      await save((
+        id: null,
+        draft: const RoleDraft(
+          name: '  Turno   noche ',
+          description: ' Cierra ',
+          permissions: <String>{'sale.create'},
+        ),
+      ));
+      await save((
+        id: 'r1',
+        draft: const RoleDraft(name: 'Noche', permissions: <String>{'a'}),
+      ));
+
+      expect(recorder.roleCalls, <String>[
+        'create Turno noche|Cierra',
+        'update r1 Noche|',
+      ]);
+    });
+  });
+
   group('the demo team', () {
     InMemoryTeamRepository demo() => InMemoryTeamRepository(
       session: InMemorySessionStore(),
@@ -311,6 +457,51 @@ void main() {
           .valueOrNull!;
       expect(password, hasLength(10));
       expect(password, matches(RegExp(r'^(?=.*[a-zA-Z])(?=.*\d)')));
+    });
+
+    test('roles: unique names, templates and roles in use stay', () async {
+      final InMemoryTeamRepository repository = demo();
+      final TeamRole created = (await repository.createRole(
+        const RoleDraft(
+          name: 'Turno noche',
+          permissions: <String>{'sale.create'},
+        ),
+      )).valueOrNull!;
+      final Result<TeamRole> taken = await repository.createRole(
+        const RoleDraft(
+          name: 'turno NOCHE',
+          permissions: <String>{'sale.create'},
+        ),
+      );
+      expect(taken.failureOrNull?.code, FailureCode.roleNameTaken);
+
+      expect(
+        (await repository.deleteRole('role-stock')).failureOrNull?.code,
+        FailureCode.systemRoleCannotBeDeleted,
+      );
+      await repository.updateMember(
+        'member-cashier',
+        MemberChanges(roleId: created.id),
+      );
+      expect(
+        (await repository.deleteRole(created.id)).failureOrNull?.code,
+        FailureCode.roleInUse,
+      );
+
+      await repository.updateRole(
+        created.id,
+        const RoleDraft(name: 'Noche', permissions: <String>{'sale.create'}),
+      );
+      final TeamMember lucia = (await repository.getMembers()).valueOrNull!
+          .firstWhere((TeamMember m) => m.id == 'member-cashier');
+      expect(lucia.roleName, 'Noche');
+
+      await repository.updateMember(
+        'member-cashier',
+        const MemberChanges(roleId: 'role-cashier'),
+      );
+      expect(await repository.deleteRole(created.id), isA<Success<void>>());
+      expect((await repository.getRoles()).valueOrNull, hasLength(4));
     });
   });
 }

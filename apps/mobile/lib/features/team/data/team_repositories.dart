@@ -76,7 +76,7 @@ final class InMemoryTeamRepository implements TeamRepository {
   final SessionRepository _session;
   final Duration _latency;
   final List<TeamMember> _members = <TeamMember>[];
-  final List<TeamRole> _roles = TeamSeedData.roles;
+  final List<TeamRole> _roles = List<TeamRole>.of(TeamSeedData.roles);
   int _sequence = 0;
 
   List<BranchRef> get _branches =>
@@ -98,10 +98,9 @@ final class InMemoryTeamRepository implements TeamRepository {
           name: role.name,
           description: role.description,
           templateKey: role.templateKey,
+          isSystem: role.isSystem,
           permissions: role.permissions,
-          memberCount: _members
-              .where((TeamMember m) => m.roleId == role.id)
-              .length,
+          memberCount: _membersWith(role.id),
         ),
     ]);
   }
@@ -173,6 +172,85 @@ final class InMemoryTeamRepository implements TeamRepository {
     return generatePassword();
   });
 
+  @override
+  Future<Result<TeamRole>> createRole(RoleDraft draft) => guardApi(() async {
+    await Future<void>.delayed(_latency);
+    _assertNameFree(draft.name);
+    final TeamRole role = TeamRole(
+      id: 'role-${++_sequence}-${DateTime.now().microsecondsSinceEpoch}',
+      name: draft.name,
+      description: draft.description,
+      permissions: Set<String>.of(draft.permissions),
+    );
+    _roles.add(role);
+    return role;
+  });
+
+  @override
+  Future<Result<TeamRole>> updateRole(String id, RoleDraft draft) =>
+      guardApi(() async {
+        await Future<void>.delayed(_latency);
+        final TeamRole current = _role(id);
+        _assertNameFree(draft.name, except: id);
+        final TeamRole updated = TeamRole(
+          id: id,
+          name: draft.name,
+          description: draft.description,
+          templateKey: current.templateKey,
+          isSystem: current.isSystem,
+          permissions: Set<String>.of(draft.permissions),
+          memberCount: _membersWith(id),
+        );
+        _roles[_roles.indexOf(current)] = updated;
+        for (int i = 0; i < _members.length; i++) {
+          final TeamMember member = _members[i];
+          if (member.roleId == id && member.roleName != draft.name) {
+            _members[i] = _withRoleName(member, draft.name);
+          }
+        }
+        return updated;
+      });
+
+  @override
+  Future<Result<void>> deleteRole(String id) => guardApi(() async {
+    await Future<void>.delayed(_latency);
+    final TeamRole role = _role(id);
+    if (role.isSystem) {
+      throw const DataSourceException(FailureCode.systemRoleCannotBeDeleted);
+    }
+    if (_membersWith(id) > 0) {
+      throw const DataSourceException(FailureCode.roleInUse);
+    }
+    _roles.remove(role);
+  });
+
+  int _membersWith(String roleId) =>
+      _members.where((TeamMember m) => m.roleId == roleId).length;
+
+  void _assertNameFree(String name, {String? except}) {
+    final String wanted = name.trim().toLowerCase();
+    if (_roles.any(
+      (TeamRole r) => r.id != except && r.name.trim().toLowerCase() == wanted,
+    )) {
+      throw const DataSourceException(FailureCode.roleNameTaken);
+    }
+  }
+
+  TeamMember _withRoleName(TeamMember member, String roleName) => TeamMember(
+    id: member.id,
+    displayName: member.displayName,
+    email: member.email,
+    phone: member.phone,
+    isOwner: member.isOwner,
+    status: member.status,
+    roleId: member.roleId,
+    roleName: roleName,
+    allBranches: member.allBranches,
+    branches: member.branches,
+    joinedAt: member.joinedAt,
+    lastLoginAt: member.lastLoginAt,
+  );
+
   /// Anyone but the owner, who cannot be changed from here.
   TeamMember _find(String id) {
     final TeamMember member = _members.firstWhere(
@@ -212,17 +290,7 @@ final class RemoteTeamRepository implements TeamRepository {
   @override
   Future<Result<List<TeamRole>>> getRoles() => guardApi(() async {
     final Object? data = await _client.get('/roles');
-    return <TeamRole>[
-      for (final Json item in jsonList(data))
-        TeamRole(
-          id: item.str('id'),
-          name: item.str('name'),
-          description: item.strOrNull('description') ?? '',
-          templateKey: item.strOrNull('templateKey'),
-          permissions: item.strings('permissions').toSet(),
-          memberCount: item.integerOrNull('memberCount') ?? 0,
-        ),
-    ];
+    return <TeamRole>[for (final Json item in jsonList(data)) role(item)];
   });
 
   @override
@@ -297,6 +365,46 @@ final class RemoteTeamRepository implements TeamRepository {
     final Json data = await _client.post('/members/$id/reset-password') as Json;
     return data.str('temporaryPassword');
   });
+
+  @override
+  Future<Result<TeamRole>> createRole(RoleDraft draft) => guardApi(() async {
+    final String id = ApiClient.newId();
+    final Json data = await _client.post(
+      '/roles',
+      idempotencyKey: id,
+      body: <String, Object?>{'id': id, ..._roleBody(draft)},
+    ) as Json;
+    return role(data);
+  });
+
+  @override
+  Future<Result<TeamRole>> updateRole(String id, RoleDraft draft) =>
+      guardApi(() async {
+        final Json data =
+            await _client.patch('/roles/$id', body: _roleBody(draft)) as Json;
+        return role(data);
+      });
+
+  @override
+  Future<Result<void>> deleteRole(String id) =>
+      guardApi(() => _client.delete('/roles/$id'));
+
+  static Map<String, Object?> _roleBody(RoleDraft draft) => <String, Object?>{
+    'name': draft.name,
+    'description': draft.description.isEmpty ? null : draft.description,
+    'permissionKeys': (draft.permissions.toList()..sort()),
+  };
+
+  /// `RoleDto` → [TeamRole].
+  static TeamRole role(Json json) => TeamRole(
+    id: json.str('id'),
+    name: json.str('name'),
+    description: json.strOrNull('description') ?? '',
+    templateKey: json.strOrNull('templateKey'),
+    isSystem: json.flag('isSystem'),
+    permissions: json.strings('permissions').toSet(),
+    memberCount: json.integerOrNull('memberCount') ?? 0,
+  );
 
   /// `MemberDto` → [TeamMember]; the phone comes as E.164.
   static TeamMember member(Json json) {

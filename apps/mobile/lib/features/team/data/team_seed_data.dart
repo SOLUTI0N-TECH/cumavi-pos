@@ -40,6 +40,7 @@ abstract final class TeamSeedData {
           description: 'Cambiar rol y sucursales de miembros',
         ),
         PermissionInfo(key: 'member.remove', description: 'Quitar miembros'),
+        PermissionInfo(key: 'role.manage', description: 'Crear y editar roles'),
       ],
     ),
     PermissionGroup(
@@ -175,6 +176,7 @@ abstract final class TeamSeedData {
       name: 'Administrador',
       description: 'Todo el negocio y todas las sucursales',
       templateKey: 'admin',
+      isSystem: true,
       permissions: _all,
     ),
     const TeamRole(
@@ -182,6 +184,7 @@ abstract final class TeamSeedData {
       name: 'Encargado de sucursal',
       description: 'Opera y administra sus sucursales',
       templateKey: 'branch_manager',
+      isSystem: true,
       permissions: <String>{
         'member.view',
         'cash_register.manage',
@@ -218,6 +221,7 @@ abstract final class TeamSeedData {
       name: 'Cajero / Vendedor',
       description: 'Vende y cobra; cierre de caja ciego',
       templateKey: 'cashier',
+      isSystem: true,
       permissions: <String>{
         'product.view',
         'cash.open',
@@ -236,6 +240,7 @@ abstract final class TeamSeedData {
       name: 'Almacén',
       description: 'Productos, stock y transferencias',
       templateKey: 'stock',
+      isSystem: true,
       permissions: <String>{
         'category.manage',
         'product.view',

@@ -44,6 +44,8 @@ import 'package:cumavi_pos_mobile/features/sales/presentation/screens/product_se
 import 'package:cumavi_pos_mobile/features/sales/presentation/screens/receipt_screen.dart';
 import 'package:cumavi_pos_mobile/features/sales/presentation/screens/sale_completed_screen.dart';
 import 'package:cumavi_pos_mobile/features/sales/presentation/views/sale_view.dart';
+import 'package:cumavi_pos_mobile/features/team/presentation/role_screens.dart';
+import 'package:cumavi_pos_mobile/features/team/presentation/team_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -405,6 +407,32 @@ void main() {
     await tester.tap(find.text('Guardar cliente'));
     await tester.pumpAndSettle();
     expect(find.text('Ingresa un correo válido.'), findsOneWidget);
+  });
+
+  testWidgets('role form and detail render', (WidgetTester tester) async {
+    final TeamCubit team = injector<TeamCubit>();
+    await tester.runAsync(team.load);
+    await team.loadCatalog();
+    addTearDown(team.close);
+
+    await pumpScreen(
+      tester,
+      const RoleFormScreen(),
+      providers: <AnyBlocProvider>[BlocProvider<TeamCubit>.value(value: team)],
+    );
+    expect(find.text('Nuevo rol'), findsOneWidget);
+    expect(
+      find.textContaining('Copiar permisos de', findRichText: true),
+      findsOneWidget,
+    );
+
+    await pumpScreen(
+      tester,
+      const RoleDetailScreen(roleId: 'role-cashier'),
+      providers: <AnyBlocProvider>[BlocProvider<TeamCubit>.value(value: team)],
+    );
+    expect(find.text('Cajero / Vendedor'), findsOneWidget);
+    expect(find.text('Lucía Condori'), findsOneWidget);
   });
 
   testWidgets('sale completed renders', (WidgetTester tester) async {

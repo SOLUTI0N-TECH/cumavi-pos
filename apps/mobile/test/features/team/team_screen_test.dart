@@ -233,6 +233,96 @@ void main() {
     expect(find.byTooltip('Agregar miembro'), findsNothing);
   });
 
+  testWidgets('the Roles tab lists the templates and creates a role', (
+    WidgetTester tester,
+  ) async {
+    await pump(tester, team());
+
+    await tester.tap(find.text('Roles'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cajero / Vendedor'), findsOneWidget);
+    expect(find.text('Plantilla'), findsNWidgets(4));
+
+    await tester.tap(find.byTooltip('Nuevo rol'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).first, 'Turno noche');
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Cajero / Vendedor'));
+    await tester.pumpAndSettle();
+    expect(find.text('10 permisos'), findsOneWidget);
+
+    await tester.tap(find.text('Guardar'));
+    await settle(tester);
+
+    expect(find.text('Turno noche'), findsOneWidget);
+    expect(find.text('Plantilla'), findsNWidgets(4));
+  });
+
+  testWidgets('a template cannot be deleted; a new role can', (
+    WidgetTester tester,
+  ) async {
+    await pump(tester, team());
+    await tester.tap(find.text('Roles'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Almacén'));
+    await settle(tester);
+    expect(
+      find.text('Es una plantilla: puedes editarla, pero no borrarla.'),
+      findsOneWidget,
+    );
+    expect(find.text('Borrar rol'), findsNothing);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Nuevo rol'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).first, 'Temporal');
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Almacén'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Guardar'));
+    await settle(tester);
+
+    await tester.tap(find.text('Temporal'));
+    await settle(tester);
+    await tester.scrollUntilVisible(
+      find.text('Borrar rol'),
+      400,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Borrar rol'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Borrar rol').last);
+    await settle(tester);
+
+    expect(find.text('Temporal'), findsNothing);
+  });
+
+  testWidgets('without role.manage roles are read-only', (
+    WidgetTester tester,
+  ) async {
+    await pump(
+      tester,
+      team(),
+      memberships: <Membership>[
+        Membership(
+          id: demoCashier.id,
+          businessId: demoCashier.businessId,
+          businessName: demoCashier.businessName,
+          roleName: 'Encargado',
+          permissions: const <String>{'member.view'},
+          branches: demoCashier.branches,
+        ),
+      ],
+    );
+    await tester.tap(find.text('Roles'));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Nuevo rol'), findsNothing);
+    await tester.tap(find.text('Almacén'));
+    await settle(tester);
+    expect(find.byTooltip('Editar rol'), findsNothing);
+  });
+
   MoreScreen more() => MoreScreen(
     onBack: () {},
     onEditBusiness: () {},

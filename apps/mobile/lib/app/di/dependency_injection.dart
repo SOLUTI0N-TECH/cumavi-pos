@@ -629,6 +629,12 @@ void _registerUseCases() {
     ..registerLazySingleton<ResetMemberPassword>(
       () => ResetMemberPassword(injector<TeamRepository>()),
     )
+    ..registerLazySingleton<SaveRole>(
+      () => SaveRole(injector<TeamRepository>()),
+    )
+    ..registerLazySingleton<DeleteRole>(
+      () => DeleteRole(injector<TeamRepository>()),
+    )
     ..registerLazySingleton<GetBusinessRules>(
       () => GetBusinessRules(injector<BusinessRulesRepository>()),
     )
@@ -1006,6 +1012,8 @@ void _registerCubits() {
         updateMember: injector<UpdateMember>(),
         removeMember: injector<RemoveMember>(),
         resetMemberPassword: injector<ResetMemberPassword>(),
+        saveRole: injector<SaveRole>(),
+        deleteRole: injector<DeleteRole>(),
       ),
     )
     ..registerFactory<CashMovementsCubit>(

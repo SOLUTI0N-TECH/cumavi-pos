@@ -69,6 +69,13 @@ extension FailureMessages on Failure {
       FailureCode.roleNotFound => l10n.failureRoleNotFound,
       FailureCode.lastOwnerCannotLeave => l10n.failureLastOwnerCannotLeave,
       FailureCode.memberInOtherBusiness => l10n.failureMemberInOtherBusiness,
+      FailureCode.roleInUse => l10n.failureRoleInUse,
+      FailureCode.roleNameTaken => l10n.failureRoleNameTaken,
+      FailureCode.systemRoleCannotBeDeleted =>
+        l10n.failureSystemRoleCannotBeDeleted,
+      FailureCode.unknownPermission => l10n.failureUnknownPermission,
+      FailureCode.roleNameTooShort => l10n.failureRoleNameTooShort,
+      FailureCode.roleNeedsPermission => l10n.failureRoleNeedsPermission,
       FailureCode.customerNotFound => l10n.failureCustomerNotFound,
       FailureCode.customerPhoneTaken => l10n.failureCustomerPhoneTaken,
       FailureCode.customerNameTooShort => l10n.failureCustomerNameTooShort,

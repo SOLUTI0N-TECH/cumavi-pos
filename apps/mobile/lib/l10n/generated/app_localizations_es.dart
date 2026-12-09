@@ -264,6 +264,28 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ya existe un cliente con ese celular.';
 
   @override
+  String get failureRoleInUse =>
+      'El rol tiene miembros: cámbiales el rol antes de borrarlo.';
+
+  @override
+  String get failureRoleNameTaken => 'Ya hay un rol con ese nombre.';
+
+  @override
+  String get failureSystemRoleCannotBeDeleted =>
+      'Las plantillas se pueden editar, pero no borrar.';
+
+  @override
+  String get failureUnknownPermission =>
+      'Uno de los permisos ya no existe: actualiza la app.';
+
+  @override
+  String get failureRoleNameTooShort =>
+      'Escribe el nombre del rol (al menos 2 letras).';
+
+  @override
+  String get failureRoleNeedsPermission => 'Elige al menos un permiso.';
+
+  @override
   String get failureCustomerNameTooShort =>
       'Escribe el nombre del cliente (al menos 2 letras).';
 
@@ -4051,6 +4073,87 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get teamModuleReports => 'Reportes';
+
+  @override
+  String get teamTabMembers => 'Miembros';
+
+  @override
+  String get teamTabRoles => 'Roles';
+
+  @override
+  String get teamRoleAddTitle => 'Nuevo rol';
+
+  @override
+  String get teamRoleEditTitle => 'Editar rol';
+
+  @override
+  String get teamRoleNameLabel => 'Nombre del rol';
+
+  @override
+  String get teamRoleNameHint => 'Ej.: Vendedor senior';
+
+  @override
+  String get teamRoleDescriptionLabel => 'Descripción';
+
+  @override
+  String get teamRoleDescriptionHint => 'Qué hace quien tiene este rol';
+
+  @override
+  String get teamRoleCopyFrom => 'Copiar permisos de';
+
+  @override
+  String get teamRolePermissionsLabel => 'Permisos';
+
+  @override
+  String get teamRoleSensitiveHint => 'Sensible: queda en la actividad';
+
+  @override
+  String get teamRoleTemplate => 'Plantilla';
+
+  @override
+  String get teamRoleTemplateNote =>
+      'Es una plantilla: puedes editarla, pero no borrarla.';
+
+  @override
+  String teamRoleMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count miembros',
+      one: '1 miembro',
+      zero: 'Sin miembros',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamRoleMembersTitle => 'Miembros con este rol';
+
+  @override
+  String get teamRoleNoMembers => 'Nadie tiene este rol todavía.';
+
+  @override
+  String get teamRoleEdit => 'Editar rol';
+
+  @override
+  String get teamRoleSaved => 'Rol guardado';
+
+  @override
+  String get teamRoleDelete => 'Borrar rol';
+
+  @override
+  String teamRoleDeleteConfirm(String name) {
+    return 'El rol $name se borrará. No se puede deshacer.';
+  }
+
+  @override
+  String teamRoleDeleted(String name) {
+    return 'Rol $name borrado';
+  }
+
+  @override
+  String get teamRoleOwnerNote =>
+      'El dueño tiene todos los permisos, sin importar su rol.';
 
   @override
   String get onlineStoreBranchesTitle => 'Sucursales';

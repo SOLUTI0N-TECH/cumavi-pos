@@ -114,6 +114,10 @@ export const ERROR_CODES = [
   'roleNotFound',
   'lastOwnerCannotLeave',
   'memberInOtherBusiness',
+  'roleInUse',
+  'roleNameTaken',
+  'systemRoleCannotBeDeleted',
+  'unknownPermission',
   // Clientes
   'customerNotFound',
   'customerPhoneTaken',

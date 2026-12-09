@@ -1,4 +1,14 @@
-import { Controller, Get } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
   BusinessScoped,
@@ -7,6 +17,7 @@ import {
   RequirePermission,
 } from '../common/tenancy/tenancy.decorators';
 import type { AuthUser, TenantContext } from '../common/tenancy/tenant-context';
+import { CreateRoleDto, UpdateRoleDto } from './dtos/role.dtos';
 import {
   MembershipsService,
   MembershipSummaryDto,
@@ -54,5 +65,37 @@ export class TeamController {
   @RequirePermission('member.view')
   listRoles(@Ctx() ctx: TenantContext): Promise<RoleDto[]> {
     return this.roles.list(ctx.businessId);
+  }
+
+  @Post('roles')
+  @BusinessScoped()
+  @RequirePermission('role.manage')
+  createRole(
+    @Ctx() ctx: TenantContext,
+    @Body() dto: CreateRoleDto,
+  ): Promise<RoleDto> {
+    return this.roles.create(ctx, dto);
+  }
+
+  @Patch('roles/:id')
+  @BusinessScoped()
+  @RequirePermission('role.manage')
+  updateRole(
+    @Ctx() ctx: TenantContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateRoleDto,
+  ): Promise<RoleDto> {
+    return this.roles.update(ctx, id, dto);
+  }
+
+  @Delete('roles/:id')
+  @HttpCode(204)
+  @BusinessScoped()
+  @RequirePermission('role.manage')
+  removeRole(
+    @Ctx() ctx: TenantContext,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    return this.roles.remove(ctx, id);
   }
 }

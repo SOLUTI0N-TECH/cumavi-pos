@@ -157,48 +157,103 @@ abstract final class PermissionsSheet {
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.6,
         ),
-        child: ListView(
-          shrinkWrap: true,
-          children: <Widget>[
-            for (final PermissionGroup group in catalog) ...<Widget>[
+        child: SingleChildScrollView(
+          child: PermissionChecklist(
+            catalog: catalog,
+            granted: role.permissions,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The catalog by area with what [granted] allows checked; with [onToggled]
+/// each permission is a switch.
+class PermissionChecklist extends StatelessWidget {
+  const PermissionChecklist({
+    required this.catalog,
+    required this.granted,
+    this.onToggled,
+    super.key,
+  });
+
+  final List<PermissionGroup> catalog;
+  final Set<String> granted;
+  final ValueChanged<String>? onToggled;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final ValueChanged<String>? onToggled = this.onToggled;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (final PermissionGroup group in catalog) ...<Widget>[
+          Padding(
+            padding: const EdgeInsets.only(
+              top: AppSpacing.md,
+              bottom: AppSpacing.xs,
+            ),
+            child: Text(
+              moduleName(l10n, group.module),
+              style: AppTextStyles.bodyStrong,
+            ),
+          ),
+          for (final PermissionInfo permission in group.permissions)
+            if (onToggled == null)
               Padding(
-                padding: const EdgeInsets.only(
-                  top: AppSpacing.md,
-                  bottom: AppSpacing.xs,
-                ),
-                child: Text(
-                  moduleName(l10n, group.module),
-                  style: AppTextStyles.bodyStrong,
-                ),
-              ),
-              for (final PermissionInfo permission in group.permissions)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Row(
-                    children: <Widget>[
-                      Icon(
-                        role.permissions.contains(permission.key)
-                            ? Icons.check_circle_rounded
-                            : Icons.remove_circle_outline_rounded,
-                        size: 18,
-                        color: role.permissions.contains(permission.key)
-                            ? AppColors.successText
-                            : AppColors.textSecondary,
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  children: <Widget>[
+                    Icon(
+                      granted.contains(permission.key)
+                          ? Icons.check_circle_rounded
+                          : Icons.remove_circle_outline_rounded,
+                      size: 18,
+                      color: granted.contains(permission.key)
+                          ? AppColors.successText
+                          : AppColors.textSecondary,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        permission.description,
+                        style: AppTextStyles.bodySmall,
                       ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
+                    ),
+                  ],
+                ),
+              )
+            else
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
                           permission.description,
                           style: AppTextStyles.bodySmall,
                         ),
-                      ),
-                    ],
+                        if (permission.sensitive)
+                          Text(
+                            l10n.teamRoleSensitiveHint,
+                            style: AppTextStyles.captionSmall.copyWith(
+                              color: AppColors.goldText,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-            ],
-          ],
-        ),
-      ),
+                  Switch(
+                    value: granted.contains(permission.key),
+                    onChanged: (_) => onToggled(permission.key),
+                  ),
+                ],
+              ),
+        ],
+      ],
     );
   }
 }

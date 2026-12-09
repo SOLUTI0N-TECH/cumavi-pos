@@ -7,7 +7,7 @@
 | Fase backend | B1 (catálogo, plantillas, guards), B8 (CRUD de roles) |
 | Features móviles | F14 |
 | Depende de | [usuarios](usuarios.md) |
-| Estado | Catálogo, plantillas, guards y `GET /roles` hechos (2026-10-06); la app muestra los roles en solo lectura (2026-10-16); CRUD de roles pendiente (B8) |
+| Estado | Catálogo, plantillas, guards y `GET /roles` (2026-10-06); CRUD de roles en el backend y en la app (Equipo → Roles) (2026-12-08) |
 
 ## 1. Objetivo
 
@@ -32,11 +32,16 @@ los permisos de negocio solo ocultaban botones en la app).
 - **ROL-R2** Cada permiso tiene alcance **negocio** o **sucursal**. Uno de
   sucursal solo vale en las sucursales permitidas al miembro.
 - **ROL-R3** El dueño no depende de su rol: tiene todo.
-- **ROL-R4** No se puede borrar un rol con miembros asignados; primero hay que
-  reasignarlos.
+- **ROL-R4** No se puede borrar un rol con miembros activos o suspendidos
+  (`roleInUse`, `details.memberCount`); primero hay que reasignarlos. Las
+  membresías quitadas que lo tenían pasan a la plantilla Cajero (la FK es
+  `RESTRICT` y ya no dan acceso).
 - **ROL-R5** Las plantillas `is_system` se pueden editar pero no borrar.
-- **ROL-R6** Cambiar los permisos de un rol aplica en menos de 60 s (cache
-  invalidado por evento).
+- **ROL-R6** Cambiar los permisos de un rol aplica al instante: se invalida
+  el cache de contexto de todo el negocio, ya y otra vez al confirmar.
+- **ROL-R7** Un rol tiene al menos un permiso y solo claves del catálogo
+  (`unknownPermission`); el nombre es único en el negocio sin importar
+  mayúsculas ni tildes (`roleNameTaken`).
 
 ## 5. Estados
 
@@ -101,14 +106,15 @@ Alcance: **N** = negocio, **S** = sucursal; * = sensible (va a auditoría).
 |---|---|---|
 | GET | `/v1/permissions` | miembro (catálogo agrupado por módulo) |
 | GET | `/v1/roles` | `member.view` |
-| POST | `/v1/roles` | `role.manage` |
+| POST | `/v1/roles` | `role.manage` (`{id?, name, description?, permissionKeys[]}`; reintentar con el mismo `id` no duplica) |
 | PATCH | `/v1/roles/{id}` | `role.manage` (nombre, descripción, `permissionKeys[]`) |
 | DELETE | `/v1/roles/{id}` | `role.manage` |
 
 ## 8. Errores
 
-`permissionDenied` (403, `details.permission`), `roleInUse` (409),
-`roleNameTaken` (409), `systemRoleCannotBeDeleted` (409).
+`permissionDenied` (403, `details.permission`), `roleNotFound` (404),
+`roleInUse` (409), `roleNameTaken` (409), `systemRoleCannotBeDeleted` (409),
+`unknownPermission` (422, `details.keys`).
 
 ## 9. Permisos
 
@@ -121,7 +127,8 @@ rol.
 
 ## 11. Concurrencia, idempotencia y auditoría
 
-Cambios de rol y de permisos se auditan (`role.updated`). Implementación:
+Se auditan `role.created`, `role.updated` (`data: {added[], removed[]}` y
+`previousName` si cambió) y `role.deleted`. Implementación:
 
 - `PermissionGuard` lee la metadata de `@RequirePermission` y compara con
   `ctx.permissions` (un `Set` cargado por `TenantGuard`).
@@ -131,7 +138,10 @@ Cambios de rol y de permisos se auditan (`role.updated`). Implementación:
 
 ## 12. Impacto en la app POS
 
-- F14: pantalla de roles (lista de permisos agrupados con switches).
+- F14: Equipo → pestaña **Roles**: lista con miembros y permisos, detalle
+  (quién lo tiene y qué permite), formulario con permisos agrupados por
+  módulo con interruptores y "Copiar permisos de" otro rol. Las plantillas
+  se editan pero no se borran.
 - La app usa los permisos de `/me/memberships` para ocultar botones (anular,
   ver costo, cierre con esperado).
 

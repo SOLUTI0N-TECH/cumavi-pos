@@ -520,6 +520,42 @@ abstract class AppLocalizations {
   /// **'Ya existe un cliente con ese celular.'**
   String get failureCustomerPhoneTaken;
 
+  /// No description provided for @failureRoleInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'El rol tiene miembros: cámbiales el rol antes de borrarlo.'**
+  String get failureRoleInUse;
+
+  /// No description provided for @failureRoleNameTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay un rol con ese nombre.'**
+  String get failureRoleNameTaken;
+
+  /// No description provided for @failureSystemRoleCannotBeDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Las plantillas se pueden editar, pero no borrar.'**
+  String get failureSystemRoleCannotBeDeleted;
+
+  /// No description provided for @failureUnknownPermission.
+  ///
+  /// In es, this message translates to:
+  /// **'Uno de los permisos ya no existe: actualiza la app.'**
+  String get failureUnknownPermission;
+
+  /// No description provided for @failureRoleNameTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del rol (al menos 2 letras).'**
+  String get failureRoleNameTooShort;
+
+  /// No description provided for @failureRoleNeedsPermission.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos un permiso.'**
+  String get failureRoleNeedsPermission;
+
   /// No description provided for @failureCustomerNameTooShort.
   ///
   /// In es, this message translates to:
@@ -6593,6 +6629,138 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Reportes'**
   String get teamModuleReports;
+
+  /// No description provided for @teamTabMembers.
+  ///
+  /// In es, this message translates to:
+  /// **'Miembros'**
+  String get teamTabMembers;
+
+  /// No description provided for @teamTabRoles.
+  ///
+  /// In es, this message translates to:
+  /// **'Roles'**
+  String get teamTabRoles;
+
+  /// No description provided for @teamRoleAddTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo rol'**
+  String get teamRoleAddTitle;
+
+  /// No description provided for @teamRoleEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar rol'**
+  String get teamRoleEditTitle;
+
+  /// No description provided for @teamRoleNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del rol'**
+  String get teamRoleNameLabel;
+
+  /// No description provided for @teamRoleNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: Vendedor senior'**
+  String get teamRoleNameHint;
+
+  /// No description provided for @teamRoleDescriptionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get teamRoleDescriptionLabel;
+
+  /// No description provided for @teamRoleDescriptionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué hace quien tiene este rol'**
+  String get teamRoleDescriptionHint;
+
+  /// No description provided for @teamRoleCopyFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar permisos de'**
+  String get teamRoleCopyFrom;
+
+  /// No description provided for @teamRolePermissionsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Permisos'**
+  String get teamRolePermissionsLabel;
+
+  /// No description provided for @teamRoleSensitiveHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sensible: queda en la actividad'**
+  String get teamRoleSensitiveHint;
+
+  /// No description provided for @teamRoleTemplate.
+  ///
+  /// In es, this message translates to:
+  /// **'Plantilla'**
+  String get teamRoleTemplate;
+
+  /// No description provided for @teamRoleTemplateNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Es una plantilla: puedes editarla, pero no borrarla.'**
+  String get teamRoleTemplateNote;
+
+  /// No description provided for @teamRoleMemberCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin miembros} =1{1 miembro} other{{count} miembros}}'**
+  String teamRoleMemberCount(int count);
+
+  /// No description provided for @teamRoleMembersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Miembros con este rol'**
+  String get teamRoleMembersTitle;
+
+  /// No description provided for @teamRoleNoMembers.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie tiene este rol todavía.'**
+  String get teamRoleNoMembers;
+
+  /// No description provided for @teamRoleEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar rol'**
+  String get teamRoleEdit;
+
+  /// No description provided for @teamRoleSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Rol guardado'**
+  String get teamRoleSaved;
+
+  /// No description provided for @teamRoleDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar rol'**
+  String get teamRoleDelete;
+
+  /// No description provided for @teamRoleDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'El rol {name} se borrará. No se puede deshacer.'**
+  String teamRoleDeleteConfirm(String name);
+
+  /// No description provided for @teamRoleDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Rol {name} borrado'**
+  String teamRoleDeleted(String name);
+
+  /// No description provided for @teamRoleOwnerNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El dueño tiene todos los permisos, sin importar su rol.'**
+  String get teamRoleOwnerNote;
 
   /// No description provided for @onlineStoreBranchesTitle.
   ///

@@ -71,12 +71,16 @@ class TeamCubit extends Cubit<TeamState> {
     required UpdateMember updateMember,
     required RemoveMember removeMember,
     required ResetMemberPassword resetMemberPassword,
+    required SaveRole saveRole,
+    required DeleteRole deleteRole,
   }) : _getTeam = getTeam,
        _getPermissionCatalog = getPermissionCatalog,
        _addMember = addMember,
        _updateMember = updateMember,
        _removeMember = removeMember,
        _resetMemberPassword = resetMemberPassword,
+       _saveRole = saveRole,
+       _deleteRole = deleteRole,
        super(const TeamState());
 
   final GetTeam _getTeam;
@@ -85,6 +89,8 @@ class TeamCubit extends Cubit<TeamState> {
   final UpdateMember _updateMember;
   final RemoveMember _removeMember;
   final ResetMemberPassword _resetMemberPassword;
+  final SaveRole _saveRole;
+  final DeleteRole _deleteRole;
 
   Future<void> load() async {
     switch (await _getTeam(const NoParams())) {
@@ -145,6 +151,22 @@ class TeamCubit extends Cubit<TeamState> {
     emit(state.copyWith(isBusy: false, failure: result.failureOrNull));
     return result.valueOrNull;
   }
+
+  /// Creates ([id] `null`) or replaces a role; the role saved, or `null`
+  /// (the failure is in the state).
+  Future<TeamRole?> saveRole(RoleDraft draft, {String? id}) async {
+    emit(state.copyWith(isBusy: true));
+    final Result<TeamRole> result = await _saveRole((id: id, draft: draft));
+    if (result case Failed<TeamRole>(:final failure)) {
+      emit(state.copyWith(isBusy: false, failure: failure));
+      return null;
+    }
+    await load();
+    return result.valueOrNull;
+  }
+
+  Future<bool> deleteRole(String id) =>
+      _run(() async => (await _deleteRole(id)).failureOrNull);
 
   Future<bool> _run(Future<Failure?> Function() action) async {
     emit(state.copyWith(isBusy: true));

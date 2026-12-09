@@ -9,7 +9,8 @@ import '../../auth/domain/usecases/account_usecases.dart';
 
 enum MemberStatus { active, suspended }
 
-/// A role of the business; the backend only has its four system roles.
+/// A role of the business: the four templates every business starts with
+/// ([isSystem], editable but never deleted) and the ones it creates.
 final class TeamRole extends Equatable {
   const TeamRole({
     required this.id,
@@ -17,6 +18,7 @@ final class TeamRole extends Equatable {
     required this.permissions,
     this.description = '',
     this.templateKey,
+    this.isSystem = false,
     this.memberCount = 0,
   });
 
@@ -28,7 +30,10 @@ final class TeamRole extends Equatable {
 
   /// `admin`, `branch_manager`, `cashier` or `stock`.
   final String? templateKey;
+  final bool isSystem;
   final Set<String> permissions;
+
+  /// Active and suspended members with this role.
   final int memberCount;
 
   @override
@@ -37,9 +42,26 @@ final class TeamRole extends Equatable {
     name,
     description,
     templateKey,
+    isSystem,
     permissions,
     memberCount,
   ];
+}
+
+/// A role to create or the new version of one.
+final class RoleDraft extends Equatable {
+  const RoleDraft({
+    required this.name,
+    required this.permissions,
+    this.description = '',
+  });
+
+  final String name;
+  final String description;
+  final Set<String> permissions;
+
+  @override
+  List<Object?> get props => <Object?>[name, description, permissions];
 }
 
 /// A person of the team: their role and the branches they work in.
@@ -213,6 +235,15 @@ abstract interface class TeamRepository {
 
   /// A new temporary password, shown once; their sessions are closed.
   Future<Result<String>> resetPassword(String id);
+
+  /// `roleNameTaken` when another role has that name.
+  Future<Result<TeamRole>> createRole(RoleDraft draft);
+
+  Future<Result<TeamRole>> updateRole(String id, RoleDraft draft);
+
+  /// `systemRoleCannotBeDeleted` for the templates, `roleInUse` while it
+  /// has members.
+  Future<Result<void>> deleteRole(String id);
 }
 
 final RegExp _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -342,4 +373,47 @@ final class ResetMemberPassword implements UseCase<String, String> {
 
   @override
   Future<Result<String>> call(String input) => _repository.resetPassword(input);
+}
+
+typedef RoleSave = ({String? id, RoleDraft draft});
+
+/// Creates a role ([RoleSave.id] `null`) or replaces one: a name of at least
+/// two letters and at least one permission.
+final class SaveRole implements UseCase<TeamRole, RoleSave> {
+  const SaveRole(this._repository);
+
+  final TeamRepository _repository;
+
+  @override
+  Future<Result<TeamRole>> call(RoleSave input) async {
+    final String name = input.draft.name.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (name.length < 2) {
+      return const Failed<TeamRole>(
+        ValidationFailure(FailureCode.roleNameTooShort),
+      );
+    }
+    if (input.draft.permissions.isEmpty) {
+      return const Failed<TeamRole>(
+        ValidationFailure(FailureCode.roleNeedsPermission),
+      );
+    }
+    final RoleDraft draft = RoleDraft(
+      name: name,
+      description: input.draft.description.trim(),
+      permissions: input.draft.permissions,
+    );
+    final String? id = input.id;
+    return id == null
+        ? _repository.createRole(draft)
+        : _repository.updateRole(id, draft);
+  }
+}
+
+final class DeleteRole implements UseCase<void, String> {
+  const DeleteRole(this._repository);
+
+  final TeamRepository _repository;
+
+  @override
+  Future<Result<void>> call(String input) => _repository.deleteRole(input);
 }
