@@ -213,6 +213,14 @@ void main() {
       '/transfers/t1',
     );
     expect(
+      notificationPath(
+        NotificationTarget.of('purchase.received', const <String, String>{
+          'purchaseOrderId': 'po1',
+        })!,
+      ),
+      '/more/purchases/orders/po1',
+    );
+    expect(
       NotificationTarget.of('order.created', const <String, String>{}),
       isNull,
     );

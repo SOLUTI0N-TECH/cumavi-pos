@@ -322,6 +322,26 @@ class AppLocalizationsEs extends AppLocalizations {
       'Escribe el nombre del proveedor (al menos 2 letras).';
 
   @override
+  String get failurePurchaseOrderNotFound =>
+      'No encontramos la orden de compra.';
+
+  @override
+  String get failureInvalidPurchaseTransition =>
+      'La orden cambió de estado. Actualiza para ver cómo quedó.';
+
+  @override
+  String get failureReceiveQuantityExceeded =>
+      'Estás recibiendo más unidades de las que faltan en la orden.';
+
+  @override
+  String get failurePaymentExceedsDue =>
+      'Los pagos registrados superan lo que se le debería al proveedor.';
+
+  @override
+  String get failurePurchaseSupplierRequired =>
+      'Elige el proveedor de la orden.';
+
+  @override
   String get failureStoreClosed => 'La tienda está cerrada en este momento.';
 
   @override
@@ -4803,7 +4823,297 @@ class AppLocalizationsEs extends AppLocalizations {
   String get purchasesTitle => 'Compras';
 
   @override
-  String get accountPurchasesHint => 'Proveedores';
+  String get accountPurchasesHint => 'Órdenes de compra y proveedores';
+
+  @override
+  String get purchasesTabOrders => 'Órdenes';
+
+  @override
+  String get purchasesTabSuppliers => 'Proveedores';
+
+  @override
+  String get purchasesNewOrder => 'Nueva orden';
+
+  @override
+  String get purchasesLoadFailed => 'No pudimos cargar las compras';
+
+  @override
+  String get purchasesEmptyTitle => 'Sin órdenes de compra';
+
+  @override
+  String get purchasesEmptyMessage =>
+      'Crea una orden para pedirle mercadería a un proveedor.';
+
+  @override
+  String get purchaseStatusDraft => 'Borrador';
+
+  @override
+  String get purchaseStatusConfirmed => 'Confirmada';
+
+  @override
+  String get purchaseStatusPartiallyReceived => 'Recibida en parte';
+
+  @override
+  String get purchaseStatusReceived => 'Recibida';
+
+  @override
+  String get purchaseStatusCancelled => 'Cancelada';
+
+  @override
+  String get purchaseStatusClosed => 'Cerrada con pendientes';
+
+  @override
+  String get purchaseFilterAll => 'Todas';
+
+  @override
+  String get purchaseFilterDrafts => 'Borradores';
+
+  @override
+  String get purchaseFilterPending => 'Por recibir';
+
+  @override
+  String get purchaseFilterReceived => 'Recibidas';
+
+  @override
+  String get purchaseFilterCancelled => 'Canceladas';
+
+  @override
+  String purchaseCardUnitsOrdered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unidades',
+      one: '1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String purchaseCardUnits(int received, int ordered) {
+    return '$received de $ordered u recibidas';
+  }
+
+  @override
+  String purchaseCardExpected(String date) {
+    return 'Llega $date';
+  }
+
+  @override
+  String get purchaseFormNewTitle => 'Nueva orden de compra';
+
+  @override
+  String purchaseFormEditTitle(String number) {
+    return 'Editar $number';
+  }
+
+  @override
+  String get purchaseFormSubtitle => 'Qué le pides al proveedor y a qué costo';
+
+  @override
+  String get purchaseFormSupplierLabel => 'Proveedor';
+
+  @override
+  String get purchaseFormProductsTitle => 'Productos';
+
+  @override
+  String get purchaseFormEmptyTitle => 'Sin productos';
+
+  @override
+  String get purchaseFormEmptyMessage =>
+      'Agrega lo que le vas a pedir al proveedor.';
+
+  @override
+  String get purchaseFormLineDiscountLabel => 'Descuento de la línea';
+
+  @override
+  String get purchaseFormDiscountLabel => 'Descuento';
+
+  @override
+  String get purchaseFormTaxLabel => 'Impuesto';
+
+  @override
+  String get purchaseFormExpectedDate => 'Entrega esperada';
+
+  @override
+  String get purchaseFormDueDate => 'Pagar hasta';
+
+  @override
+  String get purchaseFormPickDate => 'Elegir fecha';
+
+  @override
+  String get purchaseFormClearDate => 'Quitar fecha';
+
+  @override
+  String get purchaseFormSaveDraft => 'Guardar borrador';
+
+  @override
+  String get purchaseFormSaveConfirm => 'Guardar y confirmar';
+
+  @override
+  String purchaseFormSaved(String number) {
+    return 'Guardaste $number como borrador';
+  }
+
+  @override
+  String purchaseConfirmedDone(String number) {
+    return '$number confirmada';
+  }
+
+  @override
+  String get purchaseTotalsSubtotal => 'Subtotal';
+
+  @override
+  String get purchaseTotalsDiscount => 'Descuento';
+
+  @override
+  String get purchaseTotalsTax => 'Impuesto';
+
+  @override
+  String get purchaseTotalsTotal => 'Total';
+
+  @override
+  String get purchaseTotalsReceived => 'Recibido';
+
+  @override
+  String get purchaseTotalsBalance => 'Saldo por pagar';
+
+  @override
+  String get purchaseDetailBranch => 'Destino';
+
+  @override
+  String get purchaseDetailCreated => 'Creada';
+
+  @override
+  String get purchaseDetailCreatedBy => 'Creada por';
+
+  @override
+  String purchaseDetailLineUnits(int received, int ordered) {
+    return '$received de $ordered recibidas';
+  }
+
+  @override
+  String purchaseDetailUnitCost(String cost) {
+    return '$cost c/u';
+  }
+
+  @override
+  String purchaseDetailEffectiveCost(String cost) {
+    return 'Costo final $cost c/u';
+  }
+
+  @override
+  String get purchaseDetailReceiptsTitle => 'Recepciones';
+
+  @override
+  String get purchaseDetailEdit => 'Editar';
+
+  @override
+  String get purchaseDetailConfirm => 'Confirmar orden';
+
+  @override
+  String get purchaseDetailReceive => 'Recibir mercadería';
+
+  @override
+  String get purchaseDetailCancel => 'Cancelar orden';
+
+  @override
+  String get purchaseDetailClose => 'Cerrar con pendientes';
+
+  @override
+  String get purchaseDetailShare => 'Enviar al proveedor';
+
+  @override
+  String purchaseDetailCancelConfirm(String number) {
+    return '¿Cancelar $number? Ya no se podrá recibir mercadería con ella.';
+  }
+
+  @override
+  String purchaseDetailCloseConfirm(String number) {
+    return '$number quedará cerrada con lo recibido hasta ahora; lo que falta ya no llegará.';
+  }
+
+  @override
+  String get purchaseDetailReasonLabel => 'Motivo (opcional)';
+
+  @override
+  String get purchaseDetailCancelledDone => 'Orden cancelada';
+
+  @override
+  String get purchaseDetailClosedDone => 'Orden cerrada con pendientes';
+
+  @override
+  String get purchaseDetailClosedBanner =>
+      'Cerrada con pendientes: lo que faltaba ya no llegará.';
+
+  @override
+  String get purchaseDetailCancelledBanner => 'Orden cancelada';
+
+  @override
+  String get purchaseReceiveTitle => 'Recibir mercadería';
+
+  @override
+  String purchaseReceiveHint(String branch) {
+    return 'Indica cuántas unidades llegaron de cada producto. Entran al stock de $branch.';
+  }
+
+  @override
+  String purchaseReceivePending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltan $count unidades',
+      one: 'Falta 1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String purchaseReceiveSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Recibir $count unidades',
+      one: 'Recibir 1 unidad',
+      zero: 'Recibir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String purchaseReceiveSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ingresaron $count unidades al stock',
+      one: 'Ingresó 1 unidad al stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String purchaseShareTitle(String number) {
+    return 'Orden de compra $number';
+  }
+
+  @override
+  String purchaseShareSupplier(String name) {
+    return 'Proveedor: $name';
+  }
+
+  @override
+  String purchaseShareBranch(String branch) {
+    return 'Entregar en: $branch';
+  }
+
+  @override
+  String purchaseShareExpected(String date) {
+    return 'Para el $date';
+  }
+
+  @override
+  String purchaseShareLine(int quantity, String name, String cost) {
+    return '$quantity × $name — $cost c/u';
+  }
 
   @override
   String get suppliersTitle => 'Proveedores';

@@ -124,8 +124,13 @@ import '../../features/payment_methods/data/remote_payment_method_repository.dar
 import '../../features/payment_methods/domain/repositories/payment_method_repository.dart';
 import '../../features/payment_methods/domain/usecases/payment_method_usecases.dart';
 import '../../features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
+import '../../features/purchases/data/purchase_order_repositories.dart';
 import '../../features/purchases/data/supplier_repositories.dart';
+import '../../features/purchases/domain/purchase_orders.dart';
 import '../../features/purchases/domain/suppliers.dart';
+import '../../features/purchases/presentation/purchase_detail_cubit.dart';
+import '../../features/purchases/presentation/purchase_form_cubit.dart';
+import '../../features/purchases/presentation/purchase_orders_cubit.dart';
 import '../../features/purchases/presentation/suppliers_cubit.dart';
 import '../../features/quick_switch/data/device_lock_store.dart';
 import '../../features/quick_switch/data/quick_switch_repositories.dart';
@@ -425,6 +430,15 @@ void _registerRepositories(DataMode dataMode) {
           ? RemoteSupplierRepository(client: injector<ApiClient>())
           : InMemorySupplierRepository(),
     )
+    ..registerLazySingleton<PurchaseOrderRepository>(
+      () => dataMode == DataMode.api
+          ? RemotePurchaseOrderRepository(client: injector<ApiClient>())
+          : InMemoryPurchaseOrderRepository(
+              session: injector<SessionRepository>(),
+              suppliers: injector<SupplierRepository>(),
+              inventory: injector<InventoryRepository>(),
+            ),
+    )
     ..registerLazySingleton<TeamRepository>(
       () => dataMode == DataMode.api
           ? RemoteTeamRepository(client: injector<ApiClient>())
@@ -658,6 +672,24 @@ void _registerUseCases() {
     )
     ..registerLazySingleton<SaveSupplier>(
       () => SaveSupplier(injector<SupplierRepository>()),
+    )
+    ..registerLazySingleton<GetPurchaseOrders>(
+      () => GetPurchaseOrders(injector<PurchaseOrderRepository>()),
+    )
+    ..registerLazySingleton<GetPurchaseOrder>(
+      () => GetPurchaseOrder(injector<PurchaseOrderRepository>()),
+    )
+    ..registerLazySingleton<SavePurchaseOrder>(
+      () => SavePurchaseOrder(injector<PurchaseOrderRepository>()),
+    )
+    ..registerLazySingleton<ConfirmPurchaseOrder>(
+      () => ConfirmPurchaseOrder(injector<PurchaseOrderRepository>()),
+    )
+    ..registerLazySingleton<ReceivePurchase>(
+      () => ReceivePurchase(injector<PurchaseOrderRepository>()),
+    )
+    ..registerLazySingleton<CancelPurchaseOrder>(
+      () => CancelPurchaseOrder(injector<PurchaseOrderRepository>()),
     )
     ..registerLazySingleton<GetTeam>(() => GetTeam(injector<TeamRepository>()))
     ..registerLazySingleton<GetPermissionCatalog>(
@@ -1061,6 +1093,38 @@ void _registerCubits() {
       (bool includeInactive, _) => SuppliersCubit(
         searchSuppliers: injector<SearchSuppliers>(),
         includeInactive: includeInactive,
+      ),
+    )
+    ..registerFactory<PurchaseOrdersCubit>(
+      () =>
+          PurchaseOrdersCubit(getPurchaseOrders: injector<GetPurchaseOrders>()),
+    )
+    // param1: the draft to edit, `null` for a new order (to the active
+    // branch).
+    ..registerFactoryParam<PurchaseFormCubit, String?, void>(
+      (String? orderId, _) => PurchaseFormCubit(
+        orderId: orderId,
+        branchId: injector<SessionRepository>().activeBranch?.id ?? '',
+        getPurchaseOrder: injector<GetPurchaseOrder>(),
+        savePurchaseOrder: injector<SavePurchaseOrder>(),
+        getProductPage: injector<GetProductPage>(),
+        findProductByCode: injector<FindProductByCode>(),
+      ),
+    )
+    ..registerFactoryParam<PurchaseDetailCubit, String, void>(
+      (String orderId, _) => PurchaseDetailCubit(
+        orderId: orderId,
+        getPurchaseOrder: injector<GetPurchaseOrder>(),
+        confirmPurchaseOrder: injector<ConfirmPurchaseOrder>(),
+        cancelPurchaseOrder: injector<CancelPurchaseOrder>(),
+        launcher: injector<ExternalLauncher>(),
+      ),
+    )
+    ..registerFactoryParam<ReceivePurchaseCubit, String, void>(
+      (String orderId, _) => ReceivePurchaseCubit(
+        orderId: orderId,
+        getPurchaseOrder: injector<GetPurchaseOrder>(),
+        receivePurchase: injector<ReceivePurchase>(),
       ),
     )
     ..registerFactoryParam<CustomerDetailCubit, String, void>(

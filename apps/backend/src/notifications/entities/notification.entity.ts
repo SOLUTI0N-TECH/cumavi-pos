@@ -10,6 +10,7 @@ export const NOTIFICATION_TYPES = [
   'order.created',
   'cash_session.difference',
   'transfer.sent',
+  'purchase.received',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

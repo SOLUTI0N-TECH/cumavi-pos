@@ -155,6 +155,7 @@ class _NotificationTile extends StatelessWidget {
     OrderTarget() => Icons.shopping_bag_outlined,
     CashSessionTarget() => Icons.point_of_sale_rounded,
     TransferTarget() => Icons.local_shipping_outlined,
+    PurchaseTarget() => Icons.inventory_2_outlined,
     null => Icons.notifications_none_rounded,
   };
 

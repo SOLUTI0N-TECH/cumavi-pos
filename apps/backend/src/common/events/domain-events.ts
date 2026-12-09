@@ -3,6 +3,7 @@ export const DOMAIN_EVENTS = {
   orderCreated: 'order.created',
   cashDifference: 'cash_session.difference',
   transferSent: 'transfer.sent',
+  purchaseReceived: 'purchase.received',
 } as const;
 
 export interface OrderCreatedEvent {
@@ -30,4 +31,16 @@ export interface TransferSentEvent {
   displayNumber: string;
   fromBranchName: string;
   sentByUserId: string;
+}
+
+export interface PurchaseReceivedEvent {
+  businessId: string;
+  branchId: string;
+  purchaseOrderId: string;
+  displayNumber: string;
+  supplierName: string;
+  units: number;
+  /** Ya llegó todo lo pedido. */
+  complete: boolean;
+  receivedByUserId: string;
 }

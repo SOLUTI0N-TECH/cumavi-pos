@@ -616,6 +616,36 @@ abstract class AppLocalizations {
   /// **'Escribe el nombre del proveedor (al menos 2 letras).'**
   String get failureSupplierNameTooShort;
 
+  /// No description provided for @failurePurchaseOrderNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos la orden de compra.'**
+  String get failurePurchaseOrderNotFound;
+
+  /// No description provided for @failureInvalidPurchaseTransition.
+  ///
+  /// In es, this message translates to:
+  /// **'La orden cambió de estado. Actualiza para ver cómo quedó.'**
+  String get failureInvalidPurchaseTransition;
+
+  /// No description provided for @failureReceiveQuantityExceeded.
+  ///
+  /// In es, this message translates to:
+  /// **'Estás recibiendo más unidades de las que faltan en la orden.'**
+  String get failureReceiveQuantityExceeded;
+
+  /// No description provided for @failurePaymentExceedsDue.
+  ///
+  /// In es, this message translates to:
+  /// **'Los pagos registrados superan lo que se le debería al proveedor.'**
+  String get failurePaymentExceedsDue;
+
+  /// No description provided for @failurePurchaseSupplierRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el proveedor de la orden.'**
+  String get failurePurchaseSupplierRequired;
+
   /// No description provided for @failureStoreClosed.
   ///
   /// In es, this message translates to:
@@ -7767,8 +7797,452 @@ abstract class AppLocalizations {
   /// No description provided for @accountPurchasesHint.
   ///
   /// In es, this message translates to:
-  /// **'Proveedores'**
+  /// **'Órdenes de compra y proveedores'**
   String get accountPurchasesHint;
+
+  /// No description provided for @purchasesTabOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Órdenes'**
+  String get purchasesTabOrders;
+
+  /// No description provided for @purchasesTabSuppliers.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedores'**
+  String get purchasesTabSuppliers;
+
+  /// No description provided for @purchasesNewOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva orden'**
+  String get purchasesNewOrder;
+
+  /// No description provided for @purchasesLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar las compras'**
+  String get purchasesLoadFailed;
+
+  /// No description provided for @purchasesEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin órdenes de compra'**
+  String get purchasesEmptyTitle;
+
+  /// No description provided for @purchasesEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea una orden para pedirle mercadería a un proveedor.'**
+  String get purchasesEmptyMessage;
+
+  /// No description provided for @purchaseStatusDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador'**
+  String get purchaseStatusDraft;
+
+  /// No description provided for @purchaseStatusConfirmed.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmada'**
+  String get purchaseStatusConfirmed;
+
+  /// No description provided for @purchaseStatusPartiallyReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibida en parte'**
+  String get purchaseStatusPartiallyReceived;
+
+  /// No description provided for @purchaseStatusReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibida'**
+  String get purchaseStatusReceived;
+
+  /// No description provided for @purchaseStatusCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelada'**
+  String get purchaseStatusCancelled;
+
+  /// No description provided for @purchaseStatusClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrada con pendientes'**
+  String get purchaseStatusClosed;
+
+  /// No description provided for @purchaseFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get purchaseFilterAll;
+
+  /// No description provided for @purchaseFilterDrafts.
+  ///
+  /// In es, this message translates to:
+  /// **'Borradores'**
+  String get purchaseFilterDrafts;
+
+  /// No description provided for @purchaseFilterPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Por recibir'**
+  String get purchaseFilterPending;
+
+  /// No description provided for @purchaseFilterReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibidas'**
+  String get purchaseFilterReceived;
+
+  /// No description provided for @purchaseFilterCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'Canceladas'**
+  String get purchaseFilterCancelled;
+
+  /// No description provided for @purchaseCardUnitsOrdered.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 unidad} other{{count} unidades}}'**
+  String purchaseCardUnitsOrdered(int count);
+
+  /// No description provided for @purchaseCardUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{received} de {ordered} u recibidas'**
+  String purchaseCardUnits(int received, int ordered);
+
+  /// No description provided for @purchaseCardExpected.
+  ///
+  /// In es, this message translates to:
+  /// **'Llega {date}'**
+  String purchaseCardExpected(String date);
+
+  /// No description provided for @purchaseFormNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva orden de compra'**
+  String get purchaseFormNewTitle;
+
+  /// No description provided for @purchaseFormEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar {number}'**
+  String purchaseFormEditTitle(String number);
+
+  /// No description provided for @purchaseFormSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué le pides al proveedor y a qué costo'**
+  String get purchaseFormSubtitle;
+
+  /// No description provided for @purchaseFormSupplierLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedor'**
+  String get purchaseFormSupplierLabel;
+
+  /// No description provided for @purchaseFormProductsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get purchaseFormProductsTitle;
+
+  /// No description provided for @purchaseFormEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin productos'**
+  String get purchaseFormEmptyTitle;
+
+  /// No description provided for @purchaseFormEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega lo que le vas a pedir al proveedor.'**
+  String get purchaseFormEmptyMessage;
+
+  /// No description provided for @purchaseFormLineDiscountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento de la línea'**
+  String get purchaseFormLineDiscountLabel;
+
+  /// No description provided for @purchaseFormDiscountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento'**
+  String get purchaseFormDiscountLabel;
+
+  /// No description provided for @purchaseFormTaxLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Impuesto'**
+  String get purchaseFormTaxLabel;
+
+  /// No description provided for @purchaseFormExpectedDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrega esperada'**
+  String get purchaseFormExpectedDate;
+
+  /// No description provided for @purchaseFormDueDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagar hasta'**
+  String get purchaseFormDueDate;
+
+  /// No description provided for @purchaseFormPickDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir fecha'**
+  String get purchaseFormPickDate;
+
+  /// No description provided for @purchaseFormClearDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar fecha'**
+  String get purchaseFormClearDate;
+
+  /// No description provided for @purchaseFormSaveDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar borrador'**
+  String get purchaseFormSaveDraft;
+
+  /// No description provided for @purchaseFormSaveConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar y confirmar'**
+  String get purchaseFormSaveConfirm;
+
+  /// No description provided for @purchaseFormSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardaste {number} como borrador'**
+  String purchaseFormSaved(String number);
+
+  /// No description provided for @purchaseConfirmedDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{number} confirmada'**
+  String purchaseConfirmedDone(String number);
+
+  /// No description provided for @purchaseTotalsSubtotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Subtotal'**
+  String get purchaseTotalsSubtotal;
+
+  /// No description provided for @purchaseTotalsDiscount.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento'**
+  String get purchaseTotalsDiscount;
+
+  /// No description provided for @purchaseTotalsTax.
+  ///
+  /// In es, this message translates to:
+  /// **'Impuesto'**
+  String get purchaseTotalsTax;
+
+  /// No description provided for @purchaseTotalsTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get purchaseTotalsTotal;
+
+  /// No description provided for @purchaseTotalsReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibido'**
+  String get purchaseTotalsReceived;
+
+  /// No description provided for @purchaseTotalsBalance.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo por pagar'**
+  String get purchaseTotalsBalance;
+
+  /// No description provided for @purchaseDetailBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Destino'**
+  String get purchaseDetailBranch;
+
+  /// No description provided for @purchaseDetailCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Creada'**
+  String get purchaseDetailCreated;
+
+  /// No description provided for @purchaseDetailCreatedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Creada por'**
+  String get purchaseDetailCreatedBy;
+
+  /// No description provided for @purchaseDetailLineUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{received} de {ordered} recibidas'**
+  String purchaseDetailLineUnits(int received, int ordered);
+
+  /// No description provided for @purchaseDetailUnitCost.
+  ///
+  /// In es, this message translates to:
+  /// **'{cost} c/u'**
+  String purchaseDetailUnitCost(String cost);
+
+  /// No description provided for @purchaseDetailEffectiveCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo final {cost} c/u'**
+  String purchaseDetailEffectiveCost(String cost);
+
+  /// No description provided for @purchaseDetailReceiptsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recepciones'**
+  String get purchaseDetailReceiptsTitle;
+
+  /// No description provided for @purchaseDetailEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get purchaseDetailEdit;
+
+  /// No description provided for @purchaseDetailConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar orden'**
+  String get purchaseDetailConfirm;
+
+  /// No description provided for @purchaseDetailReceive.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibir mercadería'**
+  String get purchaseDetailReceive;
+
+  /// No description provided for @purchaseDetailCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar orden'**
+  String get purchaseDetailCancel;
+
+  /// No description provided for @purchaseDetailClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar con pendientes'**
+  String get purchaseDetailClose;
+
+  /// No description provided for @purchaseDetailShare.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar al proveedor'**
+  String get purchaseDetailShare;
+
+  /// No description provided for @purchaseDetailCancelConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cancelar {number}? Ya no se podrá recibir mercadería con ella.'**
+  String purchaseDetailCancelConfirm(String number);
+
+  /// No description provided for @purchaseDetailCloseConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'{number} quedará cerrada con lo recibido hasta ahora; lo que falta ya no llegará.'**
+  String purchaseDetailCloseConfirm(String number);
+
+  /// No description provided for @purchaseDetailReasonLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo (opcional)'**
+  String get purchaseDetailReasonLabel;
+
+  /// No description provided for @purchaseDetailCancelledDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden cancelada'**
+  String get purchaseDetailCancelledDone;
+
+  /// No description provided for @purchaseDetailClosedDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden cerrada con pendientes'**
+  String get purchaseDetailClosedDone;
+
+  /// No description provided for @purchaseDetailClosedBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrada con pendientes: lo que faltaba ya no llegará.'**
+  String get purchaseDetailClosedBanner;
+
+  /// No description provided for @purchaseDetailCancelledBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden cancelada'**
+  String get purchaseDetailCancelledBanner;
+
+  /// No description provided for @purchaseReceiveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibir mercadería'**
+  String get purchaseReceiveTitle;
+
+  /// No description provided for @purchaseReceiveHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Indica cuántas unidades llegaron de cada producto. Entran al stock de {branch}.'**
+  String purchaseReceiveHint(String branch);
+
+  /// No description provided for @purchaseReceivePending.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Falta 1 unidad} other{Faltan {count} unidades}}'**
+  String purchaseReceivePending(int count);
+
+  /// No description provided for @purchaseReceiveSave.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Recibir} =1{Recibir 1 unidad} other{Recibir {count} unidades}}'**
+  String purchaseReceiveSave(int count);
+
+  /// No description provided for @purchaseReceiveSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Ingresó 1 unidad al stock} other{Ingresaron {count} unidades al stock}}'**
+  String purchaseReceiveSaved(int count);
+
+  /// No description provided for @purchaseShareTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden de compra {number}'**
+  String purchaseShareTitle(String number);
+
+  /// No description provided for @purchaseShareSupplier.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedor: {name}'**
+  String purchaseShareSupplier(String name);
+
+  /// No description provided for @purchaseShareBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregar en: {branch}'**
+  String purchaseShareBranch(String branch);
+
+  /// No description provided for @purchaseShareExpected.
+  ///
+  /// In es, this message translates to:
+  /// **'Para el {date}'**
+  String purchaseShareExpected(String date);
+
+  /// No description provided for @purchaseShareLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{quantity} × {name} — {cost} c/u'**
+  String purchaseShareLine(int quantity, String name, String cost);
 
   /// No description provided for @suppliersTitle.
   ///

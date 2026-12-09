@@ -30,7 +30,7 @@ incluido clientes en la app (F9); el backend vive en
 | B6 | Clientes | S | F9 | — | F9 | **Hecho** (backend 2026-10-14; app 2026-12-08) |
 | B7 | Ecommerce y pedidos | L | F11, F12, F26 | API, sin exportación estática | F11, F12, F13 | **Hecho** (backend y web 2026-10-14; app 2026-10-16) |
 | B8 | Equipo y roles | M | F14 | — | F14 | **Hecho** (empleados 2026-10-14/16; roles, PIN y auditoría 2026-12-09) |
-| B9 | Compras | L | F25 | — | — | **En curso** (proveedores 2026-12-09) |
+| B9 | Compras | L | F25 | — | — | **En curso** (proveedores, órdenes y recepciones 2026-12-09) |
 | B10 | Reportes y alertas | M/L | F15, F16 | — | F15, F16 | Planificado |
 | B11 | Posterior | — | F8, F10 | marketplace | F8, F10 | — |
 
@@ -414,6 +414,33 @@ menos de 2 s y se cobra como venta.
   final, formulario con interruptor "Activo"); el ingreso de mercadería elige
   el proveedor de la lista (`SupplierPickerSheet`).
 
+**Órdenes de compra y recepciones (2026-12-09):**
+
+- `purchases/purchase-orders/`: entidades `purchase_orders`,
+  `purchase_order_lines`, `purchase_receipts`, `purchase_receipt_lines`
+  (migración `PurchaseOrders`). Totales y prorrateo puros en
+  `purchase-rules.ts` (`purchaseTotals`, `receivedValueCents`,
+  `amountDueCents`), con pruebas unitarias.
+- Rutas de negocio: `GET /v1/purchase-orders` (cursor, filtros por estado en
+  CSV, estado de pago, proveedor, sucursal, fechas), `GET /:id`, `POST`
+  (borrador idempotente, `OC-0001` con `DocumentSequenceService`), `PUT /:id`
+  (solo borrador), `POST /:id/confirm`, `POST /:id/receipts` (además
+  `@BranchScoped`, sucursal destino activa) y `POST /:id/cancel`.
+- Recepción: OC `FOR UPDATE`, `UPDATE` condicionado de `quantity_received`
+  (`receiveQuantityExceeded`), `CostService` y luego `StockService.apply`
+  (`purchase`, `source = purchase_receipt`). Evento `purchase.received` →
+  notificación a `purchase.view` de la sucursal destino.
+- Cancelar: sin recepciones → `cancelled`; parcialmente recibida → `received`
+  con `closed_with_pending`. Monto adeudado = total, lo recibido o 0.
+- Errores `purchaseOrderNotFound`, `invalidPurchaseTransition`,
+  `receiveQuantityExceeded`, `paymentExceedsDue`. Auditoría
+  `purchase.confirmed`, `purchase.received`, `purchase.cancelled`,
+  `purchase.closed`.
+- App: Compras con pestañas Órdenes / Proveedores, formulario con totales en
+  vivo, detalle con acciones por estado y permiso, recepción por línea y
+  envío de la OC al proveedor por WhatsApp (texto). La notificación abre el
+  detalle (`PurchaseTarget`). Mock con tres OCs de ejemplo.
+
 ## B10 · Reportes y alertas — M/L
 
 - Reportes de ventas, margen, cierres, inventario, cuentas por pagar; CSV y
@@ -450,7 +477,7 @@ Detalle en [roadmap.md](roadmap.md), fase 5.
 | F22 | Varias cajas; entradas y salidas; cierre ciego | B4 | **Hecho** (2026-10-14/16) |
 | F23 | Ajustes de contrato: `saleLineId`, `cashSessionId`, `unitCost`, uuid de variante, variante por defecto | B2–B5 | **Hecho** (2026-10-14/16) |
 | F24 | Stock por sucursal y transferencias | B3 | **Hecho** (2026-10-14/16) |
-| F25 | Compras | B9 | Planificado |
+| F25 | Compras | B9 | **En curso** (proveedores, órdenes y recepciones 2026-12-09) |
 | F26 | Push, socket y bandeja de pedidos | B7 | **Hecho** (2026-10-14/16) |
 
 ## Cambios que la web necesita (B7) — hechos el 2026-10-14

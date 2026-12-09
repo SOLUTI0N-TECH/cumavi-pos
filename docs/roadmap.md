@@ -57,7 +57,7 @@ mock flavor stays for demos and tests. Backend plan in
 | | 22 | Several cash registers + cash in/out | M | **Done** |
 | | 23 | Contract fixes | S | **Done** |
 | | 24 | Stock per branch + transfers | M | **Done** |
-| | 25 | Purchases and suppliers | L | In progress (suppliers 2026-12-09) |
+| | 25 | Purchases and suppliers | L | In progress (suppliers, purchase orders and receipts 2026-12-09) |
 | | 26 | Push, realtime and orders inbox | M | **Done** |
 
 **Backend phase for each feature** (see [backend-roadmap.md](backend-roadmap.md)):

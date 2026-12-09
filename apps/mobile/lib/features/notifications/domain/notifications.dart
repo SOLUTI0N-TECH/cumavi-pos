@@ -77,6 +77,8 @@ sealed class NotificationTarget extends Equatable {
         ('transfer.sent', {'transferId': final String id}) => TransferTarget(
           id,
         ),
+        ('purchase.received', {'purchaseOrderId': final String id}) =>
+          PurchaseTarget(id),
         _ => null,
       };
 
@@ -94,6 +96,11 @@ final class CashSessionTarget extends NotificationTarget {
 
 final class TransferTarget extends NotificationTarget {
   const TransferTarget(super.id);
+}
+
+/// A purchase order whose goods arrived.
+final class PurchaseTarget extends NotificationTarget {
+  const PurchaseTarget(super.id);
 }
 
 /// A page of the inbox, newest first.

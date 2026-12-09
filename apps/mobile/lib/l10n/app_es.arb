@@ -94,6 +94,11 @@
   "failureSupplierNameTaken": "Ya hay un proveedor con ese nombre.",
   "failureSupplierInactive": "Ese proveedor está desactivado: actívalo o elige otro.",
   "failureSupplierNameTooShort": "Escribe el nombre del proveedor (al menos 2 letras).",
+  "failurePurchaseOrderNotFound": "No encontramos la orden de compra.",
+  "failureInvalidPurchaseTransition": "La orden cambió de estado. Actualiza para ver cómo quedó.",
+  "failureReceiveQuantityExceeded": "Estás recibiendo más unidades de las que faltan en la orden.",
+  "failurePaymentExceedsDue": "Los pagos registrados superan lo que se le debería al proveedor.",
+  "failurePurchaseSupplierRequired": "Elige el proveedor de la orden.",
   "failureStoreClosed": "La tienda está cerrada en este momento.",
   "failureNotificationNotFound": "No encontramos la notificación.",
   "failureFileNotFound": "No encontramos el archivo.",
@@ -3209,7 +3214,141 @@
     }
   },
   "purchasesTitle": "Compras",
-  "accountPurchasesHint": "Proveedores",
+  "accountPurchasesHint": "Órdenes de compra y proveedores",
+  "purchasesTabOrders": "Órdenes",
+  "purchasesTabSuppliers": "Proveedores",
+  "purchasesNewOrder": "Nueva orden",
+  "purchasesLoadFailed": "No pudimos cargar las compras",
+  "purchasesEmptyTitle": "Sin órdenes de compra",
+  "purchasesEmptyMessage": "Crea una orden para pedirle mercadería a un proveedor.",
+  "purchaseStatusDraft": "Borrador",
+  "purchaseStatusConfirmed": "Confirmada",
+  "purchaseStatusPartiallyReceived": "Recibida en parte",
+  "purchaseStatusReceived": "Recibida",
+  "purchaseStatusCancelled": "Cancelada",
+  "purchaseStatusClosed": "Cerrada con pendientes",
+  "purchaseFilterAll": "Todas",
+  "purchaseFilterDrafts": "Borradores",
+  "purchaseFilterPending": "Por recibir",
+  "purchaseFilterReceived": "Recibidas",
+  "purchaseFilterCancelled": "Canceladas",
+  "purchaseCardUnitsOrdered": "{count, plural, =1{1 unidad} other{{count} unidades}}",
+  "@purchaseCardUnitsOrdered": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "purchaseCardUnits": "{received} de {ordered} u recibidas",
+  "@purchaseCardUnits": {
+    "placeholders": {"received": {"type": "int"}, "ordered": {"type": "int"}}
+  },
+  "purchaseCardExpected": "Llega {date}",
+  "@purchaseCardExpected": {
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "purchaseFormNewTitle": "Nueva orden de compra",
+  "purchaseFormEditTitle": "Editar {number}",
+  "@purchaseFormEditTitle": {
+    "placeholders": {"number": {"type": "String"}}
+  },
+  "purchaseFormSubtitle": "Qué le pides al proveedor y a qué costo",
+  "purchaseFormSupplierLabel": "Proveedor",
+  "purchaseFormProductsTitle": "Productos",
+  "purchaseFormEmptyTitle": "Sin productos",
+  "purchaseFormEmptyMessage": "Agrega lo que le vas a pedir al proveedor.",
+  "purchaseFormLineDiscountLabel": "Descuento de la línea",
+  "purchaseFormDiscountLabel": "Descuento",
+  "purchaseFormTaxLabel": "Impuesto",
+  "purchaseFormExpectedDate": "Entrega esperada",
+  "purchaseFormDueDate": "Pagar hasta",
+  "purchaseFormPickDate": "Elegir fecha",
+  "purchaseFormClearDate": "Quitar fecha",
+  "purchaseFormSaveDraft": "Guardar borrador",
+  "purchaseFormSaveConfirm": "Guardar y confirmar",
+  "purchaseFormSaved": "Guardaste {number} como borrador",
+  "@purchaseFormSaved": {
+    "placeholders": {"number": {"type": "String"}}
+  },
+  "purchaseConfirmedDone": "{number} confirmada",
+  "@purchaseConfirmedDone": {
+    "placeholders": {"number": {"type": "String"}}
+  },
+  "purchaseTotalsSubtotal": "Subtotal",
+  "purchaseTotalsDiscount": "Descuento",
+  "purchaseTotalsTax": "Impuesto",
+  "purchaseTotalsTotal": "Total",
+  "purchaseTotalsReceived": "Recibido",
+  "purchaseTotalsBalance": "Saldo por pagar",
+  "purchaseDetailBranch": "Destino",
+  "purchaseDetailCreated": "Creada",
+  "purchaseDetailCreatedBy": "Creada por",
+  "purchaseDetailLineUnits": "{received} de {ordered} recibidas",
+  "@purchaseDetailLineUnits": {
+    "placeholders": {"received": {"type": "int"}, "ordered": {"type": "int"}}
+  },
+  "purchaseDetailUnitCost": "{cost} c/u",
+  "@purchaseDetailUnitCost": {
+    "placeholders": {"cost": {"type": "String"}}
+  },
+  "purchaseDetailEffectiveCost": "Costo final {cost} c/u",
+  "@purchaseDetailEffectiveCost": {
+    "placeholders": {"cost": {"type": "String"}}
+  },
+  "purchaseDetailReceiptsTitle": "Recepciones",
+  "purchaseDetailEdit": "Editar",
+  "purchaseDetailConfirm": "Confirmar orden",
+  "purchaseDetailReceive": "Recibir mercadería",
+  "purchaseDetailCancel": "Cancelar orden",
+  "purchaseDetailClose": "Cerrar con pendientes",
+  "purchaseDetailShare": "Enviar al proveedor",
+  "purchaseDetailCancelConfirm": "¿Cancelar {number}? Ya no se podrá recibir mercadería con ella.",
+  "@purchaseDetailCancelConfirm": {
+    "placeholders": {"number": {"type": "String"}}
+  },
+  "purchaseDetailCloseConfirm": "{number} quedará cerrada con lo recibido hasta ahora; lo que falta ya no llegará.",
+  "@purchaseDetailCloseConfirm": {
+    "placeholders": {"number": {"type": "String"}}
+  },
+  "purchaseDetailReasonLabel": "Motivo (opcional)",
+  "purchaseDetailCancelledDone": "Orden cancelada",
+  "purchaseDetailClosedDone": "Orden cerrada con pendientes",
+  "purchaseDetailClosedBanner": "Cerrada con pendientes: lo que faltaba ya no llegará.",
+  "purchaseDetailCancelledBanner": "Orden cancelada",
+  "purchaseReceiveTitle": "Recibir mercadería",
+  "purchaseReceiveHint": "Indica cuántas unidades llegaron de cada producto. Entran al stock de {branch}.",
+  "@purchaseReceiveHint": {
+    "placeholders": {"branch": {"type": "String"}}
+  },
+  "purchaseReceivePending": "{count, plural, =1{Falta 1 unidad} other{Faltan {count} unidades}}",
+  "@purchaseReceivePending": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "purchaseReceiveSave": "{count, plural, =0{Recibir} =1{Recibir 1 unidad} other{Recibir {count} unidades}}",
+  "@purchaseReceiveSave": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "purchaseReceiveSaved": "{count, plural, =1{Ingresó 1 unidad al stock} other{Ingresaron {count} unidades al stock}}",
+  "@purchaseReceiveSaved": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "purchaseShareTitle": "Orden de compra {number}",
+  "@purchaseShareTitle": {
+    "placeholders": {"number": {"type": "String"}}
+  },
+  "purchaseShareSupplier": "Proveedor: {name}",
+  "@purchaseShareSupplier": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "purchaseShareBranch": "Entregar en: {branch}",
+  "@purchaseShareBranch": {
+    "placeholders": {"branch": {"type": "String"}}
+  },
+  "purchaseShareExpected": "Para el {date}",
+  "@purchaseShareExpected": {
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "purchaseShareLine": "{quantity} × {name} — {cost} c/u",
+  "@purchaseShareLine": {
+    "placeholders": {"quantity": {"type": "int"}, "name": {"type": "String"}, "cost": {"type": "String"}}
+  },
   "suppliersTitle": "Proveedores",
   "suppliersSubtitle": "{count, plural, =0{Ningún proveedor} =1{1 proveedor} other{{count} proveedores}}",
   "@suppliersSubtitle": {

@@ -141,11 +141,11 @@ corrige algo.
 | Tabla | Columnas clave | Restricciones |
 |---|---|---|
 | `suppliers` | `business_id`, `name`, `name_normalized`, `nit`, `contact_name`, `phone_e164`, `email`, `address`, `note`, `is_active` | UNIQUE(`business_id`, `name_normalized`); sin borrado (se desactiva) |
-| `purchase_orders` | `business_id`, `branch_id` (destino), `supplier_id`, `number`, `status` (draft/confirmed/partially_received/received/cancelled), `payment_status` (unpaid/partial/paid), `order_date`, `expected_date`, `due_date`, `subtotal`, `discount_amount`, `tax_amount`, `total`, `paid_amount`, `note`, `created_by`, `confirmed_at`, `confirmed_by`, `cancelled_at`, `cancelled_by`, `cancel_reason` | UNIQUE(`business_id`, `number`) |
-| `purchase_order_lines` | `purchase_order_id`, `product_id`, `variant_id`, `product_name` snap, `variant_label` snap, `quantity_ordered`, `quantity_received` (0), `unit_cost`, `discount_amount`, `line_total` | CHECK(`quantity_received <= quantity_ordered`) |
+| `purchase_orders` (cid) | `business_id`, `branch_id` (destino), `supplier_id`, `number`, `status` (draft/confirmed/partially_received/received/cancelled), `payment_status` (unpaid/partial/paid), `closed_with_pending`, `expected_date`, `due_date` (date), `subtotal`, `discount_amount`, `tax_amount`, `total`, `received_amount`, `paid_amount`, `note`, `created_by`, `confirmed_at`, `confirmed_by`, `cancelled_at`, `cancelled_by`, `cancel_reason`; la fecha de la orden es `created_at` | UNIQUE(`business_id`, `number`); CHECK de `status`, `payment_status` y montos ≥ 0 |
+| `purchase_order_lines` | `purchase_order_id`, `position`, `product_id`, `variant_id`, `product_name` snap, `variant_label` snap, `quantity_ordered`, `quantity_received` (0), `unit_cost`, `discount_amount`, `line_total`, `allocated_total` (con descuento e impuesto prorrateados), `unit_cost_effective` | CHECK(`0 <= quantity_received <= quantity_ordered`, `quantity_ordered > 0`, costo ≥ 0); UNIQUE(`purchase_order_id`, `variant_id`) |
 | `purchase_receipts` (cid) | `purchase_order_id`, `branch_id`, `received_by`, `received_at`, `note` | |
 | `purchase_receipt_lines` | `receipt_id`, `order_line_id`, `quantity` > 0, `unit_cost` | Cada línea genera un movimiento `purchase` |
-| `purchase_payments` (cid) | `business_id`, `purchase_order_id`, `payment_method_id`, `amount`, `paid_at`, `reference`, `note`, `user_id`, `cash_movement_id` null | Σ pagos ≤ `total` |
+| `purchase_payments` (cid) | `business_id`, `purchase_order_id`, `payment_method_id`, `amount`, `paid_at`, `reference`, `note`, `user_id`, `cash_movement_id` null | Σ pagos ≤ monto adeudado (compras.md COM-R6b) |
 
 ## 10. Ecommerce
 
@@ -164,7 +164,7 @@ Las sucursales que venden en línea usan `branches.sells_online`,
 | Tabla | Columnas clave | Restricciones |
 |---|---|---|
 | `files` | `business_id` null, `owner_user_id`, `provider` (local/s3/r2), `storage_key`, `mime_type`, `size_bytes`, `width`, `height`, `sha256`, `purpose` (product_image/logo/banner/cash_photo/avatar/payment_qr), `visibility` (public/private), `deleted_at` | UNIQUE(`provider`, `storage_key`) |
-| `notifications` | `user_id`, `business_id`, `branch_id`, `type` (`order.created`, `stock.low`), `title`, `body`, `data jsonb`, `read_at` | INDEX(`user_id`, `read_at`, `created_at` DESC) |
+| `notifications` | `user_id`, `business_id`, `branch_id`, `type` (`order.created`, `stock.low`, `purchase.received`…), `title`, `body`, `data jsonb`, `read_at` | INDEX(`user_id`, `read_at`, `created_at` DESC) |
 
 ## 12. Reservado para después (no se crean en v1)
 

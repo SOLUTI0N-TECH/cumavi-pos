@@ -129,6 +129,10 @@ export const ERROR_CODES = [
   'supplierNotFound',
   'supplierNameTaken',
   'supplierInactive',
+  'purchaseOrderNotFound',
+  'invalidPurchaseTransition',
+  'receiveQuantityExceeded',
+  'paymentExceedsDue',
   // Tienda en línea y pedidos
   'storeDisabled',
   'storeClosed',

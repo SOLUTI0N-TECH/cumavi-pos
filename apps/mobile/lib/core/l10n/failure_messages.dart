@@ -88,6 +88,14 @@ extension FailureMessages on Failure {
       FailureCode.supplierNameTaken => l10n.failureSupplierNameTaken,
       FailureCode.supplierInactive => l10n.failureSupplierInactive,
       FailureCode.supplierNameTooShort => l10n.failureSupplierNameTooShort,
+      FailureCode.purchaseOrderNotFound => l10n.failurePurchaseOrderNotFound,
+      FailureCode.invalidPurchaseTransition =>
+        l10n.failureInvalidPurchaseTransition,
+      FailureCode.receiveQuantityExceeded =>
+        l10n.failureReceiveQuantityExceeded,
+      FailureCode.paymentExceedsDue => l10n.failurePaymentExceedsDue,
+      FailureCode.purchaseSupplierRequired =>
+        l10n.failurePurchaseSupplierRequired,
       FailureCode.storeClosed => l10n.failureStoreClosed,
       FailureCode.notificationNotFound => l10n.failureNotificationNotFound,
       FailureCode.fileNotFound => l10n.failureFileNotFound,

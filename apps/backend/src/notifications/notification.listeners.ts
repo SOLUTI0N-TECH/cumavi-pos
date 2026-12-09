@@ -4,6 +4,7 @@ import {
   type CashDifferenceEvent,
   DOMAIN_EVENTS,
   type OrderCreatedEvent,
+  type PurchaseReceivedEvent,
   type TransferSentEvent,
 } from '../common/events/domain-events';
 import { NotificationsService } from './notifications.service';
@@ -60,6 +61,24 @@ export class NotificationListeners {
         body: `Desde ${event.fromBranchName}`,
         data: { transferId: event.transferId },
         exceptUserId: event.sentByUserId,
+      }),
+    );
+  }
+
+  @OnEvent(DOMAIN_EVENTS.purchaseReceived, { async: true })
+  async purchaseReceived(event: PurchaseReceivedEvent) {
+    await this.safe(() =>
+      this.notifications.notify({
+        businessId: event.businessId,
+        branchId: event.branchId,
+        permission: 'purchase.view',
+        type: 'purchase.received',
+        title: `Llegó mercadería de ${event.displayNumber}`,
+        body: `${event.supplierName} · ${event.units} ${
+          event.units === 1 ? 'unidad' : 'unidades'
+        }${event.complete ? ' · completa' : ''}`,
+        data: { purchaseOrderId: event.purchaseOrderId },
+        exceptUserId: event.receivedByUserId,
       }),
     );
   }

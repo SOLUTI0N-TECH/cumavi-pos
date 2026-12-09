@@ -44,6 +44,10 @@ abstract final class AppRoutes {
   static const String customers = '/more/customers';
   static const String customerDetail = '/more/customers/:id';
   static const String purchases = '/more/purchases';
+  static const String purchaseNew = '/more/purchases/orders/new';
+  static const String purchaseDetail = '/more/purchases/orders/:id';
+  static const String purchaseEdit = '/more/purchases/orders/:id/edit';
+  static const String purchaseReceive = '/more/purchases/orders/:id/receive';
   static const String categories = '/categories';
   static const String scan = '/scan';
   static const String orders = '/orders';
@@ -110,6 +114,15 @@ abstract final class AppRoutes {
 
   static String transferDetailPath(String transferId) =>
       '/transfers/$transferId';
+
+  static String purchaseDetailPath(String orderId) =>
+      '/more/purchases/orders/$orderId';
+
+  static String purchaseEditPath(String orderId) =>
+      '${purchaseDetailPath(orderId)}/edit';
+
+  static String purchaseReceivePath(String orderId) =>
+      '${purchaseDetailPath(orderId)}/receive';
 
   static String productEditPhotoPath(String productId) =>
       '${productEditPath(productId)}/photo';

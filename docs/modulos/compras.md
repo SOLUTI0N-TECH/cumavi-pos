@@ -7,7 +7,7 @@
 | Fase backend | B9 |
 | Features móviles | F25 (nueva) |
 | Depende de | [productos](productos.md), [inventario](inventario.md), [caja](caja.md), [métodos de pago](metodos-de-pago.md) |
-| Estado | En curso: proveedores e ingreso con proveedor hechos (2026-12-09) |
+| Estado | En curso: proveedores, ingreso con proveedor, órdenes de compra y recepciones hechos (2026-12-09); faltan pagos y cuentas por pagar |
 
 ## 1. Objetivo
 
@@ -42,13 +42,23 @@ que el stock y el costo de los productos se actualicen solos.
 - **COM-R1** Solo se editan órdenes en borrador. Al confirmar se congelan
   líneas y totales (`invalidPurchaseTransition`).
 - **COM-R2** Total = Σ (cantidad × costo − descuento de línea) − descuento
-  global + impuesto. Todo en centavos.
+  global + impuesto. Todo en centavos (`purchase-rules.ts`). El descuento
+  global y el impuesto se reparten entre las líneas por mayor residuo
+  (empates a la línea anterior); la parte de cada línea
+  (`allocated_total`) ÷ cantidad, redondeada a centavos, es su **costo
+  efectivo** (`unit_cost_effective`). Descuento de línea ≤ cantidad × costo y
+  descuento global ≤ subtotal (`invalidDiscount`); impuesto ≥ 0.
 - **COM-R3** Se recibe solo una OC confirmada o parcialmente recibida, en su
-  sucursal destino (`purchase.receive` en esa sucursal). Por línea, recibido
-  acumulado ≤ pedido (`receiveQuantityExceeded`).
+  sucursal destino: la sucursal activa (`x-branch-id`) debe ser la de la OC
+  (`branchForbidden`) y el usuario necesita `purchase.receive` en ella. Por
+  línea, recibido acumulado ≤ pedido (`receiveQuantityExceeded`, con
+  `{orderLineId, pending}`). La sucursal destino se elige al crear la OC
+  (`branchId`, obligatorio) y se mantiene al editarla si no se manda.
 - **COM-R4** Cada línea recibida genera un movimiento `purchase` con
-  `unit_cost` efectivo (costo de la línea con descuentos prorrateados) y
-  `source = purchase_receipt`.
+  `unit_cost` efectivo (costo de la línea con descuento e impuesto
+  prorrateados), `source = purchase_receipt` y la nota "Compra OC-0001 ·
+  Proveedor". `received_amount` suma lo recibido a costo efectivo (la línea
+  completa suma su `allocated_total` exacto).
 - **COM-R5 Costo** según `business_settings.cost_update_mode`:
   `last` → el costo de la variante pasa a ser el último costo;
   `average` → promedio ponderado con el stock total del negocio
@@ -56,9 +66,16 @@ que el stock y el costo de los productos se actualicen solos.
   `manual` → no cambia.
 - **COM-R6** Cuando todo está recibido, la OC pasa a `received`. Si se cancela
   una OC parcialmente recibida, lo recibido se queda y lo pendiente se cierra
-  (estado `received`, con nota "cerrada con pendientes"); una OC sin
-  recepciones pasa a `cancelled`.
-- **COM-R7** Pagos: Σ pagos ≤ total (`paymentExceedsDue`); se pueden registrar
+  (estado `received` con `closed_with_pending = true`, "cerrada con
+  pendientes"); una OC sin recepciones (borrador o confirmada) pasa a
+  `cancelled`. En ambos casos se guardan `cancelled_at`, `cancelled_by` y
+  `cancel_reason`.
+- **COM-R6b Monto adeudado**: el total no cambia después de confirmar; se debe
+  `received_amount` si la OC se cerró con pendientes, nada si se canceló y el
+  total en los demás casos. Cancelar o cerrar una OC cuyos pagos superan lo
+  que quedaría adeudado responde `paymentExceedsDue` (devolver dinero al
+  negocio queda fuera de alcance).
+- **COM-R7** Pagos: Σ pagos ≤ monto adeudado (`paymentExceedsDue`); se pueden registrar
   desde la confirmación (anticipo). `payment_status` se recalcula en cada pago.
 - **COM-R8** Un pago con un método `is_cash` y la opción "desde caja" exige una
   sesión abierta en la caja elegida y crea una salida `supplier_payment`
@@ -99,14 +116,14 @@ Estado de pago independiente: `unpaid → partial → paid`.
 | POST | `/v1/suppliers` | `supplier.manage` | sí (`id` del cliente) | |
 | GET | `/v1/suppliers/{id}` | `purchase.view` o `stock.receive` | — | |
 | PATCH | `/v1/suppliers/{id}` | `supplier.manage` | — | También `isActive` |
-| GET | `/v1/purchase-orders?status&paymentStatus&supplierId&branchId&from&to` | `purchase.view` | — | |
-| POST | `/v1/purchase-orders` | `purchase.create` | sí | Borrador con líneas |
-| PUT | `/v1/purchase-orders/{id}` | `purchase.create` | — | Editar borrador |
+| GET | `/v1/purchase-orders?status&paymentStatus&supplierId&branchId&from&to&cursor&limit` | `purchase.view` | — | Más nuevas primero, por cursor (`{items, nextCursor}`); `status` en CSV (`confirmed,partiallyReceived`); solo cabeceras |
+| POST | `/v1/purchase-orders` | `purchase.create` | sí (`id` del cliente) | Borrador: `{id, supplierId, branchId, expectedDate?, dueDate?, discountAmount?, taxAmount?, note?, lines: [{productId, variantId?, quantity, unitCost, discountAmount?}]}` |
+| PUT | `/v1/purchase-orders/{id}` | `purchase.create` | — | Reemplaza un borrador (mismos campos, sin `id`) |
 | POST | `/v1/purchase-orders/{id}/confirm` | `purchase.confirm` | sí | |
-| POST | `/v1/purchase-orders/{id}/receipts` | `purchase.receive` | sí | `{id, lines: [{orderLineId, quantity}], note}` |
-| POST | `/v1/purchase-orders/{id}/cancel` | `purchase.cancel` | sí | `{reason}` |
+| POST | `/v1/purchase-orders/{id}/receipts` | `purchase.receive` + sucursal destino activa | sí (`id` de la recepción) | `{id, lines: [{orderLineId, quantity}], note}` |
+| POST | `/v1/purchase-orders/{id}/cancel` | `purchase.cancel` | sí | `{reason?}`; cancela o cierra con pendientes |
 | POST | `/v1/purchase-orders/{id}/payments` | `purchase.pay` | sí | `{id, paymentMethodId, amount, reference?, fromCashSessionId?}` |
-| GET | `/v1/purchase-orders/{id}` | `purchase.view` | — | Con recepciones y pagos |
+| GET | `/v1/purchase-orders/{id}` | `purchase.view` | — | Con líneas (pedido, recibido, pendiente, costo efectivo), recepciones y pagos |
 | GET | `/v1/payables?supplierId&dueBefore` | `purchase.view` | — | Saldos pendientes |
 
 ## 8. Errores
@@ -114,7 +131,10 @@ Estado de pago independiente: `unpaid → partial → paid`.
 `supplierNotFound`, `purchaseOrderNotFound` (404); `supplierNameTaken`,
 `supplierInactive`,
 `invalidPurchaseTransition`, `receiveQuantityExceeded`, `paymentExceedsDue`,
-`cashSessionNotOpen`, `insufficientCash` (409); `emptyGoodsReceipt` (422).
+`cashSessionNotOpen`, `insufficientCash` (409); `emptyGoodsReceipt`,
+`invalidDiscount`, `negativeCostPrice`, `invalidStockQuantity` (422);
+`branchForbidden` (403, recibir en otra sucursal). La app agrega
+`purchaseSupplierRequired` (validación local, sin código del servidor).
 
 ## 9. Permisos
 
@@ -123,7 +143,10 @@ Estado de pago independiente: `unpaid → partial → paid`.
 
 ## 10. Eventos
 
-`purchase.received` → notificación al encargado de la sucursal destino.
+`purchase.received` → notificación "Llegó mercadería de OC-0001" (cuerpo:
+proveedor, unidades y si quedó completa) a quienes tienen `purchase.view` en
+la sucursal destino, menos quien recibió; `data: {purchaseOrderId}` abre el
+detalle en la app.
 Vencimientos próximos → recordatorio (B10).
 
 ## 11. Concurrencia, idempotencia y auditoría
@@ -131,19 +154,41 @@ Vencimientos próximos → recordatorio (B10).
 - Recepción: `FOR UPDATE` en la OC; `quantity_received` con condición en el
   `UPDATE`; stock por `StockService`; costo en la misma transacción.
 - Numeración `OC-0001` con `document_sequences` (LaCase usa `MAX()+1`).
-- Auditoría: `supplier.created`, `supplier.updated`, `supplier.deactivated`;
-  confirmaciones, cancelaciones, pagos.
+- Auditoría: `supplier.created`, `supplier.updated`, `supplier.deactivated`,
+  `purchase.confirmed`, `purchase.received`, `purchase.cancelled`,
+  `purchase.closed` (cerrada con pendientes); pagos en el commit de pagos.
+- Recepción idempotente por su `id`; dos recepciones en paralelo de la misma
+  línea no superan lo pedido (el `UPDATE … WHERE quantity_received + q <=
+  quantity_ordered` decide).
 - Costo (`CostService`, compartido con el ingreso rápido): bloquea las
   variantes (`FOR UPDATE`, en orden) antes de leer costo y stock, así dos
   recepciones simultáneas de la misma variante no promedian con datos viejos.
 
 ## 12. Impacto en la app POS
 
-F25 (nuevo): Más → Compras: proveedores, lista de OCs con filtros, formulario
-(buscar o escanear productos), confirmar, recibir (cantidades por línea),
-pagos, compartir por WhatsApp. El "Ingreso de mercadería" de F3 se mantiene
-para compras rápidas sin OC; su campo "proveedor" pasa a ser un selector de
-proveedores.
+F25 (nuevo): Más → Compras, con pestañas **Órdenes** y **Proveedores**:
+
+- Órdenes: chips Todas / Borradores / Por recibir / Recibidas / Canceladas,
+  más nuevas primero y por páginas; "Nueva orden" con `purchase.create`.
+- Formulario (nueva o borrador): proveedor (selector, obligatorio),
+  productos buscados o escaneados con cantidad, costo (el actual por
+  defecto) y descuento por línea; descuento e impuesto de la orden, entrega
+  esperada, fecha de pago y nota; totales en vivo con el mismo prorrateo que
+  el backend. "Guardar borrador" o "Guardar y confirmar" (`purchase.confirm`).
+- Detalle: estado, destino, fechas, líneas (recibidas de pedidas, costo
+  efectivo si difiere), totales, recibido y saldo, recepciones. Acciones
+  según estado y permiso: Editar, Confirmar, Recibir mercadería (solo en la
+  sucursal destino), Cancelar o Cerrar con pendientes (con motivo), y
+  "Enviar al proveedor": el texto de la OC por WhatsApp si el proveedor tiene
+  celular, por el menú de compartir si no.
+- Recibir: por línea pendiente, cantidad que empieza en lo que falta y no lo
+  supera; nota opcional.
+- Pagos y "Por pagar" llegan con el último commit de B9.
+- El "Ingreso de mercadería" de F3 se mantiene para compras rápidas sin OC;
+  su campo "proveedor" es un selector de proveedores.
+- Modo demo: tres OCs de ejemplo (parcialmente recibida, confirmada y
+  borrador). Recibir registra movimientos `purchase` en el stock de demo; el
+  costo del producto no cambia (igual que el ingreso de demo).
 
 ## 13. Impacto en la web
 
@@ -175,3 +220,10 @@ negocio en lugar del enum fijo, secuencias sin `MAX()+1`.
 - Quien tiene `purchase.view` ve costos y totales de las compras, aunque no
   tenga `product.view_cost` (una OC sin montos no sirve). En el catálogo sigue
   rigiendo `product.view_cost`.
+- El costo efectivo incluye el impuesto prorrateado (lo que de verdad costó
+  cada unidad puesta en la tienda).
+- Cancelar una OC parcialmente recibida la cierra como `received` con
+  `closed_with_pending`, en lugar de un estado nuevo: lo recibido es real y
+  se debe.
+- La sucursal destino es obligatoria al crear: las rutas de compras son de
+  negocio (sin `x-branch-id`), así que la app manda la sucursal activa.

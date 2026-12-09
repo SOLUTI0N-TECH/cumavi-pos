@@ -88,7 +88,15 @@ import '../../features/orders/presentation/screens/orders_inbox_screen.dart';
 import '../../features/payment_methods/domain/usecases/payment_method_usecases.dart';
 import '../../features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import '../../features/payment_methods/presentation/screens/payment_methods_screen.dart';
+import '../../features/purchases/domain/purchase_orders.dart';
 import '../../features/purchases/domain/suppliers.dart';
+import '../../features/purchases/presentation/purchase_detail_cubit.dart';
+import '../../features/purchases/presentation/purchase_detail_screen.dart';
+import '../../features/purchases/presentation/purchase_form_cubit.dart';
+import '../../features/purchases/presentation/purchase_form_screen.dart';
+import '../../features/purchases/presentation/purchase_orders_cubit.dart';
+import '../../features/purchases/presentation/purchases_screen.dart';
+import '../../features/purchases/presentation/receive_purchase_screen.dart';
 import '../../features/purchases/presentation/supplier_form_screen.dart';
 import '../../features/purchases/presentation/suppliers_cubit.dart';
 import '../../features/purchases/presentation/suppliers_screen.dart';
@@ -1092,13 +1100,24 @@ List<RouteBase> _accountRoutes() {
     GoRoute(
       path: AppRoutes.purchases,
       builder: (BuildContext context, GoRouterState state) {
-        final bool canManage = context.read<SessionCubit>().state.can(
-          'supplier.manage',
-        );
-        return BlocProvider<SuppliersCubit>(
-          create: (_) => injector<SuppliersCubit>(param1: true),
-          child: SuppliersScreen(
+        final SessionInfo session = context.read<SessionCubit>().state;
+        final bool canManage = session.can('supplier.manage');
+        return MultiBlocProvider(
+          providers: <BlocProvider<dynamic>>[
+            BlocProvider<PurchaseOrdersCubit>(
+              create: (_) => injector<PurchaseOrdersCubit>(),
+            ),
+            BlocProvider<SuppliersCubit>(
+              create: (_) => injector<SuppliersCubit>(param1: true),
+            ),
+          ],
+          child: PurchasesScreen(
             onBack: () => context.pop(),
+            onOpenOrder: (PurchaseOrder order) =>
+                context.push<void>(AppRoutes.purchaseDetailPath(order.id)),
+            onNewOrder: session.can('purchase.create')
+                ? () => context.push<void>(AppRoutes.purchaseNew)
+                : null,
             onOpenSupplier: canManage
                 ? (Supplier supplier) => _editSupplier(context, supplier)
                 : null,
@@ -1113,6 +1132,51 @@ List<RouteBase> _accountRoutes() {
                     }
                   }
                 : null,
+          ),
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.purchaseNew,
+      builder: (BuildContext context, GoRouterState state) =>
+          _purchaseForm(context, null),
+    ),
+    GoRoute(
+      path: AppRoutes.purchaseDetail,
+      builder: (BuildContext context, GoRouterState state) {
+        return BlocProvider<PurchaseDetailCubit>(
+          create: (_) =>
+              injector<PurchaseDetailCubit>(param1: state.pathParameters['id']),
+          child: PurchaseDetailScreen(
+            onBack: () => context.pop(),
+            onEdit: (PurchaseOrder order) =>
+                context.push<void>(AppRoutes.purchaseEditPath(order.id)),
+            onReceive: (PurchaseOrder order) async {
+              await context.push<void>(AppRoutes.purchaseReceivePath(order.id));
+              // The stock (and its value) may have changed.
+              if (context.mounted) {
+                unawaited(context.read<DashboardCubit>().load());
+              }
+            },
+          ),
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.purchaseEdit,
+      builder: (BuildContext context, GoRouterState state) =>
+          _purchaseForm(context, state.pathParameters['id']),
+    ),
+    GoRoute(
+      path: AppRoutes.purchaseReceive,
+      builder: (BuildContext context, GoRouterState state) {
+        return BlocProvider<ReceivePurchaseCubit>(
+          create: (_) => injector<ReceivePurchaseCubit>(
+            param1: state.pathParameters['id'],
+          ),
+          child: ReceivePurchaseScreen(
+            onClose: () => context.pop(),
+            onSaved: (_) => context.pop(),
           ),
         );
       },
@@ -1287,6 +1351,7 @@ String notificationPath(NotificationTarget target) => switch (target) {
   OrderTarget(:final String id) => AppRoutes.orderDetailPath(id),
   CashSessionTarget(:final String id) => AppRoutes.cashSessionDetailPath(id),
   TransferTarget(:final String id) => AppRoutes.transferDetailPath(id),
+  PurchaseTarget(:final String id) => AppRoutes.purchaseDetailPath(id),
 };
 
 /// Someone else took the phone with their PIN: cart, cash and figures
@@ -1383,6 +1448,26 @@ Future<void> _editSupplier(BuildContext context, Supplier supplier) =>
         ),
       ),
     );
+
+/// "Nueva orden de compra" ([orderId] `null`) or the edit of a draft. A new
+/// order opens in place of the form; an edit goes back to its detail.
+Widget _purchaseForm(BuildContext context, String? orderId) {
+  return BlocProvider<PurchaseFormCubit>(
+    create: (_) => injector<PurchaseFormCubit>(param1: orderId),
+    child: PurchaseFormScreen(
+      canConfirm: context.read<SessionCubit>().state.can('purchase.confirm'),
+      onScan: () => _scan(context, ScanPurpose.find),
+      onPickSupplier: (BuildContext context) async {
+        final Supplier? supplier = await _pickSupplier(context);
+        return supplier == null ? null : (id: supplier.id, name: supplier.name);
+      },
+      onClose: () => context.pop(),
+      onSaved: (PurchaseOrder order) => orderId == null
+          ? context.pushReplacement(AppRoutes.purchaseDetailPath(order.id))
+          : context.pop(),
+    ),
+  );
+}
 
 /// The supplier of a purchase or a goods receipt: search one, or create it
 /// if allowed.

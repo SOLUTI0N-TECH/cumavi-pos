@@ -35,6 +35,13 @@ import 'package:cumavi_pos_mobile/features/dashboard/presentation/cubit/dashboar
 import 'package:cumavi_pos_mobile/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:cumavi_pos_mobile/features/orders/presentation/cubit/orders_badge_cubit.dart';
 import 'package:cumavi_pos_mobile/features/purchases/domain/suppliers.dart';
+import 'package:cumavi_pos_mobile/features/purchases/presentation/purchase_detail_cubit.dart';
+import 'package:cumavi_pos_mobile/features/purchases/presentation/purchase_detail_screen.dart';
+import 'package:cumavi_pos_mobile/features/purchases/presentation/purchase_form_cubit.dart';
+import 'package:cumavi_pos_mobile/features/purchases/presentation/purchase_form_screen.dart';
+import 'package:cumavi_pos_mobile/features/purchases/presentation/purchase_orders_cubit.dart';
+import 'package:cumavi_pos_mobile/features/purchases/presentation/purchases_screen.dart';
+import 'package:cumavi_pos_mobile/features/purchases/presentation/receive_purchase_screen.dart';
 import 'package:cumavi_pos_mobile/features/purchases/presentation/supplier_form_screen.dart';
 import 'package:cumavi_pos_mobile/features/purchases/presentation/suppliers_cubit.dart';
 import 'package:cumavi_pos_mobile/features/purchases/presentation/suppliers_screen.dart';
@@ -483,6 +490,139 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Importadora Illimani'), findsOneWidget);
     expect(find.text('Nuevo proveedor'), findsOneWidget);
+  });
+
+  testWidgets('purchases render', (WidgetTester tester) async {
+    await pumpScreen(
+      tester,
+      PurchasesScreen(
+        onBack: () {},
+        onOpenOrder: (_) async {},
+        onNewOrder: () async {},
+        onOpenSupplier: (_) async {},
+        onAddSupplier: () async {},
+      ),
+      providers: <AnyBlocProvider>[
+        BlocProvider<PurchaseOrdersCubit>(
+          create: (_) => injector<PurchaseOrdersCubit>(),
+        ),
+        BlocProvider<SuppliersCubit>(
+          create: (_) => injector<SuppliersCubit>(param1: true),
+        ),
+      ],
+    );
+
+    expect(find.text('Compras'), findsOneWidget);
+    expect(find.text('Por recibir'), findsOneWidget);
+    expect(find.text('Importadora Illimani'), findsOneWidget);
+    expect(find.text('Recibida en parte'), findsOneWidget);
+    expect(find.text('Nueva orden'), findsOneWidget);
+
+    await tester.tap(find.text('Proveedores'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Lácteos del Valle'), findsOneWidget);
+  });
+
+  testWidgets('purchase form renders new and as a draft', (
+    WidgetTester tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      PurchaseFormScreen(
+        canConfirm: true,
+        onClose: () {},
+        onSaved: (_) {},
+        onPickSupplier: (_) async => (id: 'supplier-2', name: 'Importadora'),
+        onScan: () async => null,
+      ),
+      providers: <AnyBlocProvider>[
+        BlocProvider<PurchaseFormCubit>(
+          create: (_) => injector<PurchaseFormCubit>(),
+        ),
+      ],
+    );
+    expect(find.text('Nueva orden de compra'), findsOneWidget);
+    expect(find.text('Sin productos'), findsOneWidget);
+    await tester.tap(find.text('Elegir proveedor'));
+    await tester.pumpAndSettle();
+    expect(find.text('Importadora'), findsOneWidget);
+
+    await pumpScreen(
+      tester,
+      PurchaseFormScreen(
+        canConfirm: true,
+        onClose: () {},
+        onSaved: (_) {},
+        onPickSupplier: (_) async => null,
+      ),
+      providers: <AnyBlocProvider>[
+        BlocProvider<PurchaseFormCubit>(
+          key: const ValueKey<String>('purchase-seed-3'),
+          create: (_) => injector<PurchaseFormCubit>(param1: 'purchase-seed-3'),
+        ),
+      ],
+    );
+    expect(find.text('Editar OC-0003'), findsOneWidget);
+    expect(find.text('Chompa de lana'), findsOneWidget);
+    expect(find.text('Guardar y confirmar'), findsOneWidget);
+  });
+
+  testWidgets('purchase detail renders each status', (
+    WidgetTester tester,
+  ) async {
+    Future<void> detail(String id) => pumpScreen(
+      tester,
+      PurchaseDetailScreen(
+        onBack: () {},
+        onEdit: (_) async {},
+        onReceive: (_) async {},
+      ),
+      providers: <AnyBlocProvider>[
+        BlocProvider<PurchaseDetailCubit>(
+          key: ValueKey<String>(id),
+          create: (_) => injector<PurchaseDetailCubit>(param1: id),
+        ),
+      ],
+    );
+
+    await detail('purchase-seed-1');
+    expect(find.text('OC-0001'), findsOneWidget);
+    expect(find.text('6 de 12 recibidas · Bs 38,00 c/u'), findsOneWidget);
+    expect(find.text('Recibir mercadería'), findsOneWidget);
+    expect(find.text('Cerrar con pendientes'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Recepciones'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    await detail('purchase-seed-2');
+    expect(find.text('Confirmada'), findsOneWidget);
+    expect(find.text('Cancelar orden'), findsOneWidget);
+    expect(find.byTooltip('Enviar al proveedor'), findsOneWidget);
+
+    await detail('purchase-seed-3');
+    expect(find.text('Borrador'), findsOneWidget);
+    expect(find.text('Confirmar orden'), findsOneWidget);
+    expect(find.text('Editar'), findsOneWidget);
+  });
+
+  testWidgets('receiving a purchase renders', (WidgetTester tester) async {
+    await pumpScreen(
+      tester,
+      ReceivePurchaseScreen(onClose: () {}, onSaved: (_) {}),
+      providers: <AnyBlocProvider>[
+        BlocProvider<ReceivePurchaseCubit>(
+          create: (_) =>
+              injector<ReceivePurchaseCubit>(param1: 'purchase-seed-1'),
+        ),
+      ],
+    );
+
+    expect(find.text('Recibir mercadería'), findsOneWidget);
+    expect(find.text('Faltan 6 unidades'), findsOneWidget);
+    expect(find.text('Recibir 6 unidades'), findsOneWidget);
   });
 
   testWidgets('role form and detail render', (WidgetTester tester) async {
