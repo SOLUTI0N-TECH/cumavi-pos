@@ -4611,6 +4611,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activityFilterInventory => 'Inventario';
 
   @override
+  String get activityFilterPurchases => 'Compras';
+
+  @override
   String get activityFilterTeam => 'Equipo';
 
   @override
@@ -4624,7 +4627,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get activityEmptyMessage =>
-      'Aquí verás las anulaciones, los ajustes de stock, los cambios del equipo y los accesos.';
+      'Aquí verás las anulaciones, los ajustes de stock, las compras, los cambios del equipo y los accesos.';
 
   @override
   String get activityToday => 'Hoy';
@@ -4815,6 +4818,46 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String activityActionPurchaseConfirmed(String name) {
+    return '$name confirmó una orden de compra';
+  }
+
+  @override
+  String activityActionPurchaseReceived(String name) {
+    return '$name recibió mercadería de una compra';
+  }
+
+  @override
+  String activityActionPurchaseCancelled(String name) {
+    return '$name canceló una orden de compra';
+  }
+
+  @override
+  String activityActionPurchaseClosed(String name) {
+    return '$name cerró una compra con pendientes';
+  }
+
+  @override
+  String activityActionPurchasePaid(String name) {
+    return '$name registró un pago a un proveedor';
+  }
+
+  @override
+  String activityActionSupplierCreated(String name) {
+    return '$name agregó un proveedor';
+  }
+
+  @override
+  String activityActionSupplierUpdated(String name) {
+    return '$name editó un proveedor';
+  }
+
+  @override
+  String activityActionSupplierDeactivated(String name) {
+    return '$name desactivó un proveedor';
+  }
+
+  @override
   String activityActionUnknown(String name, String action) {
     return '$name: $action';
   }
@@ -4827,6 +4870,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get purchasesTabOrders => 'Órdenes';
+
+  @override
+  String get purchasesTabPayables => 'Por pagar';
 
   @override
   String get purchasesTabSuppliers => 'Proveedores';
@@ -5018,6 +5064,115 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get purchaseDetailClose => 'Cerrar con pendientes';
+
+  @override
+  String get purchasePaymentTitle => 'Registrar pago';
+
+  @override
+  String purchasePaymentSubtitle(String number, String balance) {
+    return '$number · saldo $balance';
+  }
+
+  @override
+  String get purchasePaymentMethod => 'Método de pago';
+
+  @override
+  String get purchasePaymentAmount => 'Monto';
+
+  @override
+  String get purchasePaymentReference => 'Referencia';
+
+  @override
+  String get purchasePaymentReferenceOptional => 'Referencia (opcional)';
+
+  @override
+  String get purchasePaymentFromCash => 'Pagar desde caja';
+
+  @override
+  String get purchasePaymentFromCashHint =>
+      'El efectivo sale de la caja abierta y baja lo esperado al cierre.';
+
+  @override
+  String get purchasePaymentSave => 'Registrar pago';
+
+  @override
+  String get purchasePaymentNoMethods => 'No hay métodos de pago activos';
+
+  @override
+  String purchasePaidDone(String amount) {
+    return 'Pago de $amount registrado';
+  }
+
+  @override
+  String get purchasePaymentUnpaid => 'Sin pagar';
+
+  @override
+  String get purchasePaymentPartial => 'Pago parcial';
+
+  @override
+  String get purchasePaymentPaid => 'Pagada';
+
+  @override
+  String get purchasePaymentFromCashTag => 'desde caja';
+
+  @override
+  String purchasePaymentReferenceValue(String reference) {
+    return 'Ref. $reference';
+  }
+
+  @override
+  String get purchaseTotalsPaid => 'Pagado';
+
+  @override
+  String get purchaseDetailPaymentsTitle => 'Pagos';
+
+  @override
+  String get purchaseDetailPay => 'Registrar pago';
+
+  @override
+  String get payablesEmptyTitle => 'Nada por pagar';
+
+  @override
+  String get payablesEmptyMessage =>
+      'Las órdenes confirmadas con saldo pendiente aparecen aquí.';
+
+  @override
+  String get payablesTotal => 'Total por pagar';
+
+  @override
+  String payablesOverdue(String amount) {
+    return '$amount vencido';
+  }
+
+  @override
+  String get payablesBySupplier => 'Por proveedor';
+
+  @override
+  String get payablesOrders => 'Órdenes con saldo';
+
+  @override
+  String payablesOrderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count órdenes',
+      one: '1 orden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String payablesDue(String date) {
+    return 'Vence el $date';
+  }
+
+  @override
+  String payablesOverdueSince(String date) {
+    return 'Venció el $date';
+  }
+
+  @override
+  String get payablesNoDueDate => 'Sin fecha de pago';
 
   @override
   String get purchaseDetailShare => 'Enviar al proveedor';

@@ -25,6 +25,8 @@ import {
   CancelPurchaseDto,
   CreatePurchaseOrderDto,
   ListPurchaseOrdersQuery,
+  PayablesQuery,
+  PayPurchaseDto,
   PurchaseOrderInputDto,
   ReceivePurchaseDto,
 } from './dtos/purchase-order.dtos';
@@ -33,6 +35,10 @@ import {
   PurchaseOrderSummaryDto,
   PurchaseOrdersService,
 } from './purchase-orders.service';
+import {
+  PayablesDto,
+  PurchasePaymentsService,
+} from './purchase-payments.service';
 
 /**
  * Órdenes de compra (docs/modulos/compras.md §7). La sucursal destino va en
@@ -44,6 +50,7 @@ import {
 export class PurchaseOrdersController {
   constructor(
     private readonly orders: PurchaseOrdersService,
+    private readonly payments: PurchasePaymentsService,
     private readonly idempotency: IdempotencyService,
   ) {}
 
@@ -163,5 +170,46 @@ export class PurchaseOrdersController {
       () => this.orders.cancel(ctx, id, dto),
       () => id,
     );
+  }
+
+  /** Abono al proveedor; con `fromCashSessionId`, sale de esa caja. */
+  @Post(':id/payments')
+  @HttpCode(200)
+  @Idempotent()
+  @RequirePermission('purchase.pay')
+  pay(
+    @Ctx() ctx: TenantContext,
+    @IdempotencyKey() key: string | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: PayPurchaseDto,
+  ): Promise<PurchaseOrderDto> {
+    return this.idempotency.run(
+      {
+        userId: ctx.userId,
+        key,
+        method: 'POST',
+        path: `/v1/purchase-orders/${id}/payments`,
+        body: dto,
+      },
+      () => this.payments.pay(ctx, id, dto),
+      () => id,
+    );
+  }
+}
+
+/** Cuentas por pagar a proveedores (compras.md §7). */
+@ApiTags('purchases')
+@Controller('payables')
+@BusinessScoped()
+export class PayablesController {
+  constructor(private readonly payments: PurchasePaymentsService) {}
+
+  @Get()
+  @RequirePermission('purchase.view')
+  list(
+    @Ctx() ctx: TenantContext,
+    @Query() query: PayablesQuery,
+  ): Promise<PayablesDto> {
+    return this.payments.payables(ctx, query);
   }
 }

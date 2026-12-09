@@ -3,8 +3,8 @@
 Plan para construir `cumavi-shop-backend` (`apps/backend`) y conectar la app POS y el catálogo
 web. Estado: **Planificado** · **En curso** · **Hecho**.
 
-Última actualización: 2026-12-09 (B0–B8 hechos en backend, app y web,
-incluido clientes en la app (F9); el backend vive en
+Última actualización: 2026-12-09 (B0–B9 hechos en backend, app y web,
+incluido clientes en la app (F9) y compras (F25); el backend vive en
 `apps/backend` del monorepo).
 
 ## Reglas
@@ -30,7 +30,7 @@ incluido clientes en la app (F9); el backend vive en
 | B6 | Clientes | S | F9 | — | F9 | **Hecho** (backend 2026-10-14; app 2026-12-08) |
 | B7 | Ecommerce y pedidos | L | F11, F12, F26 | API, sin exportación estática | F11, F12, F13 | **Hecho** (backend y web 2026-10-14; app 2026-10-16) |
 | B8 | Equipo y roles | M | F14 | — | F14 | **Hecho** (empleados 2026-10-14/16; roles, PIN y auditoría 2026-12-09) |
-| B9 | Compras | L | F25 | — | — | **En curso** (proveedores, órdenes y recepciones 2026-12-09) |
+| B9 | Compras | L | F25 | — | — | **Hecho** (2026-12-09) |
 | B10 | Reportes y alertas | M/L | F15, F16 | — | F15, F16 | Planificado |
 | B11 | Posterior | — | F8, F10 | marketplace | F8, F10 | — |
 
@@ -441,6 +441,27 @@ menos de 2 s y se cobra como venta.
   envío de la OC al proveedor por WhatsApp (texto). La notificación abre el
   detalle (`PurchaseTarget`). Mock con tres OCs de ejemplo.
 
+**Pagos y cuentas por pagar (2026-12-09):**
+
+- Entidad `purchase_payments` (migración `PurchasePayments`): método con su
+  nombre e `is_cash` como foto, monto > 0, referencia, nota, usuario y
+  `cash_movement_id`.
+- `POST /v1/purchase-orders/:id/payments` (`purchase.pay`, idempotente por el
+  `id` del pago): OC `FOR UPDATE`, método activo, referencia si el método la
+  pide, Σ pagos ≤ monto adeudado (`paymentExceedsDue` con `{balance}`);
+  recalcula `paid_amount` y `payment_status`. Auditoría `purchase.paid`.
+- Desde caja (`fromCashSessionId`): método de efectivo, `cash.movement`,
+  sesión abierta de una sucursal accesible; `CashMovementsService
+  .recordAutomaticOut` (exportado por `CashModule`) bloquea la sesión, exige
+  efectivo y crea la salida `supplier_payment` con `source_type =
+  'purchase_payment'`.
+- `GET /v1/payables?supplierId&dueBefore` (`purchase.view`): total, vencido
+  (zona horaria del negocio), saldo por proveedor y OCs con saldo por fecha
+  de pago. `GET /purchase-orders/:id` trae los pagos.
+- App: estado de pago, pagos y "Registrar pago" en el detalle (hoja con
+  método, monto, referencia y "Pagar desde caja"); pestaña "Por pagar";
+  grupo "Compras" en Actividad. El mock descuenta de la caja de demo.
+
 ## B10 · Reportes y alertas — M/L
 
 - Reportes de ventas, margen, cierres, inventario, cuentas por pagar; CSV y
@@ -477,7 +498,7 @@ Detalle en [roadmap.md](roadmap.md), fase 5.
 | F22 | Varias cajas; entradas y salidas; cierre ciego | B4 | **Hecho** (2026-10-14/16) |
 | F23 | Ajustes de contrato: `saleLineId`, `cashSessionId`, `unitCost`, uuid de variante, variante por defecto | B2–B5 | **Hecho** (2026-10-14/16) |
 | F24 | Stock por sucursal y transferencias | B3 | **Hecho** (2026-10-14/16) |
-| F25 | Compras | B9 | **En curso** (proveedores, órdenes y recepciones 2026-12-09) |
+| F25 | Compras | B9 | **Hecho** (2026-12-09) |
 | F26 | Push, socket y bandeja de pedidos | B7 | **Hecho** (2026-10-14/16) |
 
 ## Cambios que la web necesita (B7) — hechos el 2026-10-14

@@ -42,6 +42,30 @@ extension PurchaseOrderStatusView on PurchaseOrder {
   );
 }
 
+/// How much of the order is paid: "Sin pagar", "Pago parcial", "Pagada".
+extension PurchasePaymentStatusView on PurchasePaymentStatus {
+  String label(AppLocalizations l10n) => switch (this) {
+    PurchasePaymentStatus.unpaid => l10n.purchasePaymentUnpaid,
+    PurchasePaymentStatus.partial => l10n.purchasePaymentPartial,
+    PurchasePaymentStatus.paid => l10n.purchasePaymentPaid,
+  };
+
+  StatusPill pill(AppLocalizations l10n) => StatusPill(
+    label: label(l10n),
+    height: 28,
+    background: switch (this) {
+      PurchasePaymentStatus.unpaid => AppColors.divider,
+      PurchasePaymentStatus.partial => AppColors.warningSurface,
+      PurchasePaymentStatus.paid => AppColors.successSurface,
+    },
+    foreground: switch (this) {
+      PurchasePaymentStatus.unpaid => AppColors.inkSoft,
+      PurchasePaymentStatus.partial => AppColors.warningText,
+      PurchasePaymentStatus.paid => AppColors.successTextStrong,
+    },
+  );
+}
+
 extension PurchaseListFilterView on PurchaseListFilter {
   String label(AppLocalizations l10n) => switch (this) {
     PurchaseListFilter.all => l10n.purchaseFilterAll,

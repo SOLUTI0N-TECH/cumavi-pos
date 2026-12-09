@@ -61,7 +61,11 @@ comparado con lo contado. **Sin turnos**: abrir y cerrar directamente.
 - **CAJ-R8** Una venta solo se puede anular mientras su sesión siga abierta
   (ver [ventas](ventas.md) VEN-R8).
 - **CAJ-R9** Un pago a proveedor "desde caja" crea automáticamente una salida
-  con motivo `supplier_payment` (ver [compras](compras.md)).
+  con motivo `supplier_payment`, `source_type = 'purchase_payment'` y
+  `source_id` = el pago, con la descripción "Pago OC-0001 · Proveedor"
+  (`CashMovementsService.recordAutomaticOut`): bloquea la sesión
+  `FOR UPDATE`, exige efectivo suficiente (`insufficientCash`) y baja el
+  esperado. Pide `cash.movement`; ver [compras](compras.md) COM-R8.
 - **CAJ-R10** Un usuario puede tener sesiones abiertas en cajas distintas de
   sucursales distintas, pero la app trabaja con una caja activa a la vez.
 

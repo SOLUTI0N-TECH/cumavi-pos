@@ -1,10 +1,13 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:cumavi_pos_mobile/core/error/failure.dart';
+import 'package:cumavi_pos_mobile/core/l10n/l10n.dart';
 import 'package:cumavi_pos_mobile/core/utils/result.dart';
 import 'package:cumavi_pos_mobile/features/activity/data/activity_repositories.dart';
 import 'package:cumavi_pos_mobile/features/activity/domain/activity.dart';
 import 'package:cumavi_pos_mobile/features/activity/presentation/activity_cubit.dart';
+import 'package:cumavi_pos_mobile/features/activity/presentation/activity_screen.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fake_api.dart';
@@ -110,6 +113,33 @@ void main() {
       expect(ActivityFilter.cash.matches('sale.cancelled'), isFalse);
       expect(ActivityFilter.team.matches('role.updated'), isTrue);
       expect(ActivityFilter.all.matches('anything.new'), isTrue);
+      expect(ActivityFilter.purchases.matches('purchase.paid'), isTrue);
+      expect(ActivityFilter.purchases.matches('supplier.created'), isTrue);
+      expect(ActivityFilter.purchases.matches('product.archived'), isFalse);
+    });
+
+    test('purchases read as sentences', () {
+      final AppLocalizations l10n = lookupAppLocalizations(const Locale('es'));
+      ActivityEntry entry(String action) => ActivityEntry(
+        id: action,
+        action: action,
+        entity: 'purchase_order',
+        createdAt: DateTime(2026, 12, 9),
+        userName: 'Ana',
+      );
+
+      expect(
+        activitySentence(l10n, entry('purchase.paid')),
+        'Ana registró un pago a un proveedor',
+      );
+      expect(
+        activitySentence(l10n, entry('purchase.closed')),
+        'Ana cerró una compra con pendientes',
+      );
+      expect(
+        activitySentence(l10n, entry('supplier.deactivated')),
+        'Ana desactivó un proveedor',
+      );
     });
   });
 

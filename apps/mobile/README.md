@@ -182,7 +182,7 @@ según el modo:
 | `ActivityRepository` | `RemoteActivityRepository` (`/audit-logs`, permiso `audit.view`) | `InMemoryActivityRepository` (una semana de ejemplo) |
 | `CustomerRepository` | `RemoteCustomerRepository` | `InMemoryCustomerRepository` (3 clientes; totales con las ventas de demo) |
 | `SupplierRepository` | `RemoteSupplierRepository` | `InMemorySupplierRepository` (3 proveedores: Distribuidora Andina, Importadora Illimani, Lácteos del Valle) |
-| `PurchaseOrderRepository` | `RemotePurchaseOrderRepository` | `InMemoryPurchaseOrderRepository` (OC-0001 recibida en parte, OC-0002 confirmada, OC-0003 borrador; recibir registra movimientos `purchase`, sin cambiar el costo) |
+| `PurchaseOrderRepository` | `RemotePurchaseOrderRepository` | `InMemoryPurchaseOrderRepository` (OC-0001 recibida en parte, vencida y con un pago; OC-0002 confirmada; OC-0003 borrador; recibir registra movimientos `purchase`, sin cambiar el costo; pagar desde caja registra la salida en la caja de demo; "Por pagar" se calcula en memoria) |
 
 Con la API:
 
@@ -246,12 +246,12 @@ elegida de la galería; el stock del producto es la suma de sus variantes.
 | Ventas | Elegir caja y abrirla · Venta · Buscador, catálogo y escáner · Elegir variante · Cobro con pago dividido y cliente opcional · Venta registrada · Entradas y salidas · Cierre de caja (ciego sin permiso) |
 | Comprobante | Ver · Imprimir · Compartir (venta y devolución) |
 | Inventario | Lista · Detalle (stock en otras sucursales, precio por sucursal, movimientos) · Crear y editar producto · Ingreso · Ajuste · Quitar fondo |
-| Más | Cuenta · Cambiar usuario con PIN · Bloquear · Mi PIN · Bloqueo automático · Negocio · Ajustes del negocio · Métodos de pago · Cajas · Categorías · Equipo (miembros, roles, borrar PIN) · Actividad · Clientes (lista, ficha, alta) · Compras (órdenes: lista por estado, formulario, detalle, recibir, enviar por WhatsApp; proveedores) · Tienda en línea y póster QR · Pedidos en línea · Historial de ventas · Historial de cierres · Movimientos de stock · Transferencias · Cambiar de sucursal |
+| Más | Cuenta · Cambiar usuario con PIN · Bloquear · Mi PIN · Bloqueo automático · Negocio · Ajustes del negocio · Métodos de pago · Cajas · Categorías · Equipo (miembros, roles, borrar PIN) · Actividad · Clientes (lista, ficha, alta) · Compras (órdenes: lista por estado, formulario, detalle, recibir, registrar pago —también desde caja—, enviar por WhatsApp; por pagar; proveedores) · Tienda en línea y póster QR · Pedidos en línea · Historial de ventas · Historial de cierres · Movimientos de stock · Transferencias · Cambiar de sucursal |
 
 ## Pendiente
 
 Plan completo en `../../docs/roadmap.md`. Lo próximo en la app:
 
-- Pagos a proveedores y cuentas por pagar (resto de F25), reportes (F15), alertas de stock (F16),
+- Reportes (F15), alertas de stock (F16),
   promociones (F8) y fiado (F10).
 - Probar la impresión con las impresoras térmicas que usarán los vendedores.

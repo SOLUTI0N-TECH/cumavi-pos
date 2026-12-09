@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/domain/payment_method.dart';
 import '../../../core/error/failure.dart';
 import '../../../core/usecases/use_case.dart';
 import '../../../core/utils/result.dart';
@@ -126,6 +127,46 @@ final class PurchaseReceipt extends Equatable {
   ];
 }
 
+/// A payment to the supplier (COM-R7).
+final class PurchasePayment extends Equatable {
+  const PurchasePayment({
+    required this.id,
+    required this.paidAt,
+    required this.amount,
+    required this.methodName,
+    required this.paidByName,
+    this.isCash = false,
+    this.fromCash = false,
+    this.reference,
+    this.note,
+  });
+
+  final String id;
+  final DateTime paidAt;
+  final double amount;
+  final String methodName;
+  final bool isCash;
+
+  /// It came out of a cash drawer (COM-R8).
+  final bool fromCash;
+  final String? reference;
+  final String? note;
+  final String paidByName;
+
+  @override
+  List<Object?> get props => <Object?>[
+    id,
+    paidAt,
+    amount,
+    methodName,
+    isCash,
+    fromCash,
+    reference,
+    note,
+    paidByName,
+  ];
+}
+
 /// A purchase order. In lists only the header comes ([lines] empty), with
 /// [lineCount] and the units.
 final class PurchaseOrder extends Equatable {
@@ -160,6 +201,7 @@ final class PurchaseOrder extends Equatable {
     this.cancelledAt,
     this.lines = const <PurchaseOrderLine>[],
     this.receipts = const <PurchaseReceipt>[],
+    this.payments = const <PurchasePayment>[],
   }) : amountDue = amountDue ?? total,
        balance = balance ?? total;
 
@@ -206,8 +248,15 @@ final class PurchaseOrder extends Equatable {
   final DateTime? cancelledAt;
   final List<PurchaseOrderLine> lines;
   final List<PurchaseReceipt> receipts;
+  final List<PurchasePayment> payments;
 
   bool get isDraft => status == PurchaseStatus.draft;
+
+  /// Confirmed or received with something still owed (an advance counts).
+  bool get canPay =>
+      status != PurchaseStatus.draft &&
+      status != PurchaseStatus.cancelled &&
+      balance >= 0.01;
 
   /// Goods can still arrive.
   bool get canReceive =>
@@ -276,6 +325,7 @@ final class PurchaseOrder extends Equatable {
     cancelledAt,
     lines,
     receipts,
+    payments,
   ];
 }
 
@@ -439,6 +489,85 @@ final class PurchaseTotals {
   }
 }
 
+/// "Registrar pago": how much, with which method and, for cash, whether it
+/// comes out of the open drawer.
+final class PurchasePaymentDraft extends Equatable {
+  const PurchasePaymentDraft({
+    required this.method,
+    required this.amount,
+    this.reference,
+    this.note,
+    this.fromCashSessionId,
+  });
+
+  final PaymentMethod method;
+  final double amount;
+  final String? reference;
+  final String? note;
+
+  /// The open session the cash comes out of; only with a cash method.
+  final String? fromCashSessionId;
+
+  @override
+  List<Object?> get props => <Object?>[
+    method,
+    amount,
+    reference,
+    note,
+    fromCashSessionId,
+  ];
+}
+
+/// An order with something owed, and whether its payment date passed.
+final class PayableOrder extends Equatable {
+  const PayableOrder({required this.order, this.overdue = false});
+
+  final PurchaseOrder order;
+  final bool overdue;
+
+  @override
+  List<Object?> get props => <Object?>[order, overdue];
+}
+
+/// What is owed to one supplier.
+final class PayableSupplier extends Equatable {
+  const PayableSupplier({
+    required this.supplier,
+    required this.balance,
+    required this.orderCount,
+    this.overdue = 0,
+  });
+
+  final PurchaseSupplierRef supplier;
+  final double balance;
+
+  /// The part of [balance] past its payment date.
+  final double overdue;
+  final int orderCount;
+
+  @override
+  List<Object?> get props => <Object?>[supplier, balance, overdue, orderCount];
+}
+
+/// "Por pagar": the total owed, by supplier, and the orders, soonest due
+/// first.
+final class Payables extends Equatable {
+  const Payables({
+    required this.total,
+    required this.overdue,
+    required this.suppliers,
+    required this.orders,
+  });
+
+  final double total;
+  final double overdue;
+  final List<PayableSupplier> suppliers;
+  final List<PayableOrder> orders;
+
+  @override
+  List<Object?> get props => <Object?>[total, overdue, suppliers, orders];
+}
+
 /// A page of orders, newest first.
 final class PurchaseOrderPage extends Equatable {
   const PurchaseOrderPage({required this.items, this.nextCursor});
@@ -477,6 +606,13 @@ abstract interface class PurchaseOrderRepository {
 
   /// Cancels it, or closes what is pending if something arrived.
   Future<Result<PurchaseOrder>> cancel(String id, {String? reason});
+
+  /// A payment to the supplier; with [PurchasePaymentDraft.fromCashSessionId]
+  /// the cash leaves that drawer (`insufficientCash`, `cashSessionNotOpen`).
+  Future<Result<PurchaseOrder>> pay(String id, PurchasePaymentDraft draft);
+
+  /// What is owed, soonest due first.
+  Future<Result<Payables>> getPayables({String? supplierId});
 }
 
 final class GetPurchaseOrders
@@ -645,4 +781,68 @@ final class CancelPurchaseOrder
       reason: reason == null || reason.isEmpty ? null : reason,
     );
   }
+}
+
+/// "Registrar pago": above 0, no more than the balance, with a reference
+/// when the method asks for one; only cash comes out of the drawer.
+final class PayPurchase
+    implements
+        UseCase<
+          PurchaseOrder,
+          ({PurchaseOrder order, PurchasePaymentDraft draft})
+        > {
+  const PayPurchase(this._repository);
+
+  final PurchaseOrderRepository _repository;
+
+  @override
+  Future<Result<PurchaseOrder>> call(
+    ({PurchaseOrder order, PurchasePaymentDraft draft}) input,
+  ) {
+    final PurchasePaymentDraft draft = input.draft;
+    final FailureCode? invalid = validate(input.order, draft);
+    if (invalid != null) {
+      return Future<Result<PurchaseOrder>>.value(
+        Failed<PurchaseOrder>(ValidationFailure(invalid)),
+      );
+    }
+    final String? reference = draft.reference?.trim();
+    final String? note = draft.note?.trim();
+    return _repository.pay(
+      input.order.id,
+      PurchasePaymentDraft(
+        method: draft.method,
+        amount: draft.amount,
+        reference: reference == null || reference.isEmpty ? null : reference,
+        note: note == null || note.isEmpty ? null : note,
+        fromCashSessionId: draft.method.isCash ? draft.fromCashSessionId : null,
+      ),
+    );
+  }
+
+  static FailureCode? validate(
+    PurchaseOrder order,
+    PurchasePaymentDraft draft,
+  ) {
+    final int amount = (draft.amount * 100).round();
+    if (amount <= 0) return FailureCode.invalidCashMovementAmount;
+    if (amount > (order.balance * 100).round()) {
+      return FailureCode.paymentExceedsDue;
+    }
+    if (draft.method.requiresReference &&
+        (draft.reference?.trim().isEmpty ?? true)) {
+      return FailureCode.paymentReferenceRequired;
+    }
+    return null;
+  }
+}
+
+final class GetPayables implements UseCase<Payables, String?> {
+  const GetPayables(this._repository);
+
+  final PurchaseOrderRepository _repository;
+
+  @override
+  Future<Result<Payables>> call(String? supplierId) =>
+      _repository.getPayables(supplierId: supplierId);
 }

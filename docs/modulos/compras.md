@@ -7,7 +7,7 @@
 | Fase backend | B9 |
 | Features móviles | F25 (nueva) |
 | Depende de | [productos](productos.md), [inventario](inventario.md), [caja](caja.md), [métodos de pago](metodos-de-pago.md) |
-| Estado | En curso: proveedores, ingreso con proveedor, órdenes de compra y recepciones hechos (2026-12-09); faltan pagos y cuentas por pagar |
+| Estado | Hecho (2026-12-09): proveedores, ingreso con proveedor, órdenes de compra, recepciones con costo, pagos (también desde caja) y cuentas por pagar |
 
 ## 1. Objetivo
 
@@ -75,11 +75,22 @@ que el stock y el costo de los productos se actualicen solos.
   total en los demás casos. Cancelar o cerrar una OC cuyos pagos superan lo
   que quedaría adeudado responde `paymentExceedsDue` (devolver dinero al
   negocio queda fuera de alcance).
-- **COM-R7** Pagos: Σ pagos ≤ monto adeudado (`paymentExceedsDue`); se pueden registrar
-  desde la confirmación (anticipo). `payment_status` se recalcula en cada pago.
-- **COM-R8** Un pago con un método `is_cash` y la opción "desde caja" exige una
-  sesión abierta en la caja elegida y crea una salida `supplier_payment`
-  (`cashSessionNotOpen`, `insufficientCash`).
+- **COM-R7** Pagos: Σ pagos ≤ monto adeudado (`paymentExceedsDue`, con
+  `{balance}`); se pueden registrar desde la confirmación (anticipo) en OCs
+  `confirmed`, `partially_received` o `received` (si no,
+  `invalidPurchaseTransition`). Monto > 0; el método debe estar activo
+  (`paymentMethodNotFound`) y, si pide referencia, traerla
+  (`paymentReferenceRequired`). El pago guarda el nombre del método e
+  `is_cash` como foto. `payment_status` (`unpaid`/`partial`/`paid`) se
+  recalcula en cada pago.
+- **COM-R8** Pagar "desde caja" (`fromCashSessionId`) exige un método
+  `is_cash` (si no, `validationFailed`), el permiso `cash.movement` además de
+  `purchase.pay`, y una sesión abierta de una sucursal a la que el usuario
+  tiene acceso (la ruta es de negocio, no de sucursal: `cashSessionNotOpen`,
+  `branchForbidden`). Bloquea la sesión (`FOR UPDATE`), exige efectivo
+  suficiente (`insufficientCash`) y crea una salida `supplier_payment` con
+  `source_type = 'purchase_payment'` y la descripción "Pago OC-0001 ·
+  Proveedor" (CAJ-R9); el pago guarda `cash_movement_id`.
 - **COM-R9** Proveedor con nombre único en el negocio, sin importar mayúsculas,
   tildes ni espacios (`supplierNameTaken`). No se borra: se desactiva con
   `PATCH {isActive: false}`. Uno inactivo no aparece en la lista (salvo
@@ -122,18 +133,21 @@ Estado de pago independiente: `unpaid → partial → paid`.
 | POST | `/v1/purchase-orders/{id}/confirm` | `purchase.confirm` | sí | |
 | POST | `/v1/purchase-orders/{id}/receipts` | `purchase.receive` + sucursal destino activa | sí (`id` de la recepción) | `{id, lines: [{orderLineId, quantity}], note}` |
 | POST | `/v1/purchase-orders/{id}/cancel` | `purchase.cancel` | sí | `{reason?}`; cancela o cierra con pendientes |
-| POST | `/v1/purchase-orders/{id}/payments` | `purchase.pay` | sí | `{id, paymentMethodId, amount, reference?, fromCashSessionId?}` |
+| POST | `/v1/purchase-orders/{id}/payments` | `purchase.pay` (+ `cash.movement` desde caja) | sí (`id` del pago) | `{id, paymentMethodId, amount, reference?, note?, fromCashSessionId?}`; devuelve la OC con sus pagos |
 | GET | `/v1/purchase-orders/{id}` | `purchase.view` | — | Con líneas (pedido, recibido, pendiente, costo efectivo), recepciones y pagos |
-| GET | `/v1/payables?supplierId&dueBefore` | `purchase.view` | — | Saldos pendientes |
+| GET | `/v1/payables?supplierId&dueBefore` | `purchase.view` | — | OCs confirmadas, parcialmente recibidas o recibidas con saldo > 0, por vencimiento (sin fecha al final): `{total, overdue, suppliers: [{supplier, balance, overdue, orderCount}] (mayor saldo primero), orders: [cabecera + overdue]}`; vencida = fecha de pago anterior a hoy en la zona horaria del negocio; `dueBefore` = `YYYY-MM-DD` |
 
 ## 8. Errores
 
-`supplierNotFound`, `purchaseOrderNotFound` (404); `supplierNameTaken`,
+`supplierNotFound`, `purchaseOrderNotFound`, `paymentMethodNotFound` (404);
+`supplierNameTaken`,
 `supplierInactive`,
 `invalidPurchaseTransition`, `receiveQuantityExceeded`, `paymentExceedsDue`,
 `cashSessionNotOpen`, `insufficientCash` (409); `emptyGoodsReceipt`,
-`invalidDiscount`, `negativeCostPrice`, `invalidStockQuantity` (422);
-`branchForbidden` (403, recibir en otra sucursal). La app agrega
+`invalidDiscount`, `negativeCostPrice`, `invalidStockQuantity`,
+`paymentReferenceRequired`, `validationFailed` (422); `branchForbidden` (403,
+recibir en otra sucursal o pagar desde la caja de una sucursal sin acceso),
+`permissionDenied` (403, desde caja sin `cash.movement`). La app agrega
 `purchaseSupplierRequired` (validación local, sin código del servidor).
 
 ## 9. Permisos
@@ -156,7 +170,10 @@ Vencimientos próximos → recordatorio (B10).
 - Numeración `OC-0001` con `document_sequences` (LaCase usa `MAX()+1`).
 - Auditoría: `supplier.created`, `supplier.updated`, `supplier.deactivated`,
   `purchase.confirmed`, `purchase.received`, `purchase.cancelled`,
-  `purchase.closed` (cerrada con pendientes); pagos en el commit de pagos.
+  `purchase.closed` (cerrada con pendientes), `purchase.paid` (`{amount,
+  method, cashSessionId}`).
+- Pago idempotente por su `id`; `FOR UPDATE` en la OC, así dos pagos en
+  paralelo no superan lo adeudado.
 - Recepción idempotente por su `id`; dos recepciones en paralelo de la misma
   línea no superan lo pedido (el `UPDATE … WHERE quantity_received + q <=
   quantity_ordered` decide).
@@ -166,7 +183,8 @@ Vencimientos próximos → recordatorio (B10).
 
 ## 12. Impacto en la app POS
 
-F25 (nuevo): Más → Compras, con pestañas **Órdenes** y **Proveedores**:
+F25 (nuevo): Más → Compras, con pestañas **Órdenes**, **Por pagar** y
+**Proveedores**:
 
 - Órdenes: chips Todas / Borradores / Por recibir / Recibidas / Canceladas,
   más nuevas primero y por páginas; "Nueva orden" con `purchase.create`.
@@ -183,11 +201,20 @@ F25 (nuevo): Más → Compras, con pestañas **Órdenes** y **Proveedores**:
   celular, por el menú de compartir si no.
 - Recibir: por línea pendiente, cantidad que empieza en lo que falta y no lo
   supera; nota opcional.
-- Pagos y "Por pagar" llegan con el último commit de B9.
+- Pagos: en el detalle, estado de pago, lista de pagos (método, "desde
+  caja", referencia, quién) y "Registrar pago" (`purchase.pay`, OC no
+  borrador ni cancelada con saldo). La hoja elige el método activo, el monto
+  (el saldo por defecto) y la referencia; "Pagar desde caja" solo aparece con
+  un método de efectivo, la caja de este celular abierta y `cash.movement`.
+  Después de pagar desde caja se refrescan la caja y el inicio.
+- Por pagar: total y vencido, saldo por proveedor y OCs con saldo (las
+  vencidas en rojo, por fecha de pago); tocar una abre su detalle.
+- Actividad: grupo de filtro **Compras** (`purchase.*`, `supplier.*`).
 - El "Ingreso de mercadería" de F3 se mantiene para compras rápidas sin OC;
   su campo "proveedor" es un selector de proveedores.
-- Modo demo: tres OCs de ejemplo (parcialmente recibida, confirmada y
-  borrador). Recibir registra movimientos `purchase` en el stock de demo; el
+- Modo demo: tres OCs de ejemplo (parcialmente recibida, vencida y con un
+  pago QR; confirmada; borrador). Pagar desde caja registra la salida en la
+  caja de demo. Recibir registra movimientos `purchase` en el stock de demo; el
   costo del producto no cambia (igual que el ingreso de demo).
 
 ## 13. Impacto en la web

@@ -15,6 +15,6 @@ import { CashSession } from './entities/cash-session.entity';
   ],
   controllers: [CashController],
   providers: [CashSessionsService, CashMovementsService, CashSummaryService],
-  exports: [CashSessionsService, CashSummaryService],
+  exports: [CashSessionsService, CashSummaryService, CashMovementsService],
 })
 export class CashModule {}

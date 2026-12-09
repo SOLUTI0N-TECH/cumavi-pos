@@ -58,6 +58,7 @@ import {
   PurchasePaymentStatus,
   PurchaseStatus,
 } from './entities/purchase-order.entity';
+import { PurchasePayment } from './entities/purchase-payment.entity';
 import {
   PurchaseReceipt,
   PurchaseReceiptLine,
@@ -121,6 +122,18 @@ export interface PurchaseReceiptDto {
   lines: Array<{ orderLineId: string; quantity: number; unitCost: number }>;
 }
 
+export interface PurchasePaymentDto {
+  id: string;
+  paidAt: string;
+  amount: number;
+  method: { id: string; name: string; isCash: boolean };
+  reference: string | null;
+  note: string | null;
+  paidBy: Person;
+  /** Salió del efectivo de una caja (COM-R8). */
+  fromCash: boolean;
+}
+
 export interface PurchaseOrderDto extends PurchaseOrderSummaryDto {
   subtotal: number;
   discountAmount: number;
@@ -132,6 +145,7 @@ export interface PurchaseOrderDto extends PurchaseOrderSummaryDto {
   cancelledAt: string | null;
   lines: PurchaseOrderLineDto[];
   receipts: PurchaseReceiptDto[];
+  payments: PurchasePaymentDto[];
 }
 
 const RECEIVABLE: PurchaseStatus[] = ['confirmed', 'partially_received'];
@@ -151,6 +165,8 @@ export class PurchaseOrdersService {
     private readonly receipts: Repository<PurchaseReceipt>,
     @InjectRepository(PurchaseReceiptLine)
     private readonly receiptLines: Repository<PurchaseReceiptLine>,
+    @InjectRepository(PurchasePayment)
+    private readonly payments: Repository<PurchasePayment>,
     private readonly suppliers: SuppliersService,
     private readonly products: ProductsService,
     private readonly branches: BranchesService,
@@ -540,9 +556,14 @@ export class PurchaseOrdersService {
       relations: { lines: true },
       order: { received_at: 'ASC' },
     });
+    const payments = await this.payments.find({
+      where: { purchase_order_id: id },
+      order: { paid_at: 'ASC', id: 'ASC' },
+    });
     const people = await this.people([
       order.created_by,
       ...receipts.map((r) => r.received_by),
+      ...payments.map((p) => p.user_id),
     ]);
     const person = (userId: string): Person => ({
       id: userId,
@@ -584,6 +605,20 @@ export class PurchaseOrdersService {
           quantity: line.quantity,
           unitCost: money(line.unit_cost),
         })),
+      })),
+      payments: payments.map((payment) => ({
+        id: payment.id,
+        paidAt: payment.paid_at.toISOString(),
+        amount: money(payment.amount),
+        method: {
+          id: payment.payment_method_id,
+          name: payment.method_name,
+          isCash: payment.is_cash,
+        },
+        reference: payment.reference,
+        note: payment.note,
+        paidBy: person(payment.user_id),
+        fromCash: payment.cash_movement_id !== null,
       })),
     };
   }

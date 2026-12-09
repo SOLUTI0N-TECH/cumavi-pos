@@ -162,6 +162,54 @@ export class CancelPurchaseDto {
   reason?: string;
 }
 
+export class PayPurchaseDto {
+  @ApiProperty({ description: 'Id del pago, generado por la app' })
+  @IsUUID()
+  id: string;
+
+  @ApiProperty()
+  @IsUUID()
+  paymentMethodId: string;
+
+  @ApiProperty({ example: 50 })
+  @IsNumber({ maxDecimalPlaces: 2 })
+  amount: number;
+
+  @ApiPropertyOptional({ description: 'Nº de transferencia, cheque…' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  reference?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Sesión de caja abierta de la que sale el efectivo (método en efectivo)',
+  })
+  @IsOptional()
+  @IsUUID()
+  fromCashSessionId?: string;
+}
+
+export class PayablesQuery {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  supplierId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Solo las que vencen hasta esta fecha (YYYY-MM-DD)',
+  })
+  @IsOptional()
+  @Matches(DATE)
+  dueBefore?: string;
+}
+
 export class ListPurchaseOrdersQuery {
   @ApiPropertyOptional({
     description: 'Estados separados por coma',

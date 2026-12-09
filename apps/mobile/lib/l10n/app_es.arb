@@ -2991,11 +2991,12 @@
   "activityFilterSales": "Ventas",
   "activityFilterCash": "Caja",
   "activityFilterInventory": "Inventario",
+  "activityFilterPurchases": "Compras",
   "activityFilterTeam": "Equipo",
   "activityFilterAccess": "Acceso",
   "activityLoadFailed": "No pudimos cargar la actividad",
   "activityEmptyTitle": "Nada por aquí todavía",
-  "activityEmptyMessage": "Aquí verás las anulaciones, los ajustes de stock, los cambios del equipo y los accesos.",
+  "activityEmptyMessage": "Aquí verás las anulaciones, los ajustes de stock, las compras, los cambios del equipo y los accesos.",
   "activityToday": "Hoy",
   "activityYesterday": "Ayer",
   "activitySomeone": "Alguien",
@@ -3206,6 +3207,54 @@
       "name": {"type": "String"}
     }
   },
+  "activityActionPurchaseConfirmed": "{name} confirmó una orden de compra",
+  "@activityActionPurchaseConfirmed": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPurchaseReceived": "{name} recibió mercadería de una compra",
+  "@activityActionPurchaseReceived": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPurchaseCancelled": "{name} canceló una orden de compra",
+  "@activityActionPurchaseCancelled": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPurchaseClosed": "{name} cerró una compra con pendientes",
+  "@activityActionPurchaseClosed": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPurchasePaid": "{name} registró un pago a un proveedor",
+  "@activityActionPurchasePaid": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionSupplierCreated": "{name} agregó un proveedor",
+  "@activityActionSupplierCreated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionSupplierUpdated": "{name} editó un proveedor",
+  "@activityActionSupplierUpdated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionSupplierDeactivated": "{name} desactivó un proveedor",
+  "@activityActionSupplierDeactivated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
   "activityActionUnknown": "{name}: {action}",
   "@activityActionUnknown": {
     "placeholders": {
@@ -3216,6 +3265,7 @@
   "purchasesTitle": "Compras",
   "accountPurchasesHint": "Órdenes de compra y proveedores",
   "purchasesTabOrders": "Órdenes",
+  "purchasesTabPayables": "Por pagar",
   "purchasesTabSuppliers": "Proveedores",
   "purchasesNewOrder": "Nueva orden",
   "purchasesLoadFailed": "No pudimos cargar las compras",
@@ -3298,6 +3348,71 @@
   "purchaseDetailReceive": "Recibir mercadería",
   "purchaseDetailCancel": "Cancelar orden",
   "purchaseDetailClose": "Cerrar con pendientes",
+  "purchasePaymentTitle": "Registrar pago",
+  "purchasePaymentSubtitle": "{number} · saldo {balance}",
+  "@purchasePaymentSubtitle": {
+    "placeholders": {
+      "number": {"type": "String"},
+      "balance": {"type": "String"}
+    }
+  },
+  "purchasePaymentMethod": "Método de pago",
+  "purchasePaymentAmount": "Monto",
+  "purchasePaymentReference": "Referencia",
+  "purchasePaymentReferenceOptional": "Referencia (opcional)",
+  "purchasePaymentFromCash": "Pagar desde caja",
+  "purchasePaymentFromCashHint": "El efectivo sale de la caja abierta y baja lo esperado al cierre.",
+  "purchasePaymentSave": "Registrar pago",
+  "purchasePaymentNoMethods": "No hay métodos de pago activos",
+  "purchasePaidDone": "Pago de {amount} registrado",
+  "@purchasePaidDone": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "purchasePaymentUnpaid": "Sin pagar",
+  "purchasePaymentPartial": "Pago parcial",
+  "purchasePaymentPaid": "Pagada",
+  "purchasePaymentFromCashTag": "desde caja",
+  "purchasePaymentReferenceValue": "Ref. {reference}",
+  "@purchasePaymentReferenceValue": {
+    "placeholders": {
+      "reference": {"type": "String"}
+    }
+  },
+  "purchaseTotalsPaid": "Pagado",
+  "purchaseDetailPaymentsTitle": "Pagos",
+  "purchaseDetailPay": "Registrar pago",
+  "payablesEmptyTitle": "Nada por pagar",
+  "payablesEmptyMessage": "Las órdenes confirmadas con saldo pendiente aparecen aquí.",
+  "payablesTotal": "Total por pagar",
+  "payablesOverdue": "{amount} vencido",
+  "@payablesOverdue": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "payablesBySupplier": "Por proveedor",
+  "payablesOrders": "Órdenes con saldo",
+  "payablesOrderCount": "{count, plural, =1{1 orden} other{{count} órdenes}}",
+  "@payablesOrderCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "payablesDue": "Vence el {date}",
+  "@payablesDue": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "payablesOverdueSince": "Venció el {date}",
+  "@payablesOverdueSince": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "payablesNoDueDate": "Sin fecha de pago",
   "purchaseDetailShare": "Enviar al proveedor",
   "purchaseDetailCancelConfirm": "¿Cancelar {number}? Ya no se podrá recibir mercadería con ella.",
   "@purchaseDetailCancelConfirm": {

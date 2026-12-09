@@ -57,7 +57,7 @@ mock flavor stays for demos and tests. Backend plan in
 | | 22 | Several cash registers + cash in/out | M | **Done** |
 | | 23 | Contract fixes | S | **Done** |
 | | 24 | Stock per branch + transfers | M | **Done** |
-| | 25 | Purchases and suppliers | L | In progress (suppliers, purchase orders and receipts 2026-12-09) |
+| | 25 | Purchases and suppliers | L | **Done** |
 | | 26 | Push, realtime and orders inbox | M | **Done** |
 
 **Backend phase for each feature** (see [backend-roadmap.md](backend-roadmap.md)):
@@ -544,8 +544,17 @@ the expected amount.
   Bloquear, auto-lock after 2/5/15 idle minutes, `/lock` survives restarts);
   a manager can clear a member's forgotten PIN.
 - **14 (done, 2026-12-09):** Más → Actividad (`audit.view`): the audit log
-  by day with filters (sales, cash, inventory, team, access) and the detail
-  of each entry.
+  by day with filters (sales, cash, inventory, purchases, team, access) and
+  the detail of each entry.
+- **25 (done, 2026-12-09):** Más → Compras (`purchase.view`) with three tabs.
+  Órdenes: status chips, a form with live totals (line and order discount,
+  tax, dates), confirm, receive by line in the destination branch (stock
+  and cost move on the server), cancel or close with pending units, and
+  send the order to the supplier by WhatsApp as text. Por pagar: total,
+  overdue, balance by supplier and the orders with a balance. Proveedores:
+  list, form, deactivate; the quick "Ingreso de mercadería" picks a
+  supplier from the list. Payments from the detail ("Registrar pago"), and
+  from the open cash drawer with a cash method and `cash.movement`.
 
 ---
 

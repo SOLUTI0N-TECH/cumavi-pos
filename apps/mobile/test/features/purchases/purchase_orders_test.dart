@@ -1,22 +1,32 @@
 import 'dart:convert';
 
+import 'package:cumavi_pos_mobile/core/domain/payment_method.dart';
 import 'package:cumavi_pos_mobile/core/error/failure.dart';
 import 'package:cumavi_pos_mobile/core/l10n/l10n.dart';
 import 'package:cumavi_pos_mobile/core/services/external_launcher.dart';
 import 'package:cumavi_pos_mobile/core/utils/result.dart';
 import 'package:cumavi_pos_mobile/features/auth/data/datasources/in_memory_session_store.dart';
+import 'package:cumavi_pos_mobile/features/cash_register/data/datasources/in_memory_cash_register_data_source.dart';
+import 'package:cumavi_pos_mobile/features/cash_register/data/repositories/cash_register_repository_impl.dart';
+import 'package:cumavi_pos_mobile/features/cash_register/domain/entities/cash_movement.dart';
+import 'package:cumavi_pos_mobile/features/cash_register/domain/repositories/cash_register_repository.dart';
 import 'package:cumavi_pos_mobile/features/catalog/data/datasources/in_memory_product_data_source.dart';
 import 'package:cumavi_pos_mobile/features/catalog/data/repositories/product_repository_impl.dart';
 import 'package:cumavi_pos_mobile/features/catalog/domain/repositories/product_repository.dart';
 import 'package:cumavi_pos_mobile/features/inventory/data/datasources/in_memory_inventory_data_source.dart';
 import 'package:cumavi_pos_mobile/features/inventory/data/repositories/inventory_repository_impl.dart';
+import 'package:cumavi_pos_mobile/features/payment_methods/data/in_memory_payment_method_repository.dart';
+import 'package:cumavi_pos_mobile/features/payment_methods/domain/usecases/payment_method_usecases.dart';
 import 'package:cumavi_pos_mobile/features/purchases/data/purchase_order_repositories.dart';
 import 'package:cumavi_pos_mobile/features/purchases/data/supplier_repositories.dart';
 import 'package:cumavi_pos_mobile/features/purchases/domain/purchase_orders.dart';
 import 'package:cumavi_pos_mobile/features/purchases/domain/suppliers.dart';
+import 'package:cumavi_pos_mobile/features/purchases/presentation/payables_cubit.dart';
 import 'package:cumavi_pos_mobile/features/purchases/presentation/purchase_detail_cubit.dart';
 import 'package:cumavi_pos_mobile/features/purchases/presentation/purchase_orders_cubit.dart';
 import 'package:cumavi_pos_mobile/features/purchases/presentation/purchase_view_data.dart';
+import 'package:cumavi_pos_mobile/features/sales/data/datasources/in_memory_sales_data_source.dart';
+import 'package:cumavi_pos_mobile/features/sales/data/repositories/sales_repository_impl.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -118,6 +128,18 @@ PurchaseOrderDraft draft({
 
 FailureCode? codeOf(Result<Object?> result) => result.failureOrNull?.code;
 
+const PaymentMethod cashMethod = PaymentMethod(
+  id: 'pm-cash',
+  name: 'Efectivo',
+  type: PaymentMethodType.cash,
+);
+const PaymentMethod qrMethod = PaymentMethod(
+  id: 'pm-qr',
+  name: 'QR',
+  type: PaymentMethodType.qr,
+  requiresReference: true,
+);
+
 void main() {
   setUpAll(() => initializeDateFormatting('es_BO'));
 
@@ -184,12 +206,73 @@ void main() {
     });
   });
 
+  group('PayPurchase', () {
+    final PurchaseOrder order = PurchaseOrder(
+      id: 'po1',
+      number: 1,
+      displayNumber: 'OC-0001',
+      status: PurchaseStatus.confirmed,
+      supplier: const PurchaseSupplierRef(id: 'su1', name: 'Andina'),
+      branchId: 'c1',
+      branchName: 'Sopocachi',
+      total: 100,
+      createdAt: DateTime(2026, 12),
+      paidAmount: 40,
+      balance: 60,
+    );
+
+    test('above zero, within the balance, with its reference', () {
+      expect(
+        PayPurchase.validate(
+          order,
+          const PurchasePaymentDraft(method: cashMethod, amount: 0),
+        ),
+        FailureCode.invalidCashMovementAmount,
+      );
+      expect(
+        PayPurchase.validate(
+          order,
+          const PurchasePaymentDraft(method: cashMethod, amount: 60.01),
+        ),
+        FailureCode.paymentExceedsDue,
+      );
+      expect(
+        PayPurchase.validate(
+          order,
+          const PurchasePaymentDraft(
+            method: qrMethod,
+            amount: 60,
+            reference: '  ',
+          ),
+        ),
+        FailureCode.paymentReferenceRequired,
+      );
+      expect(
+        PayPurchase.validate(
+          order,
+          const PurchasePaymentDraft(method: cashMethod, amount: 60),
+        ),
+        isNull,
+      );
+    });
+  });
+
   group('in the demo', () {
     late ProductRepository products;
     late InMemorySupplierRepository suppliers;
     late PurchaseOrderRepository orders;
+    late CashRegisterRepository cash;
 
     setUp(() {
+      final InMemorySessionStore session = InMemorySessionStore();
+      cash = CashRegisterRepositoryImpl(
+        dataSource: InMemoryCashRegisterDataSource(latency: Duration.zero),
+        sessionRepository: session,
+        salesRepository: SalesRepositoryImpl(
+          dataSource: InMemorySalesDataSource(latency: Duration.zero),
+          sessionRepository: session,
+        ),
+      );
       final InMemoryProductDataSource catalog = InMemoryProductDataSource(
         latency: Duration.zero,
       );
@@ -205,6 +288,7 @@ void main() {
           ),
           sessionRepository: InMemorySessionStore(),
         ),
+        cash: cash,
         latency: Duration.zero,
       );
     });
@@ -313,6 +397,112 @@ void main() {
         codeOf(await orders.confirm(saved.id)),
         FailureCode.invalidPurchaseTransition,
       );
+    });
+
+    test('pays in parts; more than the balance is refused', () async {
+      final PurchaseOrder order = (await orders.getOrder('purchase-seed-2'))
+          .valueOrNull!;
+      expect(order.balance, 550);
+      expect(order.canPay, isTrue);
+
+      final PurchaseOrder partial = (await PayPurchase(orders)((
+        order: order,
+        draft: const PurchasePaymentDraft(
+          method: qrMethod,
+          amount: 50,
+          reference: ' QR-1 ',
+          note: '  ',
+        ),
+      ))).valueOrNull!;
+      expect(partial.paymentStatus, PurchasePaymentStatus.partial);
+      expect(partial.balance, 500);
+      expect(partial.payments.last.reference, 'QR-1');
+      expect(partial.payments.last.note, isNull);
+      expect(partial.payments.last.fromCash, isFalse);
+
+      expect(
+        codeOf(
+          await orders.pay(
+            order.id,
+            const PurchasePaymentDraft(method: cashMethod, amount: 500.01),
+          ),
+        ),
+        FailureCode.paymentExceedsDue,
+      );
+      final PurchaseOrder paid = (await PayPurchase(orders)((
+        order: partial,
+        draft: const PurchasePaymentDraft(method: cashMethod, amount: 500),
+      ))).valueOrNull!;
+      expect(paid.paymentStatus, PurchasePaymentStatus.paid);
+      expect(paid.canPay, isFalse);
+      expect(
+        codeOf(
+          await orders.pay(
+            'purchase-seed-3',
+            const PurchasePaymentDraft(method: cashMethod, amount: 1),
+          ),
+        ),
+        FailureCode.invalidPurchaseTransition,
+        reason: 'a draft is not paid',
+      );
+    });
+
+    test('paying from the drawer takes the cash out of it', () async {
+      final double before =
+          (await cash.getCloseSummary()).valueOrNull!.expectedAmount!;
+      final PurchaseOrder order = (await orders.getOrder('purchase-seed-2'))
+          .valueOrNull!;
+
+      final PurchaseOrder paid = (await PayPurchase(orders)((
+        order: order,
+        draft: const PurchasePaymentDraft(
+          method: cashMethod,
+          amount: 50,
+          fromCashSessionId: 'open-session',
+        ),
+      ))).valueOrNull!;
+
+      expect(paid.payments.last.fromCash, isTrue);
+      expect(
+        (await cash.getCloseSummary()).valueOrNull!.expectedAmount,
+        before - 50,
+      );
+      final CashMovement out = (await cash.getMovements()).valueOrNull!
+          .firstWhere(
+            (CashMovement m) => m.reason == CashMovementReason.supplierPayment,
+          );
+      expect(out.amount, 50);
+      expect(out.description, 'Pago OC-0002 · Importadora Illimani');
+    });
+
+    test('what is owed: overdue first, by supplier', () async {
+      final Payables payables = (await GetPayables(orders)(null)).valueOrNull!;
+
+      // OC-0001: 12 × 38 + 10 × 28 − 200 paid; OC-0002: 330 + 240 − 20.
+      expect(payables.total, 536 + 550);
+      expect(payables.overdue, 536);
+      expect(
+        payables.orders.map((PayableOrder p) => p.order.displayNumber),
+        <String>['OC-0001', 'OC-0002'],
+      );
+      expect(payables.orders.first.overdue, isTrue);
+      expect(
+        payables.suppliers.map((PayableSupplier s) => s.supplier.name),
+        <String>['Importadora Illimani', 'Distribuidora Andina'],
+      );
+      expect(payables.suppliers.last.overdue, 536);
+
+      final Payables andina = (await GetPayables(orders)('supplier-1'))
+          .valueOrNull!;
+      expect(andina.orders.single.order.id, 'purchase-seed-1');
+
+      final PayablesCubit cubit = PayablesCubit(
+        getPayables: GetPayables(orders),
+      );
+      await cubit.load();
+      expect(cubit.state.status, PayablesStatus.ready);
+      expect(cubit.state.payables, payables);
+      await cubit.close();
     });
 
     test('an inactive supplier is not usable', () async {
@@ -448,6 +638,99 @@ void main() {
       );
     });
 
+    test('pays with its id, from the drawer, and maps the payments', () async {
+      final FakeAdapter adapter = FakeAdapter(
+        (RequestOptions request) => ok(<String, Object?>{
+          ...orderDto(),
+          'paymentStatus': 'partial',
+          'paidAmount': 50,
+          'balance': 150,
+          'payments': <Object?>[
+            <String, Object?>{
+              'id': 'pay1',
+              'paidAt': '2026-12-03T10:00:00.000Z',
+              'amount': 50,
+              'method': <String, Object?>{
+                'id': 'pm-cash',
+                'name': 'Efectivo',
+                'isCash': true,
+              },
+              'reference': null,
+              'note': null,
+              'paidBy': <String, Object?>{'id': 'u1', 'name': 'Ana Choque'},
+              'fromCash': true,
+            },
+          ],
+        }),
+      );
+      final RemotePurchaseOrderRepository repository =
+          RemotePurchaseOrderRepository(client: await fakeClient(adapter));
+
+      final PurchaseOrder order = (await repository.pay(
+        'po1',
+        const PurchasePaymentDraft(
+          method: cashMethod,
+          amount: 50,
+          fromCashSessionId: 's1',
+        ),
+      )).valueOrNull!;
+
+      final RequestOptions request = adapter.requests.single;
+      final Map<String, Object?> body =
+          jsonDecode(jsonEncode(request.data)) as Map<String, Object?>;
+      expect(request.uri.path, '/v1/purchase-orders/po1/payments');
+      expect(request.headers['Idempotency-Key'], body['id']);
+      expect(body, <String, Object?>{
+        'id': body['id'],
+        'paymentMethodId': 'pm-cash',
+        'amount': 50.0,
+        'fromCashSessionId': 's1',
+      });
+      expect(order.paymentStatus, PurchasePaymentStatus.partial);
+      expect(order.payments.single.methodName, 'Efectivo');
+      expect(order.payments.single.fromCash, isTrue);
+      expect(order.payments.single.paidByName, 'Ana Choque');
+    });
+
+    test('maps what is owed', () async {
+      final FakeAdapter adapter = FakeAdapter(
+        (RequestOptions request) => ok(<String, Object?>{
+          'total': 200,
+          'overdue': 200,
+          'suppliers': <Object?>[
+            <String, Object?>{
+              'supplier': <String, Object?>{
+                'id': 'su1',
+                'name': 'Distribuidora Andina',
+                'phone': null,
+              },
+              'balance': 200,
+              'overdue': 200,
+              'orderCount': 1,
+            },
+          ],
+          'orders': <Object?>[
+            <String, Object?>{...orderDto(withDetail: false), 'overdue': true},
+          ],
+        }),
+      );
+      final RemotePurchaseOrderRepository repository =
+          RemotePurchaseOrderRepository(client: await fakeClient(adapter));
+
+      final Payables payables = (await repository.getPayables(
+        supplierId: 'su1',
+      )).valueOrNull!;
+
+      expect(adapter.requests.single.uri.path, '/v1/payables');
+      expect(adapter.requests.single.uri.queryParameters, <String, String>{
+        'supplierId': 'su1',
+      });
+      expect(payables.total, 200);
+      expect(payables.suppliers.single.orderCount, 1);
+      expect(payables.orders.single.overdue, isTrue);
+      expect(payables.orders.single.order.balance, 200);
+    });
+
     test('the purchase codes are conflicts or not found', () async {
       for (final (int status, String code, Type failure)
           in <(int, String, Type)>[
@@ -541,6 +824,10 @@ void main() {
         getPurchaseOrder: GetPurchaseOrder(orders),
         confirmPurchaseOrder: ConfirmPurchaseOrder(orders),
         cancelPurchaseOrder: CancelPurchaseOrder(orders),
+        payPurchase: PayPurchase(orders),
+        getPaymentMethods: GetPaymentMethods(
+          InMemoryPaymentMethodRepository(latency: Duration.zero),
+        ),
         launcher: launcher,
       );
       await cubit.load();

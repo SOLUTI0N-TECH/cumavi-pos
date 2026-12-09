@@ -19,6 +19,7 @@ import {
 import { fromCents, toCents } from '../common/money/money';
 import {
   activeBranch,
+  assertBranch,
   can,
   type TenantContext,
 } from '../common/tenancy/tenant-context';
@@ -256,12 +257,15 @@ export class CashSessionsService {
   /**
    * Sesión abierta de la sucursal activa, bloqueada: `share` para ventas
    * (varias a la vez; el cierre espera), `update` para cierre, salidas y
-   * reembolsos en efectivo (serializa el cálculo del esperado).
+   * reembolsos en efectivo (serializa el cálculo del esperado). Con
+   * `branch = 'accessible'` basta con que el usuario acceda a la sucursal de
+   * la sesión (rutas de negocio, como el pago a un proveedor).
    */
   async lockOpen(
     ctx: TenantContext,
     id: string,
     mode: 'share' | 'update',
+    branch: 'active' | 'accessible' = 'active',
   ): Promise<CashSession> {
     const [row]: CashSession[] = await this.sessions.query(
       `SELECT * FROM cash_sessions WHERE id = $1 AND business_id = $2
@@ -273,7 +277,11 @@ export class CashSessionsService {
         cashSessionId: id,
       });
     }
-    this.assertActiveBranch(ctx, row.branch_id);
+    if (branch === 'active') {
+      this.assertActiveBranch(ctx, row.branch_id);
+    } else {
+      assertBranch(ctx, row.branch_id);
+    }
     if (row.status !== 'open') {
       throw conflict('cashSessionNotOpen', 'Cash session is closed', {
         cashSessionId: id,

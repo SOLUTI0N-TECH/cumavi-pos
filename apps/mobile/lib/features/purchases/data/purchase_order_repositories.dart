@@ -7,6 +7,8 @@ import '../../../core/network/json.dart';
 import '../../../core/utils/result.dart';
 import '../../auth/domain/entities/membership.dart';
 import '../../auth/domain/repositories/session_repository.dart';
+import '../../cash_register/domain/entities/cash_movement.dart';
+import '../../cash_register/domain/repositories/cash_register_repository.dart';
 import '../../catalog/data/datasources/catalog_seed_data.dart';
 import '../../catalog/domain/entities/product.dart';
 import '../../catalog/domain/entities/product_variant.dart';
@@ -18,17 +20,20 @@ import '../domain/suppliers.dart';
 /// Demo purchase orders, kept in memory with the backend's rules (totals,
 /// statuses, partial receipts). The demo has a single stock: receiving
 /// records `purchase` movements on it; the product cost stays as it is,
-/// like the demo "Ingreso".
+/// like the demo "Ingreso". Paying from the drawer records a supplier
+/// payment out of the demo's open cash session.
 final class InMemoryPurchaseOrderRepository implements PurchaseOrderRepository {
   InMemoryPurchaseOrderRepository({
     required SessionRepository session,
     required SupplierRepository suppliers,
     required InventoryRepository inventory,
+    CashRegisterRepository? cash,
     Duration? latency,
     DateTime Function()? clock,
   }) : _session = session,
        _suppliers = suppliers,
        _inventory = inventory,
+       _cash = cash,
        _latency = latency ?? const Duration(milliseconds: 240),
        _clock = clock ?? DateTime.now {
     _orders.addAll(_seed(_clock()));
@@ -37,6 +42,7 @@ final class InMemoryPurchaseOrderRepository implements PurchaseOrderRepository {
   final SessionRepository _session;
   final SupplierRepository _suppliers;
   final InventoryRepository _inventory;
+  final CashRegisterRepository? _cash;
   final Duration _latency;
   final DateTime Function() _clock;
   final List<_Order> _orders = <_Order>[];
@@ -239,6 +245,122 @@ final class InMemoryPurchaseOrderRepository implements PurchaseOrderRepository {
         return order.toEntity();
       });
 
+  @override
+  Future<Result<PurchaseOrder>> pay(String id, PurchasePaymentDraft draft) =>
+      guardApi(() async {
+        await Future<void>.delayed(_latency);
+        final _Order order = _find(id);
+        _expect(order, <PurchaseStatus>{
+          PurchaseStatus.confirmed,
+          PurchaseStatus.partiallyReceived,
+          PurchaseStatus.received,
+        });
+        final int amount = (draft.amount * 100).round();
+        if (amount <= 0) {
+          throw const DataSourceException(FailureCode.validationFailed);
+        }
+        if (amount > (order.toEntity().balance * 100).round()) {
+          throw const DataSourceException(FailureCode.paymentExceedsDue);
+        }
+        if (draft.method.requiresReference && draft.reference == null) {
+          throw const DataSourceException(FailureCode.paymentReferenceRequired);
+        }
+        if (draft.fromCashSessionId != null) {
+          if (!draft.method.isCash) {
+            throw const DataSourceException(FailureCode.validationFailed);
+          }
+          final CashRegisterRepository? cash = _cash;
+          if (cash == null) {
+            throw const DataSourceException(FailureCode.cashSessionNotOpen);
+          }
+          final Result<CashMovement> moved = await cash.recordMovement(
+            CashMovementDraft(
+              type: CashMovementType.cashOut,
+              amount: draft.amount,
+              reason: CashMovementReason.supplierPayment,
+              description:
+                  'Pago ${order.displayNumber} · ${order.supplier.name}',
+            ),
+          );
+          if (moved case Failed<CashMovement>(:final Failure failure)) {
+            throw DataSourceException(failure.code, detail: failure.detail);
+          }
+        }
+        order
+          ..paidAmount = (order.paidAmount * 100 + amount).round() / 100
+          ..payments.add(
+            PurchasePayment(
+              id: 'payment-${++_sequence}',
+              paidAt: _clock(),
+              amount: draft.amount,
+              methodName: draft.method.name,
+              isCash: draft.method.isCash,
+              fromCash: draft.fromCashSessionId != null,
+              reference: draft.reference,
+              note: draft.note,
+              paidByName: _userName,
+            ),
+          );
+        return order.toEntity();
+      });
+
+  @override
+  Future<Result<Payables>> getPayables({
+    String? supplierId,
+  }) => guardApi(() async {
+    await Future<void>.delayed(_latency);
+    final DateTime now = _clock();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+    final List<PayableOrder> orders =
+        <PayableOrder>[
+          for (final _Order order in _orders)
+            if (supplierId == null || order.supplier.id == supplierId)
+              if (order.toEntity(withDetail: false) case final PurchaseOrder o
+                  when o.canPay)
+                PayableOrder(
+                  order: o,
+                  overdue: o.dueDate != null && o.dueDate!.isBefore(today),
+                ),
+        ]..sort((PayableOrder a, PayableOrder b) {
+          final DateTime? da = a.order.dueDate;
+          final DateTime? db = b.order.dueDate;
+          if (da != db) {
+            if (da == null) return 1;
+            if (db == null) return -1;
+            return da.compareTo(db);
+          }
+          return a.order.createdAt.compareTo(b.order.createdAt);
+        });
+    final Map<String, PayableSupplier> bySupplier = <String, PayableSupplier>{};
+    int total = 0;
+    int overdue = 0;
+    for (final PayableOrder payable in orders) {
+      final int balance = (payable.order.balance * 100).round();
+      total += balance;
+      if (payable.overdue) overdue += balance;
+      final PayableSupplier? current = bySupplier[payable.order.supplier.id];
+      bySupplier[payable.order.supplier.id] = PayableSupplier(
+        supplier: payable.order.supplier,
+        balance: ((current?.balance ?? 0) * 100 + balance).round() / 100,
+        overdue:
+            ((current?.overdue ?? 0) * 100 + (payable.overdue ? balance : 0))
+                .round() /
+            100,
+        orderCount: (current?.orderCount ?? 0) + 1,
+      );
+    }
+    return Payables(
+      total: total / 100,
+      overdue: overdue / 100,
+      suppliers: bySupplier.values.toList()
+        ..sort(
+          (PayableSupplier a, PayableSupplier b) =>
+              b.balance.compareTo(a.balance),
+        ),
+      orders: orders,
+    );
+  });
+
   _Order _find(String id) => _orders.firstWhere(
     (_Order order) => order.id == id,
     orElse: () =>
@@ -278,8 +400,9 @@ final class InMemoryPurchaseOrderRepository implements PurchaseOrderRepository {
     };
   }
 
-  /// A partially received order from Distribuidora Andina, a confirmed one
-  /// from Importadora Illimani and a draft.
+  /// A partially received order from Distribuidora Andina (with an advance,
+  /// its payment date passed), a confirmed one from Importadora Illimani and
+  /// a draft.
   static List<_Order> _seed(DateTime now) {
     final Map<String, Product> products = <String, Product>{
       for (final Product product in CatalogSeedData.products())
@@ -331,7 +454,18 @@ final class InMemoryPurchaseOrderRepository implements PurchaseOrderRepository {
         )
         ..status = PurchaseStatus.partiallyReceived
         ..confirmedAt = lastWeek
-        ..dueDate = today.add(const Duration(days: 8))
+        ..dueDate = today.subtract(const Duration(days: 1))
+        ..paidAmount = 200
+        ..payments.add(
+          PurchasePayment(
+            id: 'payment-seed-1',
+            paidAt: lastWeek,
+            amount: 200,
+            methodName: 'QR',
+            reference: 'QR-20431',
+            paidByName: 'Demo',
+          ),
+        )
         ..lines.addAll(<_Line>[
           line(
             'purchase-seed-1-line-1',
@@ -472,6 +606,7 @@ final class _Order {
   DateTime? cancelledAt;
   final List<_Line> lines = <_Line>[];
   final List<PurchaseReceipt> receipts = <PurchaseReceipt>[];
+  final List<PurchasePayment> payments = <PurchasePayment>[];
 
   String get displayNumber => 'OC-${number.toString().padLeft(4, '0')}';
 
@@ -575,6 +710,9 @@ final class _Order {
       receipts: withDetail
           ? List<PurchaseReceipt>.unmodifiable(receipts)
           : const <PurchaseReceipt>[],
+      payments: withDetail
+          ? List<PurchasePayment>.unmodifiable(payments)
+          : const <PurchasePayment>[],
     );
   }
 }
@@ -678,6 +816,60 @@ final class RemotePurchaseOrderRepository implements PurchaseOrderRepository {
         return order(data);
       });
 
+  @override
+  Future<Result<PurchaseOrder>> pay(String id, PurchasePaymentDraft draft) =>
+      guardApi(() async {
+        final String paymentId = ApiClient.newId();
+        final Json data = await _client.post(
+          '/purchase-orders/$id/payments',
+          body: <String, Object?>{
+            'id': paymentId,
+            'paymentMethodId': draft.method.id,
+            'amount': draft.amount,
+            'reference': ?draft.reference,
+            'note': ?draft.note,
+            'fromCashSessionId': ?draft.fromCashSessionId,
+          },
+          idempotencyKey: paymentId,
+        ) as Json;
+        return order(data);
+      });
+
+  @override
+  Future<Result<Payables>> getPayables({String? supplierId}) =>
+      guardApi(() async {
+        final Json data = await _client.get(
+          '/payables',
+          query: <String, Object?>{'supplierId': ?supplierId},
+        ) as Json;
+        return Payables(
+          total: data.number('total'),
+          overdue: data.numberOrNull('overdue') ?? 0,
+          suppliers: <PayableSupplier>[
+            for (final Json item in data.list('suppliers'))
+              PayableSupplier(
+                supplier: _supplier(item.obj('supplier')),
+                balance: item.number('balance'),
+                overdue: item.numberOrNull('overdue') ?? 0,
+                orderCount: item.integerOrNull('orderCount') ?? 0,
+              ),
+          ],
+          orders: <PayableOrder>[
+            for (final Json item in data.list('orders'))
+              PayableOrder(order: order(item), overdue: item.flag('overdue')),
+          ],
+        );
+      });
+
+  static PurchaseSupplierRef _supplier(Json json) {
+    final String? phone = json.strOrNull('phone');
+    return PurchaseSupplierRef(
+      id: json.str('id'),
+      name: json.str('name'),
+      phone: phone == null ? null : BolivianPhoneNumber.normalize(phone),
+    );
+  }
+
   static Json _body(PurchaseOrderDraft draft) => <String, Object?>{
     'supplierId': draft.supplierId,
     'branchId': draft.branchId,
@@ -715,9 +907,7 @@ final class RemotePurchaseOrderRepository implements PurchaseOrderRepository {
 
   /// `PurchaseOrderDto` (or its summary) → [PurchaseOrder].
   static PurchaseOrder order(Json json) {
-    final Json supplier = json.obj('supplier');
     final Json branch = json.obj('branch');
-    final String? phone = supplier.strOrNull('phone');
     return PurchaseOrder(
       id: json.str('id'),
       number: json.integer('number'),
@@ -727,11 +917,7 @@ final class RemotePurchaseOrderRepository implements PurchaseOrderRepository {
         json.strOrNull('paymentStatus') ?? 'unpaid',
       ),
       closedWithPending: json.flag('closedWithPending'),
-      supplier: PurchaseSupplierRef(
-        id: supplier.str('id'),
-        name: supplier.str('name'),
-        phone: phone == null ? null : BolivianPhoneNumber.normalize(phone),
-      ),
+      supplier: _supplier(json.obj('supplier')),
       branchId: branch.str('id'),
       branchName: branch.str('name'),
       expectedDate: _dateOnly(json, 'expectedDate'),
@@ -783,6 +969,21 @@ final class RemotePurchaseOrderRepository implements PurchaseOrderRepository {
                 for (final Json line in receipt.list('lines'))
                   line.str('orderLineId'): line.integer('quantity'),
               },
+            ),
+      ],
+      payments: <PurchasePayment>[
+        if (json['payments'] != null)
+          for (final Json payment in json.list('payments'))
+            PurchasePayment(
+              id: payment.str('id'),
+              paidAt: payment.date('paidAt'),
+              amount: payment.number('amount'),
+              methodName: payment.obj('method').str('name'),
+              isCash: payment.obj('method').flag('isCash'),
+              fromCash: payment.flag('fromCash'),
+              reference: payment.strOrNull('reference'),
+              note: payment.strOrNull('note'),
+              paidByName: payment.objOrNull('paidBy')?.strOrNull('name') ?? '',
             ),
       ],
     );

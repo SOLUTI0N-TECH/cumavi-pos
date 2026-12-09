@@ -36,6 +36,7 @@ import '../../features/cash_register/domain/entities/cash_session.dart';
 import '../../features/cash_register/presentation/cubit/cash_close_cubit.dart';
 import '../../features/cash_register/presentation/cubit/cash_movements_cubit.dart';
 import '../../features/cash_register/presentation/cubit/cash_register_cubit.dart';
+import '../../features/cash_register/presentation/cubit/cash_register_state.dart';
 import '../../features/cash_register/presentation/cubit/cash_registers_cubit.dart';
 import '../../features/cash_register/presentation/cubit/cash_sessions_cubit.dart';
 import '../../features/cash_register/presentation/screens/cash_movements_screen.dart';
@@ -90,6 +91,7 @@ import '../../features/payment_methods/presentation/cubit/payment_methods_cubit.
 import '../../features/payment_methods/presentation/screens/payment_methods_screen.dart';
 import '../../features/purchases/domain/purchase_orders.dart';
 import '../../features/purchases/domain/suppliers.dart';
+import '../../features/purchases/presentation/payables_cubit.dart';
 import '../../features/purchases/presentation/purchase_detail_cubit.dart';
 import '../../features/purchases/presentation/purchase_detail_screen.dart';
 import '../../features/purchases/presentation/purchase_form_cubit.dart';
@@ -1107,6 +1109,9 @@ List<RouteBase> _accountRoutes() {
             BlocProvider<PurchaseOrdersCubit>(
               create: (_) => injector<PurchaseOrdersCubit>(),
             ),
+            BlocProvider<PayablesCubit>(
+              create: (_) => injector<PayablesCubit>(),
+            ),
             BlocProvider<SuppliersCubit>(
               create: (_) => injector<SuppliersCubit>(param1: true),
             ),
@@ -1157,6 +1162,20 @@ List<RouteBase> _accountRoutes() {
               if (context.mounted) {
                 unawaited(context.read<DashboardCubit>().load());
               }
+            },
+            openCashSessionId:
+                context.read<SessionCubit>().state.can('cash.movement')
+                ? () {
+                    final CashRegisterState cash = context
+                        .read<CashRegisterCubit>()
+                        .state;
+                    return cash.isOpen ? cash.session?.id : null;
+                  }
+                : null,
+            onPaidFromCash: () {
+              // The expected cash of the drawer went down.
+              unawaited(context.read<CashRegisterCubit>().load());
+              unawaited(context.read<DashboardCubit>().load());
             },
           ),
         );

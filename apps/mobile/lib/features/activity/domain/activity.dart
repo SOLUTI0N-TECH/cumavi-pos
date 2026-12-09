@@ -60,6 +60,7 @@ enum ActivityFilter {
   sales(<String>['sale.*']),
   cash(<String>['cash.*', 'cash_session.*']),
   inventory(<String>['stock.*', 'product.*']),
+  purchases(<String>['purchase.*', 'supplier.*']),
   team(<String>['member.*', 'role.*']),
   access(<String>['auth.*']);
 

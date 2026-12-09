@@ -128,6 +128,7 @@ import '../../features/purchases/data/purchase_order_repositories.dart';
 import '../../features/purchases/data/supplier_repositories.dart';
 import '../../features/purchases/domain/purchase_orders.dart';
 import '../../features/purchases/domain/suppliers.dart';
+import '../../features/purchases/presentation/payables_cubit.dart';
 import '../../features/purchases/presentation/purchase_detail_cubit.dart';
 import '../../features/purchases/presentation/purchase_form_cubit.dart';
 import '../../features/purchases/presentation/purchase_orders_cubit.dart';
@@ -437,6 +438,7 @@ void _registerRepositories(DataMode dataMode) {
               session: injector<SessionRepository>(),
               suppliers: injector<SupplierRepository>(),
               inventory: injector<InventoryRepository>(),
+              cash: injector<CashRegisterRepository>(),
             ),
     )
     ..registerLazySingleton<TeamRepository>(
@@ -690,6 +692,12 @@ void _registerUseCases() {
     )
     ..registerLazySingleton<CancelPurchaseOrder>(
       () => CancelPurchaseOrder(injector<PurchaseOrderRepository>()),
+    )
+    ..registerLazySingleton<PayPurchase>(
+      () => PayPurchase(injector<PurchaseOrderRepository>()),
+    )
+    ..registerLazySingleton<GetPayables>(
+      () => GetPayables(injector<PurchaseOrderRepository>()),
     )
     ..registerLazySingleton<GetTeam>(() => GetTeam(injector<TeamRepository>()))
     ..registerLazySingleton<GetPermissionCatalog>(
@@ -1099,6 +1107,9 @@ void _registerCubits() {
       () =>
           PurchaseOrdersCubit(getPurchaseOrders: injector<GetPurchaseOrders>()),
     )
+    ..registerFactory<PayablesCubit>(
+      () => PayablesCubit(getPayables: injector<GetPayables>()),
+    )
     // param1: the draft to edit, `null` for a new order (to the active
     // branch).
     ..registerFactoryParam<PurchaseFormCubit, String?, void>(
@@ -1117,6 +1128,8 @@ void _registerCubits() {
         getPurchaseOrder: injector<GetPurchaseOrder>(),
         confirmPurchaseOrder: injector<ConfirmPurchaseOrder>(),
         cancelPurchaseOrder: injector<CancelPurchaseOrder>(),
+        payPurchase: injector<PayPurchase>(),
+        getPaymentMethods: injector<GetPaymentMethods>(),
         launcher: injector<ExternalLauncher>(),
       ),
     )

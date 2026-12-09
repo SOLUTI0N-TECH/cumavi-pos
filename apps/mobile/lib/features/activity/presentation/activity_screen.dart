@@ -126,6 +126,7 @@ class _FilterChips extends StatelessWidget {
         ActivityFilter.sales => l10n.activityFilterSales,
         ActivityFilter.cash => l10n.activityFilterCash,
         ActivityFilter.inventory => l10n.activityFilterInventory,
+        ActivityFilter.purchases => l10n.activityFilterPurchases,
         ActivityFilter.team => l10n.activityFilterTeam,
         ActivityFilter.access => l10n.activityFilterAccess,
       };
@@ -315,6 +316,8 @@ IconData activityIcon(String action) => switch (action.split('.').first) {
   'member' || 'role' => Icons.groups_outlined,
   'auth' => Icons.lock_outline_rounded,
   'customer' => Icons.people_alt_outlined,
+  'purchase' => Icons.shopping_bag_outlined,
+  'supplier' => Icons.local_shipping_outlined,
   _ => Icons.storefront_outlined,
 };
 
@@ -332,6 +335,14 @@ String activitySentence(AppLocalizations l10n, ActivityEntry entry) {
     'product.restored' => l10n.activityActionProductRestored(name),
     'product.price_changed' => l10n.activityActionProductPriceChanged(name),
     'product.cost_changed' => l10n.activityActionProductCostChanged(name),
+    'purchase.confirmed' => l10n.activityActionPurchaseConfirmed(name),
+    'purchase.received' => l10n.activityActionPurchaseReceived(name),
+    'purchase.cancelled' => l10n.activityActionPurchaseCancelled(name),
+    'purchase.closed' => l10n.activityActionPurchaseClosed(name),
+    'purchase.paid' => l10n.activityActionPurchasePaid(name),
+    'supplier.created' => l10n.activityActionSupplierCreated(name),
+    'supplier.updated' => l10n.activityActionSupplierUpdated(name),
+    'supplier.deactivated' => l10n.activityActionSupplierDeactivated(name),
     'member.created' => l10n.activityActionMemberCreated(name),
     'member.updated' => l10n.activityActionMemberUpdated(name),
     'member.role_changed' => l10n.activityActionMemberRoleChanged(name),

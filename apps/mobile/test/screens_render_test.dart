@@ -35,6 +35,7 @@ import 'package:cumavi_pos_mobile/features/dashboard/presentation/cubit/dashboar
 import 'package:cumavi_pos_mobile/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:cumavi_pos_mobile/features/orders/presentation/cubit/orders_badge_cubit.dart';
 import 'package:cumavi_pos_mobile/features/purchases/domain/suppliers.dart';
+import 'package:cumavi_pos_mobile/features/purchases/presentation/payables_cubit.dart';
 import 'package:cumavi_pos_mobile/features/purchases/presentation/purchase_detail_cubit.dart';
 import 'package:cumavi_pos_mobile/features/purchases/presentation/purchase_detail_screen.dart';
 import 'package:cumavi_pos_mobile/features/purchases/presentation/purchase_form_cubit.dart';
@@ -506,6 +507,7 @@ void main() {
         BlocProvider<PurchaseOrdersCubit>(
           create: (_) => injector<PurchaseOrdersCubit>(),
         ),
+        BlocProvider<PayablesCubit>(create: (_) => injector<PayablesCubit>()),
         BlocProvider<SuppliersCubit>(
           create: (_) => injector<SuppliersCubit>(param1: true),
         ),
@@ -517,6 +519,13 @@ void main() {
     expect(find.text('Importadora Illimani'), findsOneWidget);
     expect(find.text('Recibida en parte'), findsOneWidget);
     expect(find.text('Nueva orden'), findsOneWidget);
+
+    await tester.tap(find.text('Por pagar'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Total por pagar'), findsOneWidget);
+    expect(find.text('Por proveedor'), findsOneWidget);
+    expect(find.textContaining('vencido'), findsWidgets);
 
     await tester.tap(find.text('Proveedores'));
     await tester.pump(const Duration(seconds: 2));
@@ -577,6 +586,7 @@ void main() {
         onBack: () {},
         onEdit: (_) async {},
         onReceive: (_) async {},
+        openCashSessionId: () => 'open-session',
       ),
       providers: <AnyBlocProvider>[
         BlocProvider<PurchaseDetailCubit>(
@@ -591,11 +601,23 @@ void main() {
     expect(find.text('6 de 12 recibidas · Bs 38,00 c/u'), findsOneWidget);
     expect(find.text('Recibir mercadería'), findsOneWidget);
     expect(find.text('Cerrar con pendientes'), findsOneWidget);
+    expect(find.text('Pago parcial'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Recepciones'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    expect(find.text('Pagos'), findsOneWidget);
+    expect(find.text('Ref. QR-20431'), findsOneWidget);
+
+    await tester.tap(find.text('Registrar pago'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Método de pago'), findsOneWidget);
+    expect(find.text('OC-0001 · saldo Bs 536,00'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Efectivo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pagar desde caja'), findsOneWidget);
 
     await detail('purchase-seed-2');
     expect(find.text('Confirmada'), findsOneWidget);

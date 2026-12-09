@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/domain/payment_method.dart';
 import '../../../core/error/failure.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
@@ -8,16 +9,19 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/money_formatter.dart';
+import '../../../core/utils/result.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/empty_state_view.dart';
 import '../../../core/widgets/key_value_row.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/screen_header.dart';
+import '../../../core/widgets/secondary_button.dart';
 import '../../../core/widgets/tinted_banner.dart';
 import '../../auth/domain/entities/session_info.dart';
 import '../../auth/presentation/cubit/session_cubit.dart';
 import '../domain/purchase_orders.dart';
 import 'purchase_detail_cubit.dart';
+import 'purchase_payment_sheet.dart';
 import 'purchase_view_data.dart';
 
 /// One purchase order: its products (received of ordered), deliveries and
@@ -27,6 +31,8 @@ class PurchaseDetailScreen extends StatefulWidget {
     required this.onBack,
     required this.onEdit,
     required this.onReceive,
+    this.openCashSessionId,
+    this.onPaidFromCash,
     super.key,
   });
 
@@ -37,6 +43,13 @@ class PurchaseDetailScreen extends StatefulWidget {
 
   /// "Recibir mercadería"; the order reloads when it comes back.
   final Future<void> Function(PurchaseOrder order) onReceive;
+
+  /// The open drawer session a cash payment can come out of, `null` when
+  /// the drawer is closed; `null` itself without `cash.movement`.
+  final String? Function()? openCashSessionId;
+
+  /// After a payment came out of the drawer (its expected cash changed).
+  final VoidCallback? onPaidFromCash;
 
   @override
   State<PurchaseDetailScreen> createState() => _PurchaseDetailScreenState();
@@ -119,6 +132,32 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
     }
   }
 
+  Future<void> _pay(PurchaseOrder order) async {
+    final AppLocalizations l10n = context.l10n;
+    final PurchaseDetailCubit cubit = context.read<PurchaseDetailCubit>();
+    final Result<List<PaymentMethod>> methods = await cubit.paymentMethods();
+    if (!mounted) return;
+    final List<PaymentMethod> active = methods.valueOrNull ?? <PaymentMethod>[];
+    if (active.isEmpty) {
+      _toast(
+        methods.failureOrNull?.localizedMessage(l10n) ??
+            l10n.purchasePaymentNoMethods,
+      );
+      return;
+    }
+    final PurchasePaymentDraft? draft = await PurchasePaymentSheet.show(
+      context,
+      order: order,
+      methods: active,
+      cashSessionId: widget.openCashSessionId?.call(),
+    );
+    if (draft == null || !mounted) return;
+    if (await cubit.pay(draft)) {
+      _toast(l10n.purchasePaidDone(MoneyFormatter.format(draft.amount)));
+      if (draft.fromCashSessionId != null) widget.onPaidFromCash?.call();
+    }
+  }
+
   Future<void> _share(PurchaseOrder order) async {
     final AppLocalizations l10n = context.l10n;
     final Failure? failure = await context.read<PurchaseDetailCubit>().share(
@@ -177,6 +216,7 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                     onConfirm: () => _confirm(order),
                     onReceive: () => _then(widget.onReceive(order)),
                     onCancel: () => _cancel(order),
+                    onPay: () => _pay(order),
                   ),
               ],
             );
@@ -221,7 +261,16 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                order.statusPill(l10n),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    order.statusPill(l10n),
+                    if (!order.isDraft &&
+                        order.status != PurchaseStatus.cancelled)
+                      order.paymentStatus.pill(l10n),
+                  ],
+                ),
                 const SizedBox(height: AppSpacing.md),
                 KeyValueRow(
                   label: l10n.purchaseDetailBranch,
@@ -303,6 +352,11 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
                     label: l10n.purchaseTotalsReceived,
                     value: MoneyFormatter.format(order.receivedAmount),
                   ),
+                  if (order.paidAmount > 0)
+                    KeyValueRow(
+                      label: l10n.purchaseTotalsPaid,
+                      value: MoneyFormatter.format(order.paidAmount),
+                    ),
                   KeyValueRow(
                     label: l10n.purchaseTotalsBalance,
                     value: MoneyFormatter.format(order.balance),
@@ -311,6 +365,16 @@ class _PurchaseDetailScreenState extends State<PurchaseDetailScreen> {
               ],
             ),
           ),
+          if (order.payments.isNotEmpty) ...<Widget>[
+            const SizedBox(height: AppSpacing.lg),
+            Text(l10n.purchaseDetailPaymentsTitle, style: AppTextStyles.title),
+            const SizedBox(height: AppSpacing.sm),
+            for (final PurchasePayment payment in order.payments)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: _PaymentCard(payment: payment),
+              ),
+          ],
           if (order.receipts.isNotEmpty) ...<Widget>[
             const SizedBox(height: AppSpacing.lg),
             Text(l10n.purchaseDetailReceiptsTitle, style: AppTextStyles.title),
@@ -359,6 +423,7 @@ class _Actions extends StatelessWidget {
     required this.onConfirm,
     required this.onReceive,
     required this.onCancel,
+    required this.onPay,
   });
 
   final PurchaseOrder order;
@@ -368,6 +433,7 @@ class _Actions extends StatelessWidget {
   final VoidCallback onConfirm;
   final VoidCallback onReceive;
   final VoidCallback onCancel;
+  final VoidCallback onPay;
 
   @override
   Widget build(BuildContext context) {
@@ -379,6 +445,7 @@ class _Actions extends StatelessWidget {
         order.branchId == session.branch?.id &&
         session.can('purchase.receive');
     final bool canCancel = order.canCancel && session.can('purchase.cancel');
+    final bool canPay = order.canPay && session.can('purchase.pay');
     final List<Widget> actions = <Widget>[
       if (canConfirm)
         PrimaryButton(
@@ -392,6 +459,13 @@ class _Actions extends StatelessWidget {
           label: l10n.purchaseDetailReceive,
           icon: Icons.move_to_inbox_rounded,
           onPressed: isBusy ? null : onReceive,
+        ),
+      if (canPay)
+        SecondaryButton(
+          label: l10n.purchaseDetailPay,
+          icon: Icons.payments_outlined,
+          height: 52,
+          onPressed: isBusy ? null : onPay,
         ),
       if (canEdit || canCancel)
         Row(
@@ -506,6 +580,62 @@ class _LineCard extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Text(
             MoneyFormatter.format(line.lineTotal),
+            style: AppTextStyles.bodyStrong,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PaymentCard extends StatelessWidget {
+  const _PaymentCard({required this.payment});
+
+  final PurchasePayment payment;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  <String>[
+                    payment.methodName,
+                    if (payment.fromCash) l10n.purchasePaymentFromCashTag,
+                  ].join(' · '),
+                  style: AppTextStyles.bodyStrong,
+                ),
+                Text(
+                  <String>[
+                    DateFormatter.shortDateTime(payment.paidAt),
+                    if (payment.paidByName.isNotEmpty) payment.paidByName,
+                  ].join(' · '),
+                  style: AppTextStyles.captionSmall,
+                ),
+                if (payment.reference case final String reference)
+                  Text(
+                    l10n.purchasePaymentReferenceValue(reference),
+                    style: AppTextStyles.captionSmall,
+                  ),
+                if (payment.note case final String note)
+                  Text(note, style: AppTextStyles.captionSmall),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            MoneyFormatter.format(payment.amount),
             style: AppTextStyles.bodyStrong,
           ),
         ],

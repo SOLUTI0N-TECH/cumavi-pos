@@ -7512,6 +7512,12 @@ abstract class AppLocalizations {
   /// **'Inventario'**
   String get activityFilterInventory;
 
+  /// No description provided for @activityFilterPurchases.
+  ///
+  /// In es, this message translates to:
+  /// **'Compras'**
+  String get activityFilterPurchases;
+
   /// No description provided for @activityFilterTeam.
   ///
   /// In es, this message translates to:
@@ -7539,7 +7545,7 @@ abstract class AppLocalizations {
   /// No description provided for @activityEmptyMessage.
   ///
   /// In es, this message translates to:
-  /// **'Aquí verás las anulaciones, los ajustes de stock, los cambios del equipo y los accesos.'**
+  /// **'Aquí verás las anulaciones, los ajustes de stock, las compras, los cambios del equipo y los accesos.'**
   String get activityEmptyMessage;
 
   /// No description provided for @activityToday.
@@ -7782,6 +7788,54 @@ abstract class AppLocalizations {
   /// **'{name} cambió la tienda en línea'**
   String activityActionStoreUpdated(String name);
 
+  /// No description provided for @activityActionPurchaseConfirmed.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} confirmó una orden de compra'**
+  String activityActionPurchaseConfirmed(String name);
+
+  /// No description provided for @activityActionPurchaseReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} recibió mercadería de una compra'**
+  String activityActionPurchaseReceived(String name);
+
+  /// No description provided for @activityActionPurchaseCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} canceló una orden de compra'**
+  String activityActionPurchaseCancelled(String name);
+
+  /// No description provided for @activityActionPurchaseClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cerró una compra con pendientes'**
+  String activityActionPurchaseClosed(String name);
+
+  /// No description provided for @activityActionPurchasePaid.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} registró un pago a un proveedor'**
+  String activityActionPurchasePaid(String name);
+
+  /// No description provided for @activityActionSupplierCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} agregó un proveedor'**
+  String activityActionSupplierCreated(String name);
+
+  /// No description provided for @activityActionSupplierUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} editó un proveedor'**
+  String activityActionSupplierUpdated(String name);
+
+  /// No description provided for @activityActionSupplierDeactivated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} desactivó un proveedor'**
+  String activityActionSupplierDeactivated(String name);
+
   /// No description provided for @activityActionUnknown.
   ///
   /// In es, this message translates to:
@@ -7805,6 +7859,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Órdenes'**
   String get purchasesTabOrders;
+
+  /// No description provided for @purchasesTabPayables.
+  ///
+  /// In es, this message translates to:
+  /// **'Por pagar'**
+  String get purchasesTabPayables;
 
   /// No description provided for @purchasesTabSuppliers.
   ///
@@ -8135,6 +8195,180 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cerrar con pendientes'**
   String get purchaseDetailClose;
+
+  /// No description provided for @purchasePaymentTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar pago'**
+  String get purchasePaymentTitle;
+
+  /// No description provided for @purchasePaymentSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{number} · saldo {balance}'**
+  String purchasePaymentSubtitle(String number, String balance);
+
+  /// No description provided for @purchasePaymentMethod.
+  ///
+  /// In es, this message translates to:
+  /// **'Método de pago'**
+  String get purchasePaymentMethod;
+
+  /// No description provided for @purchasePaymentAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto'**
+  String get purchasePaymentAmount;
+
+  /// No description provided for @purchasePaymentReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Referencia'**
+  String get purchasePaymentReference;
+
+  /// No description provided for @purchasePaymentReferenceOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Referencia (opcional)'**
+  String get purchasePaymentReferenceOptional;
+
+  /// No description provided for @purchasePaymentFromCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagar desde caja'**
+  String get purchasePaymentFromCash;
+
+  /// No description provided for @purchasePaymentFromCashHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El efectivo sale de la caja abierta y baja lo esperado al cierre.'**
+  String get purchasePaymentFromCashHint;
+
+  /// No description provided for @purchasePaymentSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar pago'**
+  String get purchasePaymentSave;
+
+  /// No description provided for @purchasePaymentNoMethods.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay métodos de pago activos'**
+  String get purchasePaymentNoMethods;
+
+  /// No description provided for @purchasePaidDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago de {amount} registrado'**
+  String purchasePaidDone(String amount);
+
+  /// No description provided for @purchasePaymentUnpaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin pagar'**
+  String get purchasePaymentUnpaid;
+
+  /// No description provided for @purchasePaymentPartial.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago parcial'**
+  String get purchasePaymentPartial;
+
+  /// No description provided for @purchasePaymentPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagada'**
+  String get purchasePaymentPaid;
+
+  /// No description provided for @purchasePaymentFromCashTag.
+  ///
+  /// In es, this message translates to:
+  /// **'desde caja'**
+  String get purchasePaymentFromCashTag;
+
+  /// No description provided for @purchasePaymentReferenceValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Ref. {reference}'**
+  String purchasePaymentReferenceValue(String reference);
+
+  /// No description provided for @purchaseTotalsPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagado'**
+  String get purchaseTotalsPaid;
+
+  /// No description provided for @purchaseDetailPaymentsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagos'**
+  String get purchaseDetailPaymentsTitle;
+
+  /// No description provided for @purchaseDetailPay.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar pago'**
+  String get purchaseDetailPay;
+
+  /// No description provided for @payablesEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada por pagar'**
+  String get payablesEmptyTitle;
+
+  /// No description provided for @payablesEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Las órdenes confirmadas con saldo pendiente aparecen aquí.'**
+  String get payablesEmptyMessage;
+
+  /// No description provided for @payablesTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total por pagar'**
+  String get payablesTotal;
+
+  /// No description provided for @payablesOverdue.
+  ///
+  /// In es, this message translates to:
+  /// **'{amount} vencido'**
+  String payablesOverdue(String amount);
+
+  /// No description provided for @payablesBySupplier.
+  ///
+  /// In es, this message translates to:
+  /// **'Por proveedor'**
+  String get payablesBySupplier;
+
+  /// No description provided for @payablesOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Órdenes con saldo'**
+  String get payablesOrders;
+
+  /// No description provided for @payablesOrderCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 orden} other{{count} órdenes}}'**
+  String payablesOrderCount(int count);
+
+  /// No description provided for @payablesDue.
+  ///
+  /// In es, this message translates to:
+  /// **'Vence el {date}'**
+  String payablesDue(String date);
+
+  /// No description provided for @payablesOverdueSince.
+  ///
+  /// In es, this message translates to:
+  /// **'Venció el {date}'**
+  String payablesOverdueSince(String date);
+
+  /// No description provided for @payablesNoDueDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin fecha de pago'**
+  String get payablesNoDueDate;
 
   /// No description provided for @purchaseDetailShare.
   ///

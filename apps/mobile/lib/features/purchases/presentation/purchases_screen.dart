@@ -14,14 +14,16 @@ import '../../../core/widgets/load_more_listener.dart';
 import '../../../core/widgets/screen_header.dart';
 import '../domain/purchase_orders.dart';
 import '../domain/suppliers.dart';
+import 'payables_cubit.dart';
 import 'purchase_orders_cubit.dart';
 import 'purchase_view_data.dart';
 import 'suppliers_cubit.dart';
 import 'suppliers_screen.dart';
 
-enum PurchasesTab { orders, suppliers }
+enum PurchasesTab { orders, payables, suppliers }
 
-/// "Compras": the purchase orders and the suppliers of the business.
+/// "Compras": the purchase orders, what is owed to suppliers and the
+/// suppliers of the business.
 class PurchasesScreen extends StatefulWidget {
   const PurchasesScreen({
     required this.onBack,
@@ -59,6 +61,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
   void initState() {
     super.initState();
     context.read<PurchaseOrdersCubit>().load();
+    context.read<PayablesCubit>().load();
     context.read<SuppliersCubit>().load();
   }
 
@@ -95,12 +98,14 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                   ButtonSegment<PurchasesTab>(
                     value: PurchasesTab.orders,
                     label: Text(l10n.purchasesTabOrders),
-                    icon: const Icon(Icons.receipt_long_outlined),
+                  ),
+                  ButtonSegment<PurchasesTab>(
+                    value: PurchasesTab.payables,
+                    label: Text(l10n.purchasesTabPayables),
                   ),
                   ButtonSegment<PurchasesTab>(
                     value: PurchasesTab.suppliers,
                     label: Text(l10n.purchasesTabSuppliers),
-                    icon: const Icon(Icons.local_shipping_outlined),
                   ),
                 ],
                 selected: <PurchasesTab>{_tab},
@@ -113,6 +118,9 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                 PurchasesTab.orders => PurchaseOrdersPane(
                   onOpenOrder: widget.onOpenOrder,
                   onNewOrder: widget.onNewOrder,
+                ),
+                PurchasesTab.payables => PayablesPane(
+                  onOpenOrder: widget.onOpenOrder,
                 ),
                 PurchasesTab.suppliers => SuppliersPane(
                   onOpenSupplier: widget.onOpenSupplier,
@@ -127,6 +135,17 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
   }
 }
 
+/// After an order comes back (edited, received, paid…), both lists
+/// reload.
+Future<void> _reloadAfter(BuildContext context, Future<void> navigation) async {
+  await navigation;
+  if (!context.mounted) return;
+  await Future.wait(<Future<void>>[
+    context.read<PurchaseOrdersCubit>().load(),
+    context.read<PayablesCubit>().load(),
+  ]);
+}
+
 /// Status chips, "Nueva orden" and the orders.
 class PurchaseOrdersPane extends StatelessWidget {
   const PurchaseOrdersPane({
@@ -138,10 +157,8 @@ class PurchaseOrdersPane extends StatelessWidget {
   final Future<void> Function(PurchaseOrder order) onOpenOrder;
   final Future<void> Function()? onNewOrder;
 
-  Future<void> _then(BuildContext context, Future<void> navigation) async {
-    await navigation;
-    if (context.mounted) await context.read<PurchaseOrdersCubit>().load();
-  }
+  Future<void> _then(BuildContext context, Future<void> navigation) =>
+      _reloadAfter(context, navigation);
 
   @override
   Widget build(BuildContext context) {
@@ -315,6 +332,215 @@ class PurchaseOrderCard extends StatelessWidget {
                       style: AppTextStyles.captionSmall,
                     ),
               ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Por pagar": the total owed (and how much is overdue), by supplier, and
+/// the orders with a balance, soonest due first.
+class PayablesPane extends StatelessWidget {
+  const PayablesPane({required this.onOpenOrder, super.key});
+
+  final Future<void> Function(PurchaseOrder order) onOpenOrder;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    return BlocBuilder<PayablesCubit, PayablesState>(
+      builder: (BuildContext context, PayablesState state) {
+        final Payables? payables = state.payables;
+        if (state.status == PayablesStatus.loading) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (payables == null) {
+          return Padding(
+            padding: const EdgeInsets.all(AppSpacing.xxl),
+            child: EmptyStateView(
+              icon: Icons.account_balance_wallet_outlined,
+              title: l10n.purchasesLoadFailed,
+              message: state.failure?.localizedMessage(l10n) ?? '',
+            ),
+          );
+        }
+        if (payables.orders.isEmpty) {
+          return Padding(
+            padding: const EdgeInsets.all(AppSpacing.xxl),
+            child: EmptyStateView(
+              icon: Icons.task_alt_rounded,
+              title: l10n.payablesEmptyTitle,
+              message: l10n.payablesEmptyMessage,
+            ),
+          );
+        }
+        return RefreshIndicator(
+          onRefresh: context.read<PayablesCubit>().load,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pageHorizontal,
+              0,
+              AppSpacing.pageHorizontal,
+              AppSpacing.xxl,
+            ),
+            children: <Widget>[
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(l10n.payablesTotal, style: AppTextStyles.caption),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      MoneyFormatter.format(payables.total),
+                      style: AppTextStyles.amountLg,
+                    ),
+                    if (payables.overdue > 0) ...<Widget>[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        l10n.payablesOverdue(
+                          MoneyFormatter.format(payables.overdue),
+                        ),
+                        style: AppTextStyles.captionSmall.copyWith(
+                          color: AppColors.errorText,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(l10n.payablesBySupplier, style: AppTextStyles.title),
+              const SizedBox(height: AppSpacing.sm),
+              AppCard(
+                child: Column(
+                  spacing: AppSpacing.sm,
+                  children: <Widget>[
+                    for (final PayableSupplier supplier in payables.suppliers)
+                      _PayableSupplierRow(supplier: supplier),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(l10n.payablesOrders, style: AppTextStyles.title),
+              const SizedBox(height: AppSpacing.sm),
+              for (final PayableOrder payable in payables.orders)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: PayableOrderCard(
+                    payable: payable,
+                    onTap: () =>
+                        _reloadAfter(context, onOpenOrder(payable.order)),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PayableSupplierRow extends StatelessWidget {
+  const _PayableSupplierRow({required this.supplier});
+
+  final PayableSupplier supplier;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                supplier.supplier.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.bodyStrong,
+              ),
+              Text(
+                <String>[
+                  l10n.payablesOrderCount(supplier.orderCount),
+                  if (supplier.overdue > 0)
+                    l10n.payablesOverdue(
+                      MoneyFormatter.format(supplier.overdue),
+                    ),
+                ].join(' · '),
+                style: AppTextStyles.captionSmall.copyWith(
+                  color: supplier.overdue > 0 ? AppColors.errorText : null,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Text(
+          MoneyFormatter.format(supplier.balance),
+          style: AppTextStyles.bodyStrong,
+        ),
+      ],
+    );
+  }
+}
+
+/// An order with a balance: supplier, number, due date and what is owed.
+class PayableOrderCard extends StatelessWidget {
+  const PayableOrderCard({
+    required this.payable,
+    required this.onTap,
+    super.key,
+  });
+
+  final PayableOrder payable;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final PurchaseOrder order = payable.order;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: AppCard(
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    order.supplier.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.bodyStrong,
+                  ),
+                  Text(
+                    <String>[
+                      order.displayNumber,
+                      if (order.dueDate case final DateTime due)
+                        payable.overdue
+                            ? l10n.payablesOverdueSince(
+                                DateFormatter.dayMonth(due),
+                              )
+                            : l10n.payablesDue(DateFormatter.dayMonth(due))
+                      else
+                        l10n.payablesNoDueDate,
+                    ].join(' · '),
+                    style: AppTextStyles.captionSmall.copyWith(
+                      color: payable.overdue ? AppColors.errorText : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              MoneyFormatter.format(order.balance),
+              style: AppTextStyles.bodyStrong,
             ),
           ],
         ),

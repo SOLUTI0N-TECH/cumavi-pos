@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -123,6 +124,57 @@ export class CashMovementsService {
     }
     const saved = await this.movements.findOneByOrFail({ id: dto.id });
     return this.toDto(saved);
+  }
+
+  /**
+   * Salida que genera otro módulo (pago a proveedor, CAJ-R9): misma regla
+   * de saldo que una salida manual, con su origen en `source_type` /
+   * `source_id`. Debe correr dentro de la transacción de quien la llama.
+   */
+  async recordAutomaticOut(
+    ctx: TenantContext,
+    input: {
+      sessionId: string;
+      amountCents: number;
+      reason: ApiCashMovementReason;
+      description: string;
+      sourceType: string;
+      sourceId: string;
+    },
+  ): Promise<CashMovement> {
+    const session = await this.sessions.lockOpen(
+      ctx,
+      input.sessionId,
+      'update',
+      'accessible',
+    );
+    const available = await this.summaries.expectedCents(session);
+    if (available - input.amountCents < 0) {
+      throw conflict('insufficientCash', 'Not enough cash in the register', {
+        available: centsToNumber(available),
+      });
+    }
+    const [user]: Array<{ display_name: string }> = await this.movements.query(
+      `SELECT display_name FROM users WHERE id = $1`,
+      [ctx.userId],
+    );
+    const id = randomUUID();
+    await this.movements.insert({
+      id,
+      business_id: ctx.businessId,
+      branch_id: session.branch_id,
+      session_id: session.id,
+      type: 'out',
+      amount: fromCents(input.amountCents),
+      reason: toDbCashReason(input.reason),
+      description: cleanText(input.description).slice(0, 300) || null,
+      photo_file_id: null,
+      source_type: input.sourceType,
+      source_id: input.sourceId,
+      user_id: ctx.userId,
+      user_name: user?.display_name ?? 'Usuario',
+    });
+    return this.movements.findOneByOrFail({ id });
   }
 
   async list(

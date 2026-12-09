@@ -145,7 +145,7 @@ corrige algo.
 | `purchase_order_lines` | `purchase_order_id`, `position`, `product_id`, `variant_id`, `product_name` snap, `variant_label` snap, `quantity_ordered`, `quantity_received` (0), `unit_cost`, `discount_amount`, `line_total`, `allocated_total` (con descuento e impuesto prorrateados), `unit_cost_effective` | CHECK(`0 <= quantity_received <= quantity_ordered`, `quantity_ordered > 0`, costo ≥ 0); UNIQUE(`purchase_order_id`, `variant_id`) |
 | `purchase_receipts` (cid) | `purchase_order_id`, `branch_id`, `received_by`, `received_at`, `note` | |
 | `purchase_receipt_lines` | `receipt_id`, `order_line_id`, `quantity` > 0, `unit_cost` | Cada línea genera un movimiento `purchase` |
-| `purchase_payments` (cid) | `business_id`, `purchase_order_id`, `payment_method_id`, `amount`, `paid_at`, `reference`, `note`, `user_id`, `cash_movement_id` null | Σ pagos ≤ monto adeudado (compras.md COM-R6b) |
+| `purchase_payments` (cid) | `business_id`, `purchase_order_id` (CASCADE), `payment_method_id` (RESTRICT), `method_name` snap, `is_cash` snap, `amount`, `paid_at`, `reference`, `note`, `user_id`, `cash_movement_id` null (RESTRICT) | CHECK(`amount` > 0); INDEX(`purchase_order_id`); Σ pagos ≤ monto adeudado (compras.md COM-R6b/R7) |
 
 ## 10. Ecommerce
 

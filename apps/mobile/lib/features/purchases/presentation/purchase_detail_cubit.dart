@@ -1,9 +1,11 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/domain/payment_method.dart';
 import '../../../core/error/failure.dart';
 import '../../../core/services/external_launcher.dart';
 import '../../../core/utils/result.dart';
+import '../../payment_methods/domain/usecases/payment_method_usecases.dart';
 import '../domain/purchase_orders.dart';
 
 enum PurchaseDetailStatus { loading, ready, failure }
@@ -19,7 +21,7 @@ final class PurchaseDetailState extends Equatable {
   final PurchaseDetailStatus status;
   final PurchaseOrder? order;
 
-  /// Confirming or cancelling.
+  /// Confirming, cancelling or paying.
   final bool isBusy;
   final Failure? failure;
 
@@ -35,10 +37,14 @@ class PurchaseDetailCubit extends Cubit<PurchaseDetailState> {
     required GetPurchaseOrder getPurchaseOrder,
     required ConfirmPurchaseOrder confirmPurchaseOrder,
     required CancelPurchaseOrder cancelPurchaseOrder,
+    required PayPurchase payPurchase,
+    required GetPaymentMethods getPaymentMethods,
     required ExternalLauncher launcher,
   }) : _getPurchaseOrder = getPurchaseOrder,
        _confirmPurchaseOrder = confirmPurchaseOrder,
        _cancelPurchaseOrder = cancelPurchaseOrder,
+       _payPurchase = payPurchase,
+       _getPaymentMethods = getPaymentMethods,
        _launcher = launcher,
        super(const PurchaseDetailState());
 
@@ -46,6 +52,8 @@ class PurchaseDetailCubit extends Cubit<PurchaseDetailState> {
   final GetPurchaseOrder _getPurchaseOrder;
   final ConfirmPurchaseOrder _confirmPurchaseOrder;
   final CancelPurchaseOrder _cancelPurchaseOrder;
+  final PayPurchase _payPurchase;
+  final GetPaymentMethods _getPaymentMethods;
   final ExternalLauncher _launcher;
 
   Future<void> load() async {
@@ -73,6 +81,18 @@ class PurchaseDetailCubit extends Cubit<PurchaseDetailState> {
 
   Future<bool> cancel({String? reason}) =>
       _run(() => _cancelPurchaseOrder((id: orderId, reason: reason)));
+
+  /// The active methods, for "Registrar pago".
+  Future<Result<List<PaymentMethod>>> paymentMethods() =>
+      _getPaymentMethods(false);
+
+  /// Records a payment to the supplier (from the drawer when the draft says
+  /// so).
+  Future<bool> pay(PurchasePaymentDraft draft) {
+    final PurchaseOrder? order = state.order;
+    if (order == null) return Future<bool>.value(false);
+    return _run(() => _payPurchase((order: order, draft: draft)));
+  }
 
   /// Sends [message] to the supplier: their WhatsApp chat when they have a
   /// phone, the share sheet otherwise.
