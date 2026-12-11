@@ -5,9 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/domain/payment_method.dart';
+import '../../core/error/failure.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/services/external_launcher.dart';
 import '../../core/usecases/use_case.dart';
+import '../../core/utils/result.dart';
 import '../../features/account/presentation/cubit/business_settings_cubit.dart';
 import '../../features/account/presentation/cubit/sign_out_cubit.dart';
 import '../../features/account/presentation/screens/business_settings_screen.dart';
@@ -45,6 +47,7 @@ import '../../features/cash_register/presentation/screens/cash_sessions_screen.d
 import '../../features/cash_register/presentation/screens/close_cash_session_screen.dart';
 import '../../features/catalog/data/datasources/catalog_seed_data.dart';
 import '../../features/catalog/domain/entities/product.dart';
+import '../../features/catalog/domain/entities/stock_level.dart';
 import '../../features/catalog/presentation/cubit/catalog_cubit.dart';
 import '../../features/catalog/presentation/cubit/categories_cubit.dart';
 import '../../features/catalog/presentation/cubit/product_detail_cubit.dart';
@@ -56,6 +59,7 @@ import '../../features/catalog/presentation/screens/categories_screen.dart';
 import '../../features/catalog/presentation/screens/inventory_screen.dart';
 import '../../features/catalog/presentation/screens/product_detail_screen.dart';
 import '../../features/catalog/presentation/screens/product_form_screen.dart';
+import '../../features/catalog/presentation/widgets/min_stock_sheet.dart';
 import '../../features/customers/domain/customers.dart';
 import '../../features/customers/presentation/customer_detail_cubit.dart';
 import '../../features/customers/presentation/customer_detail_screen.dart';
@@ -64,11 +68,14 @@ import '../../features/customers/presentation/customers_cubit.dart';
 import '../../features/customers/presentation/customers_screen.dart';
 import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
+import '../../features/inventory/domain/stock_alerts.dart';
 import '../../features/inventory/presentation/cubit/adjust_stock_cubit.dart';
 import '../../features/inventory/presentation/cubit/receive_stock_cubit.dart';
+import '../../features/inventory/presentation/cubit/reorder_cubit.dart';
 import '../../features/inventory/presentation/cubit/stock_movements_cubit.dart';
 import '../../features/inventory/presentation/screens/adjust_stock_screen.dart';
 import '../../features/inventory/presentation/screens/receive_stock_screen.dart';
+import '../../features/inventory/presentation/screens/reorder_screen.dart';
 import '../../features/inventory/presentation/screens/stock_movements_screen.dart';
 import '../../features/notifications/domain/notifications.dart';
 import '../../features/notifications/presentation/notifications_cubit.dart';
@@ -254,6 +261,8 @@ GoRouter createAppRouter({SessionRedirect? redirect}) {
                       .product
                       ?.name,
                 ),
+                onEditMinStock: (Product product) =>
+                    _editMinStock(innerContext, product),
               ),
             ),
           );
@@ -543,8 +552,51 @@ List<RouteBase> _stockRoutes() {
         );
       },
     ),
+    GoRoute(
+      path: AppRoutes.reorder,
+      builder: (BuildContext context, GoRouterState state) {
+        return BlocProvider<ReorderCubit>(
+          create: (_) => injector<ReorderCubit>(),
+          child: ReorderScreen(
+            onBack: () => context.pop(),
+            onCreateOrder:
+                context.read<SessionCubit>().state.can('purchase.create')
+                ? (PurchaseOrderDraft draft) =>
+                      context.push<void>(AppRoutes.purchaseNew, extra: draft)
+                : null,
+          ),
+        );
+      },
+    ),
     ..._transferRoutes(),
   ];
+}
+
+/// "Reponer stock" is for whoever restocks or buys.
+bool _canReorder(BuildContext context) {
+  final SessionInfo session = context.read<SessionCubit>().state;
+  return session.can('stock.adjust') || session.can('purchase.create');
+}
+
+/// "Stock mínimo" of [product]: saves what changed, then refreshes the
+/// detail and the home's low stock count.
+Future<void> _editMinStock(BuildContext context, Product product) async {
+  final List<MinStockChange>? changes = await MinStockSheet.show(
+    context,
+    product: product,
+    threshold: StockRules.lowStockThreshold,
+  );
+  if (changes == null || changes.isEmpty || !context.mounted) return;
+  final Result<void> result = await injector<SetMinStock>()(changes);
+  if (!context.mounted) return;
+  switch (result) {
+    case Success<void>():
+      _toast(context, context.l10n.minStockSaved);
+      unawaited(context.read<ProductDetailCubit>().load());
+      unawaited(context.read<DashboardCubit>().load());
+    case Failed<void>(:final Failure failure):
+      _toast(context, failure.localizedMessage(context.l10n));
+  }
 }
 
 /// Transfers between branches: the list, a new one and one in detail.
@@ -736,6 +788,9 @@ StatefulShellRoute _mainShell() {
                 onOpenOrders: () => context.push(AppRoutes.orders),
                 onOpenNotifications: () =>
                     context.push(AppRoutes.notifications),
+                onOpenReorder: _canReorder(context)
+                    ? () => context.push(AppRoutes.reorder)
+                    : null,
               );
             },
           ),
@@ -799,6 +854,16 @@ StatefulShellRoute _mainShell() {
                         unawaited(innerContext.read<DashboardCubit>().load());
                       }
                     },
+                    onOpenReorder: _canReorder(innerContext)
+                        ? () async {
+                            await innerContext.push<void>(AppRoutes.reorder);
+                            if (innerContext.mounted) {
+                              unawaited(
+                                innerContext.read<CatalogCubit>().load(),
+                              );
+                            }
+                          }
+                        : null,
                     onOpenTransfers: _canTransfer(innerContext)
                         ? () async {
                             await innerContext.push<void>(AppRoutes.transfers);
@@ -1126,6 +1191,9 @@ List<RouteBase> _accountRoutes() {
             onOpenSupplier: canManage
                 ? (Supplier supplier) => _editSupplier(context, supplier)
                 : null,
+            onOpenReorder: _canReorder(context)
+                ? () => context.push<void>(AppRoutes.reorder)
+                : null,
             onAddSupplier: canManage
                 ? () async {
                     final Supplier? created = await _createSupplier(context);
@@ -1143,8 +1211,15 @@ List<RouteBase> _accountRoutes() {
     ),
     GoRoute(
       path: AppRoutes.purchaseNew,
-      builder: (BuildContext context, GoRouterState state) =>
-          _purchaseForm(context, null),
+      // `extra`: a draft to start from (the reorder list's).
+      builder: (BuildContext context, GoRouterState state) => _purchaseForm(
+        context,
+        null,
+        initialDraft: switch (state.extra) {
+          final PurchaseOrderDraft draft => draft,
+          _ => null,
+        },
+      ),
     ),
     GoRoute(
       path: AppRoutes.purchaseDetail,
@@ -1371,6 +1446,9 @@ String notificationPath(NotificationTarget target) => switch (target) {
   CashSessionTarget(:final String id) => AppRoutes.cashSessionDetailPath(id),
   TransferTarget(:final String id) => AppRoutes.transferDetailPath(id),
   PurchaseTarget(:final String id) => AppRoutes.purchaseDetailPath(id),
+  // The list is of the active branch, where the alert most likely came
+  // from.
+  LowStockTarget() => AppRoutes.reorder,
 };
 
 /// Someone else took the phone with their PIN: cart, cash and figures
@@ -1468,11 +1546,17 @@ Future<void> _editSupplier(BuildContext context, Supplier supplier) =>
       ),
     );
 
-/// "Nueva orden de compra" ([orderId] `null`) or the edit of a draft. A new
-/// order opens in place of the form; an edit goes back to its detail.
-Widget _purchaseForm(BuildContext context, String? orderId) {
+/// "Nueva orden de compra" ([orderId] `null`, maybe from [initialDraft]) or
+/// the edit of a draft. A new order opens in place of the form; an edit goes
+/// back to its detail.
+Widget _purchaseForm(
+  BuildContext context,
+  String? orderId, {
+  PurchaseOrderDraft? initialDraft,
+}) {
   return BlocProvider<PurchaseFormCubit>(
-    create: (_) => injector<PurchaseFormCubit>(param1: orderId),
+    create: (_) =>
+        injector<PurchaseFormCubit>(param1: orderId, param2: initialDraft),
     child: PurchaseFormScreen(
       canConfirm: context.read<SessionCubit>().state.can('purchase.confirm'),
       onScan: () => _scan(context, ScanPurpose.find),

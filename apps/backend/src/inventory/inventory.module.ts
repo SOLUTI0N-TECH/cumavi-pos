@@ -9,6 +9,7 @@ import { StockMovement } from './entities/stock-movement.entity';
 import { StockTransferLine } from './entities/stock-transfer-line.entity';
 import { StockTransfer } from './entities/stock-transfer.entity';
 import { InventoryController } from './inventory.controller';
+import { StockAlertsService } from './stock-alerts.service';
 import { StockMovementsService } from './stock-movements.service';
 import { StockQueriesService } from './stock-queries.service';
 import { StockModule } from './stock.module';
@@ -30,6 +31,11 @@ import { TransfersService } from './transfers.service';
     SuppliersModule,
   ],
   controllers: [InventoryController],
-  providers: [StockMovementsService, TransfersService, StockQueriesService],
+  providers: [
+    StockMovementsService,
+    TransfersService,
+    StockQueriesService,
+    StockAlertsService,
+  ],
 })
 export class InventoryModule {}

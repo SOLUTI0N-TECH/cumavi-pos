@@ -1,7 +1,13 @@
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { conflict, notFound } from '../common/errors/app-error';
+import { afterCommit } from '../common/events/after-commit';
+import {
+  DOMAIN_EVENTS,
+  type StockLowEvent,
+} from '../common/events/domain-events';
 import { fromCents } from '../common/money/money';
 import { BranchStock } from './entities/branch-stock.entity';
 import {
@@ -10,6 +16,7 @@ import {
   StockMovementType,
   StockSourceType,
 } from './entities/stock-movement.entity';
+import { crossedMinimum } from './stock-rules';
 
 export interface StockLine {
   variantId: string;
@@ -39,6 +46,12 @@ interface VariantInfo {
   label: string;
 }
 
+export interface MinStockRow {
+  variantId: string;
+  quantity: number;
+  minStock: number | null;
+}
+
 /**
  * Única vía de escritura del stock (docs/arquitectura-backend.md §8). Se llama
  * dentro de la transacción del caso de uso: si una línea deja el stock bajo 0,
@@ -51,6 +64,7 @@ export class StockService {
     private readonly stock: Repository<BranchStock>,
     @InjectRepository(StockMovement)
     private readonly movements: Repository<StockMovement>,
+    private readonly events: EventEmitter2,
   ) {}
 
   async apply(input: ApplyStockInput): Promise<StockMovement[]> {
@@ -74,14 +88,26 @@ export class StockService {
       );
 
     const created: Array<{ index: number; movement: StockMovement }> = [];
+    const low: StockLowEvent['items'] = [];
     for (const { line, index } of ordered) {
       const variant = variants.get(line.variantId)!;
-      const stockAfter = await this.change(
+      const { quantity: stockAfter, minStock } = await this.change(
         input.businessId,
         input.branchId,
         variant,
         line.delta,
       );
+      // El UPDATE serializa la fila: el cruce del mínimo se ve una sola vez.
+      if (crossedMinimum(stockAfter - line.delta, stockAfter, minStock)) {
+        low.push({
+          variantId: variant.id,
+          productId: variant.product_id,
+          productName: variant.product_name,
+          variantLabel: variant.label || null,
+          quantity: stockAfter,
+          minStock: minStock!,
+        });
+      }
       const movement = this.movements.create({
         business_id: input.businessId,
         branch_id: input.branchId,
@@ -106,9 +132,48 @@ export class StockService {
       });
       created.push({ index, movement: await this.movements.save(movement) });
     }
+    if (low.length) await this.emitLow(input, low);
     return created
       .sort((a, b) => a.index - b.index)
       .map(({ movement }) => movement);
+  }
+
+  /**
+   * Fija o quita (null) el mínimo de cada variante en la sucursal
+   * (INV-R10). Crea la fila de stock si falta.
+   */
+  async setMinimums(
+    businessId: string,
+    branchId: string,
+    items: Array<{ variantId: string; minStock: number | null }>,
+  ): Promise<MinStockRow[]> {
+    const variants = await this.variantInfo(
+      businessId,
+      items.map((item) => item.variantId),
+    );
+    const result: MinStockRow[] = [];
+    const ordered = [...items].sort((a, b) =>
+      a.variantId < b.variantId ? -1 : a.variantId > b.variantId ? 1 : 0,
+    );
+    for (const item of ordered) {
+      await this.ensureRow(businessId, branchId, variants.get(item.variantId)!);
+      const [rows]: [Array<{ quantity: number; min_stock: number | null }>] =
+        await this.stock.query(
+          `UPDATE branch_stock SET min_stock = $3, updated_at = now()
+           WHERE branch_id = $1 AND variant_id = $2
+           RETURNING quantity, min_stock`,
+          [branchId, item.variantId, item.minStock],
+        );
+      result.push({
+        variantId: item.variantId,
+        quantity: rows[0].quantity,
+        minStock: rows[0].min_stock,
+      });
+    }
+    const position = new Map(items.map((item, i) => [item.variantId, i]));
+    return result.sort(
+      (a, b) => position.get(a.variantId)! - position.get(b.variantId)!,
+    );
   }
 
   /** Cantidades actuales (0 si no hay fila). */
@@ -200,17 +265,19 @@ export class StockService {
     branchId: string,
     variant: VariantInfo,
     delta: number,
-  ): Promise<number> {
+  ): Promise<{ quantity: number; minStock: number | null }> {
     await this.ensureRow(businessId, branchId, variant);
-    const updated: [Array<{ quantity: number }>, number] =
-      await this.stock.query(
-        `UPDATE branch_stock SET quantity = quantity + $3, updated_at = now()
-         WHERE branch_id = $1 AND variant_id = $2 AND quantity + $3 >= 0
-         RETURNING quantity`,
-        [branchId, variant.id, delta],
-      );
+    const updated: [
+      Array<{ quantity: number; min_stock: number | null }>,
+      number,
+    ] = await this.stock.query(
+      `UPDATE branch_stock SET quantity = quantity + $3, updated_at = now()
+       WHERE branch_id = $1 AND variant_id = $2 AND quantity + $3 >= 0
+       RETURNING quantity, min_stock`,
+      [branchId, variant.id, delta],
+    );
     const row = updated[0]?.[0];
-    if (row) return row.quantity;
+    if (row) return { quantity: row.quantity, minStock: row.min_stock };
 
     const [current] = await this.quantitiesList(branchId, [variant.id]);
     throw conflict('insufficientStock', 'Not enough stock', {
@@ -225,6 +292,21 @@ export class StockService {
         },
       ],
     });
+  }
+
+  /** Avisa después del commit (nunca algo que se revierte). */
+  private async emitLow(input: ApplyStockInput, items: StockLowEvent['items']) {
+    const [branch]: Array<{ name: string }> = await this.stock.query(
+      `SELECT name FROM branches WHERE id = $1`,
+      [input.branchId],
+    );
+    const event: StockLowEvent = {
+      businessId: input.businessId,
+      branchId: input.branchId,
+      branchName: branch?.name ?? '',
+      items,
+    };
+    afterCommit(() => this.events.emit(DOMAIN_EVENTS.stockLow, event));
   }
 
   private async ensureRow(

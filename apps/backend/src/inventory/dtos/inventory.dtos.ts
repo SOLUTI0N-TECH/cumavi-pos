@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
+  ArrayMinSize,
   IsArray,
   IsDateString,
   IsIn,
@@ -230,4 +231,47 @@ export class ListTransfersQuery {
   @IsOptional()
   @IsIn(['in', 'out'])
   direction?: 'in' | 'out';
+}
+
+export class MinStockItemDto {
+  @ApiProperty()
+  @IsUUID()
+  productId: string;
+
+  @ApiPropertyOptional({ description: 'Omitir en productos simples' })
+  @IsOptional()
+  @IsUUID()
+  variantId?: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    description: 'Mínimo en la sucursal activa; null = el umbral del negocio',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(1_000_000)
+  minStock: number | null;
+}
+
+export class SetMinStockDto {
+  @ApiProperty({ type: [MinStockItemDto] })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => MinStockItemDto)
+  items: MinStockItemDto[];
+}
+
+export class ReorderQuery {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  categoryId?: string;
+
+  @ApiPropertyOptional({ description: 'Último proveedor de la variante' })
+  @IsOptional()
+  @IsUUID()
+  supplierId?: string;
 }

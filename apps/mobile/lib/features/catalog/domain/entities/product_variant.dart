@@ -25,6 +25,7 @@ final class ProductVariant extends Equatable {
     this.sku,
     this.barcode,
     this.price,
+    this.minStock,
   });
 
   /// Builds a variant whose [id] comes from its values, so the same
@@ -67,6 +68,16 @@ final class ProductVariant extends Equatable {
   /// `null` sells at the product price.
   final double? price;
 
+  /// Own minimum stock in the active branch; `null` uses the business
+  /// threshold (INV-R10).
+  final int? minStock;
+
+  /// At or below its own minimum (only when it has one).
+  bool get isBelowOwnMinimum {
+    final int? min = minStock;
+    return min != null && stockQuantity <= min;
+  }
+
   /// Identity of the combination (`rojo/40`), the same in the app and the
   /// server: editing matches variants by it.
   String get key => idFor(optionValues);
@@ -98,7 +109,20 @@ final class ProductVariant extends Equatable {
         sku: sku,
         barcode: barcode,
         price: price,
+        minStock: minStock,
       );
+
+  /// Same variant with this own minimum; `null` uses the business one.
+  ProductVariant withMinStock(int? minStock) => ProductVariant(
+    id: id,
+    optionValues: optionValues,
+    stockQuantity: stockQuantity,
+    imageId: imageId,
+    sku: sku,
+    barcode: barcode,
+    price: price,
+    minStock: minStock,
+  );
 
   /// Same variant without an image (the main photo is shown).
   ProductVariant withoutImage() => ProductVariant(
@@ -108,6 +132,7 @@ final class ProductVariant extends Equatable {
     sku: sku,
     barcode: barcode,
     price: price,
+    minStock: minStock,
   );
 
   /// Same variant with this own price; `null` uses the product's.
@@ -119,6 +144,7 @@ final class ProductVariant extends Equatable {
     sku: sku,
     barcode: barcode,
     price: price,
+    minStock: minStock,
   );
 
   /// Same variant with exactly these codes; `null` removes one.
@@ -131,6 +157,7 @@ final class ProductVariant extends Equatable {
         sku: sku,
         barcode: barcode,
         price: price,
+        minStock: minStock,
       );
 
   @override
@@ -142,6 +169,7 @@ final class ProductVariant extends Equatable {
     sku,
     barcode,
     price,
+    minStock,
   ];
 }
 

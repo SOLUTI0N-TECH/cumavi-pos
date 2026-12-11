@@ -2,6 +2,7 @@ import {
   Check,
   Column,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -17,6 +18,8 @@ import { PurchaseOrder } from './purchase-order.entity';
  */
 @Entity({ name: 'purchase_order_lines' })
 @Unique('UQ_purchase_order_lines_variant', ['purchase_order_id', 'variant_id'])
+// Lista de reposición: último proveedor y lo que viene en camino por variante.
+@Index('IDX_purchase_order_lines_variant', ['variant_id'])
 @Check('CHK_purchase_order_lines_ordered', 'quantity_ordered > 0')
 @Check(
   'CHK_purchase_order_lines_received',

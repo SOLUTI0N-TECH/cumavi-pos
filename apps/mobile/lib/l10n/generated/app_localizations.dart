@@ -6298,13 +6298,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLowStockTitle.
   ///
   /// In es, this message translates to:
-  /// **'Avisar stock bajo desde'**
+  /// **'Mínimo por defecto'**
   String get settingsLowStockTitle;
 
   /// No description provided for @settingsLowStockCaption.
   ///
   /// In es, this message translates to:
-  /// **'Con estas unidades o menos, el producto aparece como \"Stock bajo\".'**
+  /// **'Con estas unidades o menos el producto aparece como \"Stock bajo\" y en \"Reponer stock\", salvo que tenga un mínimo propio.'**
   String get settingsLowStockCaption;
 
   /// No description provided for @settingsUnitsSuffix.
@@ -8609,6 +8609,174 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardaste los cambios de {name}'**
   String supplierSaved(String name);
+
+  /// No description provided for @reorderTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reponer stock'**
+  String get reorderTitle;
+
+  /// No description provided for @reorderSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 producto en su mínimo o por debajo} other{{count} productos en su mínimo o por debajo}}'**
+  String reorderSubtitle(int count);
+
+  /// No description provided for @reorderNoSupplier.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin compras anteriores'**
+  String get reorderNoSupplier;
+
+  /// No description provided for @reorderItemStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {quantity} · mínimo {min}'**
+  String reorderItemStock(int quantity, int min);
+
+  /// No description provided for @reorderItemStockDefault.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {quantity} · mínimo por defecto {min}'**
+  String reorderItemStockDefault(int quantity, int min);
+
+  /// No description provided for @reorderItemIncoming.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegan {count}'**
+  String reorderItemIncoming(int count);
+
+  /// No description provided for @reorderItemLastCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Último costo {cost}'**
+  String reorderItemLastCost(String cost);
+
+  /// No description provided for @reorderSelectedCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Nada elegido} =1{1 producto elegido} other{{count} productos elegidos}}'**
+  String reorderSelectedCount(int count);
+
+  /// No description provided for @reorderCreateOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear orden'**
+  String get reorderCreateOrder;
+
+  /// No description provided for @reorderShareTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar al proveedor'**
+  String get reorderShareTooltip;
+
+  /// No description provided for @reorderEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo en orden'**
+  String get reorderEmptyTitle;
+
+  /// No description provided for @reorderEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún producto está en su mínimo ni por debajo.'**
+  String get reorderEmptyMessage;
+
+  /// No description provided for @reorderLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar lo que hay que reponer'**
+  String get reorderLoadFailed;
+
+  /// No description provided for @reorderMessageGreeting.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola {supplier}, quisiera pedir:'**
+  String reorderMessageGreeting(String supplier);
+
+  /// No description provided for @reorderMessageGreetingNoSupplier.
+  ///
+  /// In es, this message translates to:
+  /// **'Quisiera pedir:'**
+  String get reorderMessageGreetingNoSupplier;
+
+  /// No description provided for @reorderMessageLine.
+  ///
+  /// In es, this message translates to:
+  /// **'• {quantity} × {name}'**
+  String reorderMessageLine(int quantity, String name);
+
+  /// No description provided for @reorderMessageThanks.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Gracias!'**
+  String get reorderMessageThanks;
+
+  /// No description provided for @catalogDetailMinStockLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Mínimo'**
+  String get catalogDetailMinStockLabel;
+
+  /// No description provided for @catalogDetailMinStockUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 unidad} other{{count} unidades}}'**
+  String catalogDetailMinStockUnits(int count);
+
+  /// No description provided for @catalogDetailMinStockDefault.
+  ///
+  /// In es, this message translates to:
+  /// **'Por defecto ({count})'**
+  String catalogDetailMinStockDefault(int count);
+
+  /// No description provided for @catalogDetailMinStockVariants.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Por defecto ({min})} =1{1 variante con mínimo propio} other{{count} variantes con mínimo propio}}'**
+  String catalogDetailMinStockVariants(int count, int min);
+
+  /// No description provided for @catalogDetailMinStockEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar mínimo'**
+  String get catalogDetailMinStockEdit;
+
+  /// No description provided for @minStockSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock mínimo'**
+  String get minStockSheetTitle;
+
+  /// No description provided for @minStockSheetCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'Con estas unidades o menos te avisamos y el producto aparece en \"Reponer stock\". Vacío usa el mínimo por defecto ({count}).'**
+  String minStockSheetCaption(int count);
+
+  /// No description provided for @minStockSheetFieldLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidades'**
+  String get minStockSheetFieldLabel;
+
+  /// No description provided for @minStockSheetSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar mínimo'**
+  String get minStockSheetSave;
+
+  /// No description provided for @minStockSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardaste el mínimo'**
+  String get minStockSaved;
+
+  /// No description provided for @dashboardLowStockReorder.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver qué reponer'**
+  String get dashboardLowStockReorder;
 }
 
 class _AppLocalizationsDelegate

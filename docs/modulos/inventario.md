@@ -62,6 +62,28 @@ cambio de stock tenga un registro** con motivo, persona y documento de origen.
   se recibe (aunque sea con 0).
 - **INV-R9** El nombre del producto y el label de la variante se copian en el
   movimiento (el historial no cambia si se renombra).
+- **INV-R10** Stock mínimo (`branch_stock.min_stock`), por variante y
+  sucursal; un producto simple usa su variante por defecto. Si es `null` rige
+  el umbral del negocio (`low_stock_threshold`, "mínimo por defecto").
+  - Un producto pasa a "Stock bajo" con `cantidad <= umbral` o si una variante
+    con mínimo propio está en su mínimo o por debajo.
+  - **Solo un mínimo propio genera aviso**: cuando un movimiento baja el stock
+    de más del mínimo a su mínimo o menos (`antes > min` y `después <= min`).
+    Mientras siga por debajo no se repite; si sube por encima del mínimo y
+    vuelve a bajar, avisa otra vez. El umbral del negocio solo cuenta para
+    las listas.
+  - Aviso `stock.low` (bandeja y push) a quienes tienen `stock.adjust` y
+    acceso a la sucursal, sin excluir a quien hizo la venta: en una tienda de
+    una persona, esa persona tiene que enterarse. Un aviso por operación,
+    con todas sus variantes.
+  - "Reponer stock" (`GET /stock/reorder`) lista lo que está en su mínimo o
+    por debajo, agrupado por el último proveedor al que se le compró:
+    - `incoming`: lo pendiente de las órdenes de compra `confirmed` y
+      `partiallyReceived` de la sucursal.
+    - Cantidad sugerida = `max(1, 2·mínimo − stock − incoming)`: repone hasta
+      el doble del mínimo; la app deja cambiarla.
+    - Primero lo agotado; luego lo más lejos de su mínimo. Hasta 500 ítems.
+    - El último costo solo sale con `product.view_cost`.
 
 ## 5. Estados de transferencia
 
@@ -91,7 +113,8 @@ stateDiagram-v2
 | POST | `/v1/stock-transfers/{id}/receive` | `stock.transfer_receive` (en destino) | sí | `{lines: [{variantId, quantityReceived}]}` |
 | POST | `/v1/stock-transfers/{id}/cancel` | `stock.transfer_send` | — | |
 | GET | `/v1/stock-transfers?status&direction=in\|out` | `stock.movements_view` | — | |
-| PATCH | `/v1/stock/{variantId}/min` | `stock.adjust` | — | Stock mínimo (B10) |
+| PATCH | `/v1/stock/min` | `stock.adjust` | — | `{items: [{productId, variantId?, minStock: int ≥ 0 \| null}]}`, de 1 a 200; devuelve `[{productId, variantId, quantity, minStock}]`. Audita `stock.min_changed` (INV-R10) |
+| GET | `/v1/stock/reorder?categoryId&supplierId` | `stock.adjust` o `purchase.create` | — | `{threshold, count, groups: [{supplier \| null, items: [{productId, variantId, productName, variantLabel, sku, quantity, minStock, minSource: variant \| business, incoming, suggestedQuantity, lastUnitCost?, lastPurchasedAt}]}]}` (INV-R10) |
 
 Las ventas, devoluciones y compras **no** usan estos endpoints: generan sus
 movimientos internamente.
@@ -110,9 +133,12 @@ movimientos internamente.
 
 ## 10. Eventos
 
-`stock.changed` (B10: alerta cuando una variante baja de su mínimo →
-notificación al encargado). Transferencia enviada → notificación a la sucursal
-destino.
+`stock.low` (`DOMAIN_EVENTS.stockLow`), después del commit, cuando una
+operación cruza el mínimo propio de una o más variantes (INV-R10):
+`{businessId, branchId, branchName, items: [{variantId, productId,
+productName, variantLabel, quantity, minStock}]}`. La notificación lleva
+`data: {branchId, variantId?}` y en la app abre "Reponer stock".
+Transferencia enviada → notificación a la sucursal destino.
 
 ## 11. Concurrencia, idempotencia y auditoría
 
@@ -129,6 +155,11 @@ destino.
   muestra "Otras sucursales"; nuevas pantallas de transferencias (enviar,
   recibir, lista).
 - `StockMovement.userName` viene del servidor.
+- B10: el detalle del producto muestra "Mínimo" (propio, por defecto o
+  cuántas variantes tienen el suyo) y lo edita con `stock.adjust`. "Reponer
+  stock" (`/inventory/reorder`) se abre desde el Inicio, el Inventario,
+  Compras y el aviso `stock.low`; cada grupo crea una orden de compra
+  prellenada o se envía al proveedor por WhatsApp.
 
 ## 13. Impacto en la web
 
@@ -154,6 +185,10 @@ El stock mostrado es el de la sucursal elegida para el pedido (ver
   en el destino, y la transferencia muestra un faltante de 1.
 - El mismo lote enviado dos veces con el mismo `Idempotency-Key` crea los
   movimientos una sola vez.
+- Con mínimo 5 y stock 6, una venta de 2 avisa al dueño y al encargado (no
+  al cajero); otra venta de 1 no vuelve a avisar; una devolución que sube el
+  stock por encima de 5 y otra venta que lo baja avisan de nuevo.
+- Sin mínimo propio no hay aviso, aunque el producto quede bajo el umbral.
 
 ## 16. Preguntas abiertas
 

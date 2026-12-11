@@ -29,11 +29,16 @@ class DashboardScreen extends StatefulWidget {
     required this.onOpenSalesHistory,
     required this.onOpenOrders,
     this.onOpenNotifications,
+    this.onOpenReorder,
     super.key,
   });
 
   final VoidCallback onStartSale;
   final VoidCallback onOpenInventory;
+
+  /// "Reponer stock", from the low stock banner; without it the banner
+  /// opens the inventory.
+  final VoidCallback? onOpenReorder;
 
   /// Opens the "Más" hub (account, business, settings).
   final VoidCallback onOpenMore;
@@ -142,10 +147,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         title: l10n.dashboardLowStockTitle(
                           snapshot.lowStockCount,
                         ),
-                        subtitle: l10n.dashboardLowStockSubtitle,
+                        subtitle: widget.onOpenReorder == null
+                            ? l10n.dashboardLowStockSubtitle
+                            : l10n.dashboardLowStockReorder,
                         background: AppColors.warningSurface,
                         foreground: AppColors.warningText,
-                        onTap: widget.onOpenInventory,
+                        onTap: widget.onOpenReorder ?? widget.onOpenInventory,
                         showChevron: true,
                       ),
                     ),

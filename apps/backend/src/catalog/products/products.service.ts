@@ -167,12 +167,14 @@ export class ProductsService {
     if (query.stockLevel?.length) {
       params.push(threshold);
       const t = `$${params.length}`;
+      // Bajo: el total en el umbral del negocio o alguna variante en su
+      // mínimo propio (INV-R10).
       const levels = query.stockLevel.map((level) =>
         level === 'outOfStock'
           ? 's.qty <= 0'
           : level === 'low'
-            ? `(s.qty > 0 AND s.qty <= ${t})`
-            : `s.qty > ${t}`,
+            ? `(s.qty > 0 AND (s.qty <= ${t} OR s.below_min))`
+            : `(s.qty > ${t} AND NOT s.below_min)`,
       );
       where.push(`(${levels.join(' OR ')})`);
     }
@@ -188,7 +190,9 @@ export class ProductsService {
          FROM products p
          JOIN categories c ON c.id = p.category_id
          CROSS JOIN LATERAL (
-           SELECT COALESCE(SUM(bs.quantity), 0) AS qty
+           SELECT COALESCE(SUM(bs.quantity), 0) AS qty,
+                  COALESCE(bool_or(bs.min_stock IS NOT NULL
+                    AND bs.quantity <= bs.min_stock), false) AS below_min
            FROM branch_stock bs
            JOIN product_variants v ON v.id = bs.variant_id AND v.deleted_at IS NULL
            WHERE bs.branch_id = $2 AND bs.product_id = p.id

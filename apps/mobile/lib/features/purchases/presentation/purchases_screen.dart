@@ -31,6 +31,7 @@ class PurchasesScreen extends StatefulWidget {
     this.onNewOrder,
     this.onOpenSupplier,
     this.onAddSupplier,
+    this.onOpenReorder,
     this.initialTab = PurchasesTab.orders,
     super.key,
   });
@@ -48,6 +49,9 @@ class PurchasesScreen extends StatefulWidget {
 
   /// "Nuevo proveedor"; `null` without `supplier.manage`.
   final Future<void> Function()? onAddSupplier;
+
+  /// "Reponer stock"; the order list reloads when it comes back.
+  final Future<void> Function()? onOpenReorder;
   final PurchasesTab initialTab;
 
   @override
@@ -83,6 +87,22 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
               child: PushedScreenHeader(
                 title: l10n.purchasesTitle,
                 onBack: widget.onBack,
+                trailing: switch (widget.onOpenReorder) {
+                  final Future<void> Function() reorder =>
+                    IconButton.filledTonal(
+                      tooltip: l10n.reorderTitle,
+                      onPressed: () async {
+                        await reorder();
+                        if (context.mounted) {
+                          await context.read<PurchaseOrdersCubit>().load();
+                        }
+                      },
+                      icon: const Icon(
+                        Icons.production_quantity_limits_rounded,
+                      ),
+                    ),
+                  null => null,
+                },
               ),
             ),
             Padding(

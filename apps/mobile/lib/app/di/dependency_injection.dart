@@ -94,10 +94,13 @@ import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../../features/inventory/data/api/remote_inventory_repository.dart';
 import '../../features/inventory/data/datasources/in_memory_inventory_data_source.dart';
 import '../../features/inventory/data/repositories/inventory_repository_impl.dart';
+import '../../features/inventory/data/stock_alerts_repositories.dart';
 import '../../features/inventory/domain/repositories/inventory_repository.dart';
+import '../../features/inventory/domain/stock_alerts.dart';
 import '../../features/inventory/domain/usecases/stock_usecases.dart';
 import '../../features/inventory/presentation/cubit/adjust_stock_cubit.dart';
 import '../../features/inventory/presentation/cubit/receive_stock_cubit.dart';
+import '../../features/inventory/presentation/cubit/reorder_cubit.dart';
 import '../../features/inventory/presentation/cubit/stock_movements_cubit.dart';
 import '../../features/notifications/data/notification_repositories.dart';
 import '../../features/notifications/domain/notifications.dart';
@@ -441,6 +444,17 @@ void _registerRepositories(DataMode dataMode) {
               cash: injector<CashRegisterRepository>(),
             ),
     )
+    ..registerLazySingleton<StockAlertsRepository>(
+      () => dataMode == DataMode.api
+          ? RemoteStockAlertsRepository(client: injector<ApiClient>())
+          : InMemoryStockAlertsRepository(
+              products: injector<InMemoryProductDataSource>(),
+              session: injector<SessionRepository>(),
+              purchases:
+                  injector<PurchaseOrderRepository>()
+                      as InMemoryPurchaseOrderRepository,
+            ),
+    )
     ..registerLazySingleton<TeamRepository>(
       () => dataMode == DataMode.api
           ? RemoteTeamRepository(client: injector<ApiClient>())
@@ -698,6 +712,12 @@ void _registerUseCases() {
     )
     ..registerLazySingleton<GetPayables>(
       () => GetPayables(injector<PurchaseOrderRepository>()),
+    )
+    ..registerLazySingleton<GetReorderList>(
+      () => GetReorderList(injector<StockAlertsRepository>()),
+    )
+    ..registerLazySingleton<SetMinStock>(
+      () => SetMinStock(injector<StockAlertsRepository>()),
     )
     ..registerLazySingleton<GetTeam>(() => GetTeam(injector<TeamRepository>()))
     ..registerLazySingleton<GetPermissionCatalog>(
@@ -1107,14 +1127,22 @@ void _registerCubits() {
       () =>
           PurchaseOrdersCubit(getPurchaseOrders: injector<GetPurchaseOrders>()),
     )
+    ..registerFactory<ReorderCubit>(
+      () => ReorderCubit(
+        branchId: injector<SessionRepository>().activeBranch?.id ?? '',
+        getReorderList: injector<GetReorderList>(),
+        launcher: injector<ExternalLauncher>(),
+      ),
+    )
     ..registerFactory<PayablesCubit>(
       () => PayablesCubit(getPayables: injector<GetPayables>()),
     )
     // param1: the draft to edit, `null` for a new order (to the active
-    // branch).
-    ..registerFactoryParam<PurchaseFormCubit, String?, void>(
-      (String? orderId, _) => PurchaseFormCubit(
+    // branch); param2: what a new order starts with.
+    ..registerFactoryParam<PurchaseFormCubit, String?, PurchaseOrderDraft?>(
+      (String? orderId, PurchaseOrderDraft? initialDraft) => PurchaseFormCubit(
         orderId: orderId,
+        initialDraft: initialDraft,
         branchId: injector<SessionRepository>().activeBranch?.id ?? '',
         getPurchaseOrder: injector<GetPurchaseOrder>(),
         savePurchaseOrder: injector<SavePurchaseOrder>(),

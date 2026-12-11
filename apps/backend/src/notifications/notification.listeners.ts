@@ -5,6 +5,7 @@ import {
   DOMAIN_EVENTS,
   type OrderCreatedEvent,
   type PurchaseReceivedEvent,
+  type StockLowEvent,
   type TransferSentEvent,
 } from '../common/events/domain-events';
 import { NotificationsService } from './notifications.service';
@@ -79,6 +80,36 @@ export class NotificationListeners {
         }${event.complete ? ' · completa' : ''}`,
         data: { purchaseOrderId: event.purchaseOrderId },
         exceptUserId: event.receivedByUserId,
+      }),
+    );
+  }
+
+  /**
+   * Una o varias variantes cruzaron su mínimo (INV-R10). Avisa también a
+   * quien vendió: en una tienda de una persona, es quien tiene que reponer.
+   */
+  @OnEvent(DOMAIN_EVENTS.stockLow, { async: true })
+  async stockLow(event: StockLowEvent) {
+    const [first] = event.items;
+    const single = event.items.length === 1;
+    const name = first.variantLabel
+      ? `${first.productName} ${first.variantLabel}`
+      : first.productName;
+    await this.safe(() =>
+      this.notifications.notify({
+        businessId: event.businessId,
+        branchId: event.branchId,
+        permission: 'stock.adjust',
+        type: 'stock.low',
+        title: single
+          ? `Stock bajo: ${name}`
+          : `${event.items.length} productos bajo el mínimo`,
+        body: single
+          ? `Quedan ${first.quantity} · mínimo ${first.minStock} · ${event.branchName}`
+          : `${name} y otros · ${event.branchName}`,
+        data: single
+          ? { branchId: event.branchId, variantId: first.variantId }
+          : { branchId: event.branchId },
       }),
     );
   }

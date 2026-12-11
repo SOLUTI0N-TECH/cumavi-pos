@@ -38,6 +38,7 @@ class ProductDetailScreen extends StatelessWidget {
     required this.onReceiveStock,
     required this.onAdjustStock,
     required this.onOpenMovements,
+    this.onEditMinStock,
     super.key,
   });
 
@@ -54,6 +55,10 @@ class ProductDetailScreen extends StatelessWidget {
 
   /// Every stock movement of this product.
   final VoidCallback onOpenMovements;
+
+  /// "Stock mínimo" of the product (or its variants) in this branch;
+  /// without it the minimum can't be edited.
+  final ValueChanged<Product>? onEditMinStock;
 
   void _edit() => unawaited(onEdit());
 
@@ -111,6 +116,7 @@ class ProductDetailScreen extends StatelessWidget {
                             onReceive: onReceiveStock,
                             onAdjust: onAdjustStock,
                             onOpenMovements: onOpenMovements,
+                            onEditMinStock: onEditMinStock,
                           ),
                         ),
                 ),
@@ -330,11 +336,13 @@ final class _StockActions {
     required this.onReceive,
     required this.onAdjust,
     required this.onOpenMovements,
+    this.onEditMinStock,
   });
 
   final VoidCallback onReceive;
   final VoidCallback onAdjust;
   final VoidCallback onOpenMovements;
+  final ValueChanged<Product>? onEditMinStock;
 }
 
 class _ProductDetails extends StatelessWidget {
@@ -858,10 +866,15 @@ class _StockCard extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: AppSpacing.md),
+          const Divider(),
+          const SizedBox(height: AppSpacing.xs),
+          _MinStockRow(
+            product: product,
+            onEdit: session.can('stock.adjust') ? actions.onEditMinStock : null,
+          ),
           if (product.hasVariants) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
-            const Divider(),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.xs),
             KeyValueRow(
               label: l10n.catalogDetailStockSoldOutLabel,
               value: '$soldOut',
@@ -897,6 +910,65 @@ class _StockCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "Mínimo": the product's own minimum, the business default, or how many
+/// variants have theirs; with [onEdit], a button to change it.
+class _MinStockRow extends StatelessWidget {
+  const _MinStockRow({required this.product, this.onEdit});
+
+  final Product product;
+  final ValueChanged<Product>? onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final int threshold = StockRules.lowStockThreshold;
+    final String value = switch (product) {
+      Product(hasVariants: true, :final List<ProductVariant> variants) =>
+        l10n.catalogDetailMinStockVariants(
+          variants.where((ProductVariant v) => v.minStock != null).length,
+          threshold,
+        ),
+      Product(minStock: final int min) => l10n.catalogDetailMinStockUnits(min),
+      _ => l10n.catalogDetailMinStockDefault(threshold),
+    };
+    final ValueChanged<Product>? edit = onEdit;
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            l10n.catalogDetailMinStockLabel,
+            style: AppTextStyles.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+        Flexible(
+          flex: 2,
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.bodySmall.copyWith(
+              fontWeight: FontWeight.w500,
+              color: product.isBelowOwnMinimum ? AppColors.warningText : null,
+            ),
+          ),
+        ),
+        if (edit != null)
+          IconButton(
+            tooltip: l10n.catalogDetailMinStockEdit,
+            visualDensity: VisualDensity.compact,
+            onPressed: () => edit(product),
+            icon: const Icon(Icons.edit_outlined, size: 18),
+          )
+        else
+          const SizedBox(height: 40),
+      ],
     );
   }
 }

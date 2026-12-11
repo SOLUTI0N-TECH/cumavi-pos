@@ -76,7 +76,8 @@ final class PurchaseFormState extends Equatable {
 }
 
 /// "Nueva orden de compra" or the edit of a draft: supplier, products with
-/// their units and cost, the order's discount and tax, dates and a note.
+/// their units and cost, the order's discount and tax, dates and a note. A
+/// new order may start from an `initialDraft` (the reorder list's).
 class PurchaseFormCubit extends Cubit<PurchaseFormState> {
   PurchaseFormCubit({
     required String branchId,
@@ -85,6 +86,7 @@ class PurchaseFormCubit extends Cubit<PurchaseFormState> {
     required GetProductPage getProductPage,
     required FindProductByCode findProductByCode,
     this.orderId,
+    PurchaseOrderDraft? initialDraft,
   }) : _getPurchaseOrder = getPurchaseOrder,
        _savePurchaseOrder = savePurchaseOrder,
        _getProductPage = getProductPage,
@@ -92,11 +94,13 @@ class PurchaseFormCubit extends Cubit<PurchaseFormState> {
        super(
          PurchaseFormState(
            orderId: orderId,
-           draft: PurchaseOrderDraft(
-             supplierId: null,
-             branchId: branchId,
-             lines: const <PurchaseDraftLine>[],
-           ),
+           draft:
+               initialDraft ??
+               PurchaseOrderDraft(
+                 supplierId: null,
+                 branchId: branchId,
+                 lines: const <PurchaseDraftLine>[],
+               ),
          ),
        );
 

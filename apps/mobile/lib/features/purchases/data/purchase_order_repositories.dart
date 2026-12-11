@@ -17,6 +17,14 @@ import '../../inventory/domain/repositories/inventory_repository.dart';
 import '../domain/purchase_orders.dart';
 import '../domain/suppliers.dart';
 
+/// Incoming units and the last purchase of a product or variant.
+typedef PurchaseHint = ({
+  int incoming,
+  PurchaseSupplierRef supplier,
+  double unitCost,
+  DateTime purchasedAt,
+});
+
 /// Demo purchase orders, kept in memory with the backend's rules (totals,
 /// statuses, partial receipts). The demo has a single stock: receiving
 /// records `purchase` movements on it; the product cost stays as it is,
@@ -398,6 +406,47 @@ final class InMemoryPurchaseOrderRepository implements PurchaseOrderRepository {
         failure.code,
       ),
     };
+  }
+
+  /// What the demo orders of [branchId] say about each product or variant
+  /// (by `'productId:variantId'`, empty for a simple product): what is still
+  /// to arrive and the last supplier and effective cost, like
+  /// `GET /stock/reorder`.
+  Map<String, PurchaseHint> purchaseHints(String branchId) {
+    final Map<String, PurchaseHint> hints = <String, PurchaseHint>{};
+    final List<_Order> placed =
+        _orders
+            .where(
+              (_Order o) =>
+                  o.branch.id == branchId &&
+                  o.status != PurchaseStatus.draft &&
+                  o.status != PurchaseStatus.cancelled,
+            )
+            .toList()
+          ..sort(
+            (_Order a, _Order b) => (a.confirmedAt ?? a.createdAt).compareTo(
+              b.confirmedAt ?? b.createdAt,
+            ),
+          );
+    for (final _Order order in placed) {
+      final bool open =
+          order.status == PurchaseStatus.confirmed ||
+          order.status == PurchaseStatus.partiallyReceived;
+      final List<PurchaseOrderLine> lines = order.toEntity().lines;
+      for (final PurchaseOrderLine line in lines) {
+        final String key = '${line.productId}:${line.variantId ?? ''}';
+        final int pending = open
+            ? (line.quantityOrdered - line.quantityReceived).clamp(0, 1 << 30)
+            : 0;
+        hints[key] = (
+          incoming: (hints[key]?.incoming ?? 0) + pending,
+          supplier: order.supplier,
+          unitCost: line.effectiveUnitCost,
+          purchasedAt: order.confirmedAt ?? order.createdAt,
+        );
+      }
+    }
+    return hints;
   }
 
   /// A partially received order from Distribuidora Andina (with an advance,

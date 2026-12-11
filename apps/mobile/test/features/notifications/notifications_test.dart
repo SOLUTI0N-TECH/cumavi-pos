@@ -187,7 +187,7 @@ void main() {
     });
   });
 
-  test('a notification leads to its order, close or transfer', () {
+  test('a notification leads to its order, close, transfer or restock', () {
     expect(
       notificationPath(
         NotificationTarget.of('order.created', const <String, String>{
@@ -219,6 +219,15 @@ void main() {
         })!,
       ),
       '/more/purchases/orders/po1',
+    );
+    expect(
+      notificationPath(
+        NotificationTarget.of('stock.low', const <String, String>{
+          'branchId': 'c1',
+          'variantId': 'v1',
+        })!,
+      ),
+      '/inventory/reorder',
     );
     expect(
       NotificationTarget.of('order.created', const <String, String>{}),

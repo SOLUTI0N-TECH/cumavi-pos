@@ -100,6 +100,11 @@ Alcance: **N** = negocio, **S** = sucursal; * = sensible (va a auditoría).
 | `report.sales` | ✔ | ✔ | — | — |
 | `report.financial` | ✔ | — | — | — |
 
+Avisos que dependen del permiso: `stock.low` (stock bajo el mínimo, B10) llega
+a quien tiene `stock.adjust` en la sucursal (administrador, encargado y
+almacén; no al cajero). "Reponer stock" se abre con `stock.adjust` o
+`purchase.create`, y su último costo solo se ve con `product.view_cost`.
+
 ## 7. Endpoints
 
 | Método | Ruta | Permiso |

@@ -60,6 +60,7 @@ abstract final class ProductApiMappers {
             sku: variant.strOrNull('sku'),
             barcode: variant.strOrNull('barcode'),
             price: _ownPrice(variant.numberOrNull('price'), salePrice),
+            minStock: variant.integerOrNull('minStock'),
           ),
       ],
       sku: json.strOrNull('sku'),
@@ -77,6 +78,7 @@ abstract final class ProductApiMappers {
                 ),
             ],
       serverStockLevel: stockLevel(json.strOrNull('stockLevel')),
+      minStock: json.integerOrNull('minStock'),
     );
   }
 

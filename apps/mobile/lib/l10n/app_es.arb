@@ -2574,8 +2574,8 @@
   "settingsReturnDaysTitle": "Días para devolver",
   "settingsReturnDaysCaption": "Hasta cuántos días después de la venta se aceptan devoluciones. 0 = solo el mismo día.",
   "settingsDaysSuffix": "días",
-  "settingsLowStockTitle": "Avisar stock bajo desde",
-  "settingsLowStockCaption": "Con estas unidades o menos, el producto aparece como \"Stock bajo\".",
+  "settingsLowStockTitle": "Mínimo por defecto",
+  "settingsLowStockCaption": "Con estas unidades o menos el producto aparece como \"Stock bajo\" y en \"Reponer stock\", salvo que tenga un mínimo propio.",
   "settingsUnitsSuffix": "unidades",
   "settingsSaleWithoutDrawerTitle": "Vender sin caja abierta",
   "settingsSaleWithoutDrawerCaption": "Permite cobrar sin abrir caja. Esas ventas no suman a ninguna caja y solo se anulan el mismo día.",
@@ -3505,5 +3505,69 @@
     "placeholders": {
       "name": {"type": "String"}
     }
-  }
+  },
+  "reorderTitle": "Reponer stock",
+  "reorderSubtitle": "{count, plural, =1{1 producto en su mínimo o por debajo} other{{count} productos en su mínimo o por debajo}}",
+  "@reorderSubtitle": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "reorderNoSupplier": "Sin compras anteriores",
+  "reorderItemStock": "Quedan {quantity} · mínimo {min}",
+  "@reorderItemStock": {
+    "placeholders": {"quantity": {"type": "int"}, "min": {"type": "int"}}
+  },
+  "reorderItemStockDefault": "Quedan {quantity} · mínimo por defecto {min}",
+  "@reorderItemStockDefault": {
+    "placeholders": {"quantity": {"type": "int"}, "min": {"type": "int"}}
+  },
+  "reorderItemIncoming": "Llegan {count}",
+  "@reorderItemIncoming": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "reorderItemLastCost": "Último costo {cost}",
+  "@reorderItemLastCost": {
+    "placeholders": {"cost": {"type": "String"}}
+  },
+  "reorderSelectedCount": "{count, plural, =0{Nada elegido} =1{1 producto elegido} other{{count} productos elegidos}}",
+  "@reorderSelectedCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "reorderCreateOrder": "Crear orden",
+  "reorderShareTooltip": "Enviar al proveedor",
+  "reorderEmptyTitle": "Todo en orden",
+  "reorderEmptyMessage": "Ningún producto está en su mínimo ni por debajo.",
+  "reorderLoadFailed": "No se pudo cargar lo que hay que reponer",
+  "reorderMessageGreeting": "Hola {supplier}, quisiera pedir:",
+  "@reorderMessageGreeting": {
+    "placeholders": {"supplier": {"type": "String"}}
+  },
+  "reorderMessageGreetingNoSupplier": "Quisiera pedir:",
+  "reorderMessageLine": "• {quantity} × {name}",
+  "@reorderMessageLine": {
+    "placeholders": {"quantity": {"type": "int"}, "name": {"type": "String"}}
+  },
+  "reorderMessageThanks": "¡Gracias!",
+  "catalogDetailMinStockLabel": "Mínimo",
+  "catalogDetailMinStockUnits": "{count, plural, =1{1 unidad} other{{count} unidades}}",
+  "@catalogDetailMinStockUnits": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "catalogDetailMinStockDefault": "Por defecto ({count})",
+  "@catalogDetailMinStockDefault": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "catalogDetailMinStockVariants": "{count, plural, =0{Por defecto ({min})} =1{1 variante con mínimo propio} other{{count} variantes con mínimo propio}}",
+  "@catalogDetailMinStockVariants": {
+    "placeholders": {"count": {"type": "int"}, "min": {"type": "int"}}
+  },
+  "catalogDetailMinStockEdit": "Editar mínimo",
+  "minStockSheetTitle": "Stock mínimo",
+  "minStockSheetCaption": "Con estas unidades o menos te avisamos y el producto aparece en \"Reponer stock\". Vacío usa el mínimo por defecto ({count}).",
+  "@minStockSheetCaption": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "minStockSheetFieldLabel": "Unidades",
+  "minStockSheetSave": "Guardar mínimo",
+  "minStockSaved": "Guardaste el mínimo",
+  "dashboardLowStockReorder": "Ver qué reponer"
 }

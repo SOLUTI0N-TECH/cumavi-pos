@@ -4,6 +4,7 @@ export const DOMAIN_EVENTS = {
   cashDifference: 'cash_session.difference',
   transferSent: 'transfer.sent',
   purchaseReceived: 'purchase.received',
+  stockLow: 'stock.low',
 } as const;
 
 export interface OrderCreatedEvent {
@@ -43,4 +44,19 @@ export interface PurchaseReceivedEvent {
   /** Ya llegó todo lo pedido. */
   complete: boolean;
   receivedByUserId: string;
+}
+
+/** Variantes que cruzaron su mínimo hacia abajo en un mismo movimiento. */
+export interface StockLowEvent {
+  businessId: string;
+  branchId: string;
+  branchName: string;
+  items: Array<{
+    variantId: string;
+    productId: string;
+    productName: string;
+    variantLabel: string | null;
+    quantity: number;
+    minStock: number;
+  }>;
 }

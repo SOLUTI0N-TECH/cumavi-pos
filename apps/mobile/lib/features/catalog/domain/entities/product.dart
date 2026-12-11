@@ -45,6 +45,7 @@ final class Product extends Equatable {
     this.basePrice,
     this.stockByBranch,
     this.serverStockLevel,
+    this.minStock,
   }) : _ownStock = stockQuantity;
 
   final String id;
@@ -85,6 +86,10 @@ final class Product extends Equatable {
   /// Level computed by the server with the business threshold.
   final StockLevel? serverStockLevel;
 
+  /// Own minimum stock of a simple product in the active branch; `null`
+  /// uses the business threshold. Variants carry theirs (INV-R10).
+  final int? minStock;
+
   /// The active branch sells it at its own price.
   bool get hasBranchPrice => basePrice != null && basePrice != salePrice;
 
@@ -121,8 +126,39 @@ final class Product extends Equatable {
       .where((ProductVariant variant) => variant.id == variantId)
       .firstOrNull;
 
+  /// The product, or one of its variants, is at or below its own minimum.
+  bool get isBelowOwnMinimum => hasVariants
+      ? variants.any((ProductVariant variant) => variant.isBelowOwnMinimum)
+      : minStock != null && _ownStock <= minStock!;
+
   StockLevel get stockLevel =>
-      serverStockLevel ?? StockRules.levelFor(stockQuantity);
+      serverStockLevel ??
+      switch (StockRules.levelFor(stockQuantity)) {
+        StockLevel.healthy when isBelowOwnMinimum => StockLevel.low,
+        final StockLevel level => level,
+      };
+
+  /// Same product with this own minimum (simple products).
+  Product withMinStock(int? minStock) => Product(
+    id: id,
+    name: name,
+    category: category,
+    salePrice: salePrice,
+    costPrice: costPrice,
+    stockQuantity: _ownStock,
+    images: images,
+    createdAt: createdAt,
+    description: description,
+    options: options,
+    variants: variants,
+    sku: sku,
+    barcode: barcode,
+    showOnline: showOnline,
+    isArchived: isArchived,
+    basePrice: basePrice,
+    stockByBranch: stockByBranch,
+    minStock: minStock,
+  );
 
   bool get isSellable => stockLevel.isSellable;
 
@@ -169,6 +205,7 @@ final class Product extends Equatable {
       serverStockLevel: stockQuantity == null && variants == null
           ? serverStockLevel
           : null,
+      minStock: minStock,
     );
   }
 
@@ -192,5 +229,6 @@ final class Product extends Equatable {
     basePrice,
     stockByBranch,
     serverStockLevel,
+    minStock,
   ];
 }

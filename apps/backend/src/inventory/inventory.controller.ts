@@ -5,6 +5,7 @@ import {
   HttpCode,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -26,8 +27,15 @@ import {
   ListStockMovementsQuery,
   ListTransfersQuery,
   ReceiveTransferDto,
+  ReorderQuery,
+  SetMinStockDto,
   StockQuery,
 } from './dtos/inventory.dtos';
+import {
+  type MinStockDto,
+  type ReorderListDto,
+  StockAlertsService,
+} from './stock-alerts.service';
 import { StockMovementsService } from './stock-movements.service';
 import { StockMovementDto } from './stock.mappers';
 import { StockQueriesService } from './stock-queries.service';
@@ -43,6 +51,7 @@ export class InventoryController {
     private readonly movements: StockMovementsService,
     private readonly transfers: TransfersService,
     private readonly queries: StockQueriesService,
+    private readonly alerts: StockAlertsService,
     private readonly idempotency: IdempotencyService,
   ) {}
 
@@ -79,6 +88,26 @@ export class InventoryController {
   @RequirePermission('stock.view_all_branches')
   stockByBranch(@Ctx() ctx: TenantContext, @Query() query: StockQuery) {
     return this.queries.byBranch(ctx, query.variantIds);
+  }
+
+  /** Mínimo por variante en la sucursal activa (INV-R10). */
+  @Patch('stock/min')
+  @RequirePermission('stock.adjust')
+  setMinimums(
+    @Ctx() ctx: TenantContext,
+    @Body() dto: SetMinStockDto,
+  ): Promise<MinStockDto[]> {
+    return this.alerts.setMinimums(ctx, dto);
+  }
+
+  /** Lista de reposición de la sucursal activa, por último proveedor. */
+  @Get('stock/reorder')
+  @RequireAnyPermission('stock.adjust', 'purchase.create')
+  reorder(
+    @Ctx() ctx: TenantContext,
+    @Query() query: ReorderQuery,
+  ): Promise<ReorderListDto> {
+    return this.alerts.reorder(ctx, query);
   }
 
   @Post('stock-transfers')

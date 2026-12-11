@@ -163,6 +163,13 @@ la sucursal destino, menos quien recibió; `data: {purchaseOrderId}` abre el
 detalle en la app.
 Vencimientos próximos → recordatorio (B10).
 
+Desde B10, "Reponer stock" ([inventario](inventario.md) INV-R10,
+`GET /stock/reorder`) agrupa lo que está en su mínimo o por debajo por el
+último proveedor de cada variante (la última OC confirmada, no borrador ni
+cancelada) y resta lo que viene en camino (lo pendiente de las OCs
+`confirmed` y `partiallyReceived` de la sucursal). El índice
+`IDX_purchase_order_lines_variant` sostiene esa consulta.
+
 ## 11. Concurrencia, idempotencia y auditoría
 
 - Recepción: `FOR UPDATE` en la OC; `quantity_received` con condición en el
@@ -212,6 +219,12 @@ F25 (nuevo): Más → Compras, con pestañas **Órdenes**, **Por pagar** y
 - Actividad: grupo de filtro **Compras** (`purchase.*`, `supplier.*`).
 - El "Ingreso de mercadería" de F3 se mantiene para compras rápidas sin OC;
   su campo "proveedor" es un selector de proveedores.
+- Reponer stock (B10): el botón del encabezado de Compras abre la lista por
+  proveedor. "Crear orden" abre el formulario de una OC nueva prellenado con
+  ese proveedor, las cantidades elegidas y el último costo pagado (0 sin
+  `product.view_cost`); al volver, la lista se recarga y lo pedido figura
+  como "Llegan N". "Enviar al proveedor" manda el pedido por WhatsApp o por
+  el menú de compartir.
 - Modo demo: tres OCs de ejemplo (parcialmente recibida, vencida y con un
   pago QR; confirmada; borrador). Pagar desde caja registra la salida en la
   caja de demo. Recibir registra movimientos `purchase` en el stock de demo; el

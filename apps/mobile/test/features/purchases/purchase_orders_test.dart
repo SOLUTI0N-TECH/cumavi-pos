@@ -13,6 +13,8 @@ import 'package:cumavi_pos_mobile/features/cash_register/domain/repositories/cas
 import 'package:cumavi_pos_mobile/features/catalog/data/datasources/in_memory_product_data_source.dart';
 import 'package:cumavi_pos_mobile/features/catalog/data/repositories/product_repository_impl.dart';
 import 'package:cumavi_pos_mobile/features/catalog/domain/repositories/product_repository.dart';
+import 'package:cumavi_pos_mobile/features/catalog/domain/usecases/find_product_by_code.dart';
+import 'package:cumavi_pos_mobile/features/catalog/domain/usecases/get_products.dart';
 import 'package:cumavi_pos_mobile/features/inventory/data/datasources/in_memory_inventory_data_source.dart';
 import 'package:cumavi_pos_mobile/features/inventory/data/repositories/inventory_repository_impl.dart';
 import 'package:cumavi_pos_mobile/features/payment_methods/data/in_memory_payment_method_repository.dart';
@@ -23,6 +25,7 @@ import 'package:cumavi_pos_mobile/features/purchases/domain/purchase_orders.dart
 import 'package:cumavi_pos_mobile/features/purchases/domain/suppliers.dart';
 import 'package:cumavi_pos_mobile/features/purchases/presentation/payables_cubit.dart';
 import 'package:cumavi_pos_mobile/features/purchases/presentation/purchase_detail_cubit.dart';
+import 'package:cumavi_pos_mobile/features/purchases/presentation/purchase_form_cubit.dart';
 import 'package:cumavi_pos_mobile/features/purchases/presentation/purchase_orders_cubit.dart';
 import 'package:cumavi_pos_mobile/features/purchases/presentation/purchase_view_data.dart';
 import 'package:cumavi_pos_mobile/features/sales/data/datasources/in_memory_sales_data_source.dart';
@@ -777,6 +780,44 @@ void main() {
         ),
         latency: Duration.zero,
       );
+    });
+
+    test('a new order may start from a draft (the reorder list)', () async {
+      final ProductRepository products = ProductRepositoryImpl(
+        InMemoryProductDataSource(latency: Duration.zero),
+      );
+      const PurchaseOrderDraft initial = PurchaseOrderDraft(
+        supplierId: 'supplier-2',
+        supplierName: 'Importadora Illimani',
+        branchId: 'branch-1',
+        lines: <PurchaseDraftLine>[
+          PurchaseDraftLine(
+            productId: 'p-014',
+            productName: 'Billetera de cuero',
+            quantity: 4,
+            unitCost: 46,
+          ),
+        ],
+      );
+      final PurchaseFormCubit cubit = PurchaseFormCubit(
+        branchId: 'branch-1',
+        initialDraft: initial,
+        getPurchaseOrder: GetPurchaseOrder(orders),
+        savePurchaseOrder: SavePurchaseOrder(orders),
+        getProductPage: GetProductPage(products),
+        findProductByCode: FindProductByCode(products),
+      );
+      addTearDown(cubit.close);
+
+      await cubit.load();
+
+      expect(cubit.state.isEditing, isFalse);
+      expect(cubit.state.draft, initial);
+      expect(cubit.state.canSubmit, isTrue);
+      await cubit.submit();
+      expect(cubit.state.status, PurchaseFormStatus.saved);
+      expect(cubit.state.saved?.supplier.name, 'Importadora Illimani');
+      expect(cubit.state.saved?.lines.single.quantityOrdered, 4);
     });
 
     test('the list filters by status', () async {

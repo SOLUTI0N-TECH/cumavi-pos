@@ -66,6 +66,7 @@ abstract final class AppRoutes {
   static const String productAdjustStock = '/inventory/product/:id/adjust';
   static const String receiveStock = '/inventory/receive';
   static const String stockMovements = '/inventory/movements';
+  static const String reorder = '/inventory/reorder';
   static const String transfers = '/transfers';
   static const String transferNew = '/transfers/new';
   static const String transferDetail = '/transfers/:id';

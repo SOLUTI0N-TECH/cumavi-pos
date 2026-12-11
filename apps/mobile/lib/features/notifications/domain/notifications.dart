@@ -79,6 +79,7 @@ sealed class NotificationTarget extends Equatable {
         ),
         ('purchase.received', {'purchaseOrderId': final String id}) =>
           PurchaseTarget(id),
+        ('stock.low', {'branchId': final String id}) => LowStockTarget(id),
         _ => null,
       };
 
@@ -101,6 +102,12 @@ final class TransferTarget extends NotificationTarget {
 /// A purchase order whose goods arrived.
 final class PurchaseTarget extends NotificationTarget {
   const PurchaseTarget(super.id);
+}
+
+/// Products of a branch (the [id]) that reached their minimum: opens
+/// "Reponer stock".
+final class LowStockTarget extends NotificationTarget {
+  const LowStockTarget(super.id);
 }
 
 /// A page of the inbox, newest first.

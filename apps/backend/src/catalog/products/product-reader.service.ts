@@ -32,6 +32,8 @@ export interface ProductVariantDto {
   variantPrice: number | null;
   costPrice?: number;
   stock: number;
+  /** Mínimo propio en la sucursal activa (null = el umbral del negocio). */
+  minStock: number | null;
   imageId: string | null;
   sku: string | null;
   barcode: string | null;
@@ -61,6 +63,8 @@ export interface ProductDto {
   variants: ProductVariantDto[];
   /** Stock total en la sucursal activa. */
   stock: number;
+  /** Mínimo del producto simple en la sucursal (null en los con variantes). */
+  minStock: number | null;
   stockLevel: StockLevel;
   stockByBranch?: Array<{
     branchId: string;
@@ -76,9 +80,17 @@ export interface ReadOptions {
   withStockByBranch?: boolean;
 }
 
-export function stockLevelOf(stock: number, threshold: number): StockLevel {
+/**
+ * Agotado, bajo (total en el umbral del negocio o alguna variante en su
+ * mínimo propio, INV-R10) o sano.
+ */
+export function stockLevelOf(
+  stock: number,
+  threshold: number,
+  belowOwnMinimum = false,
+): StockLevel {
   if (stock <= 0) return 'outOfStock';
-  return stock <= threshold ? 'low' : 'healthy';
+  return stock <= threshold || belowOwnMinimum ? 'low' : 'healthy';
 }
 
 /** Arma los DTOs de productos con pocas consultas (sin N+1). */
@@ -204,7 +216,8 @@ export class ProductReader {
                 variantPrice:
                   v.price === null ? null : centsToNumber(toCents(v.price)),
                 ...(viewCost && { costPrice: centsToNumber(toCents(v.cost)) }),
-                stock: stock.get(v.id) ?? 0,
+                stock: stock.get(v.id)?.quantity ?? 0,
+                minStock: stock.get(v.id)?.minStock ?? null,
                 imageId: v.image_id,
                 sku: codeOf('sku', v.id),
                 barcode: codeOf('barcode', v.id),
@@ -214,9 +227,17 @@ export class ProductReader {
         : [];
 
       const total = productVariants.reduce(
-        (sum, v) => sum + (stock.get(v.id) ?? 0),
+        (sum, v) => sum + (stock.get(v.id)?.quantity ?? 0),
         0,
       );
+      const belowOwnMinimum = productVariants.some((v) => {
+        const row = stock.get(v.id);
+        return (
+          row !== undefined &&
+          row.minStock !== null &&
+          row.quantity <= row.minStock
+        );
+      });
       const salePriceCents = defaultVariant
         ? (prices.get(defaultVariant.id) ?? toCents(product.base_price))
         : (branchProductPrices.get(product.id) ?? toCents(product.base_price));
@@ -254,7 +275,11 @@ export class ProductReader {
         options: productOptions.map(({ name, values }) => ({ name, values })),
         variants,
         stock: total,
-        stockLevel: stockLevelOf(total, threshold),
+        minStock: product.has_variants
+          ? null
+          : ((defaultVariant && stock.get(defaultVariant.id)?.minStock) ??
+            null),
+        stockLevel: stockLevelOf(total, threshold, belowOwnMinimum),
         ...(byBranch && { stockByBranch: byBranch.get(product.id) ?? [] }),
         createdAt: product.created_at.toISOString(),
         updatedAt: product.updated_at.toISOString(),
@@ -271,15 +296,23 @@ export class ProductReader {
   private async stockIn(
     branchId: string | null,
     variantIds: string[],
-  ): Promise<Map<string, number>> {
+  ): Promise<Map<string, { quantity: number; minStock: number | null }>> {
     if (!branchId || !variantIds.length) return new Map();
-    const rows: Array<{ variant_id: string; quantity: number }> =
-      await this.products.query(
-        `SELECT variant_id, quantity FROM branch_stock
-         WHERE branch_id = $1 AND variant_id = ANY($2)`,
-        [branchId, variantIds],
-      );
-    return new Map(rows.map((r) => [r.variant_id, r.quantity]));
+    const rows: Array<{
+      variant_id: string;
+      quantity: number;
+      min_stock: number | null;
+    }> = await this.products.query(
+      `SELECT variant_id, quantity, min_stock FROM branch_stock
+       WHERE branch_id = $1 AND variant_id = ANY($2)`,
+      [branchId, variantIds],
+    );
+    return new Map(
+      rows.map((r) => [
+        r.variant_id,
+        { quantity: r.quantity, minStock: r.min_stock },
+      ]),
+    );
   }
 
   /** Stock total por sucursal activa del negocio (`stock.view_all_branches`). */

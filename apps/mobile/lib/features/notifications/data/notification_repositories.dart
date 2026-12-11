@@ -106,6 +106,15 @@ final class InMemoryNotificationRepository implements NotificationRepository {
         createdAt: now.subtract(const Duration(hours: 3)),
       ),
       AppNotification(
+        id: 'notification-4',
+        type: 'stock.low',
+        title: 'Stock bajo: Billetera de cuero',
+        body: 'Quedan 1 · mínimo 5 · Sopocachi',
+        data: const <String, String>{'branchId': 'branch-1'},
+        createdAt: now.subtract(const Duration(hours: 6)),
+        readAt: now.subtract(const Duration(hours: 5)),
+      ),
+      AppNotification(
         id: 'notification-3',
         type: 'cash_session.difference',
         title: 'Cierre con diferencia',

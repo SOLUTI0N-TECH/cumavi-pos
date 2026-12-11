@@ -3873,11 +3873,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsDaysSuffix => 'días';
 
   @override
-  String get settingsLowStockTitle => 'Avisar stock bajo desde';
+  String get settingsLowStockTitle => 'Mínimo por defecto';
 
   @override
   String get settingsLowStockCaption =>
-      'Con estas unidades o menos, el producto aparece como \"Stock bajo\".';
+      'Con estas unidades o menos el producto aparece como \"Stock bajo\" y en \"Reponer stock\", salvo que tenga un mínimo propio.';
 
   @override
   String get settingsUnitsSuffix => 'unidades';
@@ -5352,4 +5352,139 @@ class AppLocalizationsEs extends AppLocalizations {
   String supplierSaved(String name) {
     return 'Guardaste los cambios de $name';
   }
+
+  @override
+  String get reorderTitle => 'Reponer stock';
+
+  @override
+  String reorderSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos en su mínimo o por debajo',
+      one: '1 producto en su mínimo o por debajo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reorderNoSupplier => 'Sin compras anteriores';
+
+  @override
+  String reorderItemStock(int quantity, int min) {
+    return 'Quedan $quantity · mínimo $min';
+  }
+
+  @override
+  String reorderItemStockDefault(int quantity, int min) {
+    return 'Quedan $quantity · mínimo por defecto $min';
+  }
+
+  @override
+  String reorderItemIncoming(int count) {
+    return 'Llegan $count';
+  }
+
+  @override
+  String reorderItemLastCost(String cost) {
+    return 'Último costo $cost';
+  }
+
+  @override
+  String reorderSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos elegidos',
+      one: '1 producto elegido',
+      zero: 'Nada elegido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reorderCreateOrder => 'Crear orden';
+
+  @override
+  String get reorderShareTooltip => 'Enviar al proveedor';
+
+  @override
+  String get reorderEmptyTitle => 'Todo en orden';
+
+  @override
+  String get reorderEmptyMessage =>
+      'Ningún producto está en su mínimo ni por debajo.';
+
+  @override
+  String get reorderLoadFailed => 'No se pudo cargar lo que hay que reponer';
+
+  @override
+  String reorderMessageGreeting(String supplier) {
+    return 'Hola $supplier, quisiera pedir:';
+  }
+
+  @override
+  String get reorderMessageGreetingNoSupplier => 'Quisiera pedir:';
+
+  @override
+  String reorderMessageLine(int quantity, String name) {
+    return '• $quantity × $name';
+  }
+
+  @override
+  String get reorderMessageThanks => '¡Gracias!';
+
+  @override
+  String get catalogDetailMinStockLabel => 'Mínimo';
+
+  @override
+  String catalogDetailMinStockUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unidades',
+      one: '1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catalogDetailMinStockDefault(int count) {
+    return 'Por defecto ($count)';
+  }
+
+  @override
+  String catalogDetailMinStockVariants(int count, int min) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count variantes con mínimo propio',
+      one: '1 variante con mínimo propio',
+      zero: 'Por defecto ($min)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catalogDetailMinStockEdit => 'Editar mínimo';
+
+  @override
+  String get minStockSheetTitle => 'Stock mínimo';
+
+  @override
+  String minStockSheetCaption(int count) {
+    return 'Con estas unidades o menos te avisamos y el producto aparece en \"Reponer stock\". Vacío usa el mínimo por defecto ($count).';
+  }
+
+  @override
+  String get minStockSheetFieldLabel => 'Unidades';
+
+  @override
+  String get minStockSheetSave => 'Guardar mínimo';
+
+  @override
+  String get minStockSaved => 'Guardaste el mínimo';
+
+  @override
+  String get dashboardLowStockReorder => 'Ver qué reponer';
 }

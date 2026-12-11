@@ -242,16 +242,16 @@ elegida de la galería; el stock del producto es la suma de sus variantes.
 | Flujo | Pantallas |
 |---|---|
 | Acceso | Iniciar sesión · Crear cuenta y registrar el negocio · Cambiar contraseña (temporal) · ¿Dónde trabajas hoy? (negocio y sucursal) |
-| Inicio | Resumen del día por método, sucursal activa, stock bajo, pedidos nuevos, campana de notificaciones |
+| Inicio | Resumen del día por método, sucursal activa, stock bajo (abre "Reponer stock"), pedidos nuevos, campana de notificaciones |
 | Ventas | Elegir caja y abrirla · Venta · Buscador, catálogo y escáner · Elegir variante · Cobro con pago dividido y cliente opcional · Venta registrada · Entradas y salidas · Cierre de caja (ciego sin permiso) |
 | Comprobante | Ver · Imprimir · Compartir (venta y devolución) |
-| Inventario | Lista · Detalle (stock en otras sucursales, precio por sucursal, movimientos) · Crear y editar producto · Ingreso · Ajuste · Quitar fondo |
+| Inventario | Lista · Detalle (stock en otras sucursales, precio por sucursal, mínimo, movimientos) · Crear y editar producto · Ingreso · Ajuste · Reponer stock (por proveedor: crear orden de compra o enviar por WhatsApp) · Quitar fondo |
 | Más | Cuenta · Cambiar usuario con PIN · Bloquear · Mi PIN · Bloqueo automático · Negocio · Ajustes del negocio · Métodos de pago · Cajas · Categorías · Equipo (miembros, roles, borrar PIN) · Actividad · Clientes (lista, ficha, alta) · Compras (órdenes: lista por estado, formulario, detalle, recibir, registrar pago —también desde caja—, enviar por WhatsApp; por pagar; proveedores) · Tienda en línea y póster QR · Pedidos en línea · Historial de ventas · Historial de cierres · Movimientos de stock · Transferencias · Cambiar de sucursal |
 
 ## Pendiente
 
 Plan completo en `../../docs/roadmap.md`. Lo próximo en la app:
 
-- Reportes (F15), alertas de stock (F16),
-  promociones (F8) y fiado (F10).
+- Reportes (F15), conteos de inventario (F16), promociones (F8) y fiado
+  (F10).
 - Probar la impresión con las impresoras térmicas que usarán los vendedores.

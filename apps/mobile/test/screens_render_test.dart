@@ -25,6 +25,7 @@ import 'package:cumavi_pos_mobile/features/catalog/presentation/cubit/product_fo
 import 'package:cumavi_pos_mobile/features/catalog/presentation/screens/background_removal_screen.dart';
 import 'package:cumavi_pos_mobile/features/catalog/presentation/screens/inventory_screen.dart';
 import 'package:cumavi_pos_mobile/features/catalog/presentation/screens/product_form_screen.dart';
+import 'package:cumavi_pos_mobile/features/catalog/presentation/widgets/min_stock_sheet.dart';
 import 'package:cumavi_pos_mobile/features/customers/domain/customers.dart';
 import 'package:cumavi_pos_mobile/features/customers/presentation/customer_detail_cubit.dart';
 import 'package:cumavi_pos_mobile/features/customers/presentation/customer_detail_screen.dart';
@@ -33,6 +34,8 @@ import 'package:cumavi_pos_mobile/features/customers/presentation/customers_cubi
 import 'package:cumavi_pos_mobile/features/customers/presentation/customers_screen.dart';
 import 'package:cumavi_pos_mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:cumavi_pos_mobile/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:cumavi_pos_mobile/features/inventory/presentation/cubit/reorder_cubit.dart';
+import 'package:cumavi_pos_mobile/features/inventory/presentation/screens/reorder_screen.dart';
 import 'package:cumavi_pos_mobile/features/orders/presentation/cubit/orders_badge_cubit.dart';
 import 'package:cumavi_pos_mobile/features/purchases/domain/suppliers.dart';
 import 'package:cumavi_pos_mobile/features/purchases/presentation/payables_cubit.dart';
@@ -491,6 +494,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Importadora Illimani'), findsOneWidget);
     expect(find.text('Nuevo proveedor'), findsOneWidget);
+  });
+
+  testWidgets('reorder renders by supplier, and the minimum sheet', (
+    WidgetTester tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      ReorderScreen(onBack: () {}, onCreateOrder: (_) async {}),
+      providers: <AnyBlocProvider>[
+        BlocProvider<ReorderCubit>(create: (_) => injector<ReorderCubit>()),
+      ],
+    );
+    expect(find.text('Reponer stock'), findsOneWidget);
+    expect(find.text('Importadora Illimani'), findsOneWidget);
+    expect(find.text('Billetera de cuero'), findsOneWidget);
+    expect(find.text('Quedan 1 · mínimo por defecto 5'), findsWidgets);
+    expect(find.text('Crear orden'), findsWidgets);
+
+    final Product withVariants = CatalogSeedData.products().firstWhere(
+      (Product product) => product.variants.length >= 3,
+    );
+    await pumpScreen(
+      tester,
+      Builder(
+        builder: (BuildContext context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () => MinStockSheet.show(
+                context,
+                product: withVariants,
+                threshold: 5,
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Stock mínimo'), findsOneWidget);
+    expect(find.text('Guardar mínimo'), findsOneWidget);
+    expect(find.text(withVariants.variants.first.label), findsOneWidget);
   });
 
   testWidgets('purchases render', (WidgetTester tester) async {

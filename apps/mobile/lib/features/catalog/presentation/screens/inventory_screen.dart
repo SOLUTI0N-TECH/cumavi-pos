@@ -35,6 +35,7 @@ class InventoryScreen extends StatefulWidget {
     this.onCreateWithBarcode,
     this.onReceiveStock,
     this.onOpenTransfers,
+    this.onOpenReorder,
     super.key,
   });
 
@@ -53,6 +54,9 @@ class InventoryScreen extends StatefulWidget {
 
   /// "Transferencias" between branches.
   final VoidCallback? onOpenTransfers;
+
+  /// "Reponer stock": what is at or below its minimum.
+  final VoidCallback? onOpenReorder;
 
   @override
   State<InventoryScreen> createState() => _InventoryScreenState();
@@ -126,17 +130,27 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         title: l10n.catalogInventoryTitle,
                         subtitleWidget: _InventorySubtitle(state: state),
                         trailing: switch ((
+                          widget.onOpenReorder,
                           widget.onOpenTransfers,
                           widget.onReceiveStock,
                         )) {
-                          (null, null) => null,
+                          (null, null, null) => null,
                           (
+                            final VoidCallback? reorder,
                             final VoidCallback? transfers,
                             final VoidCallback? receive,
                           ) =>
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
+                                if (reorder != null)
+                                  IconButton.filledTonal(
+                                    tooltip: l10n.reorderTitle,
+                                    onPressed: reorder,
+                                    icon: const Icon(
+                                      Icons.production_quantity_limits_rounded,
+                                    ),
+                                  ),
                                 if (transfers != null)
                                   IconButton.filledTonal(
                                     tooltip: l10n.transfersTitle,
