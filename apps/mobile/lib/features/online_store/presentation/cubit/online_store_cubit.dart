@@ -7,8 +7,10 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/services/external_launcher.dart';
 import '../../../../core/usecases/use_case.dart';
 import '../../../../core/utils/result.dart';
-import '../../../catalog/domain/entities/product.dart';
+import '../../../catalog/domain/repositories/product_repository.dart';
 import '../../../catalog/domain/usecases/get_products.dart';
+import '../../../payment_methods/domain/repositories/payment_method_repository.dart';
+import '../../../payment_methods/domain/usecases/payment_method_usecases.dart';
 import '../../domain/entities/store_settings.dart';
 import '../../domain/usecases/store_settings_usecases.dart';
 
@@ -21,6 +23,7 @@ final class OnlineStoreState extends Equatable {
     this.draft,
     this.onlineProducts = 0,
     this.totalProducts = 0,
+    this.paymentMethods = const <PaymentMethod>[],
     this.failure,
   });
 
@@ -33,6 +36,10 @@ final class OnlineStoreState extends Equatable {
   final StoreSettings? draft;
   final int onlineProducts;
   final int totalProducts;
+
+  /// The business's active methods; the store offers those with
+  /// [PaymentMethod.showOnline].
+  final List<PaymentMethod> paymentMethods;
   final Failure? failure;
 
   bool get hasChanges => draft != null && draft != saved;
@@ -43,6 +50,7 @@ final class OnlineStoreState extends Equatable {
     StoreSettings? draft,
     int? onlineProducts,
     int? totalProducts,
+    List<PaymentMethod>? paymentMethods,
     Failure? failure,
   }) => OnlineStoreState(
     status: status ?? this.status,
@@ -50,6 +58,7 @@ final class OnlineStoreState extends Equatable {
     draft: draft ?? this.draft,
     onlineProducts: onlineProducts ?? this.onlineProducts,
     totalProducts: totalProducts ?? this.totalProducts,
+    paymentMethods: paymentMethods ?? this.paymentMethods,
     failure: failure,
   );
 
@@ -60,6 +69,7 @@ final class OnlineStoreState extends Equatable {
     draft,
     onlineProducts,
     totalProducts,
+    paymentMethods,
     failure,
   ];
 }
@@ -69,17 +79,23 @@ class OnlineStoreCubit extends Cubit<OnlineStoreState> {
   OnlineStoreCubit({
     required GetStoreSettings getStoreSettings,
     required SaveStoreSettings saveStoreSettings,
-    required GetProducts getProducts,
+    required GetProductPage getProductPage,
+    required GetPaymentMethods getPaymentMethods,
+    required UpdatePaymentMethod updatePaymentMethod,
     required ExternalLauncher launcher,
   }) : _getStoreSettings = getStoreSettings,
+       _getPaymentMethods = getPaymentMethods,
+       _updatePaymentMethod = updatePaymentMethod,
        _launcher = launcher,
        _saveStoreSettings = saveStoreSettings,
-       _getProducts = getProducts,
+       _getProductPage = getProductPage,
        super(const OnlineStoreState());
 
   final GetStoreSettings _getStoreSettings;
   final SaveStoreSettings _saveStoreSettings;
-  final GetProducts _getProducts;
+  final GetProductPage _getProductPage;
+  final GetPaymentMethods _getPaymentMethods;
+  final UpdatePaymentMethod _updatePaymentMethod;
   final ExternalLauncher _launcher;
 
   /// The store's public link, as saved.
@@ -102,11 +118,15 @@ class OnlineStoreCubit extends Cubit<OnlineStoreState> {
     final Result<StoreSettings> settings = await _getStoreSettings(
       const NoParams(),
     );
-    final Result<List<Product>> products = await _getProducts(
-      const ProductQuery(),
+    // Only the totals: one-item pages are enough.
+    final Result<ProductPage> online = await _getProductPage(
+      const ProductQuery(showOnline: true, pageSize: 1),
     );
+    final Result<ProductPage> all = await _getProductPage(
+      const ProductQuery(pageSize: 1),
+    );
+    final Result<List<PaymentMethod>> methods = await _getPaymentMethods(false);
     if (isClosed) return;
-    final List<Product> all = products.valueOrNull ?? const <Product>[];
     switch (settings) {
       case Success<StoreSettings>(:final StoreSettings value):
         emit(
@@ -114,8 +134,9 @@ class OnlineStoreCubit extends Cubit<OnlineStoreState> {
             status: OnlineStoreStatus.ready,
             saved: value,
             draft: value,
-            onlineProducts: all.where((Product p) => p.showOnline).length,
-            totalProducts: all.length,
+            onlineProducts: online.valueOrNull?.total ?? 0,
+            totalProducts: all.valueOrNull?.total ?? 0,
+            paymentMethods: methods.valueOrNull ?? const <PaymentMethod>[],
           ),
         );
       case Failed<StoreSettings>(:final failure):
@@ -137,11 +158,36 @@ class OnlineStoreCubit extends Cubit<OnlineStoreState> {
   void deliveryNoteChanged(String note) =>
       _edit((StoreSettings s) => s.copyWith(deliveryNote: note));
 
-  void pickupChanged(bool enabled) =>
-      _edit((StoreSettings s) => s.copyWith(pickupEnabled: enabled));
+  /// The online flags of one branch. A branch that starts delivering
+  /// becomes the delivery one when there was none; one that stops is no
+  /// longer it.
+  void branchChanged(
+    String branchId, {
+    bool? sellsOnline,
+    bool? pickupEnabled,
+    bool? deliveryEnabled,
+  }) => _edit((StoreSettings s) {
+    final StoreBranch? branch = s.branchById(branchId);
+    if (branch == null) return s;
+    final StoreSettings next = s.withBranch(
+      branch.copyWith(
+        sellsOnline: sellsOnline,
+        pickupEnabled: pickupEnabled,
+        deliveryEnabled: deliveryEnabled,
+      ),
+    );
+    if (next.deliveryBranchId != null && next.deliveryBranch == null) {
+      return next.copyWith(clearDeliveryBranch: true);
+    }
+    if (next.deliveryBranchId == null) {
+      final StoreBranch? first = next.deliveryCandidates.firstOrNull;
+      if (first != null) return next.copyWith(deliveryBranchId: first.id);
+    }
+    return next;
+  });
 
-  void deliveryChanged(bool enabled) =>
-      _edit((StoreSettings s) => s.copyWith(deliveryEnabled: enabled));
+  void deliveryBranchChanged(String branchId) =>
+      _edit((StoreSettings s) => s.copyWith(deliveryBranchId: branchId));
 
   void acceptOutsideHoursChanged(bool accept) =>
       _edit((StoreSettings s) => s.copyWith(acceptOutsideHours: accept));
@@ -149,28 +195,57 @@ class OnlineStoreCubit extends Cubit<OnlineStoreState> {
   void showOutOfStockChanged(bool show) =>
       _edit((StoreSettings s) => s.copyWith(showOutOfStock: show));
 
-  void paymentMethodToggled(PaymentMethod method) => _edit((StoreSettings s) {
-    final List<PaymentMethod> methods = s.onlinePaymentMethods.contains(method)
-        ? (List<PaymentMethod>.of(s.onlinePaymentMethods)..remove(method))
-        : <PaymentMethod>[
-            for (final PaymentMethod candidate in PaymentMethod.values)
-              if (candidate == method ||
-                  s.onlinePaymentMethods.contains(candidate))
-                candidate,
-          ];
-    return s.copyWith(onlinePaymentMethods: methods);
-  });
+  /// Offers [method] on the store, or stops offering it; saved at once on
+  /// the method (`showOnline`). The store keeps at least one.
+  Future<Failure?> paymentMethodToggled(PaymentMethod method) async {
+    final bool show = !method.showOnline;
+    final bool lastOne =
+        !show &&
+        state.paymentMethods
+            .where((PaymentMethod m) => m.showOnline && m.id != method.id)
+            .isEmpty;
+    if (lastOne) {
+      return const ValidationFailure(FailureCode.onlinePaymentMethodRequired);
+    }
+    final Result<PaymentMethod> result = await _updatePaymentMethod((
+      id: method.id,
+      changes: PaymentMethodChanges(showOnline: show),
+    ));
+    if (isClosed) return null;
+    switch (result) {
+      case Success<PaymentMethod>(:final PaymentMethod value):
+        emit(
+          state.copyWith(
+            paymentMethods: <PaymentMethod>[
+              for (final PaymentMethod m in state.paymentMethods)
+                m.id == value.id ? value : m,
+            ],
+          ),
+        );
+        return null;
+      case Failed<PaymentMethod>(:final failure):
+        return failure;
+    }
+  }
 
-  /// Replaces the ranges of [weekday] (empty = closed that day).
-  void dayHoursChanged(int weekday, List<OpeningHoursRange> ranges) => _edit(
-    (StoreSettings s) => s.copyWith(
-      openingHours: <OpeningHoursRange>[
-        for (final OpeningHoursRange range in s.openingHours)
-          if (range.weekday != weekday) range,
-        ...ranges,
-      ],
-    ),
-  );
+  /// Replaces the ranges of [weekday] of a branch (empty = closed).
+  void branchHoursChanged(
+    String branchId,
+    int weekday,
+    List<OpeningHoursRange> ranges,
+  ) => _edit((StoreSettings s) {
+    final StoreBranch? branch = s.branchById(branchId);
+    if (branch == null) return s;
+    return s.withBranch(
+      branch.copyWith(
+        openingHours: <OpeningHoursRange>[
+          for (final OpeningHoursRange range in branch.openingHours)
+            if (range.weekday != weekday) range,
+          ...ranges,
+        ],
+      ),
+    );
+  });
 
   /// Saves the form; returns the failure, or `null` when stored.
   Future<Failure?> save() async {

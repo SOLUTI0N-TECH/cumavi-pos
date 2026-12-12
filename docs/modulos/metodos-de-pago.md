@@ -7,7 +7,7 @@
 | Fase backend | B4 (creación inicial en B1 con el registro) |
 | Features móviles | F21 |
 | Depende de | [auth y negocio](auth-y-negocio.md) |
-| Estado | Planificado |
+| Estado | Hecho en backend (2026-10-14) y en la app (F21, 2026-10-16) |
 
 ## 1. Objetivo
 
@@ -56,9 +56,9 @@ el POS, en la caja y en la tienda en línea.
 | Método | Ruta | Permiso | Descripción |
 |---|---|---|---|
 | GET | `/v1/payment-methods?includeInactive=` | miembro | Lista ordenada |
-| POST | `/v1/payment-methods` | `payment_method.manage` | Crear |
+| POST | `/v1/payment-methods` | `payment_method.manage` | Crear (`type`: `qr`, `card`, `bankTransfer` u `other`; el efectivo no se crea) |
 | PATCH | `/v1/payment-methods/{id}` | `payment_method.manage` | Editar, activar o desactivar |
-| PUT | `/v1/payment-methods/order` | `payment_method.manage` | Reordenar |
+| PUT | `/v1/payment-methods/order` | `payment_method.manage` | Reordenar (`{ids}` de todos los activos) → 204 |
 | POST | `/v1/payment-methods/{id}/qr` | `payment_method.manage` | Subir imagen del QR (multipart) |
 
 ## 8. Errores

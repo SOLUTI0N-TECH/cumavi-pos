@@ -7,7 +7,7 @@
 | Fase backend | B1 (sucursales y cajas), B7 (datos para la tienda en línea) |
 | Features móviles | F19 (selector), F22 (varias cajas) |
 | Depende de | [auth y negocio](auth-y-negocio.md) |
-| Estado | Hecho en backend (2026-10-06); app pendiente (F19, F22) |
+| Estado | Hecho en backend (2026-10-06; datos de tienda en línea en B7) y en la app (F19, F22, horarios y entrega por sucursal, 2026-10-16) |
 
 ## 1. Objetivo
 

@@ -17,6 +17,8 @@ import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/status_pill.dart';
 import '../../../../core/widgets/tinted_banner.dart';
+import '../../../auth/domain/entities/session_info.dart';
+import '../../../auth/presentation/cubit/session_cubit.dart';
 import '../../../inventory/domain/entities/stock_movement.dart';
 import '../../../inventory/presentation/widgets/stock_movement_tile.dart';
 import '../../domain/entities/product.dart';
@@ -36,6 +38,7 @@ class ProductDetailScreen extends StatelessWidget {
     required this.onReceiveStock,
     required this.onAdjustStock,
     required this.onOpenMovements,
+    this.onEditMinStock,
     super.key,
   });
 
@@ -52,6 +55,10 @@ class ProductDetailScreen extends StatelessWidget {
 
   /// Every stock movement of this product.
   final VoidCallback onOpenMovements;
+
+  /// "Stock mínimo" of the product (or its variants) in this branch;
+  /// without it the minimum can't be edited.
+  final ValueChanged<Product>? onEditMinStock;
 
   void _edit() => unawaited(onEdit());
 
@@ -92,6 +99,7 @@ class ProductDetailScreen extends StatelessWidget {
                     trailing: product == null
                         ? null
                         : _HeaderActions(
+                            product: product,
                             isRefreshing:
                                 state.status == ProductDetailStatus.loading,
                             onEdit: _edit,
@@ -108,6 +116,7 @@ class ProductDetailScreen extends StatelessWidget {
                             onReceive: onReceiveStock,
                             onAdjust: onAdjustStock,
                             onOpenMovements: onOpenMovements,
+                            onEditMinStock: onEditMinStock,
                           ),
                         ),
                 ),
@@ -123,14 +132,57 @@ class ProductDetailScreen extends StatelessWidget {
 
 /// Pencil shortcut to the edit form, with a small spinner while the product
 /// refreshes (after coming back from editing it).
-class _HeaderActions extends StatelessWidget {
-  const _HeaderActions({required this.isRefreshing, required this.onEdit});
+enum _ProductMenuAction { branchPrice, archive }
 
+class _HeaderActions extends StatelessWidget {
+  const _HeaderActions({
+    required this.product,
+    required this.isRefreshing,
+    required this.onEdit,
+  });
+
+  final Product product;
   final bool isRefreshing;
   final VoidCallback onEdit;
 
+  Future<void> _onSelected(
+    BuildContext context,
+    _ProductMenuAction action,
+  ) async {
+    final ProductDetailCubit cubit = context.read<ProductDetailCubit>();
+    switch (action) {
+      case _ProductMenuAction.archive:
+        await cubit.setArchived(!product.isArchived);
+      case _ProductMenuAction.branchPrice:
+        final ({double? price})? choice = await _BranchPriceDialog.show(
+          context,
+          product: product,
+        );
+        if (choice != null) await cubit.setBranchPrice(choice.price);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final SessionInfo session = context.watch<SessionCubit>().state;
+    final List<PopupMenuEntry<_ProductMenuAction>> items =
+        <PopupMenuEntry<_ProductMenuAction>>[
+          if (session.can('product.branch_price') && !product.hasVariants)
+            PopupMenuItem<_ProductMenuAction>(
+              value: _ProductMenuAction.branchPrice,
+              child: Text(l10n.catalogBranchPriceAction),
+            ),
+          if (session.can('product.archive'))
+            PopupMenuItem<_ProductMenuAction>(
+              value: _ProductMenuAction.archive,
+              child: Text(
+                product.isArchived
+                    ? l10n.catalogRestoreProduct
+                    : l10n.catalogArchiveProduct,
+              ),
+            ),
+        ];
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -143,8 +195,96 @@ class _HeaderActions extends StatelessWidget {
         ],
         CircleActionButton(
           icon: Icons.edit_outlined,
-          tooltip: context.l10n.catalogDetailEdit,
+          tooltip: l10n.catalogDetailEdit,
           onPressed: onEdit,
+        ),
+        if (items.isNotEmpty)
+          PopupMenuButton<_ProductMenuAction>(
+            tooltip: l10n.catalogDetailMoreActions,
+            icon: const Icon(Icons.more_vert_rounded),
+            onSelected: (_ProductMenuAction action) =>
+                _onSelected(context, action),
+            itemBuilder: (_) => items,
+          ),
+      ],
+    );
+  }
+}
+
+/// Own price of the product in the active branch.
+class _BranchPriceDialog extends StatefulWidget {
+  const _BranchPriceDialog({required this.product});
+
+  final Product product;
+
+  /// `(price: null)` removes the branch price; `null` cancels.
+  static Future<({double? price})?> show(
+    BuildContext context, {
+    required Product product,
+  }) => showDialog<({double? price})>(
+    context: context,
+    builder: (_) => _BranchPriceDialog(product: product),
+  );
+
+  @override
+  State<_BranchPriceDialog> createState() => _BranchPriceDialogState();
+}
+
+class _BranchPriceDialogState extends State<_BranchPriceDialog> {
+  late final TextEditingController _price = TextEditingController(
+    text: widget.product.hasBranchPrice
+        ? widget.product.salePrice.toStringAsFixed(2)
+        : '',
+  );
+
+  @override
+  void dispose() {
+    _price.dispose();
+    super.dispose();
+  }
+
+  double? get _value =>
+      double.tryParse(_price.text.trim().replaceAll(',', '.'));
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final SessionInfo session = context.read<SessionCubit>().state;
+    final double base = widget.product.basePrice ?? widget.product.salePrice;
+    return AlertDialog(
+      title: Text(l10n.catalogBranchPriceTitle(session.branch?.name ?? '')),
+      content: TextField(
+        controller: _price,
+        autofocus: true,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(
+          prefixText: 'Bs ',
+          helperText: l10n.catalogBranchPriceHelper(
+            MoneyFormatter.format(base),
+          ),
+        ),
+      ),
+      actions: <Widget>[
+        if (widget.product.hasBranchPrice)
+          TextButton(
+            onPressed: () =>
+                Navigator.of(context).pop<({double? price})>((price: null)),
+            child: Text(l10n.catalogBranchPriceRemove),
+          ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.commonCancel),
+        ),
+        ListenableBuilder(
+          listenable: _price,
+          builder: (BuildContext context, _) => FilledButton(
+            onPressed: (_value ?? 0) > 0
+                ? () =>
+                      Navigator.of(context)
+                          .pop<({double? price})>((price: _value))
+                : null,
+            child: Text(l10n.commonSave),
+          ),
         ),
       ],
     );
@@ -196,11 +336,13 @@ final class _StockActions {
     required this.onReceive,
     required this.onAdjust,
     required this.onOpenMovements,
+    this.onEditMinStock,
   });
 
   final VoidCallback onReceive;
   final VoidCallback onAdjust;
   final VoidCallback onOpenMovements;
+  final ValueChanged<Product>? onEditMinStock;
 }
 
 class _ProductDetails extends StatelessWidget {
@@ -230,9 +372,23 @@ class _ProductDetails extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           _OverviewCard(product: product),
           const SizedBox(height: AppSpacing.md),
-          _PricesCard(product: product),
+          if (context.watch<SessionCubit>().state.can('product.view_cost'))
+            _PricesCard(product: product),
           const SizedBox(height: AppSpacing.md),
+          if (product.isArchived) ...<Widget>[
+            TintedBanner(
+              title: context.l10n.catalogArchivedBanner,
+              background: AppColors.warningSurface,
+              foreground: AppColors.warningText,
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           _StockCard(product: product, actions: actions),
+          if (product.stockByBranch case final List<BranchStock> branches
+              when branches.length > 1) ...<Widget>[
+            const SizedBox(height: AppSpacing.md),
+            _OtherBranchesCard(branches: branches),
+          ],
           const SizedBox(height: AppSpacing.md),
           _MovementsCard(movements: movements, actions: actions),
           if (product.sku != null || product.barcode != null) ...<Widget>[
@@ -675,6 +831,7 @@ class _StockCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final SessionInfo session = context.watch<SessionCubit>().state;
     final AppLocalizations l10n = context.l10n;
     final int units = product.stockQuantity;
     final int soldOut = product.variants
@@ -709,10 +866,15 @@ class _StockCard extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: AppSpacing.md),
+          const Divider(),
+          const SizedBox(height: AppSpacing.xs),
+          _MinStockRow(
+            product: product,
+            onEdit: session.can('stock.adjust') ? actions.onEditMinStock : null,
+          ),
           if (product.hasVariants) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
-            const Divider(),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.xs),
             KeyValueRow(
               label: l10n.catalogDetailStockSoldOutLabel,
               value: '$soldOut',
@@ -726,25 +888,87 @@ class _StockCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           Row(
             children: <Widget>[
-              Expanded(
-                child: FilledButton.tonalIcon(
-                  onPressed: actions.onReceive,
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: Text(l10n.inventoryAddStock),
+              if (session.can('stock.receive'))
+                Expanded(
+                  child: FilledButton.tonalIcon(
+                    onPressed: actions.onReceive,
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: Text(l10n.inventoryAddStock),
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: actions.onAdjust,
-                  icon: const Icon(Icons.tune_rounded, size: 18),
-                  label: Text(l10n.inventoryAdjust),
+              if (session.can('stock.receive') && session.can('stock.adjust'))
+                const SizedBox(width: AppSpacing.sm),
+              if (session.can('stock.adjust'))
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: actions.onAdjust,
+                    icon: const Icon(Icons.tune_rounded, size: 18),
+                    label: Text(l10n.inventoryAdjust),
+                  ),
                 ),
-              ),
             ],
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "Mínimo": the product's own minimum, the business default, or how many
+/// variants have theirs; with [onEdit], a button to change it.
+class _MinStockRow extends StatelessWidget {
+  const _MinStockRow({required this.product, this.onEdit});
+
+  final Product product;
+  final ValueChanged<Product>? onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final int threshold = StockRules.lowStockThreshold;
+    final String value = switch (product) {
+      Product(hasVariants: true, :final List<ProductVariant> variants) =>
+        l10n.catalogDetailMinStockVariants(
+          variants.where((ProductVariant v) => v.minStock != null).length,
+          threshold,
+        ),
+      Product(minStock: final int min) => l10n.catalogDetailMinStockUnits(min),
+      _ => l10n.catalogDetailMinStockDefault(threshold),
+    };
+    final ValueChanged<Product>? edit = onEdit;
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            l10n.catalogDetailMinStockLabel,
+            style: AppTextStyles.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+        Flexible(
+          flex: 2,
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.bodySmall.copyWith(
+              fontWeight: FontWeight.w500,
+              color: product.isBelowOwnMinimum ? AppColors.warningText : null,
+            ),
+          ),
+        ),
+        if (edit != null)
+          IconButton(
+            tooltip: l10n.catalogDetailMinStockEdit,
+            visualDensity: VisualDensity.compact,
+            onPressed: () => edit(product),
+            icon: const Icon(Icons.edit_outlined, size: 18),
+          )
+        else
+          const SizedBox(height: 40),
+      ],
     );
   }
 }
@@ -1201,6 +1425,39 @@ class _EditFooter extends StatelessWidget {
             icon: Icons.edit_outlined,
             onPressed: onEdit,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Stock of this product in every branch (with `stock.view_all_branches`).
+class _OtherBranchesCard extends StatelessWidget {
+  const _OtherBranchesCard({required this.branches});
+
+  final List<BranchStock> branches;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.xxl),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(l10n.catalogOtherBranchesTitle, style: AppTextStyles.title),
+            const SizedBox(height: AppSpacing.md),
+            for (final BranchStock branch in branches)
+              KeyValueRow(
+                label: branch.branchName,
+                value: l10n.catalogOtherBranchesUnits(branch.stock),
+              ),
+          ],
         ),
       ),
     );

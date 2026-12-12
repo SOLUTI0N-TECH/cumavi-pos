@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../helpers/load_app_fonts.dart';
+import '../../../helpers/session.dart';
 
 typedef AnyBlocProvider = BlocProvider<StateStreamableSource<Object?>>;
 
@@ -46,9 +47,11 @@ void main() {
       home: screen,
     );
     await tester.pumpWidget(
-      providers.isEmpty
-          ? app
-          : MultiBlocProvider(providers: providers, child: app),
+      withSession(
+        providers.isEmpty
+            ? app
+            : MultiBlocProvider(providers: providers, child: app),
+      ),
     );
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();

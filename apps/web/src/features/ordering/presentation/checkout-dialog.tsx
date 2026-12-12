@@ -11,9 +11,9 @@ import { toast } from 'sonner';
 
 import type { CartLine } from '@/features/cart/domain/cart';
 import { useCartStore } from '@/features/cart/state/cart-store';
-import { variantLabel } from '@/features/catalog/domain/product-rules';
+import { unitPrice, variantLabel } from '@/features/catalog/domain/product-rules';
 import { useStore } from '@/features/catalog/presentation/store-context';
-import { orderRepository } from '../data/local-order-repository';
+import { orderRepository } from '../data';
 import { BOLIVIA_COUNTRY_CODE } from '../domain/bolivian-phone';
 import {
   type CheckoutInput,
@@ -21,6 +21,7 @@ import {
   checkoutSchema,
 } from '../domain/checkout-schema';
 import type { OrderLine } from '../domain/order';
+import { OrderRejectedError, type OrderRejection } from '../domain/order-repository';
 
 type ErrorKey = 'nameRequired' | 'phoneInvalid' | 'addressRequired' | 'noteTooLong';
 
@@ -33,7 +34,7 @@ function toOrderLine(line: CartLine): OrderLine {
     productName: line.product.name,
     variantId: line.variant?.id,
     variantLabel: line.variant ? variantLabel(line.variant) : undefined,
-    unitPrice: line.product.price,
+    unitPrice: unitPrice(line.product, line.variant),
     quantity: line.quantity,
   };
 }
@@ -57,6 +58,8 @@ export function CheckoutDialog({
   const store = useStore();
   const clearCart = useCartStore((state) => state.clear);
   const [failed, setFailed] = useState(false);
+  const [rejection, setRejection] = useState<OrderRejection>();
+  const pickupBranches = store.branches.filter((branch) => branch.pickupEnabled);
 
   const {
     register,
@@ -71,27 +74,50 @@ export function CheckoutDialog({
       fulfillment: store.fulfillment[0] ?? 'pickup',
       address: '',
       note: '',
-      paymentMethod: store.paymentMethods[0] ?? 'cash',
+      paymentMethodId: store.paymentOptions[0]?.id ?? '',
+      branchId: pickupBranches[0]?.id ?? '',
     },
   });
   const fulfillment = useWatch({ control, name: 'fulfillment' });
+  const branchId = useWatch({ control, name: 'branchId' });
+  const pickupBranch =
+    pickupBranches.find((branch) => branch.id === branchId) ?? pickupBranches[0];
 
   const errorText = (key: string | undefined) =>
     key ? t(`errors.${key as ErrorKey}`) : undefined;
 
   async function placeOrder(values: CheckoutValues) {
     setFailed(false);
+    setRejection(undefined);
+    const option =
+      store.paymentOptions.find((o) => o.id === values.paymentMethodId) ??
+      store.paymentOptions[0];
     try {
       const order = await orderRepository().place({
         storeSlug: store.slug,
-        customer: values,
+        customer: {
+          ...values,
+          paymentMethod: option?.type ?? 'cash',
+          paymentMethodId: option?.id ?? values.paymentMethodId,
+          branchId: values.fulfillment === 'pickup' ? pickupBranch?.id : undefined,
+        },
         lines: lines.map(toOrderLine),
       });
       clearCart(store.slug);
       toast.success(confirmation('placed', { number: order.number }));
-      router.push(`/${store.slug}/pedido/confirmado?n=${order.number}`);
-    } catch {
-      setFailed(true);
+      router.push(
+        order.publicToken
+          ? `/${store.slug}/pedido/confirmado?t=${order.publicToken}`
+          : `/${store.slug}/pedido/confirmado?n=${order.number}`,
+      );
+    } catch (error) {
+      if (error instanceof OrderRejectedError) {
+        setRejection(error.reason);
+        // Prices or stock changed: reload the catalog so the cart shows them.
+        if (error.reason !== 'storeClosed') router.refresh();
+      } else {
+        setFailed(true);
+      }
     }
   }
 
@@ -162,9 +188,33 @@ export function CheckoutDialog({
             />
           </Field>
         ) : (
-          <p className="rounded-lg bg-background px-4 py-3 text-[15px] text-ink-soft">
-            {t('pickupAt', { address: store.address })}
-          </p>
+          <>
+            {pickupBranches.length > 1 && (
+              <Field label={t('branch')}>
+                <Controller
+                  control={control}
+                  name="branchId"
+                  render={({ field }) => (
+                    <div className="flex flex-wrap gap-2">
+                      {pickupBranches.map((branch) => (
+                        <Chip
+                          key={branch.id}
+                          selected={field.value === branch.id}
+                          onClick={() => field.onChange(branch.id)}
+                          className="flex-1 basis-32 justify-center"
+                        >
+                          {branch.name}
+                        </Chip>
+                      ))}
+                    </div>
+                  )}
+                />
+              </Field>
+            )}
+            <p className="rounded-lg bg-background px-4 py-3 text-[15px] text-ink-soft">
+              {t('pickupAt', { address: pickupBranch?.address || store.address })}
+            </p>
+          </>
         )}
 
         <Field label={t('note')} error={errorText(errors.note?.message)}>
@@ -179,23 +229,32 @@ export function CheckoutDialog({
         <Field label={t('payment')}>
           <Controller
             control={control}
-            name="paymentMethod"
+            name="paymentMethodId"
             render={({ field }) => (
               <div className="flex flex-wrap gap-2">
-                {store.paymentMethods.map((method) => (
+                {store.paymentOptions.map((option) => (
                   <Chip
-                    key={method}
-                    selected={field.value === method}
-                    onClick={() => field.onChange(method)}
+                    key={option.id}
+                    selected={field.value === option.id}
+                    onClick={() => field.onChange(option.id)}
                     className="flex-1 basis-24 justify-center"
                   >
-                    {payment(method)}
+                    {option.name || payment(option.type)}
                   </Chip>
                 ))}
               </div>
             )}
           />
         </Field>
+
+        {rejection && (
+          <p
+            role="alert"
+            className="rounded-lg bg-error-surface px-4 py-3 text-[15px] font-semibold text-error-text"
+          >
+            {t(`rejected.${rejection}`)}
+          </p>
+        )}
 
         {failed && (
           <p className="rounded-lg bg-error-surface px-4 py-3 text-[15px] font-semibold text-error-text">

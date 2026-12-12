@@ -14,8 +14,11 @@ enum StockLevel {
 
 /// Domain rules about stock, kept in one place so the UI never hardcodes them.
 abstract final class StockRules {
-  /// At or below this quantity a product is reported as low stock.
-  static const int lowStockThreshold = 5;
+  static const int defaultLowStockThreshold = 5;
+
+  /// At or below this quantity a product is reported as low stock. It is
+  /// the business's own setting: `BusinessRules.apply` sets it once loaded.
+  static int lowStockThreshold = defaultLowStockThreshold;
 
   static StockLevel levelFor(int quantity) {
     if (quantity <= 0) return StockLevel.outOfStock;

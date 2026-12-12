@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/domain/payment_method.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -15,11 +14,15 @@ import '../../../../core/widgets/key_value_row.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/status_pill.dart';
+import '../../../auth/domain/entities/session_info.dart';
+import '../../../auth/presentation/cubit/session_cubit.dart';
 import '../../domain/entities/receipt.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_line.dart';
+import '../../domain/entities/sale_payment.dart';
 import '../../domain/entities/sale_return.dart';
 import '../cubit/sale_detail_cubit.dart';
+import '../view_data/payment_label.dart';
 
 /// A past sale: what was sold, the payment and who sold it, with its
 /// receipt one tap away (to view, print or share it again). While allowed,
@@ -159,7 +162,6 @@ class _SaleDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final bool isCash = sale.paymentMethod == PaymentMethod.cash;
     final SaleCancellation? cancellation = sale.cancellation;
 
     return ListView(
@@ -236,11 +238,15 @@ class _SaleDetails extends StatelessWidget {
         _Card(
           title: l10n.saleDetailPayment,
           children: <Widget>[
-            KeyValueRow(
-              label: l10n.saleDetailMethod,
-              value: sale.paymentMethod.localizedName(l10n),
-            ),
-            if (isCash) ...<Widget>[
+            for (final (int i, SalePayment payment)
+                in sale.payments.indexed) ...<Widget>[
+              if (i > 0) const SizedBox(height: AppSpacing.sm),
+              KeyValueRow(
+                label: paymentLabel(payment, l10n),
+                value: MoneyFormatter.format(payment.amount),
+              ),
+            ],
+            if (sale.change > 0) ...<Widget>[
               const SizedBox(height: AppSpacing.sm),
               KeyValueRow(
                 label: l10n.saleDetailReceived,
@@ -254,6 +260,10 @@ class _SaleDetails extends StatelessWidget {
             ],
             const SizedBox(height: AppSpacing.sm),
             KeyValueRow(label: l10n.saleDetailCashier, value: sale.cashierName),
+            if (sale.customer case final SaleCustomer customer) ...<Widget>[
+              const SizedBox(height: AppSpacing.sm),
+              KeyValueRow(label: l10n.saleDetailCustomer, value: customer.name),
+            ],
             if (sale.orderNumber case final int number) ...<Widget>[
               const SizedBox(height: AppSpacing.sm),
               KeyValueRow(
@@ -458,6 +468,10 @@ class _Footer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The server checks it too; the screen only hides what the user can't do.
+    final SessionInfo session = context.watch<SessionCubit>().state;
+    final bool canCancel = state.canCancel && session.can('sale.cancel');
+    final bool canReturn = state.canReturn && session.can('sale.return');
     final AppLocalizations l10n = context.l10n;
     final bool busy = state.cancelling;
 
@@ -477,10 +491,10 @@ class _Footer extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            if (state.canCancel || state.canReturn) ...<Widget>[
+            if (canCancel || canReturn) ...<Widget>[
               Row(
                 children: <Widget>[
-                  if (state.canCancel)
+                  if (canCancel)
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: busy ? null : onCancel,
@@ -491,9 +505,9 @@ class _Footer extends StatelessWidget {
                         label: Text(l10n.saleDetailCancel),
                       ),
                     ),
-                  if (state.canCancel && state.canReturn)
+                  if (canCancel && canReturn)
                     const SizedBox(width: AppSpacing.sm),
-                  if (state.canReturn)
+                  if (canReturn)
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: busy ? null : onReturn,

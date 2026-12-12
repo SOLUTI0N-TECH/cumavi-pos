@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -6,6 +7,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/money_formatter.dart';
+import '../../../auth/presentation/cubit/session_cubit.dart';
 import '../../domain/entities/cart.dart';
 
 /// Floating panel above the navigation bar with the subtotal, the discount
@@ -67,15 +69,16 @@ class CartSummaryPanel extends StatelessWidget {
                   ),
                 ),
               ),
-              TextButton.icon(
-                onPressed: cart.isEmpty ? null : onAddDiscount,
-                icon: const Icon(Icons.percent_rounded, size: 16),
-                label: Text(
-                  cart.discount > 0
-                      ? '− ${MoneyFormatter.format(cart.discount)}'
-                      : l10n.salesSummaryDiscountButton,
+              if (context.watch<SessionCubit>().state.can('sale.discount'))
+                TextButton.icon(
+                  onPressed: cart.isEmpty ? null : onAddDiscount,
+                  icon: const Icon(Icons.percent_rounded, size: 16),
+                  label: Text(
+                    cart.discount > 0
+                        ? '− ${MoneyFormatter.format(cart.discount)}'
+                        : l10n.salesSummaryDiscountButton,
+                  ),
                 ),
-              ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm + 2),

@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../../core/domain/payment_method.dart';
-
 /// One opening range of a weekday: `Lunes 09:00–13:00`. A day can have
 /// several ranges (`branch_opening_hours`).
 final class OpeningHoursRange extends Equatable {
@@ -30,9 +28,77 @@ final class OpeningHoursRange extends Equatable {
   List<Object?> get props => <Object?>[weekday, opensAt, closesAt];
 }
 
-/// How the store sells online (`online_stores`, plus the flags and hours of
-/// the branch that sells online). The app has a single branch for now, so
-/// its pickup, delivery and hours live here too.
+/// A branch as the store sees it (`branches.sells_online`, its pickup and
+/// delivery flags and its opening hours).
+final class StoreBranch extends Equatable {
+  const StoreBranch({
+    required this.id,
+    required this.name,
+    this.code = '',
+    this.sellsOnline = false,
+    this.pickupEnabled = false,
+    this.deliveryEnabled = false,
+    this.openingHours = const <OpeningHoursRange>[],
+  });
+
+  final String id;
+  final String name;
+  final String code;
+
+  /// Its stock and hours are on the web.
+  final bool sellsOnline;
+  final bool pickupEnabled;
+
+  /// It can send the store's deliveries.
+  final bool deliveryEnabled;
+  final List<OpeningHoursRange> openingHours;
+
+  /// Ranges of [weekday], earliest first.
+  List<OpeningHoursRange> rangesFor(int weekday) =>
+      openingHours
+          .where((OpeningHoursRange range) => range.weekday == weekday)
+          .toList()
+        ..sort(
+          (OpeningHoursRange a, OpeningHoursRange b) =>
+              a.opensAt.compareTo(b.opensAt),
+        );
+
+  /// Without hours the branch is closed for web orders (`SUC-R5`).
+  bool isOpenAt(DateTime moment) {
+    final int minute = moment.hour * 60 + moment.minute;
+    return rangesFor(moment.weekday)
+        .any((OpeningHoursRange range) => range.contains(minute));
+  }
+
+  StoreBranch copyWith({
+    bool? sellsOnline,
+    bool? pickupEnabled,
+    bool? deliveryEnabled,
+    List<OpeningHoursRange>? openingHours,
+  }) => StoreBranch(
+    id: id,
+    name: name,
+    code: code,
+    sellsOnline: sellsOnline ?? this.sellsOnline,
+    pickupEnabled: pickupEnabled ?? this.pickupEnabled,
+    deliveryEnabled: deliveryEnabled ?? this.deliveryEnabled,
+    openingHours: openingHours ?? this.openingHours,
+  );
+
+  @override
+  List<Object?> get props => <Object?>[
+    id,
+    name,
+    code,
+    sellsOnline,
+    pickupEnabled,
+    deliveryEnabled,
+    openingHours,
+  ];
+}
+
+/// How the store sells online (`online_stores`), with the branches that
+/// sell online and the one that sends the deliveries.
 final class StoreSettings extends Equatable {
   const StoreSettings({
     required this.isEnabled,
@@ -40,12 +106,10 @@ final class StoreSettings extends Equatable {
     this.tagline = '',
     this.whatsapp = '',
     this.deliveryNote = '',
-    this.pickupEnabled = true,
-    this.deliveryEnabled = false,
-    this.acceptOutsideHours = false,
-    this.showOutOfStock = true,
-    this.onlinePaymentMethods = const <PaymentMethod>[PaymentMethod.cash],
-    this.openingHours = const <OpeningHoursRange>[],
+    this.deliveryBranchId,
+    this.acceptOutsideHours = true,
+    this.showOutOfStock = false,
+    this.branches = const <StoreBranch>[],
   });
 
   /// The web answers only while it is on (`ECO-R1`).
@@ -60,57 +124,74 @@ final class StoreSettings extends Equatable {
 
   /// Shown on the web when the customer picks delivery.
   final String deliveryNote;
-  final bool pickupEnabled;
-  final bool deliveryEnabled;
+
+  /// The branch that sends the deliveries; none = pickup only.
+  final String? deliveryBranchId;
 
   /// Orders placed while closed are taken; the web says when it opens.
   final bool acceptOutsideHours;
   final bool showOutOfStock;
 
-  /// Methods offered at the web checkout (`payment_methods.show_online`).
-  final List<PaymentMethod> onlinePaymentMethods;
-  final List<OpeningHoursRange> openingHours;
+  /// Every active branch of the business, the default one first.
+  final List<StoreBranch> branches;
 
-  /// Ranges of [weekday], earliest first.
-  List<OpeningHoursRange> rangesFor(int weekday) =>
-      openingHours
-          .where((OpeningHoursRange range) => range.weekday == weekday)
-          .toList()
-        ..sort(
-          (OpeningHoursRange a, OpeningHoursRange b) =>
-              a.opensAt.compareTo(b.opensAt),
-        );
+  StoreBranch? branchById(String id) =>
+      branches.where((StoreBranch b) => b.id == id).firstOrNull;
 
-  /// Without hours the store is closed for web orders (`SUC-R5`).
-  bool isOpenAt(DateTime moment) {
-    final int minute = moment.hour * 60 + moment.minute;
-    return rangesFor(moment.weekday)
-        .any((OpeningHoursRange range) => range.contains(minute));
-  }
+  /// The branch that delivers, when it sells online and delivers.
+  StoreBranch? get deliveryBranch => switch (deliveryBranchId) {
+    final String id => switch (branchById(id)) {
+      final StoreBranch b when b.sellsOnline && b.deliveryEnabled => b,
+      _ => null,
+    },
+    null => null,
+  };
+
+  /// Branches that can be picked to deliver.
+  List<StoreBranch> get deliveryCandidates => <StoreBranch>[
+    for (final StoreBranch b in branches)
+      if (b.sellsOnline && b.deliveryEnabled) b,
+  ];
+
+  /// A customer can get an order: picking it up or with the delivery
+  /// branch, like the backend checks before enabling the store.
+  bool get canFulfill =>
+      branches.any((StoreBranch b) => b.sellsOnline && b.pickupEnabled) ||
+      deliveryBranch != null;
+
+  /// Some branch that sells online is open at [moment].
+  bool isOpenAt(DateTime moment) =>
+      branches.any((StoreBranch b) => b.sellsOnline && b.isOpenAt(moment));
+
+  /// [branch] in place of the one with its id.
+  StoreSettings withBranch(StoreBranch branch) => copyWith(
+    branches: <StoreBranch>[
+      for (final StoreBranch b in branches) b.id == branch.id ? branch : b,
+    ],
+  );
 
   StoreSettings copyWith({
     bool? isEnabled,
     String? tagline,
     String? whatsapp,
     String? deliveryNote,
-    bool? pickupEnabled,
-    bool? deliveryEnabled,
+    String? deliveryBranchId,
+    bool clearDeliveryBranch = false,
     bool? acceptOutsideHours,
     bool? showOutOfStock,
-    List<PaymentMethod>? onlinePaymentMethods,
-    List<OpeningHoursRange>? openingHours,
+    List<StoreBranch>? branches,
   }) => StoreSettings(
     isEnabled: isEnabled ?? this.isEnabled,
     slug: slug,
     tagline: tagline ?? this.tagline,
     whatsapp: whatsapp ?? this.whatsapp,
     deliveryNote: deliveryNote ?? this.deliveryNote,
-    pickupEnabled: pickupEnabled ?? this.pickupEnabled,
-    deliveryEnabled: deliveryEnabled ?? this.deliveryEnabled,
+    deliveryBranchId: clearDeliveryBranch
+        ? null
+        : deliveryBranchId ?? this.deliveryBranchId,
     acceptOutsideHours: acceptOutsideHours ?? this.acceptOutsideHours,
     showOutOfStock: showOutOfStock ?? this.showOutOfStock,
-    onlinePaymentMethods: onlinePaymentMethods ?? this.onlinePaymentMethods,
-    openingHours: openingHours ?? this.openingHours,
+    branches: branches ?? this.branches,
   );
 
   @override
@@ -120,11 +201,9 @@ final class StoreSettings extends Equatable {
     tagline,
     whatsapp,
     deliveryNote,
-    pickupEnabled,
-    deliveryEnabled,
+    deliveryBranchId,
     acceptOutsideHours,
     showOutOfStock,
-    onlinePaymentMethods,
-    openingHours,
+    branches,
   ];
 }

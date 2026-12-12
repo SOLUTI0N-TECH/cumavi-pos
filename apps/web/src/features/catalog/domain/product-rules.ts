@@ -40,6 +40,11 @@ export function findVariant(
     : product.variants.find((variant) => variant.id === variantId);
 }
 
+/** Price of one unit: the variant's own price or the product's. */
+export function unitPrice(product: Product, variant?: ProductVariant): number {
+  return variant?.price ?? product.price;
+}
+
 /** Photo of [variant], falling back to the main one. */
 export function imageOf(product: Product, variant?: ProductVariant): string {
   const own = variant?.imageId

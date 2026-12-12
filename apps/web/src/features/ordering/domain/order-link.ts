@@ -108,6 +108,7 @@ export function decodeOrderLink(data: string): DecodedOrderLink | undefined {
           address: payload.c.a,
           note: payload.c.o,
           paymentMethod: payload.m,
+          paymentMethodId: payload.m,
         },
         lines,
         total: lines.reduce((total, line) => total + line.unitPrice * line.quantity, 0),

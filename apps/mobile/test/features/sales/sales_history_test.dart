@@ -5,10 +5,8 @@ import 'package:cumavi_pos_mobile/features/cash_register/data/datasources/in_mem
 import 'package:cumavi_pos_mobile/features/cash_register/data/repositories/cash_register_repository_impl.dart';
 import 'package:cumavi_pos_mobile/features/cash_register/domain/repositories/cash_register_repository.dart';
 import 'package:cumavi_pos_mobile/features/cash_register/domain/usecases/get_current_cash_session.dart';
-import 'package:cumavi_pos_mobile/features/catalog/data/datasources/in_memory_product_data_source.dart';
-import 'package:cumavi_pos_mobile/features/inventory/data/datasources/in_memory_inventory_data_source.dart';
-import 'package:cumavi_pos_mobile/features/inventory/data/repositories/inventory_repository_impl.dart';
-import 'package:cumavi_pos_mobile/features/inventory/domain/repositories/inventory_repository.dart';
+import 'package:cumavi_pos_mobile/features/payment_methods/data/in_memory_payment_method_repository.dart';
+import 'package:cumavi_pos_mobile/features/payment_methods/domain/usecases/payment_method_usecases.dart';
 import 'package:cumavi_pos_mobile/features/sales/data/datasources/in_memory_sales_data_source.dart';
 import 'package:cumavi_pos_mobile/features/sales/data/repositories/sales_repository_impl.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/daily_sales_summary.dart';
@@ -39,8 +37,13 @@ void main() {
     );
   });
 
-  SalesHistoryCubit buildCubit() =>
-      SalesHistoryCubit(getSales: GetSales(repository), clock: () => now);
+  SalesHistoryCubit buildCubit() => SalesHistoryCubit(
+    getSalePage: GetSalePage(repository),
+    getPaymentMethods: GetPaymentMethods(
+      InMemoryPaymentMethodRepository(latency: Duration.zero),
+    ),
+    clock: () => now,
+  );
 
   group('demo sales', () {
     test('two weeks of history keep today as it was', () async {
@@ -72,7 +75,6 @@ void main() {
       // Newest first, so numbers go down.
       expect(all.first.number, 121);
       expect(all.last.number, 1);
-      expect((await repository.getNextSaleNumber()).valueOrNull, 122);
     });
   });
 
@@ -81,7 +83,7 @@ void main() {
       SaleQuery(
         from: today,
         to: today.add(const Duration(days: 1)),
-        paymentMethod: PaymentMethod.qr,
+        paymentMethod: DemoPaymentMethods.qr,
       ),
     )).valueOrNull!;
     final List<Sale> byNumber = (await repository.getSales(
@@ -92,7 +94,7 @@ void main() {
     expect(
       qr.every(
         (Sale sale) =>
-            sale.paymentMethod == PaymentMethod.qr &&
+            sale.paidWith(DemoPaymentMethods.qr) &&
             !sale.createdAt.isBefore(today),
       ),
       isTrue,
@@ -130,7 +132,12 @@ void main() {
       expect(cubit.state.sales, hasLength(6));
 
       await cubit.periodSelected(SalesPeriod.last7Days);
+      // A page of 50 first, then the rest as the list scrolls.
+      expect(cubit.state.sales, hasLength(50));
+      expect(cubit.state.hasMore, isTrue);
+      await cubit.loadMore();
       expect(cubit.state.sales, hasLength(18 + 45));
+      expect(cubit.state.hasMore, isFalse);
       expect(cubit.state.days, hasLength(7));
       await cubit.close();
     });
@@ -152,16 +159,17 @@ void main() {
       final SalesHistoryCubit cubit = buildCubit();
       await cubit.periodSelected(SalesPeriod.last7Days);
 
-      await cubit.paymentMethodSelected(PaymentMethod.bankTransfer);
+      await cubit.paymentMethodSelected(DemoPaymentMethods.bankTransfer);
       expect(cubit.state.sales, isNotEmpty);
       expect(
         cubit.state.sales.every(
-          (Sale sale) => sale.paymentMethod == PaymentMethod.bankTransfer,
+          (Sale sale) => sale.paymentMethod == DemoPaymentMethods.bankTransfer,
         ),
         isTrue,
       );
 
       await cubit.paymentMethodSelected(null);
+      await cubit.loadMore();
       expect(cubit.state.sales, hasLength(18 + 45));
       await cubit.close();
     });
@@ -185,20 +193,13 @@ void main() {
       final CashRegisterRepository cash = CashRegisterRepositoryImpl(
         dataSource: InMemoryCashRegisterDataSource(latency: Duration.zero),
         sessionRepository: InMemorySessionStore(),
-      );
-      final InventoryRepository inventory = InventoryRepositoryImpl(
-        dataSource: InMemoryInventoryDataSource(
-          products: InMemoryProductDataSource(latency: Duration.zero),
-          latency: Duration.zero,
-        ),
-        sessionRepository: InMemorySessionStore(),
+        salesRepository: repository,
       );
       return SaleDetailCubit(
         getSale: GetSale(repository),
         getCurrentCashSession: GetCurrentCashSession(cash),
         cancelSale: CancelSale(
           salesRepository: repository,
-          inventoryRepository: inventory,
           cashRegisterRepository: cash,
         ),
         saleId: saleId,

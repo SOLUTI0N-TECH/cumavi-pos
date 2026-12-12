@@ -1,4 +1,5 @@
 # JavaScript workspaces. The Flutter app (apps/mobile) is managed by fvm, not pnpm.
+# The API (apps/backend) uses npm with its own package-lock.json, outside this workspace.
 packages:
   - apps/web
   - apps/superadmin

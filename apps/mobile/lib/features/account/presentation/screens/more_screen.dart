@@ -28,16 +28,77 @@ class MoreScreen extends StatelessWidget {
     required this.onOpenSalesHistory,
     required this.onOpenStockMovements,
     required this.onOpenOrders,
+    this.onOpenTransfers,
+    this.onOpenPaymentMethods,
+    this.onOpenCashRegisters,
+    this.onOpenCashSessions,
+    this.onOpenBusinessRules,
+    this.onOpenTeam,
+    this.onOpenActivity,
+    this.onOpenCustomers,
+    this.onOpenPurchases,
     required this.onOpenOnlineStore,
     required this.onSignedOut,
+    this.onSwitchContext,
+    this.onSwitchUser,
+    this.onLock,
+    this.onOpenPin,
+    this.autoLockMinutes,
+    this.onAutoLockChanged,
     super.key,
   });
+
+  /// "Cambiar usuario": someone else takes this phone with their PIN.
+  final VoidCallback? onSwitchUser;
+
+  /// "Bloquear": nobody uses the phone until a PIN is typed.
+  final VoidCallback? onLock;
+
+  /// "Mi PIN".
+  final VoidCallback? onOpenPin;
+
+  /// "Bloqueo automático" of this phone (0 = never) and its choices.
+  final int? autoLockMinutes;
+  final ValueChanged<int>? onAutoLockChanged;
+
+  /// The choices of "Bloqueo automático", in minutes (0 = never).
+  static const List<int> autoLockChoices = <int>[0, 2, 5, 15];
+
+  /// Opens the business and branch selector (several to choose from).
+  final VoidCallback? onSwitchContext;
 
   final VoidCallback onBack;
   final VoidCallback onEditBusiness;
   final VoidCallback onOpenCategories;
   final VoidCallback onOpenSalesHistory;
   final VoidCallback onOpenStockMovements;
+
+  /// "Transferencias" between branches.
+  final VoidCallback? onOpenTransfers;
+
+  /// "Métodos de pago" of the business.
+  final VoidCallback? onOpenPaymentMethods;
+
+  /// "Cajas" of the active branch.
+  final VoidCallback? onOpenCashRegisters;
+
+  /// "Historial de cierres" of the branch.
+  final VoidCallback? onOpenCashSessions;
+
+  /// "Ajustes del negocio".
+  final VoidCallback? onOpenBusinessRules;
+
+  /// "Equipo".
+  final VoidCallback? onOpenTeam;
+
+  /// "Actividad" (`audit.view`).
+  final VoidCallback? onOpenActivity;
+
+  /// "Clientes".
+  final VoidCallback? onOpenCustomers;
+
+  /// "Compras" (`purchase.view`).
+  final VoidCallback? onOpenPurchases;
   final VoidCallback onOpenOrders;
   final VoidCallback onOpenOnlineStore;
 
@@ -77,10 +138,43 @@ class MoreScreen extends StatelessWidget {
     }
   }
 
+  void _needsPin(BuildContext context) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(content: Text(context.l10n.accountAutoLockNeedsPin)),
+    );
+
+  Future<void> _chooseAutoLock(BuildContext context) async {
+    final AppLocalizations l10n = context.l10n;
+    final int? minutes = await showDialog<int>(
+      context: context,
+      builder: (BuildContext dialogContext) => SimpleDialog(
+        title: Text(l10n.accountAutoLockTitle),
+        children: <Widget>[
+          for (final int choice in autoLockChoices)
+            ListTile(
+              title: Text(_autoLockLabel(l10n, choice)),
+              trailing: choice == autoLockMinutes
+                  ? const Icon(Icons.check_rounded, color: AppColors.ink)
+                  : null,
+              onTap: () => Navigator.of(dialogContext).pop(choice),
+            ),
+        ],
+      ),
+    );
+    if (minutes != null) onAutoLockChanged?.call(minutes);
+  }
+
+  static String _autoLockLabel(AppLocalizations l10n, int minutes) =>
+      minutes == 0
+      ? l10n.accountAutoLockNever
+      : l10n.accountAutoLockAfter(minutes);
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final SessionInfo session = context.watch<SessionCubit>().state;
+    final bool hasPin = session.membership?.hasPin ?? false;
 
     return BlocListener<SignOutCubit, SignOutState>(
       listener: (BuildContext context, SignOutState state) {
@@ -105,42 +199,176 @@ class MoreScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.xl),
               if (session.user case final UserAccount user)
                 _ProfileCard(user: user),
+              if (onSwitchUser != null || onLock != null) ...<Widget>[
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: <Widget>[
+                    if (onSwitchUser != null)
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: onSwitchUser,
+                          icon: const Icon(Icons.switch_account_outlined),
+                          label: Text(l10n.accountSwitchUser),
+                        ),
+                      ),
+                    if (onSwitchUser != null && onLock != null)
+                      const SizedBox(width: AppSpacing.sm),
+                    if (onLock != null)
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: hasPin ? onLock : () => _needsPin(context),
+                          icon: const Icon(Icons.lock_outline_rounded),
+                          label: Text(l10n.accountLock),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
               const SizedBox(height: AppSpacing.xl),
               _SectionTitle(l10n.accountSectionBusiness),
               if (session.business case final BusinessProfile business)
                 _BusinessTile(business: business, onTap: onEditBusiness),
-              _MenuTile(
-                icon: Icons.storefront_outlined,
-                title: l10n.onlineStoreTitle,
-                subtitle: l10n.accountOnlineStoreHint,
-                onTap: onOpenOnlineStore,
-              ),
+              if (session.canSwitchContext && onSwitchContext != null)
+                _MenuTile(
+                  icon: Icons.place_outlined,
+                  title: l10n.moreSwitchContext,
+                  subtitle: session.branch == null
+                      ? l10n.moreSwitchContextHint
+                      : l10n.dashboardBranchLabel(
+                          session.branch!.name,
+                          session.branch!.code,
+                        ),
+                  onTap: onSwitchContext!,
+                ),
+              if (onOpenTeam != null && session.can('member.view'))
+                _MenuTile(
+                  icon: Icons.groups_outlined,
+                  title: l10n.teamTitle,
+                  subtitle: l10n.accountTeamHint,
+                  onTap: onOpenTeam!,
+                ),
+              if (onOpenActivity != null && session.can('audit.view'))
+                _MenuTile(
+                  icon: Icons.history_rounded,
+                  title: l10n.activityTitle,
+                  subtitle: l10n.accountActivityHint,
+                  onTap: onOpenActivity!,
+                ),
+              if (onOpenBusinessRules != null &&
+                  session.can('business.settings'))
+                _MenuTile(
+                  icon: Icons.tune_rounded,
+                  title: l10n.settingsTitle,
+                  subtitle: l10n.accountSettingsHint,
+                  onTap: onOpenBusinessRules!,
+                ),
+              if (onOpenPaymentMethods != null &&
+                  session.can('payment_method.manage'))
+                _MenuTile(
+                  icon: Icons.payments_outlined,
+                  title: l10n.paymentMethodsTitle,
+                  subtitle: l10n.accountPaymentMethodsHint,
+                  onTap: onOpenPaymentMethods!,
+                ),
+              if (onOpenCashRegisters != null &&
+                  session.branch != null &&
+                  session.can('cash_register.manage'))
+                _MenuTile(
+                  icon: Icons.point_of_sale_rounded,
+                  title: l10n.cashRegistersTitle,
+                  subtitle: l10n.accountCashRegistersHint,
+                  onTap: onOpenCashRegisters!,
+                ),
+              if (session.can('store.settings'))
+                _MenuTile(
+                  icon: Icons.storefront_outlined,
+                  title: l10n.onlineStoreTitle,
+                  subtitle: l10n.accountOnlineStoreHint,
+                  onTap: onOpenOnlineStore,
+                ),
               const SizedBox(height: AppSpacing.xl),
               _SectionTitle(l10n.accountSectionOperation),
-              _MenuTile(
-                icon: Icons.shopping_bag_outlined,
-                title: l10n.ordersTitle,
-                subtitle: l10n.accountOrdersHint,
-                onTap: onOpenOrders,
-              ),
-              _MenuTile(
-                icon: Icons.receipt_long_outlined,
-                title: l10n.salesHistoryTitle,
-                subtitle: l10n.accountOperationSalesHistoryHint,
-                onTap: onOpenSalesHistory,
-              ),
-              _MenuTile(
-                icon: Icons.swap_vert_rounded,
-                title: l10n.inventoryMovementsTitle,
-                subtitle: l10n.accountOperationMovementsHint,
-                onTap: onOpenStockMovements,
-              ),
-              _MenuTile(
-                icon: Icons.category_outlined,
-                title: l10n.catalogCategoriesTitle,
-                subtitle: l10n.accountOperationCategoriesHint,
-                onTap: onOpenCategories,
-              ),
+              if (session.can('order.view'))
+                _MenuTile(
+                  icon: Icons.shopping_bag_outlined,
+                  title: l10n.ordersTitle,
+                  subtitle: l10n.accountOrdersHint,
+                  onTap: onOpenOrders,
+                ),
+              if (onOpenCustomers != null && session.can('customer.view'))
+                _MenuTile(
+                  icon: Icons.people_alt_outlined,
+                  title: l10n.customersTitle,
+                  subtitle: l10n.accountCustomersHint,
+                  onTap: onOpenCustomers!,
+                ),
+              if (onOpenPurchases != null && session.can('purchase.view'))
+                _MenuTile(
+                  icon: Icons.inventory_outlined,
+                  title: l10n.purchasesTitle,
+                  subtitle: l10n.accountPurchasesHint,
+                  onTap: onOpenPurchases!,
+                ),
+              if (session.can('sale.view_own') || session.can('sale.view_all'))
+                _MenuTile(
+                  icon: Icons.receipt_long_outlined,
+                  title: l10n.salesHistoryTitle,
+                  subtitle: l10n.accountOperationSalesHistoryHint,
+                  onTap: onOpenSalesHistory,
+                ),
+              if (session.can('stock.movements_view'))
+                _MenuTile(
+                  icon: Icons.swap_vert_rounded,
+                  title: l10n.inventoryMovementsTitle,
+                  subtitle: l10n.accountOperationMovementsHint,
+                  onTap: onOpenStockMovements,
+                ),
+              if (onOpenTransfers != null &&
+                  (session.can('stock.transfer_send') ||
+                      session.can('stock.transfer_receive')))
+                _MenuTile(
+                  icon: Icons.local_shipping_outlined,
+                  title: l10n.transfersTitle,
+                  subtitle: l10n.accountTransfersHint,
+                  onTap: onOpenTransfers!,
+                ),
+              if (onOpenCashSessions != null &&
+                  session.can('cash.view_all_sessions'))
+                _MenuTile(
+                  icon: Icons.point_of_sale_rounded,
+                  title: l10n.cashSessionsTitle,
+                  subtitle: l10n.accountCashSessionsHint,
+                  onTap: onOpenCashSessions!,
+                ),
+              if (session.can('category.manage'))
+                _MenuTile(
+                  icon: Icons.category_outlined,
+                  title: l10n.catalogCategoriesTitle,
+                  subtitle: l10n.accountOperationCategoriesHint,
+                  onTap: onOpenCategories,
+                ),
+              if (onOpenPin != null || onAutoLockChanged != null) ...<Widget>[
+                const SizedBox(height: AppSpacing.xl),
+                _SectionTitle(l10n.accountSectionDevice),
+                if (onOpenPin != null)
+                  _MenuTile(
+                    icon: Icons.pin_outlined,
+                    title: l10n.accountPinTitle,
+                    subtitle: hasPin
+                        ? l10n.accountPinHintSet
+                        : l10n.accountPinHintMissing,
+                    onTap: onOpenPin!,
+                  ),
+                if (onAutoLockChanged != null)
+                  _MenuTile(
+                    icon: Icons.timer_outlined,
+                    title: l10n.accountAutoLockTitle,
+                    subtitle: _autoLockLabel(l10n, autoLockMinutes ?? 0),
+                    onTap: hasPin
+                        ? () => _chooseAutoLock(context)
+                        : () => _needsPin(context),
+                  ),
+              ],
               const SizedBox(height: AppSpacing.xxl),
               BlocBuilder<SignOutCubit, SignOutState>(
                 builder: (BuildContext context, SignOutState state) {

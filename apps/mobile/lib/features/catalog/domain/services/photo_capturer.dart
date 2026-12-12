@@ -9,3 +9,6 @@ abstract interface class PhotoCapturer {
   /// The captured photo, or `null` when the user cancelled.
   Future<Result<ProductPhoto?>> capture(PhotoSource source);
 }
+
+/// Takes or picks a photo; resolves with its path, or `null` if cancelled.
+typedef PickImage = Future<Result<String?>> Function(PhotoSource source);

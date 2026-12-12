@@ -5,7 +5,7 @@ import '../../../../core/domain/payment_method.dart';
 /// Units of one line of a sale that came back, and what was refunded.
 final class SaleReturnLine extends Equatable {
   const SaleReturnLine({
-    required this.lineIndex,
+    required this.saleLineId,
     required this.productId,
     required this.productName,
     required this.quantity,
@@ -15,8 +15,8 @@ final class SaleReturnLine extends Equatable {
     this.variantLabel,
   });
 
-  /// Position of the line in [Sale.lines].
-  final int lineIndex;
+  /// The sale line ([SaleLine.id]) the units came from.
+  final String saleLineId;
   final String productId;
   final String productName;
   final String? variantId;
@@ -31,7 +31,7 @@ final class SaleReturnLine extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-    lineIndex,
+    saleLineId,
     productId,
     productName,
     variantId,
@@ -62,7 +62,7 @@ final class SaleReturn extends Equatable {
   final String saleId;
   final List<SaleReturnLine> lines;
 
-  /// Same method as the sale, or cash.
+  /// One of the sale's methods, or cash.
   final PaymentMethod refundMethod;
   final String reason;
   final DateTime createdAt;
@@ -113,6 +113,7 @@ final class SaleReturnDraft extends Equatable {
     required this.lines,
     required this.refundMethod,
     required this.reason,
+    this.cashSessionId,
   });
 
   final String saleId;
@@ -120,6 +121,15 @@ final class SaleReturnDraft extends Equatable {
   final PaymentMethod refundMethod;
   final String reason;
 
+  /// The open drawer session the refund comes out of.
+  final String? cashSessionId;
+
   @override
-  List<Object?> get props => <Object?>[saleId, lines, refundMethod, reason];
+  List<Object?> get props => <Object?>[
+    saleId,
+    lines,
+    refundMethod,
+    reason,
+    cashSessionId,
+  ];
 }

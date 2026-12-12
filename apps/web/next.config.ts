@@ -28,8 +28,11 @@ const storeCsp = [
 ].join('; ');
 
 const nextConfig: NextConfig = {
-  // Served by the Next runtime (Netlify): the panel needs route handlers for
-  // its session cookie. Store pages are still prerendered at build time.
+  // Always served by the Next runtime (Netlify), never as a static export: the
+  // panel needs route handlers for its session cookie. Without
+  // `NEXT_PUBLIC_API_URL` (mock catalog) store pages are prerendered at build
+  // time; with the backend they are generated on demand and regenerated every
+  // minute (ISR), so prices and stock stay fresh and link previews update.
   // Trailing slashes kept: shared WhatsApp links already use them.
   trailingSlash: true,
   images: { unoptimized: true },

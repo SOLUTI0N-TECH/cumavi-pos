@@ -21,6 +21,11 @@ import '../../../catalog/presentation/scanner/barcode_camera.dart';
 import '../cubit/receive_stock_cubit.dart';
 import '../widgets/product_picker_sheet.dart';
 
+/// Picks a supplier of the business: its id and name, or `null`.
+typedef PickSupplier = Future<({String id, String name})?> Function(
+  BuildContext context,
+);
+
 /// "Ingreso de mercadería": the products that arrived, their units and,
 /// optionally, what each unit cost and who sent them.
 class ReceiveStockScreen extends StatefulWidget {
@@ -29,6 +34,7 @@ class ReceiveStockScreen extends StatefulWidget {
     required this.onSaved,
     this.initialProductId,
     this.onScan,
+    this.onPickSupplier,
     super.key,
   });
 
@@ -41,11 +47,16 @@ class ReceiveStockScreen extends StatefulWidget {
   /// Opens the scanner; without it there is no scan button.
   final ScanCode? onScan;
 
+  /// Picks the supplier from the business's list; without it the supplier
+  /// is typed.
+  final PickSupplier? onPickSupplier;
+
   @override
   State<ReceiveStockScreen> createState() => _ReceiveStockScreenState();
 }
 
 class _ReceiveStockScreenState extends State<ReceiveStockScreen> {
+  final TextEditingController _supplier = TextEditingController();
   final TextEditingController _note = TextEditingController();
 
   @override
@@ -66,6 +77,7 @@ class _ReceiveStockScreenState extends State<ReceiveStockScreen> {
 
   @override
   void dispose() {
+    _supplier.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -83,7 +95,7 @@ class _ReceiveStockScreenState extends State<ReceiveStockScreen> {
     final ReceiveStockCubit cubit = context.read<ReceiveStockCubit>();
     final PickedProduct? picked = await ProductPickerSheet.show(
       context,
-      products: cubit.state.catalog,
+      search: cubit.searchProducts,
     );
     if (picked != null) cubit.addLine(picked.product, variant: picked.variant);
   }
@@ -104,6 +116,12 @@ class _ReceiveStockScreenState extends State<ReceiveStockScreen> {
           SnackBar(content: Text(failure.localizedMessage(context.l10n))),
         );
     }
+  }
+
+  Future<void> _pickSupplier(PickSupplier pick) async {
+    final ReceiveStockCubit cubit = context.read<ReceiveStockCubit>();
+    final ({String id, String name})? picked = await pick(context);
+    if (picked != null) cubit.supplierPicked(id: picked.id, name: picked.name);
   }
 
   void _onState(BuildContext context, ReceiveStockState state) {
@@ -218,17 +236,52 @@ class _ReceiveStockScreenState extends State<ReceiveStockScreen> {
                               ],
                             ),
                             const SizedBox(height: AppSpacing.lg),
+                            if (widget.onPickSupplier
+                                case final PickSupplier pick)
+                              LabeledField(
+                                label: l10n.inventorySupplierPickLabel,
+                                optionalText: l10n.catalogProductFormOptional,
+                                child: state.supplierId == null
+                                    ? OutlinedButton.icon(
+                                        onPressed: () => _pickSupplier(pick),
+                                        icon: const Icon(
+                                          Icons.local_shipping_outlined,
+                                        ),
+                                        label: Text(l10n.inventorySupplierPick),
+                                      )
+                                    : InputChip(
+                                        avatar: const Icon(
+                                          Icons.local_shipping_outlined,
+                                        ),
+                                        label: Text(state.supplierName),
+                                        onPressed: () => _pickSupplier(pick),
+                                        deleteButtonTooltipMessage:
+                                            l10n.inventorySupplierRemove,
+                                        onDeleted: cubit.supplierPicked,
+                                      ),
+                              )
+                            else
+                              LabeledField(
+                                label: l10n.inventorySupplierLabel,
+                                optionalText: l10n.catalogProductFormOptional,
+                                child: TextField(
+                                  controller: _supplier,
+                                  onChanged: cubit.supplierChanged,
+                                  textCapitalization: TextCapitalization.words,
+                                  decoration: InputDecoration(
+                                    hintText: l10n.inventorySupplierHint,
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(height: AppSpacing.md),
                             LabeledField(
-                              label: l10n.inventorySupplierLabel,
+                              label: l10n.inventoryNoteLabel,
                               optionalText: l10n.catalogProductFormOptional,
                               child: TextField(
                                 controller: _note,
                                 onChanged: cubit.noteChanged,
                                 textCapitalization:
                                     TextCapitalization.sentences,
-                                decoration: InputDecoration(
-                                  hintText: l10n.inventorySupplierHint,
-                                ),
                               ),
                             ),
                           ],

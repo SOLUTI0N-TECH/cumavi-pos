@@ -21,6 +21,89 @@
     }
   },
   "failureUnexpected": "Ocurrió un error inesperado. Intenta nuevamente.",
+  "failureNetworkUnavailable": "No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.",
+  "failureSessionExpired": "Tu sesión terminó. Vuelve a ingresar.",
+  "failureUnauthenticated": "Tu sesión terminó. Vuelve a ingresar.",
+  "failureRefreshTokenInvalid": "Tu sesión terminó. Vuelve a ingresar.",
+  "failureRefreshTokenReused": "Por seguridad cerramos tu sesión. Vuelve a ingresar.",
+  "failureInvalidCredentials": "El correo o la contraseña no son correctos.",
+  "failureAccountLocked": "Demasiados intentos. Espera 15 minutos e intenta de nuevo.",
+  "failureCurrentPasswordInvalid": "La contraseña actual no es correcta.",
+  "failureUserInactive": "Esta cuenta está desactivada.",
+  "failureEmailTaken": "Ya existe una cuenta con ese correo.",
+  "failureWeakPassword": "Usa letras y números en la contraseña.",
+  "failureValidationFailed": "Revisa los datos ingresados.",
+  "failureNotFound": "No encontramos lo que buscabas.",
+  "failureConflict": "No se pudo guardar porque los datos cambiaron. Intenta de nuevo.",
+  "failureTooManyRequests": "Demasiadas solicitudes. Espera un momento.",
+  "failureIdempotencyKeyReused": "Esta operación ya se envió con otros datos.",
+  "failureRequestInProgress": "La operación se está procesando. Espera un momento.",
+  "failureBusinessNotFound": "No encontramos el negocio.",
+  "failureNotAMember": "Ya no eres parte de este negocio.",
+  "failureBusinessSuspended": "El negocio está suspendido. Contacta a soporte de Cumavi.",
+  "failureBranchRequired": "Elige una sucursal para continuar.",
+  "failureBranchForbidden": "No tienes acceso a esa sucursal.",
+  "failureBranchNotFound": "No encontramos la sucursal.",
+  "failurePermissionDenied": "No tienes permiso para hacer esto.",
+  "failureSlugTaken": "Ese link de tienda ya está en uso.",
+  "failureBusinessAlreadyRegistered": "Esta persona ya es parte del negocio.",
+  "failureBranchNameTaken": "Ya existe una sucursal con ese nombre.",
+  "failureBranchCodeTaken": "Ya existe una sucursal con ese código.",
+  "failureLastActiveBranch": "El negocio necesita al menos una sucursal activa.",
+  "failureDefaultBranchRequired": "Elige primero otra sucursal principal.",
+  "failureCashSessionHasPendingWork": "Cierra antes la caja abierta.",
+  "failureCashRegisterNotFound": "No encontramos la caja.",
+  "failureCashRegisterNameTaken": "Ya existe una caja con ese nombre en la sucursal.",
+  "failurePaymentMethodNameTaken": "Ya existe un método de pago con ese nombre.",
+  "failurePaymentMethodNotFound": "Ese método de pago ya no está disponible.",
+  "failurePaymentReferenceRequired": "Ingresa el número de transacción de este pago.",
+  "failureVariantNotFound": "Esa variante ya no existe.",
+  "failureProductArchived": "El producto está archivado y no se puede vender.",
+  "failureTooManyImages": "Un producto puede tener hasta 10 fotos.",
+  "failureImageNotFound": "No encontramos la foto.",
+  "failureTransferNotFound": "No encontramos la transferencia.",
+  "failureTransferSameBranch": "Elige una sucursal de destino distinta.",
+  "failureInvalidTransferTransition": "La transferencia ya cambió de estado.",
+  "failureCashSessionNotFound": "No encontramos la sesión de caja.",
+  "failureCashRegisterInactive": "La caja está desactivada.",
+  "failureInsufficientCash": "No hay suficiente efectivo en la caja.",
+  "failureInvalidCashMovementReason": "Elige un motivo válido para el movimiento.",
+  "failurePriceChanged": "Algunos precios cambiaron. Revisa el carrito y confirma de nuevo.",
+  "failurePaymentsMismatch": "La suma de los pagos debe ser igual al total.",
+  "failureChangeOnNonCash": "Solo el pago en efectivo puede dar cambio.",
+  "failureInvalidDiscount": "El descuento no puede ser mayor al subtotal.",
+  "failureMemberNotFound": "No encontramos a esa persona en el equipo.",
+  "failureRoleNotFound": "No encontramos ese rol.",
+  "failureLastOwnerCannotLeave": "No se puede cambiar ni quitar al dueño.",
+  "failureMemberInOtherBusiness": "Trabaja también en otro negocio: pide el cambio a soporte de Cumavi.",
+  "failureCustomerNotFound": "No encontramos al cliente.",
+  "failureCustomerPhoneTaken": "Ya existe un cliente con ese celular.",
+  "failureRoleInUse": "El rol tiene miembros: cámbiales el rol antes de borrarlo.",
+  "failureRoleNameTaken": "Ya hay un rol con ese nombre.",
+  "failureSystemRoleCannotBeDeleted": "Las plantillas se pueden editar, pero no borrar.",
+  "failureUnknownPermission": "Uno de los permisos ya no existe: actualiza la app.",
+  "failureRoleNameTooShort": "Escribe el nombre del rol (al menos 2 letras).",
+  "failureRoleNeedsPermission": "Elige al menos un permiso.",
+  "failureWeakPin": "Usa de 4 a 6 números que no sean fáciles (ni 1111 ni 1234).",
+  "failureInvalidPin": "PIN incorrecto.",
+  "failurePinLocked": "Demasiados intentos: el PIN quedó bloqueado por unos minutos.",
+  "failurePinUserNotFound": "Esa persona ya no tiene PIN en este negocio.",
+  "failurePinMismatch": "Los dos PIN no coinciden.",
+  "failureCustomerNameTooShort": "Escribe el nombre del cliente (al menos 2 letras).",
+  "failureSupplierNotFound": "No encontramos al proveedor.",
+  "failureSupplierNameTaken": "Ya hay un proveedor con ese nombre.",
+  "failureSupplierInactive": "Ese proveedor está desactivado: actívalo o elige otro.",
+  "failureSupplierNameTooShort": "Escribe el nombre del proveedor (al menos 2 letras).",
+  "failurePurchaseOrderNotFound": "No encontramos la orden de compra.",
+  "failureInvalidPurchaseTransition": "La orden cambió de estado. Actualiza para ver cómo quedó.",
+  "failureReceiveQuantityExceeded": "Estás recibiendo más unidades de las que faltan en la orden.",
+  "failurePaymentExceedsDue": "Los pagos registrados superan lo que se le debería al proveedor.",
+  "failurePurchaseSupplierRequired": "Elige el proveedor de la orden.",
+  "failureStoreClosed": "La tienda está cerrada en este momento.",
+  "failureNotificationNotFound": "No encontramos la notificación.",
+  "failureFileNotFound": "No encontramos el archivo.",
+  "failureFileTooLarge": "La imagen pesa más de 5 MB.",
+  "failureUnsupportedFileType": "Usa una imagen JPG, PNG o WebP.",
   "failureFullNameRequired": "Ingresa tu nombre y apellido.",
   "failureInvalidMobileNumber": "Ingresa un celular boliviano de 8 dígitos.",
   "failureInvalidEmail": "Ingresa un correo válido.",
@@ -71,7 +154,6 @@
   },
   "failureInvalidSalePrice": "El precio de venta debe ser mayor a 0.",
   "failureNegativeCostPrice": "El costo no puede ser negativo.",
-  "failureCostAbovePrice": "El costo no puede ser mayor al precio de venta.",
   "failureNegativeStock": "La cantidad no puede ser negativa.",
   "failureIncompleteVariantOptions": "Revisa las variantes: cada tipo necesita un nombre y al menos un valor, sin repetir.",
   "failureInsufficientStock": "No hay stock suficiente de {productName}.",
@@ -172,45 +254,20 @@
       }
     }
   },
-  "authMethodEmail": "Correo",
-  "@authMethodEmail": {
-    "description": "Segment of the credential selector (sign in and registration)."
-  },
-  "authMethodPhone": "Teléfono",
-  "@authMethodPhone": {
-    "description": "Segment of the credential selector (sign in and registration)."
-  },
-  "authPhoneNumberLabel": "Celular",
   "authEmailLabel": "Correo electrónico",
   "authEmailHint": "tucorreo@gmail.com",
   "@authEmailHint": {
     "description": "Example address shown as the email field placeholder."
   },
   "authPasswordLabel": "Contraseña",
-  "authSendCode": "Enviar código",
   "authCreateAccount": "Crear cuenta",
   "authSignIn": "Iniciar sesión",
   "authSignInTitle": "Hola de nuevo",
   "authSignInSubtitle": "Ingresa para abrir tu caja y empezar a vender.",
-  "authSignInWithGoogle": "Continuar con Google",
-  "authSignInDivider": "o ingresa con",
-  "@authSignInDivider": {
-    "description": "Text between the two lines that separate Google from the other sign-in methods."
-  },
-  "authSignInPhoneHelper": "Te enviaremos un código por SMS.",
   "authSignInPasswordHint": "Mínimo 8 caracteres",
   "authSignInShowPassword": "Mostrar contraseña",
   "authSignInHidePassword": "Ocultar contraseña",
   "authSignInForgotPassword": "¿Olvidaste tu contraseña?",
-  "authSignInPasswordResetSent": "Te enviamos un enlace a {email} para cambiar tu contraseña.",
-  "@authSignInPasswordResetSent": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
-  "authSignInPasswordResetNeedsEmail": "Escribe tu correo y te enviamos un enlace para cambiar tu contraseña.",
   "authSignInNoAccountPrompt": "¿Aún no tienes cuenta?",
   "@authSignInNoAccountPrompt": {
     "description": "Followed on the same line by the underlined authCreateAccount link."
@@ -221,15 +278,9 @@
   },
   "authRegisterTitle": "Crea tu cuenta",
   "authRegisterSubtitle": "Registra tu negocio y vende desde tu celular.",
-  "authRegisterWithGoogle": "Registrarme con Google",
-  "authRegisterDivider": "o regístrate con",
-  "@authRegisterDivider": {
-    "description": "Text between the two lines that separate Google from the other registration methods."
-  },
   "authRegisterFullNameLabel": "Nombre y apellido",
   "authRegisterFullNameHint": "Ej. Carla Mamani",
   "authRegisterPhoneHelper": "Te enviaremos un código por SMS para verificarlo.",
-  "authRegisterPasswordHelper": "Mínimo 8 caracteres.",
   "authRegisterTermsPrefix": "Acepto los ",
   "@authRegisterTermsPrefix": {
     "description": "Terms checkbox, span 1 of 4: authRegisterTermsPrefix + authRegisterTermsLink (underlined) + authRegisterTermsConnector + authRegisterPrivacyPolicyLink (underlined) = \"Acepto los Términos y la Política de privacidad\". Keep the surrounding spaces."
@@ -250,37 +301,6 @@
   "@authRegisterHaveAccountPrompt": {
     "description": "Followed on the same line by the underlined authSignIn link."
   },
-  "authPhoneVerificationStepLabel": "Verificación",
-  "@authPhoneVerificationStepLabel": {
-    "description": "Name of registration step 2, shown next to \"Paso 2 de 4\"."
-  },
-  "authPhoneVerificationTitle": "Ingresa el código",
-  "authPhoneVerificationSentTo": "Te enviamos 6 dígitos por SMS al ",
-  "@authPhoneVerificationSentTo": {
-    "description": "Followed by the phone number in bold (\"+591 7654 3210\"). Keep the trailing space."
-  },
-  "authPhoneVerificationChangeNumber": "Cambiar número",
-  "authPhoneVerificationResendHint": "Si no te llega, pide otro código.",
-  "authPhoneVerificationResend": "Reenviar",
-  "authPhoneVerificationSubmit": "Verificar",
-  "authPhoneVerificationViaWhatsApp": "Recibir el código por WhatsApp",
-  "authPhoneVerificationCodeResent": "Te enviamos un nuevo código.",
-  "authPhoneVerificationCodeSentViaWhatsApp": "Te enviamos el código por WhatsApp.",
-  "authDemoCodeTitle": "Usa el código {code}",
-  "@authDemoCodeTitle": {
-    "description": "Demo banner shown while no SMS is sent.",
-    "placeholders": {
-      "code": {
-        "type": "String",
-        "example": "123456"
-      }
-    }
-  },
-  "authDemoCodeMessage": "Modo demo: no se envían SMS.",
-  "authDemoCodeUse": "Usar",
-  "@authDemoCodeUse": {
-    "description": "Fills the demo code in the code boxes."
-  },
   "authBusinessProfileStepLabel": "Tu negocio",
   "@authBusinessProfileStepLabel": {
     "description": "Name of registration step 3, shown next to \"Paso 3 de 4\"."
@@ -300,6 +320,8 @@
   "authBusinessTypeFoodAndDrinks": "Comida y bebidas",
   "authBusinessTypeBeautyAndCare": "Belleza y cuidado",
   "authBusinessTypeTechnology": "Tecnología",
+  "authBusinessTypeHardware": "Ferretería",
+  "authBusinessTypePets": "Mascotas",
   "authBusinessTypeOther": "Otro",
   "authSalesSetupStepLabel": "Cómo vendes",
   "@authSalesSetupStepLabel": {
@@ -533,13 +555,9 @@
   "salesSearchNoResultsMessage": "Prueba con otro nombre o cambia de categoría.",
   "salesSearchViewSaleButton": "Ver venta",
   "salesCheckoutTitle": "Cobrar venta",
-  "salesCheckoutSubtitle": "Venta {number} · {items}",
+  "salesCheckoutSubtitle": "Nueva venta · {items}",
   "@salesCheckoutSubtitle": {
     "placeholders": {
-      "number": {
-        "type": "String",
-        "example": "#0019"
-      },
       "items": {
         "type": "String",
         "example": "3 artículos"
@@ -1661,6 +1679,9 @@
   },
   "inventorySupplierLabel": "Proveedor o nota",
   "inventorySupplierHint": "Ej.: Importadora Andina",
+  "inventorySupplierPickLabel": "Proveedor",
+  "inventorySupplierPick": "Elegir proveedor",
+  "inventorySupplierRemove": "Quitar proveedor",
   "inventoryStockNow": "Stock actual: {count}",
   "@inventoryStockNow": {
     "placeholders": {
@@ -1677,7 +1698,7 @@
   "failureSaleAlreadyCancelled": "Esta venta ya fue anulada.",
   "failureSaleHasReturns": "Esta venta ya tiene devoluciones: registra otra devolución en lugar de anularla.",
   "failureSaleCancelWindowClosed": "Solo puedes anular ventas de la caja abierta. Para ventas anteriores registra una devolución.",
-  "failureReturnWindowClosed": "Pasaron más de 30 días desde la venta: ya no se puede devolver.",
+  "failureReturnWindowClosed": "Ya pasó el plazo para devolver esta venta.",
   "failureReturnQuantityExceeded": "No puedes devolver más unidades de las que quedan en la venta.",
   "failureInvalidRefundMethod": "El reembolso se hace con el mismo método de la venta o en efectivo.",
   "failureEmptyReturn": "Elige al menos una unidad para devolver.",
@@ -2140,5 +2161,1413 @@
         "type": "String"
       }
     }
-  }
+  },
+  "authSignInPasswordResetHelp": "Pídele al dueño del negocio que te genere una contraseña temporal desde Equipo.",
+  "authAccountPhoneOptional": "Celular (opcional)",
+  "authChangePasswordTitle": "Crea tu contraseña",
+  "authChangePasswordSubtitle": "Entraste con una contraseña temporal. Elige una nueva para continuar.",
+  "authCurrentPasswordLabel": "Contraseña temporal o actual",
+  "authNewPasswordLabel": "Nueva contraseña",
+  "authNewPasswordHelper": "Al menos 8 caracteres, con letras y números.",
+  "authChangePasswordSubmit": "Guardar contraseña",
+  "contextSelectorTitle": "¿Dónde trabajas hoy?",
+  "contextSelectorBusiness": "Negocio",
+  "contextSelectorBranch": "Sucursal",
+  "contextSelectorNoBranches": "No tienes sucursales asignadas. Pide al dueño que te dé acceso.",
+  "contextSelectorConfirm": "Continuar",
+  "dashboardBranchLabel": "{branch} · {code}",
+  "@dashboardBranchLabel": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "moreSwitchContext": "Cambiar de sucursal",
+  "moreSwitchContextHint": "Ventas, stock y caja son de cada sucursal",
+  "catalogVariantPriceLabel": "Precio propio",
+  "catalogVariantPriceHelper": "Vacío: se vende al precio del producto.",
+  "catalogDetailMoreActions": "Más opciones",
+  "catalogArchiveProduct": "Archivar producto",
+  "catalogRestoreProduct": "Restaurar producto",
+  "catalogArchivedBanner": "Producto archivado: no aparece en las listas ni se puede vender.",
+  "catalogBranchPriceAction": "Precio en esta sucursal",
+  "catalogBranchPriceTitle": "Precio en {branch}",
+  "@catalogBranchPriceTitle": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogBranchPriceHelper": "Precio general: {price}",
+  "@catalogBranchPriceHelper": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogBranchPriceRemove": "Usar el precio general",
+  "catalogOtherBranchesTitle": "Stock en otras sucursales",
+  "catalogOtherBranchesUnits": "{count, plural, =1{1 unidad} other{{count} unidades}}",
+  "@catalogOtherBranchesUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inventoryTypeTransferOut": "Transferencia enviada",
+  "inventoryTypeTransferIn": "Transferencia recibida",
+  "inventoryFilterTransfers": "Transferencias",
+  "failureTransferDestinationRequired": "Elige la sucursal de destino.",
+  "failureEmptyTransfer": "Agrega al menos un producto a la transferencia.",
+  "transfersTitle": "Transferencias",
+  "transfersSubtitle": "Stock entre tus sucursales",
+  "transfersIncoming": "Por recibir",
+  "transfersOutgoing": "Enviadas",
+  "transfersNew": "Nueva transferencia",
+  "transfersLoadFailed": "No pudimos cargar las transferencias",
+  "transfersEmptyIncomingTitle": "Nada por recibir",
+  "transfersEmptyIncomingMessage": "Cuando otra sucursal te envíe productos, aparecerán aquí.",
+  "transfersEmptyOutgoingTitle": "Sin transferencias enviadas",
+  "transfersEmptyOutgoingMessage": "Envía productos a otra sucursal con «Nueva transferencia».",
+  "transfersFrom": "Desde {branch}",
+  "@transfersFrom": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "transfersTo": "Hacia {branch}",
+  "@transfersTo": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "transfersUnits": "{count, plural, =1{1 unidad} other{{count} unidades}}",
+  "@transfersUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferStatusDraft": "Borrador",
+  "transferStatusSent": "En camino",
+  "transferStatusReceived": "Recibida",
+  "transferStatusCancelled": "Cancelada",
+  "transferFormTitle": "Nueva transferencia",
+  "transferFormDestination": "Sucursal de destino",
+  "transferFormNoDestinations": "No hay otra sucursal activa a la que enviar.",
+  "transferFormAddProduct": "Agregar producto",
+  "transferFormEmptyTitle": "Agrega productos",
+  "transferFormEmptyMessage": "Elige los productos y las unidades que vas a enviar.",
+  "transferFormAvailable": "{count, plural, =1{1 disponible} other{{count} disponibles}}",
+  "@transferFormAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferFormSend": "Crear y enviar",
+  "transferFormSendUnits": "{count, plural, =1{Enviar 1 unidad} other{Enviar {count} unidades}}",
+  "@transferFormSendUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferFormSaveDraft": "Guardar como borrador",
+  "transferFormSent": "Transferencia {number} enviada",
+  "@transferFormSent": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "transferFormDrafted": "Transferencia {number} guardada como borrador",
+  "@transferFormDrafted": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "transferDetailRoute": "{from} → {to}",
+  "@transferDetailRoute": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "transferDetailCreated": "Creada",
+  "transferDetailSentAt": "Enviada",
+  "transferDetailReceivedAt": "Recibida",
+  "transferDetailLinesTitle": "Productos",
+  "transferDetailSentUnits": "{count, plural, =1{1 enviada} other{{count} enviadas}}",
+  "@transferDetailSentUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDetailReceivedUnits": "{count, plural, =1{1 recibida} other{{count} recibidas}}",
+  "@transferDetailReceivedUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDetailShortage": "{count, plural, =1{falta 1} other{faltan {count}}}",
+  "@transferDetailShortage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDetailShortageTotal": "{count, plural, =1{Faltó 1 unidad en el camino} other{Faltaron {count} unidades en el camino}}",
+  "@transferDetailShortageTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDetailReceiveHint": "Cuenta lo que llegó y ajusta cada producto; lo que falte queda registrado como faltante.",
+  "transferDetailReceive": "{count, plural, =1{Recibir 1 unidad} other{Recibir {count} unidades}}",
+  "@transferDetailReceive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDetailReceivedDone": "Transferencia recibida: el stock ya está en esta sucursal",
+  "transferDetailSend": "Enviar ahora",
+  "transferDetailCancel": "Cancelar transferencia",
+  "transferDetailCancelConfirm": "¿Cancelar la transferencia {number}? No se moverá stock.",
+  "@transferDetailCancelConfirm": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "transferDetailCancelled": "Transferencia cancelada",
+  "accountTransfersHint": "Envía y recibe stock entre sucursales",
+  "paymentMethodOther": "Otro",
+  "failurePaymentMethodNameInvalid": "El nombre del método debe tener entre 2 y 40 caracteres.",
+  "paymentMethodsTitle": "Métodos de pago",
+  "paymentMethodsSubtitle": "Arrastra para elegir el orden en el cobro",
+  "paymentMethodsAddTitle": "Agregar método",
+  "paymentMethodsEditTitle": "Editar método",
+  "paymentMethodsLoadFailed": "No pudimos cargar los métodos de pago",
+  "paymentMethodsInactiveTitle": "Desactivados",
+  "paymentMethodsOnlineTag": "en la tienda",
+  "paymentMethodsReferenceTag": "pide referencia",
+  "paymentMethodsTypeLabel": "Tipo",
+  "paymentMethodsNameLabel": "Nombre",
+  "paymentMethodsNameHint": "Ej.: QR Banco Unión",
+  "paymentMethodsDetailsLabel": "Datos para el cliente",
+  "paymentMethodsDetailsHint": "Cuenta, titular o lo que necesite para pagar",
+  "paymentMethodsShowOnline": "Mostrar en la tienda en línea",
+  "paymentMethodsRequiresReference": "Pide referencia",
+  "paymentMethodsRequiresReferenceHint": "Al cobrar hay que anotar el número de la transferencia o del voucher.",
+  "paymentMethodsSaved": "Método de pago guardado",
+  "paymentMethodsQrTitle": "Imagen del QR",
+  "paymentMethodsQrSubtitle": "La foto del QR que escanean tus clientes",
+  "paymentMethodsQrSaved": "QR guardado",
+  "accountPaymentMethodsHint": "Efectivo, QR, tarjeta y el orden del cobro",
+  "failureCashRegisterNameInvalid": "El nombre de la caja debe tener entre 2 y 40 caracteres.",
+  "cashRegisterClosedToast": "Caja cerrada",
+  "cashRegisterBlindTitle": "Cuenta el efectivo",
+  "cashRegisterBlindMessage": "Cuenta todo el efectivo de la caja e ingrésalo abajo. El encargado revisa si cuadra.",
+  "cashRegisterCashInLabel": "Entradas de efectivo",
+  "cashRegisterCashOutLabel": "Salidas de efectivo",
+  "cashRegisterPickerTitle": "Elige la caja",
+  "cashRegisterPickerClosed": "Cerrada",
+  "cashRegisterPickerOpenBy": "Abierta por {name} · desde {time}",
+  "@cashRegisterPickerOpenBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cashRegisterPickerNoRegisters": "Esta sucursal no tiene cajas activas. Pide al encargado que agregue una.",
+  "cashRegisterPickRegisterFirst": "Elige una caja para abrirla",
+  "cashRegisterActionsTitle": "Caja",
+  "cashRegisterActionClose": "Cerrar caja",
+  "cashRegisterActionSwitch": "Cambiar de caja",
+  "cashRegisterActionSwitchHint": "Sigue abierta; vuelves a elegir con cuál trabajar",
+  "salesCashRegisterNamedOpenStatus": "{name} abierta",
+  "@salesCashRegisterNamedOpenStatus": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashRegisterRegisterLabel": "Caja",
+  "cashRegistersTitle": "Cajas",
+  "cashRegistersAddTitle": "Agregar caja",
+  "cashRegistersRenameTitle": "Renombrar caja",
+  "cashRegistersNameHint": "Ej.: Caja 2",
+  "cashRegistersSaved": "Caja guardada",
+  "cashRegistersLoadFailed": "No pudimos cargar las cajas",
+  "cashRegistersInactive": "Desactivada",
+  "accountCashRegistersHint": "Las cajas de esta sucursal",
+  "failureInvalidCashMovementAmount": "Ingresa un monto mayor a cero.",
+  "cashMovementReasonChangeFund": "Fondo de cambio",
+  "cashMovementReasonExpense": "Gasto",
+  "cashMovementReasonWithdrawal": "Retiro",
+  "cashMovementReasonSupplierPayment": "Pago a proveedor",
+  "cashMovementReasonOther": "Otro",
+  "cashMovementsTitle": "Entradas y salidas",
+  "cashMovementsRecordTitle": "Registrar entrada o salida",
+  "cashMovementsIn": "Entrada",
+  "cashMovementsOut": "Salida",
+  "cashMovementsReasonLabel": "Motivo",
+  "cashMovementsAmountLabel": "Monto",
+  "cashMovementsDescriptionLabel": "Detalle",
+  "cashMovementsDescriptionHint": "Ej.: bolsas, almuerzo, depósito al banco",
+  "cashMovementsAddPhoto": "Foto del comprobante",
+  "cashMovementsChangePhoto": "Cambiar foto",
+  "cashMovementsPhotoTitle": "Foto del comprobante",
+  "cashMovementsPhotoSubtitle": "La factura o el recibo de la entrada o salida",
+  "cashMovementsInSaved": "Entrada de {amount} registrada",
+  "@cashMovementsInSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashMovementsOutSaved": "Salida de {amount} registrada",
+  "@cashMovementsOutSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashMovementsEmptyTitle": "Sin entradas ni salidas",
+  "cashMovementsEmptyMessage": "Registra aquí el dinero que pones o sacas de la caja fuera de una venta.",
+  "cashMovementsLoadFailed": "No pudimos cargar los movimientos de caja",
+  "cashRegisterActionMovements": "Entradas y salidas",
+  "cashSessionsTitle": "Historial de cierres",
+  "cashSessionsLoadFailed": "No pudimos cargar los cierres",
+  "cashSessionsEmptyTitle": "Todavía no hay cierres",
+  "cashSessionsEmptyMessage": "Cada caja cerrada aparecerá aquí con su diferencia.",
+  "cashSessionsOpenedBy": "Abierta por {name}",
+  "@cashSessionsOpenedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashSessionsClosedBy": "Cerrada por {name}",
+  "@cashSessionsClosedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashSessionsOpen": "Abierta",
+  "cashSessionsBalanced": "Cuadró",
+  "cashSessionsOpenedLabel": "Apertura",
+  "cashSessionsClosedLabel": "Cierre",
+  "accountCashSessionsHint": "Cierres de caja y sus diferencias",
+  "salesNewSale": "Nueva venta",
+  "salesCheckoutAddPayment": "Agregar otro pago",
+  "salesCheckoutPaymentsTitle": "Pagos",
+  "salesCheckoutPaymentAmount": "Monto",
+  "salesCheckoutReceivedShort": "Recibido",
+  "salesCheckoutReference": "Referencia",
+  "salesCheckoutReferenceHint": "N.º de transferencia o voucher",
+  "salesCheckoutRemovePayment": "Quitar este pago",
+  "salesCheckoutPaymentsBalanced": "Los pagos cubren el total",
+  "salesCheckoutPaymentsMissing": "Falta {amount}",
+  "@salesCheckoutPaymentsMissing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salesCheckoutPaymentsOver": "Sobra {amount}",
+  "@salesCheckoutPaymentsOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salesCheckoutChangeShort": "Cambio {amount}",
+  "@salesCheckoutChangeShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salesCheckoutPricesUpdated": "{count, plural, =1{Actualizamos el precio de 1 producto} other{Actualizamos el precio de {count} productos}}",
+  "@salesCheckoutPricesUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptReferenceLabel": "Ref. {reference}",
+  "@receiptReferenceLabel": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "salesSplitPayment": "Pago dividido",
+  "receiptBranchLabel": "Sucursal {name}",
+  "@receiptBranchLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptPhone": "Tel. {phone}",
+  "@receiptPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "failureInvalidSettingValue": "Revisa los valores: los días van de 0 a 365 y el stock de 0 a 100.000.",
+  "settingsTitle": "Ajustes del negocio",
+  "settingsSubtitle": "Reglas que siguen todas las sucursales",
+  "settingsSaved": "Ajustes guardados",
+  "settingsReturnDaysTitle": "Días para devolver",
+  "settingsReturnDaysCaption": "Hasta cuántos días después de la venta se aceptan devoluciones. 0 = solo el mismo día.",
+  "settingsDaysSuffix": "días",
+  "settingsLowStockTitle": "Mínimo por defecto",
+  "settingsLowStockCaption": "Con estas unidades o menos el producto aparece como \"Stock bajo\" y en \"Reponer stock\", salvo que tenga un mínimo propio.",
+  "settingsUnitsSuffix": "unidades",
+  "settingsSaleWithoutDrawerTitle": "Vender sin caja abierta",
+  "settingsSaleWithoutDrawerCaption": "Permite cobrar sin abrir caja. Esas ventas no suman a ninguna caja y solo se anulan el mismo día.",
+  "settingsCostModeTitle": "Costo al ingresar mercadería",
+  "settingsCostModeLast": "Último",
+  "settingsCostModeAverage": "Promedio",
+  "settingsCostModeManual": "Manual",
+  "settingsCostModeLastCaption": "El costo del producto pasa a ser el último que pagaste.",
+  "settingsCostModeAverageCaption": "El costo se promedia con el stock de todas las sucursales.",
+  "settingsCostModeManualCaption": "Los ingresos no cambian el costo: lo editas tú en el producto.",
+  "accountSettingsHint": "Devoluciones, stock bajo, venta sin caja y costo",
+  "salesWithoutDrawerStatus": "Sin caja",
+  "salesWithoutDrawerBanner": "Vendiendo sin caja: estas ventas no suman a ninguna caja.",
+  "cashRegisterActionOpen": "Abrir caja",
+  "commonDone": "Listo",
+  "teamTitle": "Equipo",
+  "teamSubtitle": "{count, plural, =1{1 persona} other{{count} personas}}",
+  "@teamSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamLoadFailed": "No pudimos cargar el equipo",
+  "teamAddTitle": "Agregar miembro",
+  "teamAddAction": "Agregar al equipo",
+  "teamNameLabel": "Nombre y apellido",
+  "teamNameHint": "Ej.: Lucía Condori",
+  "teamEmailLabel": "Correo",
+  "teamPhoneLabel": "Celular",
+  "teamPasswordLabel": "Contraseña inicial",
+  "teamPasswordHelper": "Mínimo 8 caracteres, con letras y números. Se le pedirá cambiarla al entrar.",
+  "teamShowPassword": "Mostrar contraseña",
+  "teamGeneratePassword": "Generar",
+  "teamRoleLabel": "Rol",
+  "teamRolePermissionCount": "{count, plural, =1{1 permiso} other{{count} permisos}}",
+  "@teamRolePermissionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamSeePermissions": "Ver permisos",
+  "teamBranchesLabel": "Sucursales",
+  "teamAllBranches": "Todas las sucursales",
+  "teamAllBranchesShort": "Todas",
+  "teamOwner": "Dueño",
+  "teamSuspended": "Suspendido",
+  "teamLastLogin": "Último ingreso: {date}",
+  "@teamLastLogin": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "teamAddedTitle": "Listo: comparte estos datos",
+  "teamCredentialsOnce": "Esta contraseña se muestra solo ahora.",
+  "teamShareCredentials": "Compartir los datos",
+  "teamCopy": "Copiar",
+  "teamCopied": "Copiado",
+  "teamCredentialsMessage": "Hola {name}, ya tienes acceso a {business} en Cumavi. Entra con tu correo {email} y la contraseña {password}. Te pedirá cambiarla al entrar.",
+  "@teamCredentialsMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      },
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "teamHadAccount": "{name} ya tenía cuenta en Cumavi: entra con su contraseña de siempre.",
+  "@teamHadAccount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamMemberSaved": "Cambios guardados",
+  "teamOwnerNote": "El dueño tiene todos los permisos y no se cambia desde aquí.",
+  "teamSuspendedNote": "Acceso suspendido: no puede entrar a este negocio.",
+  "teamSuspend": "Suspender acceso",
+  "teamReactivate": "Reactivar acceso",
+  "teamSuspendedDone": "Suspendiste el acceso de {name}",
+  "@teamSuspendedDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamReactivated": "{name} puede volver a entrar",
+  "@teamReactivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamResetPassword": "Resetear contraseña",
+  "teamResetPasswordConfirm": "Se cerrarán las sesiones de {name} y recibirá una contraseña temporal.",
+  "@teamResetPasswordConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamResetDoneTitle": "Nueva contraseña temporal",
+  "teamRemove": "Quitar del equipo",
+  "teamRemoveConfirm": "{name} ya no podrá entrar a este negocio. Sus ventas y movimientos se conservan.",
+  "@teamRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamRemoved": "Quitaste a {name} del equipo",
+  "@teamRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountTeamHint": "Miembros, roles y sucursales",
+  "teamModuleBusiness": "Negocio",
+  "teamModuleBranches": "Sucursales y cajas",
+  "teamModuleTeam": "Equipo",
+  "teamModuleCatalog": "Productos",
+  "teamModuleInventory": "Inventario",
+  "teamModulePayments": "Métodos de pago",
+  "teamModuleCash": "Caja",
+  "teamModuleSales": "Ventas",
+  "teamModuleCustomers": "Clientes",
+  "teamModulePurchases": "Compras",
+  "teamModuleEcommerce": "Tienda en línea",
+  "teamModuleReports": "Reportes",
+  "quickSwitchTitle": "¿Quién usa el celular?",
+  "quickSwitchSubtitle": "Elige tu nombre y escribe tu PIN",
+  "quickSwitchLoadFailed": "No pudimos cargar al equipo",
+  "quickSwitchEmpty": "Nadie tiene PIN en esta sucursal todavía. Cada persona lo crea en Más → Mi PIN.",
+  "quickSwitchYou": "Tú",
+  "quickSwitchEnterPin": "PIN de {name}",
+  "@quickSwitchEnterPin": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quickSwitchAttemptsLeft": "PIN incorrecto. {count, plural, =1{Te queda 1 intento.} other{Te quedan {count} intentos.}}",
+  "@quickSwitchAttemptsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSwitchLockedFor": "Demasiados intentos. Prueba de nuevo en {minutes} min.",
+  "@quickSwitchLockedFor": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSwitchSignInWithEmail": "Entrar con correo y contraseña",
+  "quickSwitchErase": "Borrar",
+  "quickSwitchConfirm": "Entrar",
+  "quickSwitchBack": "Elegir a otra persona",
+  "quickSwitchWelcome": "Hola, {name}",
+  "@quickSwitchWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lockTitle": "Celular bloqueado",
+  "lockSubtitle": "Elige tu nombre y escribe tu PIN para seguir",
+  "accountSwitchUser": "Cambiar usuario",
+  "accountLock": "Bloquear",
+  "accountSectionDevice": "Este celular",
+  "accountPinTitle": "Mi PIN",
+  "accountPinHintSet": "Para cambiar de usuario sin escribir tu correo",
+  "accountPinHintMissing": "Créalo para cambiar rápido de usuario",
+  "accountAutoLockTitle": "Bloqueo automático",
+  "accountAutoLockNever": "Nunca",
+  "accountAutoLockAfter": "Tras {minutes} min sin usarlo",
+  "@accountAutoLockAfter": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "accountAutoLockNeedsPin": "Crea tu PIN primero: sin él no podrías volver a entrar.",
+  "pinFormTitle": "Mi PIN",
+  "pinFormSubtitleNew": "Crea tu PIN",
+  "pinFormSubtitleChange": "Cambia tu PIN",
+  "pinFormIntro": "Con tu PIN cambias de usuario en un celular compartido sin escribir tu correo, y desbloqueas el celular. Vale solo para este negocio.",
+  "pinFormPinLabel": "PIN nuevo (4 a 6 números)",
+  "pinFormConfirmLabel": "Repite el PIN",
+  "pinFormPasswordLabel": "Tu contraseña actual",
+  "pinFormSave": "Guardar PIN",
+  "pinFormSaved": "PIN guardado",
+  "teamClearPin": "Borrar PIN",
+  "teamClearPinConfirm": "{name} tendrá que crear un PIN nuevo para cambiar de usuario en el celular.",
+  "@teamClearPinConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamPinCleared": "PIN de {name} borrado",
+  "@teamPinCleared": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamHasPin": "Tiene PIN para cambiar de usuario",
+  "teamTabMembers": "Miembros",
+  "teamTabRoles": "Roles",
+  "teamRoleAddTitle": "Nuevo rol",
+  "teamRoleEditTitle": "Editar rol",
+  "teamRoleNameLabel": "Nombre del rol",
+  "teamRoleNameHint": "Ej.: Vendedor senior",
+  "teamRoleDescriptionLabel": "Descripción",
+  "teamRoleDescriptionHint": "Qué hace quien tiene este rol",
+  "teamRoleCopyFrom": "Copiar permisos de",
+  "teamRolePermissionsLabel": "Permisos",
+  "teamRoleSensitiveHint": "Sensible: queda en la actividad",
+  "teamRoleTemplate": "Plantilla",
+  "teamRoleTemplateNote": "Es una plantilla: puedes editarla, pero no borrarla.",
+  "teamRoleMemberCount": "{count, plural, =0{Sin miembros} =1{1 miembro} other{{count} miembros}}",
+  "@teamRoleMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamRoleMembersTitle": "Miembros con este rol",
+  "teamRoleNoMembers": "Nadie tiene este rol todavía.",
+  "teamRoleEdit": "Editar rol",
+  "teamRoleSaved": "Rol guardado",
+  "teamRoleDelete": "Borrar rol",
+  "teamRoleDeleteConfirm": "El rol {name} se borrará. No se puede deshacer.",
+  "@teamRoleDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamRoleDeleted": "Rol {name} borrado",
+  "@teamRoleDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamRoleOwnerNote": "El dueño tiene todos los permisos, sin importar su rol.",
+  "onlineStoreBranchesTitle": "Sucursales",
+  "onlineStoreBranchesCaption": "Cada sucursal decide si vende en línea, cómo entrega y en qué horario.",
+  "onlineStoreBranchesReadOnly": "Solo quien administra las sucursales puede cambiar esto.",
+  "onlineStoreSellsOnline": "Vende en línea",
+  "onlineStoreSellsOnlineCaption": "Su stock y su horario aparecen en la web.",
+  "onlineStoreDeliveryFrom": "Los envíos salen de",
+  "onlineStoreDeliveryNone": "Activa el delivery en una sucursal que venda en línea para hacer envíos.",
+  "orderCheckoutNeedsDrawer": "Abre la caja para cobrar el pedido.",
+  "notificationsTitle": "Notificaciones",
+  "notificationsUnread": "{count, plural, =1{1 sin leer} other{{count} sin leer}}",
+  "@notificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsMarkAllRead": "Marcar todo como leído",
+  "notificationsLoadFailed": "No pudimos cargar las notificaciones",
+  "notificationsEmpty": "No tienes notificaciones",
+  "notificationsEmptyHint": "Aquí verás los pedidos nuevos, los cierres con diferencia y las transferencias que te envían.",
+  "notificationsLoadMore": "Ver más",
+  "orderOtherBranch": "Puede ser de otra sucursal: cámbiala desde Inicio para verlo.",
+  "customersTitle": "Clientes",
+  "customersSubtitle": "{count, plural, =0{Ningún cliente} =1{1 cliente} other{{count} clientes}}",
+  "@customersSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "customersSearchHint": "Nombre, celular o CI/NIT",
+  "customersAdd": "Nuevo cliente",
+  "customersLoadFailed": "No pudimos cargar los clientes",
+  "customersEmptyTitle": "Todavía no tienes clientes",
+  "customersEmptyMessage": "Agrégalos al cobrar o desde aquí. Los pedidos en línea los crean solos.",
+  "customersNoResultsTitle": "Sin resultados",
+  "customersNoResultsMessage": "No hay clientes que coincidan con «{query}».",
+  "@customersNoResultsMessage": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "customersPurchases": "{count, plural, =0{Sin compras} =1{1 compra} other{{count} compras}}",
+  "@customersPurchases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "customersSourceOnline": "En línea",
+  "customerPickerTitle": "Cliente de la venta",
+  "customerFormEditTitle": "Editar cliente",
+  "customerFormNameLabel": "Nombre",
+  "customerFormNameHint": "Ej. María Flores",
+  "customerFormPhoneLabel": "Celular",
+  "customerFormPhoneHint": "Ej. 71234567",
+  "customerFormDocLabel": "Documento",
+  "customerFormDocNumberHint": "Número",
+  "customerFormInvoiceNameLabel": "Razón social",
+  "customerFormInvoiceNameHint": "Para el comprobante",
+  "customerFormEmailLabel": "Correo",
+  "customerFormAddressLabel": "Dirección",
+  "customerFormNoteLabel": "Nota",
+  "customerFormSave": "Guardar cliente",
+  "customerSaved": "Cliente guardado",
+  "customerCreated": "Agregaste a {name}",
+  "@customerCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customerDetailSince": "Cliente desde el {date}",
+  "@customerDetailSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "customerDetailSpent": "Total comprado",
+  "customerDetailPurchases": "Compras",
+  "customerDetailLastPurchase": "Última compra",
+  "customerDetailWhatsApp": "WhatsApp",
+  "customerDetailCall": "Llamar",
+  "customerDetailWhatsAppMessage": "Hola {name}, te escribimos de {business}.",
+  "@customerDetailWhatsAppMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "customerDetailHistory": "Historial de compras",
+  "customerDetailHistoryEmpty": "Todavía no tiene compras.",
+  "customerDetailHistoryFailed": "No pudimos cargar sus compras.",
+  "customerDelete": "Borrar cliente",
+  "customerDeleteConfirm": "¿Borrar a {name}? Sus ventas lo seguirán mostrando.",
+  "@customerDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customerDeleted": "Borraste a {name}",
+  "@customerDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountCustomersHint": "Datos, compras y WhatsApp",
+  "salesCheckoutCustomerLabel": "Cliente",
+  "salesCheckoutCustomerAdd": "Agregar cliente (opcional)",
+  "salesCheckoutCustomerRemove": "Quitar cliente",
+  "receiptCustomerLabel": "Cliente",
+  "receiptCiLabel": "CI",
+  "receiptNitLabel": "NIT",
+  "saleDetailCustomer": "Cliente",
+  "activityTitle": "Actividad",
+  "accountActivityHint": "Anulaciones, ajustes, cambios del equipo y accesos",
+  "activityFilterAll": "Todo",
+  "activityFilterSales": "Ventas",
+  "activityFilterCash": "Caja",
+  "activityFilterInventory": "Inventario",
+  "activityFilterPurchases": "Compras",
+  "activityFilterTeam": "Equipo",
+  "activityFilterAccess": "Acceso",
+  "activityLoadFailed": "No pudimos cargar la actividad",
+  "activityEmptyTitle": "Nada por aquí todavía",
+  "activityEmptyMessage": "Aquí verás las anulaciones, los ajustes de stock, las compras, los cambios del equipo y los accesos.",
+  "activityToday": "Hoy",
+  "activityYesterday": "Ayer",
+  "activitySomeone": "Alguien",
+  "activityDetailWho": "Quién",
+  "activityDetailWhen": "Cuándo",
+  "activityDetailAction": "Acción",
+  "activityActionSaleCancelled": "{name} anuló una venta",
+  "@activityActionSaleCancelled": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionSaleReturned": "{name} registró una devolución",
+  "@activityActionSaleReturned": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionCashWithdrawn": "{name} sacó efectivo de la caja",
+  "@activityActionCashWithdrawn": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionCashClosedWithDifference": "{name} cerró la caja con diferencia",
+  "@activityActionCashClosedWithDifference": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionStockAdjusted": "{name} ajustó el stock",
+  "@activityActionStockAdjusted": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionProductArchived": "{name} archivó un producto",
+  "@activityActionProductArchived": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionProductRestored": "{name} reactivó un producto",
+  "@activityActionProductRestored": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionProductPriceChanged": "{name} cambió un precio",
+  "@activityActionProductPriceChanged": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionProductCostChanged": "{name} cambió un costo",
+  "@activityActionProductCostChanged": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionMemberCreated": "{name} agregó a un miembro",
+  "@activityActionMemberCreated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionMemberUpdated": "{name} cambió el acceso de un miembro",
+  "@activityActionMemberUpdated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionMemberRoleChanged": "{name} cambió el rol de un miembro",
+  "@activityActionMemberRoleChanged": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionMemberSuspended": "{name} suspendió a un miembro",
+  "@activityActionMemberSuspended": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionMemberRemoved": "{name} quitó a un miembro",
+  "@activityActionMemberRemoved": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionRoleCreated": "{name} creó un rol",
+  "@activityActionRoleCreated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionRoleUpdated": "{name} cambió los permisos de un rol",
+  "@activityActionRoleUpdated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionRoleDeleted": "{name} borró un rol",
+  "@activityActionRoleDeleted": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPasswordChanged": "{name} cambió su contraseña",
+  "@activityActionPasswordChanged": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPasswordReset": "{name} reseteó una contraseña",
+  "@activityActionPasswordReset": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionAccountLocked": "La cuenta de {name} se bloqueó por intentos fallidos",
+  "@activityActionAccountLocked": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPinSet": "{name} definió su PIN",
+  "@activityActionPinSet": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPinCleared": "{name} borró el PIN de un miembro",
+  "@activityActionPinCleared": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPinFailed": "PIN incorrecto en el celular de {name}",
+  "@activityActionPinFailed": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPinLocked": "PIN bloqueado por intentos en el celular de {name}",
+  "@activityActionPinLocked": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPinSwitch": "{name} tomó el celular con su PIN",
+  "@activityActionPinSwitch": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionBusinessCreated": "{name} registró el negocio",
+  "@activityActionBusinessCreated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionBusinessUpdated": "{name} editó los datos del negocio",
+  "@activityActionBusinessUpdated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionBusinessSuspended": "{name} suspendió el negocio",
+  "@activityActionBusinessSuspended": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionBusinessReactivated": "{name} reactivó el negocio",
+  "@activityActionBusinessReactivated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionBranchDeactivated": "{name} desactivó una sucursal",
+  "@activityActionBranchDeactivated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionBranchDefaultChanged": "{name} cambió la sucursal principal",
+  "@activityActionBranchDefaultChanged": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionCustomerDeleted": "{name} borró un cliente",
+  "@activityActionCustomerDeleted": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPaymentMethodUpdated": "{name} cambió un método de pago",
+  "@activityActionPaymentMethodUpdated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionStoreUpdated": "{name} cambió la tienda en línea",
+  "@activityActionStoreUpdated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPurchaseConfirmed": "{name} confirmó una orden de compra",
+  "@activityActionPurchaseConfirmed": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPurchaseReceived": "{name} recibió mercadería de una compra",
+  "@activityActionPurchaseReceived": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPurchaseCancelled": "{name} canceló una orden de compra",
+  "@activityActionPurchaseCancelled": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPurchaseClosed": "{name} cerró una compra con pendientes",
+  "@activityActionPurchaseClosed": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionPurchasePaid": "{name} registró un pago a un proveedor",
+  "@activityActionPurchasePaid": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionSupplierCreated": "{name} agregó un proveedor",
+  "@activityActionSupplierCreated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionSupplierUpdated": "{name} editó un proveedor",
+  "@activityActionSupplierUpdated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionSupplierDeactivated": "{name} desactivó un proveedor",
+  "@activityActionSupplierDeactivated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "activityActionUnknown": "{name}: {action}",
+  "@activityActionUnknown": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "action": {"type": "String"}
+    }
+  },
+  "purchasesTitle": "Compras",
+  "accountPurchasesHint": "Órdenes de compra y proveedores",
+  "purchasesTabOrders": "Órdenes",
+  "purchasesTabPayables": "Por pagar",
+  "purchasesTabSuppliers": "Proveedores",
+  "purchasesNewOrder": "Nueva orden",
+  "purchasesLoadFailed": "No pudimos cargar las compras",
+  "purchasesEmptyTitle": "Sin órdenes de compra",
+  "purchasesEmptyMessage": "Crea una orden para pedirle mercadería a un proveedor.",
+  "purchaseStatusDraft": "Borrador",
+  "purchaseStatusConfirmed": "Confirmada",
+  "purchaseStatusPartiallyReceived": "Recibida en parte",
+  "purchaseStatusReceived": "Recibida",
+  "purchaseStatusCancelled": "Cancelada",
+  "purchaseStatusClosed": "Cerrada con pendientes",
+  "purchaseFilterAll": "Todas",
+  "purchaseFilterDrafts": "Borradores",
+  "purchaseFilterPending": "Por recibir",
+  "purchaseFilterReceived": "Recibidas",
+  "purchaseFilterCancelled": "Canceladas",
+  "purchaseCardUnitsOrdered": "{count, plural, =1{1 unidad} other{{count} unidades}}",
+  "@purchaseCardUnitsOrdered": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "purchaseCardUnits": "{received} de {ordered} u recibidas",
+  "@purchaseCardUnits": {
+    "placeholders": {"received": {"type": "int"}, "ordered": {"type": "int"}}
+  },
+  "purchaseCardExpected": "Llega {date}",
+  "@purchaseCardExpected": {
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "purchaseFormNewTitle": "Nueva orden de compra",
+  "purchaseFormEditTitle": "Editar {number}",
+  "@purchaseFormEditTitle": {
+    "placeholders": {"number": {"type": "String"}}
+  },
+  "purchaseFormSubtitle": "Qué le pides al proveedor y a qué costo",
+  "purchaseFormSupplierLabel": "Proveedor",
+  "purchaseFormProductsTitle": "Productos",
+  "purchaseFormEmptyTitle": "Sin productos",
+  "purchaseFormEmptyMessage": "Agrega lo que le vas a pedir al proveedor.",
+  "purchaseFormLineDiscountLabel": "Descuento de la línea",
+  "purchaseFormDiscountLabel": "Descuento",
+  "purchaseFormTaxLabel": "Impuesto",
+  "purchaseFormExpectedDate": "Entrega esperada",
+  "purchaseFormDueDate": "Pagar hasta",
+  "purchaseFormPickDate": "Elegir fecha",
+  "purchaseFormClearDate": "Quitar fecha",
+  "purchaseFormSaveDraft": "Guardar borrador",
+  "purchaseFormSaveConfirm": "Guardar y confirmar",
+  "purchaseFormSaved": "Guardaste {number} como borrador",
+  "@purchaseFormSaved": {
+    "placeholders": {"number": {"type": "String"}}
+  },
+  "purchaseConfirmedDone": "{number} confirmada",
+  "@purchaseConfirmedDone": {
+    "placeholders": {"number": {"type": "String"}}
+  },
+  "purchaseTotalsSubtotal": "Subtotal",
+  "purchaseTotalsDiscount": "Descuento",
+  "purchaseTotalsTax": "Impuesto",
+  "purchaseTotalsTotal": "Total",
+  "purchaseTotalsReceived": "Recibido",
+  "purchaseTotalsBalance": "Saldo por pagar",
+  "purchaseDetailBranch": "Destino",
+  "purchaseDetailCreated": "Creada",
+  "purchaseDetailCreatedBy": "Creada por",
+  "purchaseDetailLineUnits": "{received} de {ordered} recibidas",
+  "@purchaseDetailLineUnits": {
+    "placeholders": {"received": {"type": "int"}, "ordered": {"type": "int"}}
+  },
+  "purchaseDetailUnitCost": "{cost} c/u",
+  "@purchaseDetailUnitCost": {
+    "placeholders": {"cost": {"type": "String"}}
+  },
+  "purchaseDetailEffectiveCost": "Costo final {cost} c/u",
+  "@purchaseDetailEffectiveCost": {
+    "placeholders": {"cost": {"type": "String"}}
+  },
+  "purchaseDetailReceiptsTitle": "Recepciones",
+  "purchaseDetailEdit": "Editar",
+  "purchaseDetailConfirm": "Confirmar orden",
+  "purchaseDetailReceive": "Recibir mercadería",
+  "purchaseDetailCancel": "Cancelar orden",
+  "purchaseDetailClose": "Cerrar con pendientes",
+  "purchasePaymentTitle": "Registrar pago",
+  "purchasePaymentSubtitle": "{number} · saldo {balance}",
+  "@purchasePaymentSubtitle": {
+    "placeholders": {
+      "number": {"type": "String"},
+      "balance": {"type": "String"}
+    }
+  },
+  "purchasePaymentMethod": "Método de pago",
+  "purchasePaymentAmount": "Monto",
+  "purchasePaymentReference": "Referencia",
+  "purchasePaymentReferenceOptional": "Referencia (opcional)",
+  "purchasePaymentFromCash": "Pagar desde caja",
+  "purchasePaymentFromCashHint": "El efectivo sale de la caja abierta y baja lo esperado al cierre.",
+  "purchasePaymentSave": "Registrar pago",
+  "purchasePaymentNoMethods": "No hay métodos de pago activos",
+  "purchasePaidDone": "Pago de {amount} registrado",
+  "@purchasePaidDone": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "purchasePaymentUnpaid": "Sin pagar",
+  "purchasePaymentPartial": "Pago parcial",
+  "purchasePaymentPaid": "Pagada",
+  "purchasePaymentFromCashTag": "desde caja",
+  "purchasePaymentReferenceValue": "Ref. {reference}",
+  "@purchasePaymentReferenceValue": {
+    "placeholders": {
+      "reference": {"type": "String"}
+    }
+  },
+  "purchaseTotalsPaid": "Pagado",
+  "purchaseDetailPaymentsTitle": "Pagos",
+  "purchaseDetailPay": "Registrar pago",
+  "payablesEmptyTitle": "Nada por pagar",
+  "payablesEmptyMessage": "Las órdenes confirmadas con saldo pendiente aparecen aquí.",
+  "payablesTotal": "Total por pagar",
+  "payablesOverdue": "{amount} vencido",
+  "@payablesOverdue": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "payablesBySupplier": "Por proveedor",
+  "payablesOrders": "Órdenes con saldo",
+  "payablesOrderCount": "{count, plural, =1{1 orden} other{{count} órdenes}}",
+  "@payablesOrderCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "payablesDue": "Vence el {date}",
+  "@payablesDue": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "payablesOverdueSince": "Venció el {date}",
+  "@payablesOverdueSince": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "payablesNoDueDate": "Sin fecha de pago",
+  "purchaseDetailShare": "Enviar al proveedor",
+  "purchaseDetailCancelConfirm": "¿Cancelar {number}? Ya no se podrá recibir mercadería con ella.",
+  "@purchaseDetailCancelConfirm": {
+    "placeholders": {"number": {"type": "String"}}
+  },
+  "purchaseDetailCloseConfirm": "{number} quedará cerrada con lo recibido hasta ahora; lo que falta ya no llegará.",
+  "@purchaseDetailCloseConfirm": {
+    "placeholders": {"number": {"type": "String"}}
+  },
+  "purchaseDetailReasonLabel": "Motivo (opcional)",
+  "purchaseDetailCancelledDone": "Orden cancelada",
+  "purchaseDetailClosedDone": "Orden cerrada con pendientes",
+  "purchaseDetailClosedBanner": "Cerrada con pendientes: lo que faltaba ya no llegará.",
+  "purchaseDetailCancelledBanner": "Orden cancelada",
+  "purchaseReceiveTitle": "Recibir mercadería",
+  "purchaseReceiveHint": "Indica cuántas unidades llegaron de cada producto. Entran al stock de {branch}.",
+  "@purchaseReceiveHint": {
+    "placeholders": {"branch": {"type": "String"}}
+  },
+  "purchaseReceivePending": "{count, plural, =1{Falta 1 unidad} other{Faltan {count} unidades}}",
+  "@purchaseReceivePending": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "purchaseReceiveSave": "{count, plural, =0{Recibir} =1{Recibir 1 unidad} other{Recibir {count} unidades}}",
+  "@purchaseReceiveSave": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "purchaseReceiveSaved": "{count, plural, =1{Ingresó 1 unidad al stock} other{Ingresaron {count} unidades al stock}}",
+  "@purchaseReceiveSaved": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "purchaseShareTitle": "Orden de compra {number}",
+  "@purchaseShareTitle": {
+    "placeholders": {"number": {"type": "String"}}
+  },
+  "purchaseShareSupplier": "Proveedor: {name}",
+  "@purchaseShareSupplier": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "purchaseShareBranch": "Entregar en: {branch}",
+  "@purchaseShareBranch": {
+    "placeholders": {"branch": {"type": "String"}}
+  },
+  "purchaseShareExpected": "Para el {date}",
+  "@purchaseShareExpected": {
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "purchaseShareLine": "{quantity} × {name} — {cost} c/u",
+  "@purchaseShareLine": {
+    "placeholders": {"quantity": {"type": "int"}, "name": {"type": "String"}, "cost": {"type": "String"}}
+  },
+  "suppliersTitle": "Proveedores",
+  "suppliersSubtitle": "{count, plural, =0{Ningún proveedor} =1{1 proveedor} other{{count} proveedores}}",
+  "@suppliersSubtitle": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "suppliersSearchHint": "Buscar por nombre o NIT",
+  "suppliersAdd": "Nuevo proveedor",
+  "suppliersLoadFailed": "No pudimos cargar los proveedores",
+  "suppliersEmptyTitle": "Todavía no hay proveedores",
+  "suppliersEmptyMessage": "Agrega a quienes te venden mercadería para usarlos en tus compras e ingresos.",
+  "suppliersNoResultsTitle": "Sin resultados",
+  "suppliersNoResultsMessage": "No hay proveedores que coincidan con «{query}».",
+  "@suppliersNoResultsMessage": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "suppliersInactive": "Inactivo",
+  "supplierPickerTitle": "Proveedor",
+  "supplierFormEditTitle": "Editar proveedor",
+  "supplierFormNameLabel": "Nombre",
+  "supplierFormNameHint": "Ej.: Distribuidora Andina",
+  "supplierFormContactLabel": "Contacto",
+  "supplierFormPhoneLabel": "Celular (WhatsApp)",
+  "supplierFormNoteHint": "Ej.: entrega martes y viernes",
+  "supplierFormActiveLabel": "Activo",
+  "supplierFormActiveHint": "Un proveedor inactivo no aparece al elegir proveedor.",
+  "supplierFormSave": "Guardar proveedor",
+  "supplierCreated": "Agregaste a {name}",
+  "@supplierCreated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "supplierSaved": "Guardaste los cambios de {name}",
+  "@supplierSaved": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "reorderTitle": "Reponer stock",
+  "reorderSubtitle": "{count, plural, =1{1 producto en su mínimo o por debajo} other{{count} productos en su mínimo o por debajo}}",
+  "@reorderSubtitle": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "reorderNoSupplier": "Sin compras anteriores",
+  "reorderItemStock": "Quedan {quantity} · mínimo {min}",
+  "@reorderItemStock": {
+    "placeholders": {"quantity": {"type": "int"}, "min": {"type": "int"}}
+  },
+  "reorderItemStockDefault": "Quedan {quantity} · mínimo por defecto {min}",
+  "@reorderItemStockDefault": {
+    "placeholders": {"quantity": {"type": "int"}, "min": {"type": "int"}}
+  },
+  "reorderItemIncoming": "Llegan {count}",
+  "@reorderItemIncoming": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "reorderItemLastCost": "Último costo {cost}",
+  "@reorderItemLastCost": {
+    "placeholders": {"cost": {"type": "String"}}
+  },
+  "reorderSelectedCount": "{count, plural, =0{Nada elegido} =1{1 producto elegido} other{{count} productos elegidos}}",
+  "@reorderSelectedCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "reorderCreateOrder": "Crear orden",
+  "reorderShareTooltip": "Enviar al proveedor",
+  "reorderEmptyTitle": "Todo en orden",
+  "reorderEmptyMessage": "Ningún producto está en su mínimo ni por debajo.",
+  "reorderLoadFailed": "No se pudo cargar lo que hay que reponer",
+  "reorderMessageGreeting": "Hola {supplier}, quisiera pedir:",
+  "@reorderMessageGreeting": {
+    "placeholders": {"supplier": {"type": "String"}}
+  },
+  "reorderMessageGreetingNoSupplier": "Quisiera pedir:",
+  "reorderMessageLine": "• {quantity} × {name}",
+  "@reorderMessageLine": {
+    "placeholders": {"quantity": {"type": "int"}, "name": {"type": "String"}}
+  },
+  "reorderMessageThanks": "¡Gracias!",
+  "catalogDetailMinStockLabel": "Mínimo",
+  "catalogDetailMinStockUnits": "{count, plural, =1{1 unidad} other{{count} unidades}}",
+  "@catalogDetailMinStockUnits": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "catalogDetailMinStockDefault": "Por defecto ({count})",
+  "@catalogDetailMinStockDefault": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "catalogDetailMinStockVariants": "{count, plural, =0{Por defecto ({min})} =1{1 variante con mínimo propio} other{{count} variantes con mínimo propio}}",
+  "@catalogDetailMinStockVariants": {
+    "placeholders": {"count": {"type": "int"}, "min": {"type": "int"}}
+  },
+  "catalogDetailMinStockEdit": "Editar mínimo",
+  "minStockSheetTitle": "Stock mínimo",
+  "minStockSheetCaption": "Con estas unidades o menos te avisamos y el producto aparece en \"Reponer stock\". Vacío usa el mínimo por defecto ({count}).",
+  "@minStockSheetCaption": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "minStockSheetFieldLabel": "Unidades",
+  "minStockSheetSave": "Guardar mínimo",
+  "minStockSaved": "Guardaste el mínimo",
+  "dashboardLowStockReorder": "Ver qué reponer"
 }

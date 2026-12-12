@@ -7,6 +7,8 @@ enum BusinessType {
   foodAndDrinks,
   beautyAndCare,
   technology,
+  hardware,
+  pets,
   other;
 
   /// Categories proposed for this kind of business on the setup step.
@@ -41,6 +43,18 @@ enum BusinessType {
       'Accesorios',
       'Audio',
       'Computación',
+    ],
+    BusinessType.hardware => const <String>[
+      'Herramientas',
+      'Pinturas',
+      'Electricidad',
+      'Plomería',
+    ],
+    BusinessType.pets => const <String>[
+      'Alimento',
+      'Accesorios',
+      'Higiene',
+      'Juguetes',
     ],
     BusinessType.other => const <String>['General'],
   };

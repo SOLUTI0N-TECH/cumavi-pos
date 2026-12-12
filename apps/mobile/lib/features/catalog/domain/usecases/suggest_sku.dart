@@ -6,7 +6,8 @@ import '../entities/product_variant.dart';
 import '../repositories/product_repository.dart';
 
 /// Proposes the next free SKU for a product of a category: three letters of
-/// the category and a number, `CAL-004` after `CAL-003`.
+/// the category and a number, `CAL-004` after `CAL-003`. The backend counts
+/// it with every product of the business; the demo with the in-memory ones.
 final class SuggestSku implements UseCase<String, String> {
   const SuggestSku(this._repository);
 
@@ -14,17 +15,15 @@ final class SuggestSku implements UseCase<String, String> {
 
   final ProductRepository _repository;
 
+  /// [input]: the category id.
   @override
-  Future<Result<String>> call(String categoryName) async {
-    final String prefix = prefixFor(categoryName);
-    final Result<List<Product>> products = await _repository.getProducts();
-    if (products case Failed<List<Product>>(:final failure)) {
-      return Failed<String>(failure);
-    }
+  Future<Result<String>> call(String input) => _repository.suggestSku(input);
 
+  /// Next number after the highest SKU of [prefix] among [products].
+  static String nextIn(String prefix, Iterable<Product> products) {
     final RegExp pattern = RegExp('^$prefix-(\\d+)');
     int highest = 0;
-    for (final Product product in products.valueOrNull!) {
+    for (final Product product in products) {
       final List<String?> skus = <String?>[
         product.sku,
         for (final ProductVariant variant in product.variants) variant.sku,
@@ -36,9 +35,7 @@ final class SuggestSku implements UseCase<String, String> {
         if (number != null && number > highest) highest = number;
       }
     }
-    return Success<String>(
-      '$prefix-${(highest + 1).toString().padLeft(3, '0')}',
-    );
+    return '$prefix-${(highest + 1).toString().padLeft(3, '0')}';
   }
 
   /// `Calzado` → `CAL`, `Artículos de baño` → `ART`.

@@ -61,6 +61,302 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ocurrió un error inesperado. Intenta nuevamente.';
 
   @override
+  String get failureNetworkUnavailable =>
+      'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.';
+
+  @override
+  String get failureSessionExpired => 'Tu sesión terminó. Vuelve a ingresar.';
+
+  @override
+  String get failureUnauthenticated => 'Tu sesión terminó. Vuelve a ingresar.';
+
+  @override
+  String get failureRefreshTokenInvalid =>
+      'Tu sesión terminó. Vuelve a ingresar.';
+
+  @override
+  String get failureRefreshTokenReused =>
+      'Por seguridad cerramos tu sesión. Vuelve a ingresar.';
+
+  @override
+  String get failureInvalidCredentials =>
+      'El correo o la contraseña no son correctos.';
+
+  @override
+  String get failureAccountLocked =>
+      'Demasiados intentos. Espera 15 minutos e intenta de nuevo.';
+
+  @override
+  String get failureCurrentPasswordInvalid =>
+      'La contraseña actual no es correcta.';
+
+  @override
+  String get failureUserInactive => 'Esta cuenta está desactivada.';
+
+  @override
+  String get failureEmailTaken => 'Ya existe una cuenta con ese correo.';
+
+  @override
+  String get failureWeakPassword => 'Usa letras y números en la contraseña.';
+
+  @override
+  String get failureValidationFailed => 'Revisa los datos ingresados.';
+
+  @override
+  String get failureNotFound => 'No encontramos lo que buscabas.';
+
+  @override
+  String get failureConflict =>
+      'No se pudo guardar porque los datos cambiaron. Intenta de nuevo.';
+
+  @override
+  String get failureTooManyRequests =>
+      'Demasiadas solicitudes. Espera un momento.';
+
+  @override
+  String get failureIdempotencyKeyReused =>
+      'Esta operación ya se envió con otros datos.';
+
+  @override
+  String get failureRequestInProgress =>
+      'La operación se está procesando. Espera un momento.';
+
+  @override
+  String get failureBusinessNotFound => 'No encontramos el negocio.';
+
+  @override
+  String get failureNotAMember => 'Ya no eres parte de este negocio.';
+
+  @override
+  String get failureBusinessSuspended =>
+      'El negocio está suspendido. Contacta a soporte de Cumavi.';
+
+  @override
+  String get failureBranchRequired => 'Elige una sucursal para continuar.';
+
+  @override
+  String get failureBranchForbidden => 'No tienes acceso a esa sucursal.';
+
+  @override
+  String get failureBranchNotFound => 'No encontramos la sucursal.';
+
+  @override
+  String get failurePermissionDenied => 'No tienes permiso para hacer esto.';
+
+  @override
+  String get failureSlugTaken => 'Ese link de tienda ya está en uso.';
+
+  @override
+  String get failureBusinessAlreadyRegistered =>
+      'Esta persona ya es parte del negocio.';
+
+  @override
+  String get failureBranchNameTaken => 'Ya existe una sucursal con ese nombre.';
+
+  @override
+  String get failureBranchCodeTaken => 'Ya existe una sucursal con ese código.';
+
+  @override
+  String get failureLastActiveBranch =>
+      'El negocio necesita al menos una sucursal activa.';
+
+  @override
+  String get failureDefaultBranchRequired =>
+      'Elige primero otra sucursal principal.';
+
+  @override
+  String get failureCashSessionHasPendingWork =>
+      'Cierra antes la caja abierta.';
+
+  @override
+  String get failureCashRegisterNotFound => 'No encontramos la caja.';
+
+  @override
+  String get failureCashRegisterNameTaken =>
+      'Ya existe una caja con ese nombre en la sucursal.';
+
+  @override
+  String get failurePaymentMethodNameTaken =>
+      'Ya existe un método de pago con ese nombre.';
+
+  @override
+  String get failurePaymentMethodNotFound =>
+      'Ese método de pago ya no está disponible.';
+
+  @override
+  String get failurePaymentReferenceRequired =>
+      'Ingresa el número de transacción de este pago.';
+
+  @override
+  String get failureVariantNotFound => 'Esa variante ya no existe.';
+
+  @override
+  String get failureProductArchived =>
+      'El producto está archivado y no se puede vender.';
+
+  @override
+  String get failureTooManyImages => 'Un producto puede tener hasta 10 fotos.';
+
+  @override
+  String get failureImageNotFound => 'No encontramos la foto.';
+
+  @override
+  String get failureTransferNotFound => 'No encontramos la transferencia.';
+
+  @override
+  String get failureTransferSameBranch =>
+      'Elige una sucursal de destino distinta.';
+
+  @override
+  String get failureInvalidTransferTransition =>
+      'La transferencia ya cambió de estado.';
+
+  @override
+  String get failureCashSessionNotFound => 'No encontramos la sesión de caja.';
+
+  @override
+  String get failureCashRegisterInactive => 'La caja está desactivada.';
+
+  @override
+  String get failureInsufficientCash =>
+      'No hay suficiente efectivo en la caja.';
+
+  @override
+  String get failureInvalidCashMovementReason =>
+      'Elige un motivo válido para el movimiento.';
+
+  @override
+  String get failurePriceChanged =>
+      'Algunos precios cambiaron. Revisa el carrito y confirma de nuevo.';
+
+  @override
+  String get failurePaymentsMismatch =>
+      'La suma de los pagos debe ser igual al total.';
+
+  @override
+  String get failureChangeOnNonCash =>
+      'Solo el pago en efectivo puede dar cambio.';
+
+  @override
+  String get failureInvalidDiscount =>
+      'El descuento no puede ser mayor al subtotal.';
+
+  @override
+  String get failureMemberNotFound =>
+      'No encontramos a esa persona en el equipo.';
+
+  @override
+  String get failureRoleNotFound => 'No encontramos ese rol.';
+
+  @override
+  String get failureLastOwnerCannotLeave =>
+      'No se puede cambiar ni quitar al dueño.';
+
+  @override
+  String get failureMemberInOtherBusiness =>
+      'Trabaja también en otro negocio: pide el cambio a soporte de Cumavi.';
+
+  @override
+  String get failureCustomerNotFound => 'No encontramos al cliente.';
+
+  @override
+  String get failureCustomerPhoneTaken =>
+      'Ya existe un cliente con ese celular.';
+
+  @override
+  String get failureRoleInUse =>
+      'El rol tiene miembros: cámbiales el rol antes de borrarlo.';
+
+  @override
+  String get failureRoleNameTaken => 'Ya hay un rol con ese nombre.';
+
+  @override
+  String get failureSystemRoleCannotBeDeleted =>
+      'Las plantillas se pueden editar, pero no borrar.';
+
+  @override
+  String get failureUnknownPermission =>
+      'Uno de los permisos ya no existe: actualiza la app.';
+
+  @override
+  String get failureRoleNameTooShort =>
+      'Escribe el nombre del rol (al menos 2 letras).';
+
+  @override
+  String get failureRoleNeedsPermission => 'Elige al menos un permiso.';
+
+  @override
+  String get failureWeakPin =>
+      'Usa de 4 a 6 números que no sean fáciles (ni 1111 ni 1234).';
+
+  @override
+  String get failureInvalidPin => 'PIN incorrecto.';
+
+  @override
+  String get failurePinLocked =>
+      'Demasiados intentos: el PIN quedó bloqueado por unos minutos.';
+
+  @override
+  String get failurePinUserNotFound =>
+      'Esa persona ya no tiene PIN en este negocio.';
+
+  @override
+  String get failurePinMismatch => 'Los dos PIN no coinciden.';
+
+  @override
+  String get failureCustomerNameTooShort =>
+      'Escribe el nombre del cliente (al menos 2 letras).';
+
+  @override
+  String get failureSupplierNotFound => 'No encontramos al proveedor.';
+
+  @override
+  String get failureSupplierNameTaken => 'Ya hay un proveedor con ese nombre.';
+
+  @override
+  String get failureSupplierInactive =>
+      'Ese proveedor está desactivado: actívalo o elige otro.';
+
+  @override
+  String get failureSupplierNameTooShort =>
+      'Escribe el nombre del proveedor (al menos 2 letras).';
+
+  @override
+  String get failurePurchaseOrderNotFound =>
+      'No encontramos la orden de compra.';
+
+  @override
+  String get failureInvalidPurchaseTransition =>
+      'La orden cambió de estado. Actualiza para ver cómo quedó.';
+
+  @override
+  String get failureReceiveQuantityExceeded =>
+      'Estás recibiendo más unidades de las que faltan en la orden.';
+
+  @override
+  String get failurePaymentExceedsDue =>
+      'Los pagos registrados superan lo que se le debería al proveedor.';
+
+  @override
+  String get failurePurchaseSupplierRequired =>
+      'Elige el proveedor de la orden.';
+
+  @override
+  String get failureStoreClosed => 'La tienda está cerrada en este momento.';
+
+  @override
+  String get failureNotificationNotFound => 'No encontramos la notificación.';
+
+  @override
+  String get failureFileNotFound => 'No encontramos el archivo.';
+
+  @override
+  String get failureFileTooLarge => 'La imagen pesa más de 5 MB.';
+
+  @override
+  String get failureUnsupportedFileType => 'Usa una imagen JPG, PNG o WebP.';
+
+  @override
   String get failureFullNameRequired => 'Ingresa tu nombre y apellido.';
 
   @override
@@ -169,10 +465,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get failureNegativeCostPrice => 'El costo no puede ser negativo.';
-
-  @override
-  String get failureCostAbovePrice =>
-      'El costo no puede ser mayor al precio de venta.';
 
   @override
   String get failureNegativeStock => 'La cantidad no puede ser negativa.';
@@ -298,15 +590,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get authMethodEmail => 'Correo';
-
-  @override
-  String get authMethodPhone => 'Teléfono';
-
-  @override
-  String get authPhoneNumberLabel => 'Celular';
-
-  @override
   String get authEmailLabel => 'Correo electrónico';
 
   @override
@@ -314,9 +597,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authPasswordLabel => 'Contraseña';
-
-  @override
-  String get authSendCode => 'Enviar código';
 
   @override
   String get authCreateAccount => 'Crear cuenta';
@@ -332,15 +612,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ingresa para abrir tu caja y empezar a vender.';
 
   @override
-  String get authSignInWithGoogle => 'Continuar con Google';
-
-  @override
-  String get authSignInDivider => 'o ingresa con';
-
-  @override
-  String get authSignInPhoneHelper => 'Te enviaremos un código por SMS.';
-
-  @override
   String get authSignInPasswordHint => 'Mínimo 8 caracteres';
 
   @override
@@ -351,15 +622,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authSignInForgotPassword => '¿Olvidaste tu contraseña?';
-
-  @override
-  String authSignInPasswordResetSent(String email) {
-    return 'Te enviamos un enlace a $email para cambiar tu contraseña.';
-  }
-
-  @override
-  String get authSignInPasswordResetNeedsEmail =>
-      'Escribe tu correo y te enviamos un enlace para cambiar tu contraseña.';
 
   @override
   String get authSignInNoAccountPrompt => '¿Aún no tienes cuenta?';
@@ -375,12 +637,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Registra tu negocio y vende desde tu celular.';
 
   @override
-  String get authRegisterWithGoogle => 'Registrarme con Google';
-
-  @override
-  String get authRegisterDivider => 'o regístrate con';
-
-  @override
   String get authRegisterFullNameLabel => 'Nombre y apellido';
 
   @override
@@ -389,9 +645,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get authRegisterPhoneHelper =>
       'Te enviaremos un código por SMS para verificarlo.';
-
-  @override
-  String get authRegisterPasswordHelper => 'Mínimo 8 caracteres.';
 
   @override
   String get authRegisterTermsPrefix => 'Acepto los ';
@@ -407,50 +660,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authRegisterHaveAccountPrompt => '¿Ya tienes cuenta?';
-
-  @override
-  String get authPhoneVerificationStepLabel => 'Verificación';
-
-  @override
-  String get authPhoneVerificationTitle => 'Ingresa el código';
-
-  @override
-  String get authPhoneVerificationSentTo => 'Te enviamos 6 dígitos por SMS al ';
-
-  @override
-  String get authPhoneVerificationChangeNumber => 'Cambiar número';
-
-  @override
-  String get authPhoneVerificationResendHint =>
-      'Si no te llega, pide otro código.';
-
-  @override
-  String get authPhoneVerificationResend => 'Reenviar';
-
-  @override
-  String get authPhoneVerificationSubmit => 'Verificar';
-
-  @override
-  String get authPhoneVerificationViaWhatsApp =>
-      'Recibir el código por WhatsApp';
-
-  @override
-  String get authPhoneVerificationCodeResent => 'Te enviamos un nuevo código.';
-
-  @override
-  String get authPhoneVerificationCodeSentViaWhatsApp =>
-      'Te enviamos el código por WhatsApp.';
-
-  @override
-  String authDemoCodeTitle(String code) {
-    return 'Usa el código $code';
-  }
-
-  @override
-  String get authDemoCodeMessage => 'Modo demo: no se envían SMS.';
-
-  @override
-  String get authDemoCodeUse => 'Usar';
 
   @override
   String get authBusinessProfileStepLabel => 'Tu negocio';
@@ -502,6 +711,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authBusinessTypeTechnology => 'Tecnología';
+
+  @override
+  String get authBusinessTypeHardware => 'Ferretería';
+
+  @override
+  String get authBusinessTypePets => 'Mascotas';
 
   @override
   String get authBusinessTypeOther => 'Otro';
@@ -786,8 +1001,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get salesCheckoutTitle => 'Cobrar venta';
 
   @override
-  String salesCheckoutSubtitle(String number, String items) {
-    return 'Venta $number · $items';
+  String salesCheckoutSubtitle(String items) {
+    return 'Nueva venta · $items';
   }
 
   @override
@@ -2221,6 +2436,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inventorySupplierHint => 'Ej.: Importadora Andina';
 
   @override
+  String get inventorySupplierPickLabel => 'Proveedor';
+
+  @override
+  String get inventorySupplierPick => 'Elegir proveedor';
+
+  @override
+  String get inventorySupplierRemove => 'Quitar proveedor';
+
+  @override
   String inventoryStockNow(int count) {
     return 'Stock actual: $count';
   }
@@ -2253,7 +2477,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get failureReturnWindowClosed =>
-      'Pasaron más de 30 días desde la venta: ya no se puede devolver.';
+      'Ya pasó el plazo para devolver esta venta.';
 
   @override
   String get failureReturnQuantityExceeded =>
@@ -2933,4 +3157,2334 @@ class AppLocalizationsEs extends AppLocalizations {
   String saleDetailOnlineOrder(String number) {
     return 'Pedido en línea $number';
   }
+
+  @override
+  String get authSignInPasswordResetHelp =>
+      'Pídele al dueño del negocio que te genere una contraseña temporal desde Equipo.';
+
+  @override
+  String get authAccountPhoneOptional => 'Celular (opcional)';
+
+  @override
+  String get authChangePasswordTitle => 'Crea tu contraseña';
+
+  @override
+  String get authChangePasswordSubtitle =>
+      'Entraste con una contraseña temporal. Elige una nueva para continuar.';
+
+  @override
+  String get authCurrentPasswordLabel => 'Contraseña temporal o actual';
+
+  @override
+  String get authNewPasswordLabel => 'Nueva contraseña';
+
+  @override
+  String get authNewPasswordHelper =>
+      'Al menos 8 caracteres, con letras y números.';
+
+  @override
+  String get authChangePasswordSubmit => 'Guardar contraseña';
+
+  @override
+  String get contextSelectorTitle => '¿Dónde trabajas hoy?';
+
+  @override
+  String get contextSelectorBusiness => 'Negocio';
+
+  @override
+  String get contextSelectorBranch => 'Sucursal';
+
+  @override
+  String get contextSelectorNoBranches =>
+      'No tienes sucursales asignadas. Pide al dueño que te dé acceso.';
+
+  @override
+  String get contextSelectorConfirm => 'Continuar';
+
+  @override
+  String dashboardBranchLabel(String branch, String code) {
+    return '$branch · $code';
+  }
+
+  @override
+  String get moreSwitchContext => 'Cambiar de sucursal';
+
+  @override
+  String get moreSwitchContextHint =>
+      'Ventas, stock y caja son de cada sucursal';
+
+  @override
+  String get catalogVariantPriceLabel => 'Precio propio';
+
+  @override
+  String get catalogVariantPriceHelper =>
+      'Vacío: se vende al precio del producto.';
+
+  @override
+  String get catalogDetailMoreActions => 'Más opciones';
+
+  @override
+  String get catalogArchiveProduct => 'Archivar producto';
+
+  @override
+  String get catalogRestoreProduct => 'Restaurar producto';
+
+  @override
+  String get catalogArchivedBanner =>
+      'Producto archivado: no aparece en las listas ni se puede vender.';
+
+  @override
+  String get catalogBranchPriceAction => 'Precio en esta sucursal';
+
+  @override
+  String catalogBranchPriceTitle(String branch) {
+    return 'Precio en $branch';
+  }
+
+  @override
+  String catalogBranchPriceHelper(String price) {
+    return 'Precio general: $price';
+  }
+
+  @override
+  String get catalogBranchPriceRemove => 'Usar el precio general';
+
+  @override
+  String get catalogOtherBranchesTitle => 'Stock en otras sucursales';
+
+  @override
+  String catalogOtherBranchesUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unidades',
+      one: '1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inventoryTypeTransferOut => 'Transferencia enviada';
+
+  @override
+  String get inventoryTypeTransferIn => 'Transferencia recibida';
+
+  @override
+  String get inventoryFilterTransfers => 'Transferencias';
+
+  @override
+  String get failureTransferDestinationRequired =>
+      'Elige la sucursal de destino.';
+
+  @override
+  String get failureEmptyTransfer =>
+      'Agrega al menos un producto a la transferencia.';
+
+  @override
+  String get transfersTitle => 'Transferencias';
+
+  @override
+  String get transfersSubtitle => 'Stock entre tus sucursales';
+
+  @override
+  String get transfersIncoming => 'Por recibir';
+
+  @override
+  String get transfersOutgoing => 'Enviadas';
+
+  @override
+  String get transfersNew => 'Nueva transferencia';
+
+  @override
+  String get transfersLoadFailed => 'No pudimos cargar las transferencias';
+
+  @override
+  String get transfersEmptyIncomingTitle => 'Nada por recibir';
+
+  @override
+  String get transfersEmptyIncomingMessage =>
+      'Cuando otra sucursal te envíe productos, aparecerán aquí.';
+
+  @override
+  String get transfersEmptyOutgoingTitle => 'Sin transferencias enviadas';
+
+  @override
+  String get transfersEmptyOutgoingMessage =>
+      'Envía productos a otra sucursal con «Nueva transferencia».';
+
+  @override
+  String transfersFrom(String branch) {
+    return 'Desde $branch';
+  }
+
+  @override
+  String transfersTo(String branch) {
+    return 'Hacia $branch';
+  }
+
+  @override
+  String transfersUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unidades',
+      one: '1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferStatusDraft => 'Borrador';
+
+  @override
+  String get transferStatusSent => 'En camino';
+
+  @override
+  String get transferStatusReceived => 'Recibida';
+
+  @override
+  String get transferStatusCancelled => 'Cancelada';
+
+  @override
+  String get transferFormTitle => 'Nueva transferencia';
+
+  @override
+  String get transferFormDestination => 'Sucursal de destino';
+
+  @override
+  String get transferFormNoDestinations =>
+      'No hay otra sucursal activa a la que enviar.';
+
+  @override
+  String get transferFormAddProduct => 'Agregar producto';
+
+  @override
+  String get transferFormEmptyTitle => 'Agrega productos';
+
+  @override
+  String get transferFormEmptyMessage =>
+      'Elige los productos y las unidades que vas a enviar.';
+
+  @override
+  String transferFormAvailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count disponibles',
+      one: '1 disponible',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferFormSend => 'Crear y enviar';
+
+  @override
+  String transferFormSendUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enviar $count unidades',
+      one: 'Enviar 1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferFormSaveDraft => 'Guardar como borrador';
+
+  @override
+  String transferFormSent(String number) {
+    return 'Transferencia $number enviada';
+  }
+
+  @override
+  String transferFormDrafted(String number) {
+    return 'Transferencia $number guardada como borrador';
+  }
+
+  @override
+  String transferDetailRoute(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get transferDetailCreated => 'Creada';
+
+  @override
+  String get transferDetailSentAt => 'Enviada';
+
+  @override
+  String get transferDetailReceivedAt => 'Recibida';
+
+  @override
+  String get transferDetailLinesTitle => 'Productos';
+
+  @override
+  String transferDetailSentUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enviadas',
+      one: '1 enviada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transferDetailReceivedUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recibidas',
+      one: '1 recibida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transferDetailShortage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'faltan $count',
+      one: 'falta 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transferDetailShortageTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltaron $count unidades en el camino',
+      one: 'Faltó 1 unidad en el camino',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferDetailReceiveHint =>
+      'Cuenta lo que llegó y ajusta cada producto; lo que falte queda registrado como faltante.';
+
+  @override
+  String transferDetailReceive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Recibir $count unidades',
+      one: 'Recibir 1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferDetailReceivedDone =>
+      'Transferencia recibida: el stock ya está en esta sucursal';
+
+  @override
+  String get transferDetailSend => 'Enviar ahora';
+
+  @override
+  String get transferDetailCancel => 'Cancelar transferencia';
+
+  @override
+  String transferDetailCancelConfirm(String number) {
+    return '¿Cancelar la transferencia $number? No se moverá stock.';
+  }
+
+  @override
+  String get transferDetailCancelled => 'Transferencia cancelada';
+
+  @override
+  String get accountTransfersHint => 'Envía y recibe stock entre sucursales';
+
+  @override
+  String get paymentMethodOther => 'Otro';
+
+  @override
+  String get failurePaymentMethodNameInvalid =>
+      'El nombre del método debe tener entre 2 y 40 caracteres.';
+
+  @override
+  String get paymentMethodsTitle => 'Métodos de pago';
+
+  @override
+  String get paymentMethodsSubtitle =>
+      'Arrastra para elegir el orden en el cobro';
+
+  @override
+  String get paymentMethodsAddTitle => 'Agregar método';
+
+  @override
+  String get paymentMethodsEditTitle => 'Editar método';
+
+  @override
+  String get paymentMethodsLoadFailed =>
+      'No pudimos cargar los métodos de pago';
+
+  @override
+  String get paymentMethodsInactiveTitle => 'Desactivados';
+
+  @override
+  String get paymentMethodsOnlineTag => 'en la tienda';
+
+  @override
+  String get paymentMethodsReferenceTag => 'pide referencia';
+
+  @override
+  String get paymentMethodsTypeLabel => 'Tipo';
+
+  @override
+  String get paymentMethodsNameLabel => 'Nombre';
+
+  @override
+  String get paymentMethodsNameHint => 'Ej.: QR Banco Unión';
+
+  @override
+  String get paymentMethodsDetailsLabel => 'Datos para el cliente';
+
+  @override
+  String get paymentMethodsDetailsHint =>
+      'Cuenta, titular o lo que necesite para pagar';
+
+  @override
+  String get paymentMethodsShowOnline => 'Mostrar en la tienda en línea';
+
+  @override
+  String get paymentMethodsRequiresReference => 'Pide referencia';
+
+  @override
+  String get paymentMethodsRequiresReferenceHint =>
+      'Al cobrar hay que anotar el número de la transferencia o del voucher.';
+
+  @override
+  String get paymentMethodsSaved => 'Método de pago guardado';
+
+  @override
+  String get paymentMethodsQrTitle => 'Imagen del QR';
+
+  @override
+  String get paymentMethodsQrSubtitle =>
+      'La foto del QR que escanean tus clientes';
+
+  @override
+  String get paymentMethodsQrSaved => 'QR guardado';
+
+  @override
+  String get accountPaymentMethodsHint =>
+      'Efectivo, QR, tarjeta y el orden del cobro';
+
+  @override
+  String get failureCashRegisterNameInvalid =>
+      'El nombre de la caja debe tener entre 2 y 40 caracteres.';
+
+  @override
+  String get cashRegisterClosedToast => 'Caja cerrada';
+
+  @override
+  String get cashRegisterBlindTitle => 'Cuenta el efectivo';
+
+  @override
+  String get cashRegisterBlindMessage =>
+      'Cuenta todo el efectivo de la caja e ingrésalo abajo. El encargado revisa si cuadra.';
+
+  @override
+  String get cashRegisterCashInLabel => 'Entradas de efectivo';
+
+  @override
+  String get cashRegisterCashOutLabel => 'Salidas de efectivo';
+
+  @override
+  String get cashRegisterPickerTitle => 'Elige la caja';
+
+  @override
+  String get cashRegisterPickerClosed => 'Cerrada';
+
+  @override
+  String cashRegisterPickerOpenBy(String name, String time) {
+    return 'Abierta por $name · desde $time';
+  }
+
+  @override
+  String get cashRegisterPickerNoRegisters =>
+      'Esta sucursal no tiene cajas activas. Pide al encargado que agregue una.';
+
+  @override
+  String get cashRegisterPickRegisterFirst => 'Elige una caja para abrirla';
+
+  @override
+  String get cashRegisterActionsTitle => 'Caja';
+
+  @override
+  String get cashRegisterActionClose => 'Cerrar caja';
+
+  @override
+  String get cashRegisterActionSwitch => 'Cambiar de caja';
+
+  @override
+  String get cashRegisterActionSwitchHint =>
+      'Sigue abierta; vuelves a elegir con cuál trabajar';
+
+  @override
+  String salesCashRegisterNamedOpenStatus(String name) {
+    return '$name abierta';
+  }
+
+  @override
+  String get cashRegisterRegisterLabel => 'Caja';
+
+  @override
+  String get cashRegistersTitle => 'Cajas';
+
+  @override
+  String get cashRegistersAddTitle => 'Agregar caja';
+
+  @override
+  String get cashRegistersRenameTitle => 'Renombrar caja';
+
+  @override
+  String get cashRegistersNameHint => 'Ej.: Caja 2';
+
+  @override
+  String get cashRegistersSaved => 'Caja guardada';
+
+  @override
+  String get cashRegistersLoadFailed => 'No pudimos cargar las cajas';
+
+  @override
+  String get cashRegistersInactive => 'Desactivada';
+
+  @override
+  String get accountCashRegistersHint => 'Las cajas de esta sucursal';
+
+  @override
+  String get failureInvalidCashMovementAmount =>
+      'Ingresa un monto mayor a cero.';
+
+  @override
+  String get cashMovementReasonChangeFund => 'Fondo de cambio';
+
+  @override
+  String get cashMovementReasonExpense => 'Gasto';
+
+  @override
+  String get cashMovementReasonWithdrawal => 'Retiro';
+
+  @override
+  String get cashMovementReasonSupplierPayment => 'Pago a proveedor';
+
+  @override
+  String get cashMovementReasonOther => 'Otro';
+
+  @override
+  String get cashMovementsTitle => 'Entradas y salidas';
+
+  @override
+  String get cashMovementsRecordTitle => 'Registrar entrada o salida';
+
+  @override
+  String get cashMovementsIn => 'Entrada';
+
+  @override
+  String get cashMovementsOut => 'Salida';
+
+  @override
+  String get cashMovementsReasonLabel => 'Motivo';
+
+  @override
+  String get cashMovementsAmountLabel => 'Monto';
+
+  @override
+  String get cashMovementsDescriptionLabel => 'Detalle';
+
+  @override
+  String get cashMovementsDescriptionHint =>
+      'Ej.: bolsas, almuerzo, depósito al banco';
+
+  @override
+  String get cashMovementsAddPhoto => 'Foto del comprobante';
+
+  @override
+  String get cashMovementsChangePhoto => 'Cambiar foto';
+
+  @override
+  String get cashMovementsPhotoTitle => 'Foto del comprobante';
+
+  @override
+  String get cashMovementsPhotoSubtitle =>
+      'La factura o el recibo de la entrada o salida';
+
+  @override
+  String cashMovementsInSaved(String amount) {
+    return 'Entrada de $amount registrada';
+  }
+
+  @override
+  String cashMovementsOutSaved(String amount) {
+    return 'Salida de $amount registrada';
+  }
+
+  @override
+  String get cashMovementsEmptyTitle => 'Sin entradas ni salidas';
+
+  @override
+  String get cashMovementsEmptyMessage =>
+      'Registra aquí el dinero que pones o sacas de la caja fuera de una venta.';
+
+  @override
+  String get cashMovementsLoadFailed =>
+      'No pudimos cargar los movimientos de caja';
+
+  @override
+  String get cashRegisterActionMovements => 'Entradas y salidas';
+
+  @override
+  String get cashSessionsTitle => 'Historial de cierres';
+
+  @override
+  String get cashSessionsLoadFailed => 'No pudimos cargar los cierres';
+
+  @override
+  String get cashSessionsEmptyTitle => 'Todavía no hay cierres';
+
+  @override
+  String get cashSessionsEmptyMessage =>
+      'Cada caja cerrada aparecerá aquí con su diferencia.';
+
+  @override
+  String cashSessionsOpenedBy(String name) {
+    return 'Abierta por $name';
+  }
+
+  @override
+  String cashSessionsClosedBy(String name) {
+    return 'Cerrada por $name';
+  }
+
+  @override
+  String get cashSessionsOpen => 'Abierta';
+
+  @override
+  String get cashSessionsBalanced => 'Cuadró';
+
+  @override
+  String get cashSessionsOpenedLabel => 'Apertura';
+
+  @override
+  String get cashSessionsClosedLabel => 'Cierre';
+
+  @override
+  String get accountCashSessionsHint => 'Cierres de caja y sus diferencias';
+
+  @override
+  String get salesNewSale => 'Nueva venta';
+
+  @override
+  String get salesCheckoutAddPayment => 'Agregar otro pago';
+
+  @override
+  String get salesCheckoutPaymentsTitle => 'Pagos';
+
+  @override
+  String get salesCheckoutPaymentAmount => 'Monto';
+
+  @override
+  String get salesCheckoutReceivedShort => 'Recibido';
+
+  @override
+  String get salesCheckoutReference => 'Referencia';
+
+  @override
+  String get salesCheckoutReferenceHint => 'N.º de transferencia o voucher';
+
+  @override
+  String get salesCheckoutRemovePayment => 'Quitar este pago';
+
+  @override
+  String get salesCheckoutPaymentsBalanced => 'Los pagos cubren el total';
+
+  @override
+  String salesCheckoutPaymentsMissing(String amount) {
+    return 'Falta $amount';
+  }
+
+  @override
+  String salesCheckoutPaymentsOver(String amount) {
+    return 'Sobra $amount';
+  }
+
+  @override
+  String salesCheckoutChangeShort(String amount) {
+    return 'Cambio $amount';
+  }
+
+  @override
+  String salesCheckoutPricesUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Actualizamos el precio de $count productos',
+      one: 'Actualizamos el precio de 1 producto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String receiptReferenceLabel(String reference) {
+    return 'Ref. $reference';
+  }
+
+  @override
+  String get salesSplitPayment => 'Pago dividido';
+
+  @override
+  String receiptBranchLabel(String name) {
+    return 'Sucursal $name';
+  }
+
+  @override
+  String receiptPhone(String phone) {
+    return 'Tel. $phone';
+  }
+
+  @override
+  String get failureInvalidSettingValue =>
+      'Revisa los valores: los días van de 0 a 365 y el stock de 0 a 100.000.';
+
+  @override
+  String get settingsTitle => 'Ajustes del negocio';
+
+  @override
+  String get settingsSubtitle => 'Reglas que siguen todas las sucursales';
+
+  @override
+  String get settingsSaved => 'Ajustes guardados';
+
+  @override
+  String get settingsReturnDaysTitle => 'Días para devolver';
+
+  @override
+  String get settingsReturnDaysCaption =>
+      'Hasta cuántos días después de la venta se aceptan devoluciones. 0 = solo el mismo día.';
+
+  @override
+  String get settingsDaysSuffix => 'días';
+
+  @override
+  String get settingsLowStockTitle => 'Mínimo por defecto';
+
+  @override
+  String get settingsLowStockCaption =>
+      'Con estas unidades o menos el producto aparece como \"Stock bajo\" y en \"Reponer stock\", salvo que tenga un mínimo propio.';
+
+  @override
+  String get settingsUnitsSuffix => 'unidades';
+
+  @override
+  String get settingsSaleWithoutDrawerTitle => 'Vender sin caja abierta';
+
+  @override
+  String get settingsSaleWithoutDrawerCaption =>
+      'Permite cobrar sin abrir caja. Esas ventas no suman a ninguna caja y solo se anulan el mismo día.';
+
+  @override
+  String get settingsCostModeTitle => 'Costo al ingresar mercadería';
+
+  @override
+  String get settingsCostModeLast => 'Último';
+
+  @override
+  String get settingsCostModeAverage => 'Promedio';
+
+  @override
+  String get settingsCostModeManual => 'Manual';
+
+  @override
+  String get settingsCostModeLastCaption =>
+      'El costo del producto pasa a ser el último que pagaste.';
+
+  @override
+  String get settingsCostModeAverageCaption =>
+      'El costo se promedia con el stock de todas las sucursales.';
+
+  @override
+  String get settingsCostModeManualCaption =>
+      'Los ingresos no cambian el costo: lo editas tú en el producto.';
+
+  @override
+  String get accountSettingsHint =>
+      'Devoluciones, stock bajo, venta sin caja y costo';
+
+  @override
+  String get salesWithoutDrawerStatus => 'Sin caja';
+
+  @override
+  String get salesWithoutDrawerBanner =>
+      'Vendiendo sin caja: estas ventas no suman a ninguna caja.';
+
+  @override
+  String get cashRegisterActionOpen => 'Abrir caja';
+
+  @override
+  String get commonDone => 'Listo';
+
+  @override
+  String get teamTitle => 'Equipo';
+
+  @override
+  String teamSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas',
+      one: '1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamLoadFailed => 'No pudimos cargar el equipo';
+
+  @override
+  String get teamAddTitle => 'Agregar miembro';
+
+  @override
+  String get teamAddAction => 'Agregar al equipo';
+
+  @override
+  String get teamNameLabel => 'Nombre y apellido';
+
+  @override
+  String get teamNameHint => 'Ej.: Lucía Condori';
+
+  @override
+  String get teamEmailLabel => 'Correo';
+
+  @override
+  String get teamPhoneLabel => 'Celular';
+
+  @override
+  String get teamPasswordLabel => 'Contraseña inicial';
+
+  @override
+  String get teamPasswordHelper =>
+      'Mínimo 8 caracteres, con letras y números. Se le pedirá cambiarla al entrar.';
+
+  @override
+  String get teamShowPassword => 'Mostrar contraseña';
+
+  @override
+  String get teamGeneratePassword => 'Generar';
+
+  @override
+  String get teamRoleLabel => 'Rol';
+
+  @override
+  String teamRolePermissionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count permisos',
+      one: '1 permiso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamSeePermissions => 'Ver permisos';
+
+  @override
+  String get teamBranchesLabel => 'Sucursales';
+
+  @override
+  String get teamAllBranches => 'Todas las sucursales';
+
+  @override
+  String get teamAllBranchesShort => 'Todas';
+
+  @override
+  String get teamOwner => 'Dueño';
+
+  @override
+  String get teamSuspended => 'Suspendido';
+
+  @override
+  String teamLastLogin(String date) {
+    return 'Último ingreso: $date';
+  }
+
+  @override
+  String get teamAddedTitle => 'Listo: comparte estos datos';
+
+  @override
+  String get teamCredentialsOnce => 'Esta contraseña se muestra solo ahora.';
+
+  @override
+  String get teamShareCredentials => 'Compartir los datos';
+
+  @override
+  String get teamCopy => 'Copiar';
+
+  @override
+  String get teamCopied => 'Copiado';
+
+  @override
+  String teamCredentialsMessage(
+    String name,
+    String business,
+    String email,
+    String password,
+  ) {
+    return 'Hola $name, ya tienes acceso a $business en Cumavi. Entra con tu correo $email y la contraseña $password. Te pedirá cambiarla al entrar.';
+  }
+
+  @override
+  String teamHadAccount(String name) {
+    return '$name ya tenía cuenta en Cumavi: entra con su contraseña de siempre.';
+  }
+
+  @override
+  String get teamMemberSaved => 'Cambios guardados';
+
+  @override
+  String get teamOwnerNote =>
+      'El dueño tiene todos los permisos y no se cambia desde aquí.';
+
+  @override
+  String get teamSuspendedNote =>
+      'Acceso suspendido: no puede entrar a este negocio.';
+
+  @override
+  String get teamSuspend => 'Suspender acceso';
+
+  @override
+  String get teamReactivate => 'Reactivar acceso';
+
+  @override
+  String teamSuspendedDone(String name) {
+    return 'Suspendiste el acceso de $name';
+  }
+
+  @override
+  String teamReactivated(String name) {
+    return '$name puede volver a entrar';
+  }
+
+  @override
+  String get teamResetPassword => 'Resetear contraseña';
+
+  @override
+  String teamResetPasswordConfirm(String name) {
+    return 'Se cerrarán las sesiones de $name y recibirá una contraseña temporal.';
+  }
+
+  @override
+  String get teamResetDoneTitle => 'Nueva contraseña temporal';
+
+  @override
+  String get teamRemove => 'Quitar del equipo';
+
+  @override
+  String teamRemoveConfirm(String name) {
+    return '$name ya no podrá entrar a este negocio. Sus ventas y movimientos se conservan.';
+  }
+
+  @override
+  String teamRemoved(String name) {
+    return 'Quitaste a $name del equipo';
+  }
+
+  @override
+  String get accountTeamHint => 'Miembros, roles y sucursales';
+
+  @override
+  String get teamModuleBusiness => 'Negocio';
+
+  @override
+  String get teamModuleBranches => 'Sucursales y cajas';
+
+  @override
+  String get teamModuleTeam => 'Equipo';
+
+  @override
+  String get teamModuleCatalog => 'Productos';
+
+  @override
+  String get teamModuleInventory => 'Inventario';
+
+  @override
+  String get teamModulePayments => 'Métodos de pago';
+
+  @override
+  String get teamModuleCash => 'Caja';
+
+  @override
+  String get teamModuleSales => 'Ventas';
+
+  @override
+  String get teamModuleCustomers => 'Clientes';
+
+  @override
+  String get teamModulePurchases => 'Compras';
+
+  @override
+  String get teamModuleEcommerce => 'Tienda en línea';
+
+  @override
+  String get teamModuleReports => 'Reportes';
+
+  @override
+  String get quickSwitchTitle => '¿Quién usa el celular?';
+
+  @override
+  String get quickSwitchSubtitle => 'Elige tu nombre y escribe tu PIN';
+
+  @override
+  String get quickSwitchLoadFailed => 'No pudimos cargar al equipo';
+
+  @override
+  String get quickSwitchEmpty =>
+      'Nadie tiene PIN en esta sucursal todavía. Cada persona lo crea en Más → Mi PIN.';
+
+  @override
+  String get quickSwitchYou => 'Tú';
+
+  @override
+  String quickSwitchEnterPin(String name) {
+    return 'PIN de $name';
+  }
+
+  @override
+  String quickSwitchAttemptsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Te quedan $count intentos.',
+      one: 'Te queda 1 intento.',
+    );
+    return 'PIN incorrecto. $_temp0';
+  }
+
+  @override
+  String quickSwitchLockedFor(int minutes) {
+    return 'Demasiados intentos. Prueba de nuevo en $minutes min.';
+  }
+
+  @override
+  String get quickSwitchSignInWithEmail => 'Entrar con correo y contraseña';
+
+  @override
+  String get quickSwitchErase => 'Borrar';
+
+  @override
+  String get quickSwitchConfirm => 'Entrar';
+
+  @override
+  String get quickSwitchBack => 'Elegir a otra persona';
+
+  @override
+  String quickSwitchWelcome(String name) {
+    return 'Hola, $name';
+  }
+
+  @override
+  String get lockTitle => 'Celular bloqueado';
+
+  @override
+  String get lockSubtitle => 'Elige tu nombre y escribe tu PIN para seguir';
+
+  @override
+  String get accountSwitchUser => 'Cambiar usuario';
+
+  @override
+  String get accountLock => 'Bloquear';
+
+  @override
+  String get accountSectionDevice => 'Este celular';
+
+  @override
+  String get accountPinTitle => 'Mi PIN';
+
+  @override
+  String get accountPinHintSet =>
+      'Para cambiar de usuario sin escribir tu correo';
+
+  @override
+  String get accountPinHintMissing => 'Créalo para cambiar rápido de usuario';
+
+  @override
+  String get accountAutoLockTitle => 'Bloqueo automático';
+
+  @override
+  String get accountAutoLockNever => 'Nunca';
+
+  @override
+  String accountAutoLockAfter(int minutes) {
+    return 'Tras $minutes min sin usarlo';
+  }
+
+  @override
+  String get accountAutoLockNeedsPin =>
+      'Crea tu PIN primero: sin él no podrías volver a entrar.';
+
+  @override
+  String get pinFormTitle => 'Mi PIN';
+
+  @override
+  String get pinFormSubtitleNew => 'Crea tu PIN';
+
+  @override
+  String get pinFormSubtitleChange => 'Cambia tu PIN';
+
+  @override
+  String get pinFormIntro =>
+      'Con tu PIN cambias de usuario en un celular compartido sin escribir tu correo, y desbloqueas el celular. Vale solo para este negocio.';
+
+  @override
+  String get pinFormPinLabel => 'PIN nuevo (4 a 6 números)';
+
+  @override
+  String get pinFormConfirmLabel => 'Repite el PIN';
+
+  @override
+  String get pinFormPasswordLabel => 'Tu contraseña actual';
+
+  @override
+  String get pinFormSave => 'Guardar PIN';
+
+  @override
+  String get pinFormSaved => 'PIN guardado';
+
+  @override
+  String get teamClearPin => 'Borrar PIN';
+
+  @override
+  String teamClearPinConfirm(String name) {
+    return '$name tendrá que crear un PIN nuevo para cambiar de usuario en el celular.';
+  }
+
+  @override
+  String teamPinCleared(String name) {
+    return 'PIN de $name borrado';
+  }
+
+  @override
+  String get teamHasPin => 'Tiene PIN para cambiar de usuario';
+
+  @override
+  String get teamTabMembers => 'Miembros';
+
+  @override
+  String get teamTabRoles => 'Roles';
+
+  @override
+  String get teamRoleAddTitle => 'Nuevo rol';
+
+  @override
+  String get teamRoleEditTitle => 'Editar rol';
+
+  @override
+  String get teamRoleNameLabel => 'Nombre del rol';
+
+  @override
+  String get teamRoleNameHint => 'Ej.: Vendedor senior';
+
+  @override
+  String get teamRoleDescriptionLabel => 'Descripción';
+
+  @override
+  String get teamRoleDescriptionHint => 'Qué hace quien tiene este rol';
+
+  @override
+  String get teamRoleCopyFrom => 'Copiar permisos de';
+
+  @override
+  String get teamRolePermissionsLabel => 'Permisos';
+
+  @override
+  String get teamRoleSensitiveHint => 'Sensible: queda en la actividad';
+
+  @override
+  String get teamRoleTemplate => 'Plantilla';
+
+  @override
+  String get teamRoleTemplateNote =>
+      'Es una plantilla: puedes editarla, pero no borrarla.';
+
+  @override
+  String teamRoleMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count miembros',
+      one: '1 miembro',
+      zero: 'Sin miembros',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamRoleMembersTitle => 'Miembros con este rol';
+
+  @override
+  String get teamRoleNoMembers => 'Nadie tiene este rol todavía.';
+
+  @override
+  String get teamRoleEdit => 'Editar rol';
+
+  @override
+  String get teamRoleSaved => 'Rol guardado';
+
+  @override
+  String get teamRoleDelete => 'Borrar rol';
+
+  @override
+  String teamRoleDeleteConfirm(String name) {
+    return 'El rol $name se borrará. No se puede deshacer.';
+  }
+
+  @override
+  String teamRoleDeleted(String name) {
+    return 'Rol $name borrado';
+  }
+
+  @override
+  String get teamRoleOwnerNote =>
+      'El dueño tiene todos los permisos, sin importar su rol.';
+
+  @override
+  String get onlineStoreBranchesTitle => 'Sucursales';
+
+  @override
+  String get onlineStoreBranchesCaption =>
+      'Cada sucursal decide si vende en línea, cómo entrega y en qué horario.';
+
+  @override
+  String get onlineStoreBranchesReadOnly =>
+      'Solo quien administra las sucursales puede cambiar esto.';
+
+  @override
+  String get onlineStoreSellsOnline => 'Vende en línea';
+
+  @override
+  String get onlineStoreSellsOnlineCaption =>
+      'Su stock y su horario aparecen en la web.';
+
+  @override
+  String get onlineStoreDeliveryFrom => 'Los envíos salen de';
+
+  @override
+  String get onlineStoreDeliveryNone =>
+      'Activa el delivery en una sucursal que venda en línea para hacer envíos.';
+
+  @override
+  String get orderCheckoutNeedsDrawer => 'Abre la caja para cobrar el pedido.';
+
+  @override
+  String get notificationsTitle => 'Notificaciones';
+
+  @override
+  String notificationsUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sin leer',
+      one: '1 sin leer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsMarkAllRead => 'Marcar todo como leído';
+
+  @override
+  String get notificationsLoadFailed => 'No pudimos cargar las notificaciones';
+
+  @override
+  String get notificationsEmpty => 'No tienes notificaciones';
+
+  @override
+  String get notificationsEmptyHint =>
+      'Aquí verás los pedidos nuevos, los cierres con diferencia y las transferencias que te envían.';
+
+  @override
+  String get notificationsLoadMore => 'Ver más';
+
+  @override
+  String get orderOtherBranch =>
+      'Puede ser de otra sucursal: cámbiala desde Inicio para verlo.';
+
+  @override
+  String get customersTitle => 'Clientes';
+
+  @override
+  String customersSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clientes',
+      one: '1 cliente',
+      zero: 'Ningún cliente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customersSearchHint => 'Nombre, celular o CI/NIT';
+
+  @override
+  String get customersAdd => 'Nuevo cliente';
+
+  @override
+  String get customersLoadFailed => 'No pudimos cargar los clientes';
+
+  @override
+  String get customersEmptyTitle => 'Todavía no tienes clientes';
+
+  @override
+  String get customersEmptyMessage =>
+      'Agrégalos al cobrar o desde aquí. Los pedidos en línea los crean solos.';
+
+  @override
+  String get customersNoResultsTitle => 'Sin resultados';
+
+  @override
+  String customersNoResultsMessage(String query) {
+    return 'No hay clientes que coincidan con «$query».';
+  }
+
+  @override
+  String customersPurchases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count compras',
+      one: '1 compra',
+      zero: 'Sin compras',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customersSourceOnline => 'En línea';
+
+  @override
+  String get customerPickerTitle => 'Cliente de la venta';
+
+  @override
+  String get customerFormEditTitle => 'Editar cliente';
+
+  @override
+  String get customerFormNameLabel => 'Nombre';
+
+  @override
+  String get customerFormNameHint => 'Ej. María Flores';
+
+  @override
+  String get customerFormPhoneLabel => 'Celular';
+
+  @override
+  String get customerFormPhoneHint => 'Ej. 71234567';
+
+  @override
+  String get customerFormDocLabel => 'Documento';
+
+  @override
+  String get customerFormDocNumberHint => 'Número';
+
+  @override
+  String get customerFormInvoiceNameLabel => 'Razón social';
+
+  @override
+  String get customerFormInvoiceNameHint => 'Para el comprobante';
+
+  @override
+  String get customerFormEmailLabel => 'Correo';
+
+  @override
+  String get customerFormAddressLabel => 'Dirección';
+
+  @override
+  String get customerFormNoteLabel => 'Nota';
+
+  @override
+  String get customerFormSave => 'Guardar cliente';
+
+  @override
+  String get customerSaved => 'Cliente guardado';
+
+  @override
+  String customerCreated(String name) {
+    return 'Agregaste a $name';
+  }
+
+  @override
+  String customerDetailSince(String date) {
+    return 'Cliente desde el $date';
+  }
+
+  @override
+  String get customerDetailSpent => 'Total comprado';
+
+  @override
+  String get customerDetailPurchases => 'Compras';
+
+  @override
+  String get customerDetailLastPurchase => 'Última compra';
+
+  @override
+  String get customerDetailWhatsApp => 'WhatsApp';
+
+  @override
+  String get customerDetailCall => 'Llamar';
+
+  @override
+  String customerDetailWhatsAppMessage(String name, String business) {
+    return 'Hola $name, te escribimos de $business.';
+  }
+
+  @override
+  String get customerDetailHistory => 'Historial de compras';
+
+  @override
+  String get customerDetailHistoryEmpty => 'Todavía no tiene compras.';
+
+  @override
+  String get customerDetailHistoryFailed => 'No pudimos cargar sus compras.';
+
+  @override
+  String get customerDelete => 'Borrar cliente';
+
+  @override
+  String customerDeleteConfirm(String name) {
+    return '¿Borrar a $name? Sus ventas lo seguirán mostrando.';
+  }
+
+  @override
+  String customerDeleted(String name) {
+    return 'Borraste a $name';
+  }
+
+  @override
+  String get accountCustomersHint => 'Datos, compras y WhatsApp';
+
+  @override
+  String get salesCheckoutCustomerLabel => 'Cliente';
+
+  @override
+  String get salesCheckoutCustomerAdd => 'Agregar cliente (opcional)';
+
+  @override
+  String get salesCheckoutCustomerRemove => 'Quitar cliente';
+
+  @override
+  String get receiptCustomerLabel => 'Cliente';
+
+  @override
+  String get receiptCiLabel => 'CI';
+
+  @override
+  String get receiptNitLabel => 'NIT';
+
+  @override
+  String get saleDetailCustomer => 'Cliente';
+
+  @override
+  String get activityTitle => 'Actividad';
+
+  @override
+  String get accountActivityHint =>
+      'Anulaciones, ajustes, cambios del equipo y accesos';
+
+  @override
+  String get activityFilterAll => 'Todo';
+
+  @override
+  String get activityFilterSales => 'Ventas';
+
+  @override
+  String get activityFilterCash => 'Caja';
+
+  @override
+  String get activityFilterInventory => 'Inventario';
+
+  @override
+  String get activityFilterPurchases => 'Compras';
+
+  @override
+  String get activityFilterTeam => 'Equipo';
+
+  @override
+  String get activityFilterAccess => 'Acceso';
+
+  @override
+  String get activityLoadFailed => 'No pudimos cargar la actividad';
+
+  @override
+  String get activityEmptyTitle => 'Nada por aquí todavía';
+
+  @override
+  String get activityEmptyMessage =>
+      'Aquí verás las anulaciones, los ajustes de stock, las compras, los cambios del equipo y los accesos.';
+
+  @override
+  String get activityToday => 'Hoy';
+
+  @override
+  String get activityYesterday => 'Ayer';
+
+  @override
+  String get activitySomeone => 'Alguien';
+
+  @override
+  String get activityDetailWho => 'Quién';
+
+  @override
+  String get activityDetailWhen => 'Cuándo';
+
+  @override
+  String get activityDetailAction => 'Acción';
+
+  @override
+  String activityActionSaleCancelled(String name) {
+    return '$name anuló una venta';
+  }
+
+  @override
+  String activityActionSaleReturned(String name) {
+    return '$name registró una devolución';
+  }
+
+  @override
+  String activityActionCashWithdrawn(String name) {
+    return '$name sacó efectivo de la caja';
+  }
+
+  @override
+  String activityActionCashClosedWithDifference(String name) {
+    return '$name cerró la caja con diferencia';
+  }
+
+  @override
+  String activityActionStockAdjusted(String name) {
+    return '$name ajustó el stock';
+  }
+
+  @override
+  String activityActionProductArchived(String name) {
+    return '$name archivó un producto';
+  }
+
+  @override
+  String activityActionProductRestored(String name) {
+    return '$name reactivó un producto';
+  }
+
+  @override
+  String activityActionProductPriceChanged(String name) {
+    return '$name cambió un precio';
+  }
+
+  @override
+  String activityActionProductCostChanged(String name) {
+    return '$name cambió un costo';
+  }
+
+  @override
+  String activityActionMemberCreated(String name) {
+    return '$name agregó a un miembro';
+  }
+
+  @override
+  String activityActionMemberUpdated(String name) {
+    return '$name cambió el acceso de un miembro';
+  }
+
+  @override
+  String activityActionMemberRoleChanged(String name) {
+    return '$name cambió el rol de un miembro';
+  }
+
+  @override
+  String activityActionMemberSuspended(String name) {
+    return '$name suspendió a un miembro';
+  }
+
+  @override
+  String activityActionMemberRemoved(String name) {
+    return '$name quitó a un miembro';
+  }
+
+  @override
+  String activityActionRoleCreated(String name) {
+    return '$name creó un rol';
+  }
+
+  @override
+  String activityActionRoleUpdated(String name) {
+    return '$name cambió los permisos de un rol';
+  }
+
+  @override
+  String activityActionRoleDeleted(String name) {
+    return '$name borró un rol';
+  }
+
+  @override
+  String activityActionPasswordChanged(String name) {
+    return '$name cambió su contraseña';
+  }
+
+  @override
+  String activityActionPasswordReset(String name) {
+    return '$name reseteó una contraseña';
+  }
+
+  @override
+  String activityActionAccountLocked(String name) {
+    return 'La cuenta de $name se bloqueó por intentos fallidos';
+  }
+
+  @override
+  String activityActionPinSet(String name) {
+    return '$name definió su PIN';
+  }
+
+  @override
+  String activityActionPinCleared(String name) {
+    return '$name borró el PIN de un miembro';
+  }
+
+  @override
+  String activityActionPinFailed(String name) {
+    return 'PIN incorrecto en el celular de $name';
+  }
+
+  @override
+  String activityActionPinLocked(String name) {
+    return 'PIN bloqueado por intentos en el celular de $name';
+  }
+
+  @override
+  String activityActionPinSwitch(String name) {
+    return '$name tomó el celular con su PIN';
+  }
+
+  @override
+  String activityActionBusinessCreated(String name) {
+    return '$name registró el negocio';
+  }
+
+  @override
+  String activityActionBusinessUpdated(String name) {
+    return '$name editó los datos del negocio';
+  }
+
+  @override
+  String activityActionBusinessSuspended(String name) {
+    return '$name suspendió el negocio';
+  }
+
+  @override
+  String activityActionBusinessReactivated(String name) {
+    return '$name reactivó el negocio';
+  }
+
+  @override
+  String activityActionBranchDeactivated(String name) {
+    return '$name desactivó una sucursal';
+  }
+
+  @override
+  String activityActionBranchDefaultChanged(String name) {
+    return '$name cambió la sucursal principal';
+  }
+
+  @override
+  String activityActionCustomerDeleted(String name) {
+    return '$name borró un cliente';
+  }
+
+  @override
+  String activityActionPaymentMethodUpdated(String name) {
+    return '$name cambió un método de pago';
+  }
+
+  @override
+  String activityActionStoreUpdated(String name) {
+    return '$name cambió la tienda en línea';
+  }
+
+  @override
+  String activityActionPurchaseConfirmed(String name) {
+    return '$name confirmó una orden de compra';
+  }
+
+  @override
+  String activityActionPurchaseReceived(String name) {
+    return '$name recibió mercadería de una compra';
+  }
+
+  @override
+  String activityActionPurchaseCancelled(String name) {
+    return '$name canceló una orden de compra';
+  }
+
+  @override
+  String activityActionPurchaseClosed(String name) {
+    return '$name cerró una compra con pendientes';
+  }
+
+  @override
+  String activityActionPurchasePaid(String name) {
+    return '$name registró un pago a un proveedor';
+  }
+
+  @override
+  String activityActionSupplierCreated(String name) {
+    return '$name agregó un proveedor';
+  }
+
+  @override
+  String activityActionSupplierUpdated(String name) {
+    return '$name editó un proveedor';
+  }
+
+  @override
+  String activityActionSupplierDeactivated(String name) {
+    return '$name desactivó un proveedor';
+  }
+
+  @override
+  String activityActionUnknown(String name, String action) {
+    return '$name: $action';
+  }
+
+  @override
+  String get purchasesTitle => 'Compras';
+
+  @override
+  String get accountPurchasesHint => 'Órdenes de compra y proveedores';
+
+  @override
+  String get purchasesTabOrders => 'Órdenes';
+
+  @override
+  String get purchasesTabPayables => 'Por pagar';
+
+  @override
+  String get purchasesTabSuppliers => 'Proveedores';
+
+  @override
+  String get purchasesNewOrder => 'Nueva orden';
+
+  @override
+  String get purchasesLoadFailed => 'No pudimos cargar las compras';
+
+  @override
+  String get purchasesEmptyTitle => 'Sin órdenes de compra';
+
+  @override
+  String get purchasesEmptyMessage =>
+      'Crea una orden para pedirle mercadería a un proveedor.';
+
+  @override
+  String get purchaseStatusDraft => 'Borrador';
+
+  @override
+  String get purchaseStatusConfirmed => 'Confirmada';
+
+  @override
+  String get purchaseStatusPartiallyReceived => 'Recibida en parte';
+
+  @override
+  String get purchaseStatusReceived => 'Recibida';
+
+  @override
+  String get purchaseStatusCancelled => 'Cancelada';
+
+  @override
+  String get purchaseStatusClosed => 'Cerrada con pendientes';
+
+  @override
+  String get purchaseFilterAll => 'Todas';
+
+  @override
+  String get purchaseFilterDrafts => 'Borradores';
+
+  @override
+  String get purchaseFilterPending => 'Por recibir';
+
+  @override
+  String get purchaseFilterReceived => 'Recibidas';
+
+  @override
+  String get purchaseFilterCancelled => 'Canceladas';
+
+  @override
+  String purchaseCardUnitsOrdered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unidades',
+      one: '1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String purchaseCardUnits(int received, int ordered) {
+    return '$received de $ordered u recibidas';
+  }
+
+  @override
+  String purchaseCardExpected(String date) {
+    return 'Llega $date';
+  }
+
+  @override
+  String get purchaseFormNewTitle => 'Nueva orden de compra';
+
+  @override
+  String purchaseFormEditTitle(String number) {
+    return 'Editar $number';
+  }
+
+  @override
+  String get purchaseFormSubtitle => 'Qué le pides al proveedor y a qué costo';
+
+  @override
+  String get purchaseFormSupplierLabel => 'Proveedor';
+
+  @override
+  String get purchaseFormProductsTitle => 'Productos';
+
+  @override
+  String get purchaseFormEmptyTitle => 'Sin productos';
+
+  @override
+  String get purchaseFormEmptyMessage =>
+      'Agrega lo que le vas a pedir al proveedor.';
+
+  @override
+  String get purchaseFormLineDiscountLabel => 'Descuento de la línea';
+
+  @override
+  String get purchaseFormDiscountLabel => 'Descuento';
+
+  @override
+  String get purchaseFormTaxLabel => 'Impuesto';
+
+  @override
+  String get purchaseFormExpectedDate => 'Entrega esperada';
+
+  @override
+  String get purchaseFormDueDate => 'Pagar hasta';
+
+  @override
+  String get purchaseFormPickDate => 'Elegir fecha';
+
+  @override
+  String get purchaseFormClearDate => 'Quitar fecha';
+
+  @override
+  String get purchaseFormSaveDraft => 'Guardar borrador';
+
+  @override
+  String get purchaseFormSaveConfirm => 'Guardar y confirmar';
+
+  @override
+  String purchaseFormSaved(String number) {
+    return 'Guardaste $number como borrador';
+  }
+
+  @override
+  String purchaseConfirmedDone(String number) {
+    return '$number confirmada';
+  }
+
+  @override
+  String get purchaseTotalsSubtotal => 'Subtotal';
+
+  @override
+  String get purchaseTotalsDiscount => 'Descuento';
+
+  @override
+  String get purchaseTotalsTax => 'Impuesto';
+
+  @override
+  String get purchaseTotalsTotal => 'Total';
+
+  @override
+  String get purchaseTotalsReceived => 'Recibido';
+
+  @override
+  String get purchaseTotalsBalance => 'Saldo por pagar';
+
+  @override
+  String get purchaseDetailBranch => 'Destino';
+
+  @override
+  String get purchaseDetailCreated => 'Creada';
+
+  @override
+  String get purchaseDetailCreatedBy => 'Creada por';
+
+  @override
+  String purchaseDetailLineUnits(int received, int ordered) {
+    return '$received de $ordered recibidas';
+  }
+
+  @override
+  String purchaseDetailUnitCost(String cost) {
+    return '$cost c/u';
+  }
+
+  @override
+  String purchaseDetailEffectiveCost(String cost) {
+    return 'Costo final $cost c/u';
+  }
+
+  @override
+  String get purchaseDetailReceiptsTitle => 'Recepciones';
+
+  @override
+  String get purchaseDetailEdit => 'Editar';
+
+  @override
+  String get purchaseDetailConfirm => 'Confirmar orden';
+
+  @override
+  String get purchaseDetailReceive => 'Recibir mercadería';
+
+  @override
+  String get purchaseDetailCancel => 'Cancelar orden';
+
+  @override
+  String get purchaseDetailClose => 'Cerrar con pendientes';
+
+  @override
+  String get purchasePaymentTitle => 'Registrar pago';
+
+  @override
+  String purchasePaymentSubtitle(String number, String balance) {
+    return '$number · saldo $balance';
+  }
+
+  @override
+  String get purchasePaymentMethod => 'Método de pago';
+
+  @override
+  String get purchasePaymentAmount => 'Monto';
+
+  @override
+  String get purchasePaymentReference => 'Referencia';
+
+  @override
+  String get purchasePaymentReferenceOptional => 'Referencia (opcional)';
+
+  @override
+  String get purchasePaymentFromCash => 'Pagar desde caja';
+
+  @override
+  String get purchasePaymentFromCashHint =>
+      'El efectivo sale de la caja abierta y baja lo esperado al cierre.';
+
+  @override
+  String get purchasePaymentSave => 'Registrar pago';
+
+  @override
+  String get purchasePaymentNoMethods => 'No hay métodos de pago activos';
+
+  @override
+  String purchasePaidDone(String amount) {
+    return 'Pago de $amount registrado';
+  }
+
+  @override
+  String get purchasePaymentUnpaid => 'Sin pagar';
+
+  @override
+  String get purchasePaymentPartial => 'Pago parcial';
+
+  @override
+  String get purchasePaymentPaid => 'Pagada';
+
+  @override
+  String get purchasePaymentFromCashTag => 'desde caja';
+
+  @override
+  String purchasePaymentReferenceValue(String reference) {
+    return 'Ref. $reference';
+  }
+
+  @override
+  String get purchaseTotalsPaid => 'Pagado';
+
+  @override
+  String get purchaseDetailPaymentsTitle => 'Pagos';
+
+  @override
+  String get purchaseDetailPay => 'Registrar pago';
+
+  @override
+  String get payablesEmptyTitle => 'Nada por pagar';
+
+  @override
+  String get payablesEmptyMessage =>
+      'Las órdenes confirmadas con saldo pendiente aparecen aquí.';
+
+  @override
+  String get payablesTotal => 'Total por pagar';
+
+  @override
+  String payablesOverdue(String amount) {
+    return '$amount vencido';
+  }
+
+  @override
+  String get payablesBySupplier => 'Por proveedor';
+
+  @override
+  String get payablesOrders => 'Órdenes con saldo';
+
+  @override
+  String payablesOrderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count órdenes',
+      one: '1 orden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String payablesDue(String date) {
+    return 'Vence el $date';
+  }
+
+  @override
+  String payablesOverdueSince(String date) {
+    return 'Venció el $date';
+  }
+
+  @override
+  String get payablesNoDueDate => 'Sin fecha de pago';
+
+  @override
+  String get purchaseDetailShare => 'Enviar al proveedor';
+
+  @override
+  String purchaseDetailCancelConfirm(String number) {
+    return '¿Cancelar $number? Ya no se podrá recibir mercadería con ella.';
+  }
+
+  @override
+  String purchaseDetailCloseConfirm(String number) {
+    return '$number quedará cerrada con lo recibido hasta ahora; lo que falta ya no llegará.';
+  }
+
+  @override
+  String get purchaseDetailReasonLabel => 'Motivo (opcional)';
+
+  @override
+  String get purchaseDetailCancelledDone => 'Orden cancelada';
+
+  @override
+  String get purchaseDetailClosedDone => 'Orden cerrada con pendientes';
+
+  @override
+  String get purchaseDetailClosedBanner =>
+      'Cerrada con pendientes: lo que faltaba ya no llegará.';
+
+  @override
+  String get purchaseDetailCancelledBanner => 'Orden cancelada';
+
+  @override
+  String get purchaseReceiveTitle => 'Recibir mercadería';
+
+  @override
+  String purchaseReceiveHint(String branch) {
+    return 'Indica cuántas unidades llegaron de cada producto. Entran al stock de $branch.';
+  }
+
+  @override
+  String purchaseReceivePending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltan $count unidades',
+      one: 'Falta 1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String purchaseReceiveSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Recibir $count unidades',
+      one: 'Recibir 1 unidad',
+      zero: 'Recibir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String purchaseReceiveSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ingresaron $count unidades al stock',
+      one: 'Ingresó 1 unidad al stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String purchaseShareTitle(String number) {
+    return 'Orden de compra $number';
+  }
+
+  @override
+  String purchaseShareSupplier(String name) {
+    return 'Proveedor: $name';
+  }
+
+  @override
+  String purchaseShareBranch(String branch) {
+    return 'Entregar en: $branch';
+  }
+
+  @override
+  String purchaseShareExpected(String date) {
+    return 'Para el $date';
+  }
+
+  @override
+  String purchaseShareLine(int quantity, String name, String cost) {
+    return '$quantity × $name — $cost c/u';
+  }
+
+  @override
+  String get suppliersTitle => 'Proveedores';
+
+  @override
+  String suppliersSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count proveedores',
+      one: '1 proveedor',
+      zero: 'Ningún proveedor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get suppliersSearchHint => 'Buscar por nombre o NIT';
+
+  @override
+  String get suppliersAdd => 'Nuevo proveedor';
+
+  @override
+  String get suppliersLoadFailed => 'No pudimos cargar los proveedores';
+
+  @override
+  String get suppliersEmptyTitle => 'Todavía no hay proveedores';
+
+  @override
+  String get suppliersEmptyMessage =>
+      'Agrega a quienes te venden mercadería para usarlos en tus compras e ingresos.';
+
+  @override
+  String get suppliersNoResultsTitle => 'Sin resultados';
+
+  @override
+  String suppliersNoResultsMessage(String query) {
+    return 'No hay proveedores que coincidan con «$query».';
+  }
+
+  @override
+  String get suppliersInactive => 'Inactivo';
+
+  @override
+  String get supplierPickerTitle => 'Proveedor';
+
+  @override
+  String get supplierFormEditTitle => 'Editar proveedor';
+
+  @override
+  String get supplierFormNameLabel => 'Nombre';
+
+  @override
+  String get supplierFormNameHint => 'Ej.: Distribuidora Andina';
+
+  @override
+  String get supplierFormContactLabel => 'Contacto';
+
+  @override
+  String get supplierFormPhoneLabel => 'Celular (WhatsApp)';
+
+  @override
+  String get supplierFormNoteHint => 'Ej.: entrega martes y viernes';
+
+  @override
+  String get supplierFormActiveLabel => 'Activo';
+
+  @override
+  String get supplierFormActiveHint =>
+      'Un proveedor inactivo no aparece al elegir proveedor.';
+
+  @override
+  String get supplierFormSave => 'Guardar proveedor';
+
+  @override
+  String supplierCreated(String name) {
+    return 'Agregaste a $name';
+  }
+
+  @override
+  String supplierSaved(String name) {
+    return 'Guardaste los cambios de $name';
+  }
+
+  @override
+  String get reorderTitle => 'Reponer stock';
+
+  @override
+  String reorderSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos en su mínimo o por debajo',
+      one: '1 producto en su mínimo o por debajo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reorderNoSupplier => 'Sin compras anteriores';
+
+  @override
+  String reorderItemStock(int quantity, int min) {
+    return 'Quedan $quantity · mínimo $min';
+  }
+
+  @override
+  String reorderItemStockDefault(int quantity, int min) {
+    return 'Quedan $quantity · mínimo por defecto $min';
+  }
+
+  @override
+  String reorderItemIncoming(int count) {
+    return 'Llegan $count';
+  }
+
+  @override
+  String reorderItemLastCost(String cost) {
+    return 'Último costo $cost';
+  }
+
+  @override
+  String reorderSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos elegidos',
+      one: '1 producto elegido',
+      zero: 'Nada elegido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reorderCreateOrder => 'Crear orden';
+
+  @override
+  String get reorderShareTooltip => 'Enviar al proveedor';
+
+  @override
+  String get reorderEmptyTitle => 'Todo en orden';
+
+  @override
+  String get reorderEmptyMessage =>
+      'Ningún producto está en su mínimo ni por debajo.';
+
+  @override
+  String get reorderLoadFailed => 'No se pudo cargar lo que hay que reponer';
+
+  @override
+  String reorderMessageGreeting(String supplier) {
+    return 'Hola $supplier, quisiera pedir:';
+  }
+
+  @override
+  String get reorderMessageGreetingNoSupplier => 'Quisiera pedir:';
+
+  @override
+  String reorderMessageLine(int quantity, String name) {
+    return '• $quantity × $name';
+  }
+
+  @override
+  String get reorderMessageThanks => '¡Gracias!';
+
+  @override
+  String get catalogDetailMinStockLabel => 'Mínimo';
+
+  @override
+  String catalogDetailMinStockUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unidades',
+      one: '1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catalogDetailMinStockDefault(int count) {
+    return 'Por defecto ($count)';
+  }
+
+  @override
+  String catalogDetailMinStockVariants(int count, int min) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count variantes con mínimo propio',
+      one: '1 variante con mínimo propio',
+      zero: 'Por defecto ($min)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catalogDetailMinStockEdit => 'Editar mínimo';
+
+  @override
+  String get minStockSheetTitle => 'Stock mínimo';
+
+  @override
+  String minStockSheetCaption(int count) {
+    return 'Con estas unidades o menos te avisamos y el producto aparece en \"Reponer stock\". Vacío usa el mínimo por defecto ($count).';
+  }
+
+  @override
+  String get minStockSheetFieldLabel => 'Unidades';
+
+  @override
+  String get minStockSheetSave => 'Guardar mínimo';
+
+  @override
+  String get minStockSaved => 'Guardaste el mínimo';
+
+  @override
+  String get dashboardLowStockReorder => 'Ver qué reponer';
 }

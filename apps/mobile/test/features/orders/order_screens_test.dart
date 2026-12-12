@@ -111,6 +111,27 @@ void main() {
     expect(opened.single.number, 1002);
   });
 
+  testWidgets('with the API there is nothing to simulate or import', (
+    WidgetTester tester,
+  ) async {
+    await pump(
+      tester,
+      BlocProvider<OrdersInboxCubit>(
+        // As registered without a demo simulator.
+        create: (_) => OrdersInboxCubit(
+          getOrders: injector<GetOrders>(),
+          watchOrders: injector<WatchOrders>(),
+        ),
+        child: OrdersInboxScreen(onBack: () {}, onOpenOrder: (_) {}),
+      ),
+    );
+
+    expect(find.text('#1005'), findsOneWidget);
+    expect(find.text('Simular pedido'), findsNothing);
+    expect(find.byTooltip('Importar pedido'), findsNothing);
+    expect(find.byIcon(Icons.add_link_rounded), findsNothing);
+  });
+
   testWidgets('confirming a delivery asks the fee and offers to notify', (
     WidgetTester tester,
   ) async {
@@ -224,15 +245,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Link copiado'), findsOneWidget);
 
+    // Each branch that sells online has its own hours.
+    final Finder sunday = find.descendant(
+      of: find.byKey(const ValueKey<String>('store-branch-branch-1')),
+      matching: find.text('Domingo'),
+    );
     await tester.scrollUntilVisible(
-      find.text('Domingo'),
+      sunday,
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.ensureVisible(find.text('Domingo'));
+    await tester.ensureVisible(sunday);
     await tester.pumpAndSettle();
-    expect(find.text('Cerrado'), findsOneWidget);
-    await tester.tap(find.text('Domingo'));
+    expect(find.text('Cerrado'), findsNWidgets(2));
+    await tester.tap(sunday);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Agregar horario'));
     await tester.pump();

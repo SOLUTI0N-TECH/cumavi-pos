@@ -148,20 +148,115 @@ final class InMemoryProductDataSource implements ProductDataSource {
       draft: draft,
       createdAt: existing.createdAt,
     );
-    // Stock only changes through movements: editing keeps it. A new
-    // variant starts empty and gets its units with a receipt.
-    final Product updated = edited.copyWith(
-      stockQuantity: existing.hasVariants ? 0 : existing.stockQuantity,
-      variants: <ProductVariant>[
-        for (final ProductVariant variant in edited.variants)
-          variant.copyWith(
-            stockQuantity: existing.variantById(variant.id)?.stockQuantity ?? 0,
-          ),
-      ],
-    );
+    // Stock only changes through movements: editing keeps it, and the
+    // minimums too. A new variant starts empty and without a minimum.
+    final Product updated = edited
+        .copyWith(
+          stockQuantity: existing.hasVariants ? 0 : existing.stockQuantity,
+          isArchived: existing.isArchived,
+          variants: <ProductVariant>[
+            for (final ProductVariant variant in edited.variants)
+              if (existing.variants
+                      .where((ProductVariant old) => old.key == variant.key)
+                      .firstOrNull
+                  case final ProductVariant old)
+                variant
+                    .copyWith(stockQuantity: old.stockQuantity)
+                    .withMinStock(old.minStock)
+              else
+                variant.copyWith(stockQuantity: 0),
+          ],
+        )
+        .withMinStock(existing.minStock);
     _products[index] = updated;
     return updated;
   }
+
+  /// Own minimum of the product (simple) or of one variant; `null` goes
+  /// back to the business threshold (INV-R10).
+  Future<Product> setMinStock(
+    String productId, {
+    required int? minStock,
+    String? variantId,
+  }) async {
+    final int index = _indexOf(productId);
+    final Product product = _products[index];
+    if (variantId == null) {
+      _products[index] = product.withMinStock(minStock);
+    } else {
+      if (product.variantById(variantId) == null) {
+        throw DataSourceException(
+          FailureCode.variantNotFound,
+          detail: '${product.name} ($variantId)',
+        );
+      }
+      _products[index] = product.copyWith(
+        variants: <ProductVariant>[
+          for (final ProductVariant variant in product.variants)
+            variant.id == variantId ? variant.withMinStock(minStock) : variant,
+        ],
+      );
+    }
+    return _products[index];
+  }
+
+  @override
+  Future<Product> setArchived(String id, {required bool archived}) async {
+    await _simulateLatency();
+    final int index = _indexOf(id);
+    _products[index] = _products[index].copyWith(isArchived: archived);
+    return _products[index];
+  }
+
+  /// The demo has one stock and one price list: a branch price replaces the
+  /// product's (the base price is kept to show both).
+  @override
+  Future<Product> setBranchPrice(
+    String productId, {
+    String? variantId,
+    double? price,
+  }) async {
+    await _simulateLatency();
+    final int index = _indexOf(productId);
+    final Product product = _products[index];
+    final double base = _basePrices[productId] ?? product.salePrice;
+    if (variantId != null) {
+      _products[index] = product.copyWith(
+        variants: <ProductVariant>[
+          for (final ProductVariant variant in product.variants)
+            variant.id == variantId ? variant.withPrice(price) : variant,
+        ],
+      );
+      return _products[index];
+    }
+    if (price == null) {
+      _basePrices.remove(productId);
+    } else {
+      _basePrices[productId] = base;
+    }
+    _products[index] = Product(
+      id: product.id,
+      name: product.name,
+      category: product.category,
+      salePrice: price ?? base,
+      costPrice: product.costPrice,
+      images: product.images,
+      createdAt: product.createdAt,
+      stockQuantity: product.hasVariants ? 0 : product.stockQuantity,
+      description: product.description,
+      options: product.options,
+      variants: product.variants,
+      sku: product.sku,
+      barcode: product.barcode,
+      showOnline: product.showOnline,
+      isArchived: product.isArchived,
+      basePrice: price == null ? null : base,
+    );
+    return _products[index];
+  }
+
+  /// Business price of the products that have a branch price.
+  final Map<String, double> _basePrices = <String, double>{};
 
   /// Applies stock [changes] to the catalog, all or none, and says what
   /// each one left. Only the mock ledger calls it: with a backend, recording

@@ -14,16 +14,41 @@ import '../widgets/receipt_paper.dart';
 import '../widgets/share_receipt_sheet.dart';
 
 /// Full receipt of a sale, with the print and share actions.
-class ReceiptScreen extends StatelessWidget {
-  const ReceiptScreen({required this.receipt, required this.onBack, super.key});
+class ReceiptScreen extends StatefulWidget {
+  const ReceiptScreen({
+    required this.receipt,
+    required this.onBack,
+    this.prepare,
+    super.key,
+  });
 
   /// Its business is taken from the session.
   final Receipt receipt;
   final VoidCallback onBack;
 
+  /// Adds the branch the sale was made in; the receipt shows meanwhile.
+  final Future<Receipt> Function(Receipt receipt)? prepare;
+
+  @override
+  State<ReceiptScreen> createState() => _ReceiptScreenState();
+}
+
+class _ReceiptScreenState extends State<ReceiptScreen> {
+  late Receipt _receipt = widget.receipt;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.prepare?.call(widget.receipt).then((Receipt prepared) {
+      if (mounted) setState(() => _receipt = prepared);
+    });
+  }
+
+  VoidCallback get onBack => widget.onBack;
+
   @override
   Widget build(BuildContext context) {
-    final Receipt receipt = this.receipt.withBusiness(
+    final Receipt receipt = _receipt.withBusiness(
       context.watch<SessionCubit>().state.business,
     );
     return Scaffold(

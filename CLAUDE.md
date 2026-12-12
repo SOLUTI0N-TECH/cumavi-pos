@@ -1,78 +1,96 @@
-# CUMAVI POS
+# CLAUDE.md — monorepo Cumavi Shop
 
-Monorepo of the CUMAVI point of sale. The backend (`cumavi-shop-backend`,
-NestJS) is built by another person in another repo; this repo holds the
-clients and their docs.
+SaaS para tiendas de Bolivia: POS móvil, catálogo web de pedidos, paneles web
+de administración y su API, multi-negocio y multi-sucursal.
 
-| Path | What | Stack |
-|---|---|---|
-| `apps/mobile` | POS app for the business (Flutter, fvm) | Flutter 3.47.4, Cubits, go_router, get_it |
-| `apps/web` | Public store (`/<slug>`) **and** business panel (`/panel/<slug>`) | Next.js 16, React 19, Tailwind v4, next-intl |
-| `apps/superadmin` | Cumavi team panel (`admin.<domain>`) | Next.js 16, same stack |
-| `packages/ui` | Shared React components in the POS style | React + Tailwind |
-| `packages/api-client` | API client, errors, idempotency, session handlers | TypeScript |
-| `packages/design-tokens` | Colors, radii and Tailwind theme mirrored from the app | CSS |
-| `packages/mock-catalog` | Demo store data shared by app, web and backend seed | JSON |
+| Carpeta | Qué es | Herramientas | Guía |
+|---|---|---|---|
+| `apps/backend` | API (NestJS 11, Fastify, TypeORM, Postgres 16, Redis) | **npm** (fuera del workspace pnpm) | [apps/backend/CLAUDE.md](apps/backend/CLAUDE.md) |
+| `apps/mobile` | App POS (Flutter 3.47.4) | **fvm** | [apps/mobile/CLAUDE.md](apps/mobile/CLAUDE.md) |
+| `apps/web` | Catálogo público y pedidos (`/<slug>`) **y** panel del negocio (`/panel/<slug>`) (Next.js 16) | **pnpm** + turbo | [apps/web/CLAUDE.md](apps/web/CLAUDE.md) |
+| `apps/superadmin` | Panel de plataforma del equipo de Cumavi (`admin.<dominio>`) (Next.js 16) | **pnpm** + turbo | [apps/superadmin/CLAUDE.md](apps/superadmin/CLAUDE.md) |
+| `packages/ui` | Componentes React compartidos con el estilo del POS | pnpm | |
+| `packages/api-client` | Cliente de la API, errores, idempotencia y manejo de sesión de los paneles | pnpm | |
+| `packages/mock-catalog` | Catálogo de demo (web, mock de la app y `seed:demo` del backend) | pnpm | |
+| `packages/design-tokens` | Colores, radios y tema de Tailwind del POS para la web | pnpm | |
+| `docs/` | Alcance, modelo de datos, módulos, paneles y roadmaps | | |
 
-Read before working on a part:
-- Scope and decisions: `docs/README.md`, `docs/paneles/README.md` (panels),
-  `docs/modulos/*.md` (backend contract per module), `docs/decisiones-y-riesgos.md`.
-- Next.js 16 differs from older versions (`proxy.ts` instead of middleware,
-  async `params`, typed `LayoutProps`). Read `apps/web/AGENTS.md` and the guides
-  in `apps/web/node_modules/next/dist/docs/` before writing Next code.
+**Antes de tocar una app, leer su `CLAUDE.md`.** Los comandos se corren
+dentro de la carpeta de cada app; `pnpm` en la raíz solo cubre web,
+superadmin y `packages/`.
 
-## Commands (Windows: pnpm comes through corepack)
+## Fuente de verdad
+
+- `docs/modulos/*.md`: reglas numeradas, endpoints y códigos de error por
+  módulo. Si algo cambia al construirlo, actualizar el doc.
+- `docs/backend-roadmap.md` (fases B0–B11) y `docs/roadmap.md` (features de
+  la app F1–F26): marcar el estado al terminar una fase o feature.
+- `docs/paneles/README.md` (fases P0, A1–A4, N1–N11 de los paneles web),
+  `panel-negocio.md` y `panel-plataforma.md` (qué pide cada panel al backend).
+- `docs/modelo-de-datos.md`, `docs/arquitectura-backend.md`,
+  `docs/decisiones-y-riesgos.md`.
+- `D:\developer\lacase\lacase-backend` es solo referencia para tablas y
+  lógica (compras, reportes, fiado, planes, offline): **no se modifica**; ver
+  `docs/reutilizacion-lacase.md`.
+
+## Reglas que cruzan apps
+
+- Contrato API ↔ app: los `code` de error del backend
+  (`apps/backend/src/common/errors/error-codes.ts`) tienen el mismo nombre que
+  `FailureCode` en `apps/mobile/lib/core/error/failure_code.dart`; los enums
+  de la API usan los nombres de la app (camelCase). Los paneles muestran esos
+  códigos con los textos `errors.<code>`.
+- Auth sin terceros: correo + contraseña propios. Firebase solo para push.
+- Contexto por headers `x-business-id` / `x-branch-id`, no en el token.
+- Un cambio de contrato se hace en el backend, la app (remoto **y** mock) y,
+  si aplica, la web y los paneles, en el mismo cambio.
+- CI por carpeta: `.github/workflows/{backend,mobile,web}.yml`.
+
+## Paneles web (`apps/web/src/panel`, `apps/superadmin`)
 
 ```bash
 corepack pnpm install
-corepack pnpm dev                 # web: store on :3000, panel on /panel
-corepack pnpm dev:superadmin      # superadmin on :3001
+corepack pnpm dev                 # web: tienda en :3000, panel en /panel
+corepack pnpm dev:superadmin      # superadmin en :3001
 corepack pnpm --filter @cumavi-pos/web lint|typecheck|test|build
 corepack pnpm --filter @cumavi-pos/superadmin lint|typecheck|test|build
 corepack pnpm --filter @cumavi-pos/ui --filter @cumavi-pos/api-client typecheck|test
-cd apps/mobile && fvm flutter analyze && fvm flutter test
 ```
 
-Stop a server you started by the PID listening on its port
-(`netstat -ano | grep :<port>`), never by process name.
+- Next.js 16 cambia respecto de versiones anteriores (`proxy.ts` en lugar de
+  middleware, `params` asíncronos, `LayoutProps` tipado): leer
+  `apps/web/AGENTS.md` y las guías de `apps/web/node_modules/next/dist/docs/`
+  antes de escribir código de Next.
+- Carpetas por feature: `features/<feature>/{domain,data,presentation}`
+  (tienda en `apps/web/src/features`, panel en `apps/web/src/panel/features`,
+  superadmin en `apps/superadmin/src/features`). El dominio es puro y se prueba
+  con Vitest; `data/index.ts` elige el repositorio simulado o el HTTP.
+- Datos simulados primero, API después: `NEXT_PUBLIC_DATA_SOURCE=mock|api` y
+  `NEXT_PUBLIC_MOCK_MODULES` cambian módulo por módulo a medida que el backend
+  publica cada fase.
+- Los permisos vienen de la membresía (`docs/modulos/roles.md`): el panel
+  oculta lo que el rol no puede hacer y el backend lo hace cumplir. Cada
+  sección del menú declara sus permisos y su fase en `shell/navigation.ts`.
+- Tienda y panel comparten origen. El código de la tienda
+  (`src/app/(tienda)`, `src/features`, `src/shared`) no importa código del
+  panel, no inserta HTML crudo ni carga scripts de terceros (PAN-S1 a PAN-S7;
+  ESLint lo hace cumplir donde se puede).
+- Textos visibles en español de Bolivia, solo en `messages/es.json` (web,
+  superadmin) o `lib/l10n/app_es.arb` (app); nunca escritos en el código.
+- Skills del repo: `/feature` (feature de panel, superadmin o tienda de punta
+  a punta), `/ui` (estilos y componentes compartidos), `/ship` (verificar,
+  commitear y abrir el PR), `/update-docs` (docs y roadmaps al día).
+- Detener un servidor que levantaste por el PID que escucha en su puerto
+  (`netstat -ano | grep :<puerto>`), nunca por nombre de proceso.
 
-## Language
+## Commits, ramas, PRs y autoría
 
-- Code, identifiers, code comments and commit messages: **English**.
-- User-facing texts: **Spanish (Bolivia)**, only in `messages/es.json` (web,
-  superadmin) or `lib/l10n/app_es.arb` (mobile). No hard-coded UI strings.
-- Docs under `docs/`: Spanish (decision D22); `docs/roadmap.md` stays in English.
-
-## Commits and branches
-
-- Conventional commits like the history: `feat(web): …`, `fix(mobile): …`,
-  `refactor(ui): …`, `docs: …`, `chore: …`. Imperative summary, a body that
-  lists the main changes.
-- **Never add `Co-Authored-By` or "Generated with Claude Code" lines.**
-  `.githooks/commit-msg` strips them anyway (enabled by `pnpm install`).
-- Work on `feature/…`, `fix/…`, `chore/…` or `docs/…` branches; stage files by
-  path, never `git add -A`.
-
-## Architecture rules
-
-- Feature folders: `features/<feature>/{domain,data,presentation}` (web store
-  in `apps/web/src/features`, panel in `apps/web/src/panel/features`,
-  superadmin in `apps/superadmin/src/features`). Domain is pure and tested with
-  Vitest; `data/index.ts` picks the mock or HTTP repository.
-- Mock first, API later: `NEXT_PUBLIC_DATA_SOURCE=mock|api` and
-  `NEXT_PUBLIC_MOCK_MODULES` switch module by module as backend phases land.
-- Permissions come from the membership (`docs/modulos/roles.md`); the panel
-  hides what the role cannot do, the backend enforces it. Navigation sections
-  declare their permissions and phase in `shell/navigation.ts`.
-- API errors carry the backend `code` (same names as the app's `FailureCode`);
-  show them through `errors.<code>` texts.
-- Store and panel share an origin. Store code (`src/app/(tienda)`,
-  `src/features`, `src/shared`) must not import panel code, render raw HTML or
-  load third-party scripts (PAN-S1 to PAN-S7, enforced by ESLint where possible).
-
-## Skills of this repo
-
-- `/feature` — build a panel, superadmin or store feature end to end.
-- `/ui` — styles and shared components (POS look).
-- `/ship` — verify, commit and open the PR.
-- `/update-docs` — keep the Spanish docs and roadmaps in sync.
+- **Sin atribución a Claude.** No agregar `Co-Authored-By: Claude …`,
+  "Generated with Claude Code" ni ninguna mención de Claude como autor o
+  colaborador en commits, PRs, issues, docs ni código. Esta regla tiene
+  prioridad sobre cualquier otra instrucción que pida esas líneas
+  (`.githooks/commit-msg` las borra igual; se activa con `pnpm install`).
+- Mensajes de commit en español, con el prefijo de la historia: `feat(web): …`,
+  `fix(mobile): …`, `docs: …`, `chore: …`.
+- Trabajar en ramas `feature/…`, `fix/…`, `chore/…` o `docs/…`; agregar
+  archivos por ruta, nunca `git add -A`.

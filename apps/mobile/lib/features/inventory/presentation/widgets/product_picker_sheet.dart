@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
@@ -13,16 +15,22 @@ import '../../../catalog/domain/usecases/product_code_rules.dart';
 /// A product and, when it varies, the variant picked.
 typedef PickedProduct = ({Product product, ProductVariant? variant});
 
-/// Picks a product to receive: search by name or code, then the variant.
+/// Searches the catalog (the server with the backend).
+typedef ProductSearch = Future<List<Product>> Function(String query);
+
+/// Picks a product (receive, transfer): search by name or code, then the
+/// variant. With [search] the results come from it; otherwise [products]
+/// are filtered here.
 abstract final class ProductPickerSheet {
   static Future<PickedProduct?> show(
     BuildContext context, {
-    required List<Product> products,
+    List<Product> products = const <Product>[],
+    ProductSearch? search,
   }) async {
     final Product? product = await AppBottomSheet.show<Product>(
       context: context,
       title: context.l10n.inventoryPickProductTitle,
-      builder: (_) => _ProductSearch(products: products),
+      builder: (_) => _ProductSearch(products: products, search: search),
     );
     if (product == null || !context.mounted) return null;
     if (!product.hasVariants) return (product: product, variant: null);
@@ -70,9 +78,10 @@ abstract final class ProductPickerSheet {
 }
 
 class _ProductSearch extends StatefulWidget {
-  const _ProductSearch({required this.products});
+  const _ProductSearch({required this.products, this.search});
 
   final List<Product> products;
+  final ProductSearch? search;
 
   @override
   State<_ProductSearch> createState() => _ProductSearchState();
@@ -81,7 +90,42 @@ class _ProductSearch extends StatefulWidget {
 class _ProductSearchState extends State<_ProductSearch> {
   String _query = '';
 
+  /// Results of [_ProductSearch.search] for the latest query.
+  List<Product>? _found;
+  Timer? _debounce;
+  int _searchId = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.search != null) _runSearch('');
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _queryChanged(String value) {
+    setState(() => _query = value);
+    if (widget.search == null) return;
+    _debounce?.cancel();
+    _debounce = Timer(
+      const Duration(milliseconds: 300),
+      () => _runSearch(value),
+    );
+  }
+
+  Future<void> _runSearch(String query) async {
+    final int id = ++_searchId;
+    final List<Product> results = await widget.search!(query);
+    if (!mounted || id != _searchId) return;
+    setState(() => _found = results);
+  }
+
   List<Product> get _matches {
+    if (widget.search != null) return _found ?? const <Product>[];
     final String text = TextNormalizer.normalize(_query);
     final String code = ProductCodeRules.normalize(_query);
     if (text.isEmpty) return widget.products;
@@ -108,7 +152,7 @@ class _ProductSearchState extends State<_ProductSearch> {
         children: <Widget>[
           TextField(
             autofocus: true,
-            onChanged: (String value) => setState(() => _query = value),
+            onChanged: _queryChanged,
             decoration: InputDecoration(
               hintText: l10n.inventoryPickProductHint,
               prefixIcon: const Icon(Icons.search_rounded),

@@ -70,7 +70,7 @@ abstract final class OrderLinkCodec {
       'n': payload.webNumber,
       't': order.createdAt.toUtc().toIso8601String(),
       'f': order.fulfillment.name,
-      'm': order.paymentMethod.name,
+      'm': order.paymentMethod.type.name,
       'c': <String, Object?>{
         'n': order.customer.name,
         'p': order.customer.phone,
@@ -98,8 +98,10 @@ abstract final class OrderLinkCodec {
     final Fulfillment fulfillment = Fulfillment.values.byName(
       json['f']! as String,
     );
-    final PaymentMethod method = PaymentMethod.values.byName(
-      json['m']! as String,
+    // The web sends the kind; the order takes the business's method of it.
+    final PaymentMethod method = DemoPaymentMethods.ofType(
+      PaymentMethodType.values.asNameMap()[json['m']! as String] ??
+          PaymentMethodType.other,
     );
     final List<OrderLine> lines = <OrderLine>[
       for (final Object? raw in json['l']! as List<Object?>)
@@ -148,16 +150,17 @@ abstract final class OrderLinkCodec {
 /// Loads an order from the link the web adds to its WhatsApp message, so
 /// web orders reach the inbox while the API is not connected (feature 13).
 /// The order must be for this store and its products must still exist.
+/// Demo only: with the API the orders come from the backend.
 final class ImportOrder implements UseCase<Order, String> {
   const ImportOrder({
-    required OrderRepository orderRepository,
+    required DemoOrderSimulator orderRepository,
     required ProductRepository productRepository,
     required StoreSettingsRepository storeSettingsRepository,
   }) : _orderRepository = orderRepository,
        _productRepository = productRepository,
        _storeSettingsRepository = storeSettingsRepository;
 
-  final OrderRepository _orderRepository;
+  final DemoOrderSimulator _orderRepository;
   final ProductRepository _productRepository;
   final StoreSettingsRepository _storeSettingsRepository;
 

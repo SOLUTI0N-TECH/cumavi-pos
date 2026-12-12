@@ -12,6 +12,7 @@ final class DashboardSnapshot extends Equatable {
     required this.sales,
     required this.lowStockProducts,
     this.cashSession,
+    this.expectedCash,
     this.user,
     this.business,
   });
@@ -21,14 +22,16 @@ final class DashboardSnapshot extends Equatable {
 
   /// `null` when the drawer is closed.
   final CashSession? cashSession;
+
+  /// What the open drawer should hold; `null` when it is closed or for who
+  /// closes blind (no `cash.view_expected`).
+  final double? expectedCash;
   final UserAccount? user;
   final BusinessProfile? business;
 
   bool get isCashSessionOpen => cashSession?.isOpen ?? false;
 
-  /// Opening float plus today's cash sales.
-  double get cashInDrawer =>
-      (cashSession?.openingAmount ?? 0) + sales.cashTotal;
+  double? get cashInDrawer => isCashSessionOpen ? expectedCash : null;
 
   int get lowStockCount => lowStockProducts.length;
 
@@ -37,6 +40,7 @@ final class DashboardSnapshot extends Equatable {
     sales,
     lowStockProducts,
     cashSession,
+    expectedCash,
     user,
     business,
   ];

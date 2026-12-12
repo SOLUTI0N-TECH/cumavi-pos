@@ -27,7 +27,11 @@ final class CartLine extends Equatable {
   static String keyOf(String productId, String? variantId) =>
       variantId == null ? productId : '$productId#$variantId';
 
-  double get unitPrice => fixedUnitPrice ?? product.salePrice;
+  /// The order's price, the variant's own price or the product's.
+  double get unitPrice =>
+      fixedUnitPrice ??
+      variant?.priceOr(product.salePrice) ??
+      product.salePrice;
 
   double get lineTotal => unitPrice * quantity;
 
@@ -46,11 +50,11 @@ final class CartLine extends Equatable {
   CartLine decrement() =>
       quantity <= 1 ? this : copyWith(quantity: quantity - 1);
 
-  CartLine copyWith({int? quantity}) => CartLine(
+  CartLine copyWith({int? quantity, double? fixedUnitPrice}) => CartLine(
     product: product,
     variant: variant,
     quantity: quantity ?? this.quantity,
-    fixedUnitPrice: fixedUnitPrice,
+    fixedUnitPrice: fixedUnitPrice ?? this.fixedUnitPrice,
   );
 
   @override

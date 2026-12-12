@@ -38,8 +38,7 @@ erDiagram
 
 | Tabla | Columnas clave | Restricciones |
 |---|---|---|
-| `users` | `display_name`, `phone_e164` null, `email citext` null, `avatar_file_id` null, `is_active`, `last_login_at`, `deleted_at` | UNIQUE(`phone_e164`) WHERE NOT NULL; UNIQUE(`email`) WHERE NOT NULL. Sin contraseña. |
-| `auth_identities` | `user_id`, `provider` (`firebase`), `subject` (uid de Firebase), `sign_in_methods text[]` (phone, google.com, password), `phone`, `email`, `last_used_at` | UNIQUE(`provider`, `subject`) |
+| `users` | `display_name`, `email` (minúsculas), `password_hash` (scrypt, nunca sale en respuestas), `must_change_password`, `password_changed_at`, `failed_login_attempts`, `locked_until` null, `phone_e164` null (contacto), `avatar_file_id` null, `is_active`, `last_login_at`, `deleted_at` | UNIQUE(`email`) |
 | `refresh_tokens` | `user_id`, `family_id`, `token_hash char(64)`, `parent_id`, `device_id` null, `expires_at`, `used_at`, `revoked_at`, `revoked_reason`, `ip`, `user_agent` | UNIQUE(`token_hash`); INDEX(`family_id`) |
 | `user_devices` | `user_id`, `installation_id`, `platform` (android/ios/web), `fcm_token`, `app_version`, `last_seen_at`, `is_active` | UNIQUE(`user_id`, `installation_id`) |
 | `super_admins` | `user_id`, `role_id`, `is_active` | UNIQUE(`user_id`). Tablas `super_admin_roles`, `super_admin_permissions` (PK `key`), `super_admin_role_permissions` como en LaCase. |
@@ -125,7 +124,7 @@ corrige algo.
 
 | Tabla | Columnas clave | Restricciones |
 |---|---|---|
-| `sales` (cid) | `business_id`, `branch_id`, `cash_register_id`, `cash_session_id` NOT NULL, `number`, `channel` (pos/online_order), `order_id` null, `customer_id` null, `status` (completed/cancelled/partially_returned/returned), `subtotal`, `discount_amount`, `total`, `total_cost`, `amount_received`, `change_amount`, `note`, `cashier_user_id`, `cashier_name` snap, `sold_at` (reloj del dispositivo), `cancelled_at`, `cancelled_by`, `cancel_reason` | UNIQUE(`branch_id`, `number`); UNIQUE(`order_id`) WHERE NOT NULL; INDEX(`business_id`, `sold_at`); INDEX(`cash_session_id`) |
+| `sales` (cid) | `business_id`, `branch_id`, `cash_register_id`, `cash_session_id` (null solo con `allow_sale_without_session`; `cash_register_id` también), `number`, `channel` (pos/online_order), `order_id` null, `customer_id` null (B6), `status` (completed/cancelled/partially_returned/returned), `subtotal`, `discount_amount`, `total`, `total_cost`, `amount_received`, `change_amount`, `note`, `cashier_user_id`, `cashier_name` snap, `sold_at` (reloj del dispositivo), `cancelled_at`, `cancelled_by`, `cancel_reason` | UNIQUE(`branch_id`, `number`); UNIQUE(`order_id`) WHERE NOT NULL; INDEX(`business_id`, `sold_at`); INDEX(`cash_session_id`) |
 | `sale_lines` | `sale_id`, `position`, `product_id`, `variant_id`, `product_name` snap, `variant_label` snap, `unit_price`, `quantity`, `line_subtotal`, `discount_amount` (prorrateado), `line_total`, `unit_cost` snap, `returned_quantity` (0) | UNIQUE(`sale_id`, `position`); CHECK(`returned_quantity BETWEEN 0 AND quantity`) |
 | `sale_payments` | `sale_id`, `payment_method_id`, `method_type` snap, `method_name` snap, `is_cash` snap, `amount`, `tendered` null, `change` null, `reference` | Σ `amount` = `sales.total`; `change` solo si `is_cash` |
 | `sale_returns` (cid) | `business_id`, `branch_id`, `sale_id`, `number`, `cash_session_id` (sesión donde se devuelve), `refund_payment_method_id`, `refund_method_type` snap, `refund_is_cash` snap, `amount`, `reason`, `user_id` | UNIQUE(`branch_id`, `number`) |
@@ -141,12 +140,12 @@ corrige algo.
 
 | Tabla | Columnas clave | Restricciones |
 |---|---|---|
-| `suppliers` | `business_id`, `name`, `nit`, `contact_name`, `phone`, `email`, `address`, `note`, `is_active`, `deleted_at` | UNIQUE(`business_id`, lower(`name`)) |
-| `purchase_orders` | `business_id`, `branch_id` (destino), `supplier_id`, `number`, `status` (draft/confirmed/partially_received/received/cancelled), `payment_status` (unpaid/partial/paid), `order_date`, `expected_date`, `due_date`, `subtotal`, `discount_amount`, `tax_amount`, `total`, `paid_amount`, `note`, `created_by`, `confirmed_at`, `confirmed_by`, `cancelled_at`, `cancelled_by`, `cancel_reason` | UNIQUE(`business_id`, `number`) |
-| `purchase_order_lines` | `purchase_order_id`, `product_id`, `variant_id`, `product_name` snap, `variant_label` snap, `quantity_ordered`, `quantity_received` (0), `unit_cost`, `discount_amount`, `line_total` | CHECK(`quantity_received <= quantity_ordered`) |
+| `suppliers` | `business_id`, `name`, `name_normalized`, `nit`, `contact_name`, `phone_e164`, `email`, `address`, `note`, `is_active` | UNIQUE(`business_id`, `name_normalized`); sin borrado (se desactiva) |
+| `purchase_orders` (cid) | `business_id`, `branch_id` (destino), `supplier_id`, `number`, `status` (draft/confirmed/partially_received/received/cancelled), `payment_status` (unpaid/partial/paid), `closed_with_pending`, `expected_date`, `due_date` (date), `subtotal`, `discount_amount`, `tax_amount`, `total`, `received_amount`, `paid_amount`, `note`, `created_by`, `confirmed_at`, `confirmed_by`, `cancelled_at`, `cancelled_by`, `cancel_reason`; la fecha de la orden es `created_at` | UNIQUE(`business_id`, `number`); CHECK de `status`, `payment_status` y montos ≥ 0 |
+| `purchase_order_lines` | `purchase_order_id`, `position`, `product_id`, `variant_id`, `product_name` snap, `variant_label` snap, `quantity_ordered`, `quantity_received` (0), `unit_cost`, `discount_amount`, `line_total`, `allocated_total` (con descuento e impuesto prorrateados), `unit_cost_effective` | CHECK(`0 <= quantity_received <= quantity_ordered`, `quantity_ordered > 0`, costo ≥ 0); UNIQUE(`purchase_order_id`, `variant_id`) |
 | `purchase_receipts` (cid) | `purchase_order_id`, `branch_id`, `received_by`, `received_at`, `note` | |
 | `purchase_receipt_lines` | `receipt_id`, `order_line_id`, `quantity` > 0, `unit_cost` | Cada línea genera un movimiento `purchase` |
-| `purchase_payments` (cid) | `business_id`, `purchase_order_id`, `payment_method_id`, `amount`, `paid_at`, `reference`, `note`, `user_id`, `cash_movement_id` null | Σ pagos ≤ `total` |
+| `purchase_payments` (cid) | `business_id`, `purchase_order_id` (CASCADE), `payment_method_id` (RESTRICT), `method_name` snap, `is_cash` snap, `amount`, `paid_at`, `reference`, `note`, `user_id`, `cash_movement_id` null (RESTRICT) | CHECK(`amount` > 0); INDEX(`purchase_order_id`); Σ pagos ≤ monto adeudado (compras.md COM-R6b/R7) |
 
 ## 10. Ecommerce
 
@@ -165,7 +164,7 @@ Las sucursales que venden en línea usan `branches.sells_online`,
 | Tabla | Columnas clave | Restricciones |
 |---|---|---|
 | `files` | `business_id` null, `owner_user_id`, `provider` (local/s3/r2), `storage_key`, `mime_type`, `size_bytes`, `width`, `height`, `sha256`, `purpose` (product_image/logo/banner/cash_photo/avatar/payment_qr), `visibility` (public/private), `deleted_at` | UNIQUE(`provider`, `storage_key`) |
-| `notifications` | `user_id`, `business_id`, `branch_id`, `type` (`order.created`, `stock.low`), `title`, `body`, `data jsonb`, `read_at` | INDEX(`user_id`, `read_at`, `created_at` DESC) |
+| `notifications` | `user_id`, `business_id`, `branch_id`, `type` (`order.created`, `stock.low`, `purchase.received`…), `title`, `body`, `data jsonb`, `read_at` | INDEX(`user_id`, `read_at`, `created_at` DESC) |
 
 ## 12. Reservado para después (no se crean en v1)
 

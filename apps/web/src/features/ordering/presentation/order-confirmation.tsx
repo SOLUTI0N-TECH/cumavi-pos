@@ -9,37 +9,46 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { useStore } from '@/features/catalog/presentation/store-context';
-import { orderRepository } from '../data/local-order-repository';
+import { orderRepository } from '../data';
 import type { Order } from '../domain/order';
 import { orderImportUrl } from '../domain/order-link';
 import { buildWhatsAppMessage, whatsAppLink } from '../domain/whatsapp-message';
 
 /**
- * After ordering: the summary and the WhatsApp button that sends the whole
- * order to the store (the store's inbox until the backend exists).
+ * After ordering. With the backend (`?t=<token>`) the order already reached
+ * the store: the page shows its live status and WhatsApp is optional. With
+ * the mock (`?n=<number>`) the WhatsApp message is how the store learns
+ * about it.
  */
 export function OrderConfirmation() {
-  const orderNumber = Number(useSearchParams().get('n'));
+  const params = useSearchParams();
+  const token = params.get('t') ?? undefined;
+  const orderNumber = Number(params.get('n'));
   const t = useTranslations('confirmation');
   const whatsapp = useTranslations('whatsapp');
   const payment = useTranslations('payment');
   const store = useStore();
-  const isValidNumber = Number.isInteger(orderNumber) && orderNumber > 0;
-  const orderKey = `${store.slug}#${orderNumber}`;
+  const isValidNumber = Boolean(token) || (Number.isInteger(orderNumber) && orderNumber > 0);
+  const orderKey = `${store.slug}#${token ?? orderNumber}`;
   const [loaded, setLoaded] = useState<{ key: string; order: Order | null }>();
 
   useEffect(() => {
     if (!isValidNumber) return;
     let active = true;
     orderRepository()
-      .find(store.slug, orderNumber)
-      .then((found) => {
-        if (active) setLoaded({ key: orderKey, order: found ?? null });
-      });
+      .find({ storeSlug: store.slug, number: orderNumber, token })
+      .then(
+        (found) => {
+          if (active) setLoaded({ key: orderKey, order: found ?? null });
+        },
+        () => {
+          if (active) setLoaded({ key: orderKey, order: null });
+        },
+      );
     return () => {
       active = false;
     };
-  }, [isValidNumber, orderKey, store.slug, orderNumber]);
+  }, [isValidNumber, orderKey, store.slug, orderNumber, token]);
 
   // `undefined` while loading, `null` when there is no such order here.
   const order = !isValidNumber ? null : loaded?.key === orderKey ? loaded.order : undefined;
@@ -54,7 +63,7 @@ export function OrderConfirmation() {
         className="mx-auto w-full max-w-md"
         icon={<SearchX className="size-7" />}
         title={t('notFoundTitle')}
-        message={t('notFoundMessage')}
+        message={token ? t('notFoundMessageApi') : t('notFoundMessage')}
         action={
           <Link href={`/${store.slug}`} className={buttonClasses('primary', 'lg')}>
             {t('backToCatalog')}
@@ -64,7 +73,12 @@ export function OrderConfirmation() {
     );
   }
 
-  const message = buildWhatsAppMessage(
+  // With the backend the store already has the order.
+  const sent = Boolean(order.publicToken);
+  // Sent orders only need their number to talk with the store.
+  const message = sent
+    ? `*${whatsapp('title', { number: order.number, store: store.name })}*`
+    : buildWhatsAppMessage(
     order,
     store,
     {
@@ -78,13 +92,16 @@ export function OrderConfirmation() {
       paymentMethod: (method) => payment(method),
       posLink: (values) => whatsapp('posLink', values),
     },
-    // Orders saved before links existed have no id: they go without it.
+    // The backend already notified the POS: no import link. Orders saved
+    // before links existed have no id either.
     order.id ? orderImportUrl(window.location.origin, order) : undefined,
   );
 
   const rows: [string, string][] = [
     [t('number'), `#${order.number}`],
-    [t('customer'), order.customer.name],
+    ...(sent
+      ? ([[t('status'), t(`statuses.${order.status ?? 'new'}`)]] as [string, string][])
+      : ([[t('customer'), order.customer.name]] as [string, string][])),
     [t('fulfillment'), t(order.customer.fulfillment)],
     [t('total'), formatMoney(order.total)],
   ];
@@ -95,9 +112,13 @@ export function OrderConfirmation() {
         <Check className="size-8" strokeWidth={2.8} />
       </div>
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+        <h1 className="text-2xl font-bold tracking-tight">
+          {sent ? t('sentTitle') : t('title')}
+        </h1>
         <p className="text-base leading-relaxed text-secondary">
-          {t('message', { store: store.name })}
+          {sent
+            ? t('sentMessage', { store: store.name })
+            : t('message', { store: store.name })}
         </p>
       </div>
       <dl className="flex w-full flex-col gap-2.5 rounded-xl bg-background p-4 text-[15px]">
@@ -116,7 +137,7 @@ export function OrderConfirmation() {
           className={buttonClasses('success', 'lg')}
         >
           <MessageCircle className="size-5" />
-          {t('sendWhatsApp')}
+          {sent ? t('writeWhatsApp') : t('sendWhatsApp')}
         </a>
         <Link href={`/${store.slug}`} className={buttonClasses('secondary', 'lg')}>
           {t('backToCatalog')}

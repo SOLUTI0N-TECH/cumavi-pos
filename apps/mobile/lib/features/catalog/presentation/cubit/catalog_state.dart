@@ -14,6 +14,9 @@ final class CatalogState extends Equatable {
     this.categoryCounts = const <String, int>{},
     this.query = '',
     this.selectedCategoryId,
+    this.page = 1,
+    this.hasMore = false,
+    this.isLoadingMore = false,
     this.failure,
   });
 
@@ -27,6 +30,11 @@ final class CatalogState extends Equatable {
 
   /// `null` means "Todos".
   final String? selectedCategoryId;
+
+  /// Last page loaded; [hasMore] says whether there are more.
+  final int page;
+  final bool hasMore;
+  final bool isLoadingMore;
   final Failure? failure;
 
   CatalogState copyWith({
@@ -37,6 +45,9 @@ final class CatalogState extends Equatable {
     String? query,
     String? selectedCategoryId,
     bool clearCategory = false,
+    int? page,
+    bool? hasMore,
+    bool? isLoadingMore,
     Failure? failure,
   }) {
     return CatalogState(
@@ -48,6 +59,9 @@ final class CatalogState extends Equatable {
       selectedCategoryId: clearCategory
           ? null
           : selectedCategoryId ?? this.selectedCategoryId,
+      page: page ?? this.page,
+      hasMore: hasMore ?? this.hasMore,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       failure: failure,
     );
   }
@@ -60,6 +74,9 @@ final class CatalogState extends Equatable {
     categoryCounts,
     query,
     selectedCategoryId,
+    page,
+    hasMore,
+    isLoadingMore,
     failure,
   ];
 }

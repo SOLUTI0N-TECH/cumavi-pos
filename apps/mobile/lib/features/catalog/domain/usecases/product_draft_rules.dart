@@ -22,9 +22,7 @@ abstract final class ProductDraftRules {
     if (draft.costPrice < 0) {
       return const ValidationFailure(FailureCode.negativeCostPrice);
     }
-    if (draft.costPrice > draft.salePrice) {
-      return const ValidationFailure(FailureCode.costAbovePrice);
-    }
+    // A cost above the price is allowed (clearance sales).
     if (draft.stockQuantity < 0 ||
         draft.variants.any(
           (ProductVariant variant) => variant.stockQuantity < 0,

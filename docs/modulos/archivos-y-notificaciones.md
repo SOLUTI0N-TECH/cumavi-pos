@@ -7,7 +7,7 @@
 | Fase backend | B0 (archivos), B1 (dispositivos), B7 (push y tiempo real de pedidos) |
 | Features móviles | F20 (subida de fotos), F26 |
 | Depende de | [auth y negocio](auth-y-negocio.md) |
-| Estado | Planificado |
+| Estado | Hecho: archivos (B0), dispositivos (B1), notificaciones, socket y push FCM (B7, 2026-10-14); en la app, bandeja y push (F26, 2026-10-16) |
 
 ## 1. Objetivo
 
@@ -30,8 +30,9 @@ módulos, y avisar a las personas correctas en tiempo real.
 **Notificaciones**
 
 - Registro de dispositivos y tokens FCM.
-- Push para: pedido nuevo, transferencia por recibir, cierre de caja con
-  diferencia, invitación al equipo.
+- Push (FCM; es el único uso de Firebase, el login no lo usa) para: pedido
+  nuevo, transferencia por recibir, cierre de caja con diferencia,
+  mercadería recibida y stock bajo.
 - Tabla `notifications` (bandeja dentro de la app, marcar como leída).
 - Websocket con salas `user:{id}`, `business:{id}`, `branch:{id}`.
 
@@ -90,8 +91,14 @@ Los del recurso dueño del archivo (ej. `product.update` para fotos de producto)
 ## 10. Eventos
 
 Este módulo escucha eventos de otros (`order.created`,
-`stock_transfer.sent`, `cash_session.closed`, `invitation.created`) y los
-convierte en notificaciones.
+`stock_transfer.sent`, `cash_session.closed`, `invitation.created`,
+`purchase.received`, `stock.low`) y los convierte en notificaciones.
+
+`stock.low` (B10, [inventario](inventario.md) INV-R10): a quienes tienen
+`stock.adjust` y acceso a la sucursal, **incluido** quien hizo la venta o el
+ajuste. Con una variante: "Stock bajo: {producto}" / "Quedan 2 · mínimo 5 ·
+{sucursal}"; con varias: "{n} productos bajo el mínimo". `data: {branchId,
+variantId?}`; en la app abre "Reponer stock".
 
 ## 11. Concurrencia
 

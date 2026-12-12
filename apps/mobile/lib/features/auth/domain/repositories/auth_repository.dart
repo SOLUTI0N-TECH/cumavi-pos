@@ -1,10 +1,10 @@
 import '../../../../core/utils/result.dart';
 import '../entities/business_profile.dart';
+import '../entities/membership.dart';
 import '../entities/sales_setup.dart';
-import '../entities/sent_verification_code.dart';
 import '../entities/user_account.dart';
 
-/// Credentials of the email sign-in form.
+/// Credentials of the sign-in form.
 final class EmailCredentials {
   const EmailCredentials({required this.email, required this.password});
 
@@ -12,26 +12,21 @@ final class EmailCredentials {
   final String password;
 }
 
-/// Credentials of the phone sign-in form.
-final class PhoneCredentials {
-  const PhoneCredentials({required this.phoneNumber, required this.code});
-
-  /// National number without the country code.
-  final String phoneNumber;
-  final String code;
-}
-
 /// Data of the "create account" step.
-final class PhoneRegistrationDraft {
-  const PhoneRegistrationDraft({
+final class AccountDraft {
+  const AccountDraft({
     required this.fullName,
-    required this.phoneNumber,
+    required this.email,
+    required this.password,
+    this.phoneNumber,
   });
 
   final String fullName;
+  final String email;
+  final String password;
 
-  /// National number without the country code.
-  final String phoneNumber;
+  /// Optional contact mobile, national number without the country code.
+  final String? phoneNumber;
 }
 
 /// Data of the "about your business" step.
@@ -47,40 +42,64 @@ final class BusinessProfileDraft {
   final String name;
   final BusinessType type;
   final BoliviaDepartment department;
+
+  /// Local file picked on the phone, or the URL of the current logo.
   final String? logoPath;
 
-  /// NIT. `null` keeps the current one (registration doesn't ask for it
-  /// here), an empty text removes it.
+  /// NIT. `null` keeps the current one, an empty text removes it.
   final String? taxId;
 }
 
-/// Authentication and onboarding. Mocked until the backend exists.
+/// Everything the registration collects about the business (steps 3–4):
+/// the business is created in one go with its categories and payment
+/// methods.
+final class BusinessRegistration {
+  const BusinessRegistration({required this.profile, required this.setup});
+
+  final BusinessProfileDraft profile;
+  final SalesSetup setup;
+}
+
+/// The "change password" form (also the forced one after a reset).
+final class PasswordChange {
+  const PasswordChange({
+    required this.currentPassword,
+    required this.newPassword,
+  });
+
+  final String currentPassword;
+  final String newPassword;
+}
+
+/// Accounts and onboarding: email and password, no third parties.
 abstract interface class AuthRepository {
   Future<Result<UserAccount>> signInWithEmail(EmailCredentials credentials);
 
-  Future<Result<UserAccount>> signInWithGoogle();
+  /// Creates the account and signs it in (it has no business yet).
+  Future<Result<UserAccount>> register(AccountDraft draft);
 
-  /// Sends the SMS code of a new account.
-  Future<Result<SentVerificationCode>> requestPhoneCode(
-    PhoneRegistrationDraft draft,
+  /// Creates the business of the signed-in account and makes it active.
+  Future<Result<BusinessProfile>> registerBusiness(
+    BusinessRegistration registration,
   );
 
-  /// Sends the SMS code to sign in with an existing phone account.
-  Future<Result<SentVerificationCode>> requestSignInCode(String phoneNumber);
-
-  Future<Result<UserAccount>> signInWithPhone(PhoneCredentials credentials);
-
-  Future<Result<UserAccount>> verifyPhoneCode({
-    required PhoneRegistrationDraft draft,
-    required String code,
-  });
-
+  /// Edits the active business ("Más → Negocio").
   Future<Result<BusinessProfile>> saveBusinessProfile(
     BusinessProfileDraft draft,
   );
 
-  Future<Result<BusinessProfile>> saveSalesSetup(SalesSetup setup);
+  /// Ends other sessions; the forced change clears `mustChangePassword`.
+  Future<Result<void>> changePassword(PasswordChange change);
 
   /// Ends the session of the current user on this device.
   Future<Result<void>> signOut();
+
+  /// Reloads the businesses, roles and branches of the user.
+  Future<Result<List<Membership>>> refreshMemberships();
+
+  /// Makes [businessId] the active business (and loads its profile).
+  Future<Result<BusinessProfile?>> selectBusiness(String businessId);
+
+  /// Makes [branchId] the active branch of the active business.
+  Future<Result<void>> selectBranch(String branchId);
 }

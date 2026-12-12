@@ -319,7 +319,7 @@ final class InMemoryOrderDataSource implements OrderDataSource {
           phone: '71234567',
           address: 'Calle Murillo #340, Centro',
         ),
-        method: PaymentMethod.cash,
+        method: DemoPaymentMethods.cash,
         lines: <OrderLine>[_line('p-007', 'Mochila urbana', 260)],
         cancelReason: 'El cliente no respondió',
       ),
@@ -333,7 +333,7 @@ final class InMemoryOrderDataSource implements OrderDataSource {
           phone: '76012345',
           note: 'Paso a recoger a las 18:00',
         ),
-        method: PaymentMethod.qr,
+        method: DemoPaymentMethods.qr,
         lines: <OrderLine>[
           _line('p-008', 'Gorra trucker blanca', 65, quantity: 2),
           _line(
@@ -356,7 +356,7 @@ final class InMemoryOrderDataSource implements OrderDataSource {
           address: 'Av. Ballivián #1180, Calacoto',
           note: 'Tocar el timbre del 3B',
         ),
-        method: PaymentMethod.bankTransfer,
+        method: DemoPaymentMethods.bankTransfer,
         lines: <OrderLine>[
           _line(
             'p-001',
@@ -374,7 +374,7 @@ final class InMemoryOrderDataSource implements OrderDataSource {
         status: OrderStatus.newOrder,
         fulfillment: Fulfillment.pickup,
         customer: const OrderCustomer(name: 'Lucía Mendoza', phone: '77788899'),
-        method: PaymentMethod.cash,
+        method: DemoPaymentMethods.cash,
         lines: <OrderLine>[
           _line(
             'p-003',
@@ -397,7 +397,7 @@ final class InMemoryOrderDataSource implements OrderDataSource {
           phone: '72233445',
           address: 'Calle 21 de Calacoto #8050',
         ),
-        method: PaymentMethod.qr,
+        method: DemoPaymentMethods.qr,
         // Sold out at the counter since: charging it will say so.
         lines: <OrderLine>[
           _line(
@@ -436,7 +436,7 @@ final class InMemoryOrderDataSource implements OrderDataSource {
             note: '¿Tienen bolsa de regalo?',
           ),
           fulfillment: Fulfillment.pickup,
-          method: PaymentMethod.qr,
+          method: DemoPaymentMethods.qr,
           lines: <OrderLine>[
             OrderLine(
               productId: 'p-005',
@@ -455,7 +455,7 @@ final class InMemoryOrderDataSource implements OrderDataSource {
             address: 'Av. Arce #2799, San Jorge',
           ),
           fulfillment: Fulfillment.delivery,
-          method: PaymentMethod.cash,
+          method: DemoPaymentMethods.cash,
           lines: <OrderLine>[
             OrderLine(
               productId: 'p-012',
@@ -476,7 +476,7 @@ final class InMemoryOrderDataSource implements OrderDataSource {
         (
           customer: OrderCustomer(name: 'Paola Gutiérrez', phone: '75566778'),
           fulfillment: Fulfillment.pickup,
-          method: PaymentMethod.cash,
+          method: DemoPaymentMethods.cash,
           lines: <OrderLine>[
             OrderLine(
               productId: 'p-011',

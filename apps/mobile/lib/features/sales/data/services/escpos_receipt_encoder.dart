@@ -7,6 +7,8 @@ import '../../domain/entities/receipt.dart';
 import '../../domain/entities/receipt_options.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_line.dart';
+import '../../domain/entities/sale_payment.dart';
+import '../../presentation/view_data/payment_label.dart';
 import 'receipt_text_builder.dart';
 
 /// Turns a receipt into ESC/POS commands for 58/80 mm thermal printers.
@@ -72,6 +74,11 @@ final class EscPosReceiptEncoder {
         DateFormatter.receiptStamp(sale.createdAt),
       ),
       ..._pair(ticket, _l10n.receiptCashierLabel, sale.cashierName),
+      // A name can be long: on its own line, not squeezed in a pair.
+      if (receipt.customerName case final String name)
+        ...ticket.text(_printable('${_l10n.receiptCustomerLabel}: $name')),
+      if (receipt.customerDoc(_l10n) case final String doc)
+        ...ticket.text(_printable(doc)),
       ...ticket.hr(),
     ];
 
@@ -128,13 +135,14 @@ final class EscPosReceiptEncoder {
           styles: const PosStyles(bold: true, height: PosTextSize.size2),
         ),
       )
-      ..addAll(
-        _pair(
-          ticket,
-          sale.paymentMethod.localizedName(_l10n),
-          MoneyFormatter.format(sale.amountReceived),
-        ),
-      );
+      ..addAll(<int>[
+        for (final SalePayment payment in sale.payments)
+          ..._pair(
+            ticket,
+            paymentLabel(payment, _l10n),
+            MoneyFormatter.format(payment.received),
+          ),
+      ]);
     if (sale.change > 0) {
       bytes.addAll(
         _pair(

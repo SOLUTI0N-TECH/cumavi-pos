@@ -5,6 +5,7 @@ import '../../domain/entities/cart_line.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_draft.dart';
 import '../../domain/entities/sale_line.dart';
+import '../../domain/entities/sale_payment.dart';
 import '../../domain/entities/sale_return.dart';
 import 'sales_data_source.dart';
 
@@ -23,37 +24,40 @@ final class InMemorySalesDataSource implements SalesDataSource {
 
   @override
   Future<Sale> insertSale(
+    String id,
     SaleDraft draft, {
     required String cashierName,
   }) async {
     await _simulateLatency();
-    final int number = await _nextNumber();
+    final int number = _nextNumber();
     final Sale sale = Sale(
-      id: 'sale-${DateTime.now().microsecondsSinceEpoch}',
+      id: id,
       number: number,
-      createdAt: DateTime.now(),
-      lines: draft.cart.lines
+      createdAt: draft.soldAt ?? DateTime.now(),
+      lines: draft.cart.lines.indexed
           .map(
-            (CartLine line) => SaleLine(
-              productId: line.product.id,
-              productName: line.product.name,
-              variantId: line.variant?.id,
-              variantLabel: line.variant?.label,
-              unitPrice: line.unitPrice,
-              quantity: line.quantity,
+            ((int, CartLine) entry) => SaleLine(
+              id: '$id-${entry.$1}',
+              productId: entry.$2.product.id,
+              productName: entry.$2.product.name,
+              variantId: entry.$2.variant?.id,
+              variantLabel: entry.$2.variant?.label,
+              unitPrice: entry.$2.unitPrice,
+              quantity: entry.$2.quantity,
             ),
           )
           .toList(),
       discount: draft.cart.discount,
       deliveryFee: draft.cart.deliveryFee,
-      paymentMethod: draft.paymentMethod,
-      amountReceived: draft.amountReceived,
+      payments: draft.payments,
       cashierName: cashierName,
+      cashSessionId: draft.cashSessionId,
       channel: draft.orderId == null
           ? SaleChannel.pos
           : SaleChannel.onlineOrder,
       orderId: draft.orderId,
       orderNumber: draft.orderNumber,
+      customer: draft.customer,
     );
     _sales.add(sale);
     return sale;
@@ -117,13 +121,7 @@ final class InMemorySalesDataSource implements SalesDataSource {
     return index;
   }
 
-  @override
-  Future<int> fetchNextSaleNumber() async {
-    await _simulateLatency();
-    return _nextNumber();
-  }
-
-  Future<int> _nextNumber() async {
+  int _nextNumber() {
     if (_sales.isEmpty) return 1;
     final int highest = _sales
         .map((Sale sale) => sale.number)
@@ -175,10 +173,11 @@ final class InMemorySalesDataSource implements SalesDataSource {
     );
     final List<Sale> sales = <Sale>[];
 
-    SaleLine line(int itemIndex, int quantity) {
+    SaleLine line(String saleId, int position, int itemIndex, int quantity) {
       final ({String id, String name, String? variant, double price}) item =
           _catalogSnapshot[itemIndex % _catalogSnapshot.length];
       return SaleLine(
+        id: '$saleId-$position',
         productId: item.id,
         productName: item.name,
         variantId: item.variant == null
@@ -195,13 +194,13 @@ final class InMemorySalesDataSource implements SalesDataSource {
     }
 
     const List<PaymentMethod> pastMethods = <PaymentMethod>[
-      PaymentMethod.cash,
-      PaymentMethod.qr,
-      PaymentMethod.cash,
-      PaymentMethod.card,
-      PaymentMethod.bankTransfer,
-      PaymentMethod.qr,
-      PaymentMethod.cash,
+      DemoPaymentMethods.cash,
+      DemoPaymentMethods.qr,
+      DemoPaymentMethods.cash,
+      DemoPaymentMethods.card,
+      DemoPaymentMethods.bankTransfer,
+      DemoPaymentMethods.qr,
+      DemoPaymentMethods.cash,
     ];
     for (int daysAgo = 14; daysAgo >= 1; daysAgo--) {
       final DateTime dayStart = today
@@ -209,10 +208,11 @@ final class InMemorySalesDataSource implements SalesDataSource {
           .add(const Duration(hours: 9, minutes: 5));
       final int count = 5 + (daysAgo * 7) % 6;
       for (int index = 0; index < count; index++) {
+        final String id = 'sale-seed-d$daysAgo-${index + 1}';
         final List<SaleLine> lines = <SaleLine>[
-          line(daysAgo * 3 + index, index % 3 == 0 ? 2 : 1),
+          line(id, 0, daysAgo * 3 + index, index % 3 == 0 ? 2 : 1),
           // Every fourth sale takes a second product.
-          if ((index + daysAgo) % 4 == 0) line(index + 2, 1),
+          if ((index + daysAgo) % 4 == 0) line(id, 1, index + 2, 1),
         ];
         final double subtotal = lines.fold(
           0,
@@ -224,16 +224,21 @@ final class InMemorySalesDataSource implements SalesDataSource {
         final double total = subtotal - discount;
         sales.add(
           Sale(
-            id: 'sale-seed-d$daysAgo-${index + 1}',
+            id: id,
             number: sales.length + 1,
             createdAt: dayStart.add(Duration(minutes: 47 * index)),
             lines: lines,
             discount: discount,
-            paymentMethod: method,
-            // Cash is usually paid with a round bill.
-            amountReceived: method == PaymentMethod.cash
-                ? ((total / 50).ceil() * 50).toDouble()
-                : total,
+            payments: <SalePayment>[
+              SalePayment(
+                method: method,
+                amount: total,
+                // Cash is usually paid with a round bill.
+                tendered: method.isCash
+                    ? ((total / 50).ceil() * 50).toDouble()
+                    : null,
+              ),
+            ],
             cashierName: _cashier,
           ),
         );
@@ -243,30 +248,48 @@ final class InMemorySalesDataSource implements SalesDataSource {
     _addDemoCorrections(sales, today);
 
     const List<PaymentMethod> todayMethods = <PaymentMethod>[
-      PaymentMethod.cash,
-      PaymentMethod.qr,
-      PaymentMethod.cash,
-      PaymentMethod.card,
-      PaymentMethod.cash,
-      PaymentMethod.qr,
+      DemoPaymentMethods.cash,
+      DemoPaymentMethods.qr,
+      DemoPaymentMethods.cash,
+      DemoPaymentMethods.card,
+      DemoPaymentMethods.cash,
+      DemoPaymentMethods.qr,
     ];
     final DateTime todayStart = today.add(
       const Duration(hours: 8, minutes: 45),
     );
     for (int index = 0; index < 18; index++) {
-      final SaleLine sold = line(index, index.isEven ? 1 : 2);
+      final String id = 'sale-seed-${index + 1}';
+      final SaleLine sold = line(id, 0, index, index.isEven ? 1 : 2);
       final PaymentMethod method = todayMethods[index % todayMethods.length];
       sales.add(
         Sale(
-          id: 'sale-seed-${index + 1}',
+          id: id,
           number: sales.length + 1,
           createdAt: todayStart.add(Duration(minutes: 9 * index)),
+          // Charged in the demo drawer, open since the morning.
+          cashSessionId: 'cash-1',
           lines: <SaleLine>[sold],
           discount: 0,
-          paymentMethod: method,
-          amountReceived: method == PaymentMethod.cash
-              ? sold.total + 20
-              : sold.total,
+          payments: index == 7
+              // One paid half in cash and half by QR.
+              ? <SalePayment>[
+                  SalePayment(
+                    method: DemoPaymentMethods.cash,
+                    amount: sold.total / 2,
+                  ),
+                  SalePayment(
+                    method: DemoPaymentMethods.qr,
+                    amount: sold.total / 2,
+                  ),
+                ]
+              : <SalePayment>[
+                  SalePayment(
+                    method: method,
+                    amount: sold.total,
+                    tendered: method.isCash ? sold.total + 20 : null,
+                  ),
+                ],
           cashierName: _cashier,
         ),
       );
@@ -304,7 +327,7 @@ final class InMemorySalesDataSource implements SalesDataSource {
           saleId: sale.id,
           lines: <SaleReturnLine>[
             SaleReturnLine(
-              lineIndex: 0,
+              saleLineId: line.id,
               productId: line.productId,
               productName: line.productName,
               variantId: line.variantId,
@@ -314,7 +337,7 @@ final class InMemorySalesDataSource implements SalesDataSource {
               restock: false,
             ),
           ],
-          refundMethod: PaymentMethod.cash,
+          refundMethod: DemoPaymentMethods.cash,
           reason: 'Costura fallada',
           createdAt: at(2, 11),
           cashierName: _cashier,

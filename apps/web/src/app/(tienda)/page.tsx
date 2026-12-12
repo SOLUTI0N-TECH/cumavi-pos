@@ -16,7 +16,7 @@ export default async function DirectoryPage() {
   const repository = catalogRepository();
   const stores = await repository.listStores();
   const catalogs = await Promise.all(
-    stores.map(async (store) => ({ store, products: await repository.listProducts(store.id) })),
+    stores.map(async (store) => ({ store, products: await repository.listProducts(store) })),
   );
 
   return (

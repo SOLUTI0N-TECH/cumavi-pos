@@ -1,9 +1,11 @@
 import '../../../../core/utils/result.dart';
+import '../../../sales/domain/entities/sale.dart';
+import '../../../sales/domain/entities/sale_draft.dart';
 import '../entities/order.dart';
 import '../entities/order_requests.dart';
 
-/// The orders of the active branch. Mocked in memory while the API (backend
-/// phase B7) is not connected; the shape follows `docs/modulos/ecommerce.md`.
+/// The orders of the active branch: `/v1/orders` and its socket, or the
+/// demo's in memory (`docs/modulos/ecommerce.md`).
 abstract interface class OrderRepository {
   /// `GET /orders`: newest first.
   Future<Result<List<Order>>> getOrders(OrderQuery query);
@@ -21,17 +23,19 @@ abstract interface class OrderRepository {
   /// `PATCH /orders/{id}`.
   Future<Result<Order>> editOrder(String id, OrderEdit edit);
 
-  /// Part of `POST /orders/{id}/checkout`: links the sale and marks the
-  /// order delivered.
-  Future<Result<Order>> markDelivered(String id, {required String saleId});
+  /// `POST /orders/{id}/checkout`: the sale of [order] with [draft]'s
+  /// payments, at the order's prices; the order ends delivered and linked
+  /// to it. [draft] already carries the open drawer session.
+  Future<Result<Sale>> checkout(Order order, SaleDraft draft);
+}
+
+/// The demo's way of getting orders while nothing arrives from the web: a
+/// realistic new one, or one pasted from a WhatsApp link. Only registered
+/// without the API.
+abstract interface class DemoOrderSimulator {
+  Future<Result<Order>> simulateNewOrder();
 
   /// Stores an order that came in a WhatsApp link; importing the same order
   /// twice returns the one already stored.
   Future<Result<Order>> importOrder(Order order);
-}
-
-/// Brings in a realistic order, so the inbox can be tried while nothing
-/// arrives from the web. Only the mock implements it.
-abstract interface class DemoOrderSimulator {
-  Future<Result<Order>> simulateNewOrder();
 }

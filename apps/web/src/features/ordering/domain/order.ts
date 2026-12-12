@@ -9,7 +9,12 @@ export interface CustomerDetails {
   /** Required for delivery. */
   address: string;
   note: string;
+  /** Type of the chosen method (labels and the WhatsApp message). */
   paymentMethod: PaymentMethod;
+  /** Server id of the method (the mock uses the type). */
+  paymentMethodId: string;
+  /** Branch to pick up from (pickup only). */
+  branchId?: string;
 }
 
 /**
@@ -38,7 +43,13 @@ export interface Order {
   customer: CustomerDetails;
   lines: OrderLine[];
   total: number;
+  /** With the backend: token of the status page (`/pedido/confirmado?t=`). */
+  publicToken?: string;
+  /** With the backend: new, confirmed, ready, delivered or cancelled. */
+  status?: OrderStatus;
 }
+
+export type OrderStatus = 'new' | 'confirmed' | 'ready' | 'delivered' | 'cancelled';
 
 export function orderUnits(order: Order): number {
   return order.lines.reduce((total, line) => total + line.quantity, 0);

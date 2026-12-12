@@ -9,7 +9,12 @@ import { toast } from 'sonner';
 import { lineKey } from '@/features/cart/domain/cart';
 import { useCartHydration, useCartItems, useCartStore } from '@/features/cart/state/cart-store';
 import type { Product } from '../domain/entities';
-import { LOW_STOCK_THRESHOLD, hasVariants, variantLabel } from '../domain/product-rules';
+import {
+  LOW_STOCK_THRESHOLD,
+  hasVariants,
+  unitPrice,
+  variantLabel,
+} from '../domain/product-rules';
 import {
   initialSelection,
   missingOption,
@@ -145,7 +150,7 @@ export function PurchasePanel({ product, onImageChange, onAdded }: PurchasePanel
           />
         </div>
         <Button size="lg" className="flex-1" disabled={!canAdd} onClick={addToOrder}>
-          {t('add', { total: formatMoney(product.price * effectiveQuantity) })}
+          {t('add', { total: formatMoney(unitPrice(product, variant) * effectiveQuantity) })}
         </Button>
       </div>
     </div>

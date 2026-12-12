@@ -25,6 +25,7 @@ import 'package:cumavi_pos_mobile/features/inventory/presentation/cubit/stock_mo
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/cart.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_draft.dart';
+import 'package:cumavi_pos_mobile/features/sales/domain/entities/sale_payment.dart';
 import 'package:cumavi_pos_mobile/features/sales/domain/usecases/register_sale.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -38,7 +39,10 @@ void main() {
     final InMemoryProductDataSource catalog = InMemoryProductDataSource(
       latency: Duration.zero,
     );
-    products = ProductRepositoryImpl(catalog);
+    products = ProductRepositoryImpl(
+      catalog,
+      recordInitialStock: (drafts) => inventory.recordMovements(drafts),
+    );
     inventory = InventoryRepositoryImpl(
       dataSource: InMemoryInventoryDataSource(
         products: catalog,
@@ -55,8 +59,7 @@ void main() {
       (await inventory.getMovements(StockMovementQuery(productId: productId)))
           .valueOrNull!;
 
-  AdjustStock adjustStock() =>
-      AdjustStock(inventoryRepository: inventory, productRepository: products);
+  AdjustStock adjustStock() => AdjustStock(inventory);
 
   test('the seeded history ends at every current stock', () async {
     for (final Product seeded in CatalogSeedData.products()) {
@@ -200,20 +203,15 @@ void main() {
   });
 
   test('a new product enters with an "Inventario inicial"', () async {
-    final Product created =
-        (await CreateProduct(
-              productRepository: products,
-              inventoryRepository: inventory,
-            )(
-              ProductDraft(
-                name: 'Taza de cerámica',
-                categoryId: CatalogSeedData.accessories.id,
-                salePrice: 35,
-                costPrice: 15,
-                stockQuantity: 6,
-              ),
-            ))
-            .valueOrNull!;
+    final Product created = (await CreateProduct(products)(
+      ProductDraft(
+        name: 'Taza de cerámica',
+        categoryId: CatalogSeedData.accessories.id,
+        salePrice: 35,
+        costPrice: 15,
+        stockQuantity: 6,
+      ),
+    )).valueOrNull!;
 
     expect(created.stockQuantity, 6);
     final StockMovement initial = (await movementsOf(created.id)).single;
@@ -250,8 +248,9 @@ void main() {
     final Sale sale = (await injector<RegisterSale>()(
       SaleDraft(
         cart: const Cart.empty().addProduct(cap, quantity: 2),
-        paymentMethod: PaymentMethod.qr,
-        amountReceived: 130,
+        payments: const <SalePayment>[
+          SalePayment(method: DemoPaymentMethods.qr, amount: 130),
+        ],
       ),
     )).valueOrNull!;
 
@@ -298,7 +297,8 @@ void main() {
 
     test('ReceiveStockCubit merges lines and adds by code', () async {
       final ReceiveStockCubit cubit = ReceiveStockCubit(
-        getProducts: GetProducts(products),
+        getProduct: GetProduct(products),
+        getProductPage: GetProductPage(products),
         findProductByCode: FindProductByCode(products),
         receiveStock: ReceiveStock(inventory),
       );
@@ -320,7 +320,7 @@ void main() {
 
     test('StockMovementsCubit filters a product history', () async {
       final StockMovementsCubit cubit = StockMovementsCubit(
-        getStockMovements: GetStockMovements(inventory),
+        getStockMovementPage: GetStockMovementPage(inventory),
         productId: 'p-008',
       );
       await cubit.load();
@@ -329,6 +329,45 @@ void main() {
       await cubit.filterSelected(MovementFilter.purchases);
       expect(cubit.state.movements.single.delta, 10);
       await cubit.close();
+    });
+
+    test('a receipt notes its supplier and remark on every movement', () async {
+      final List<StockMovement> recorded = (await ReceiveStock(inventory)(
+        const GoodsReceipt(
+          supplierName: ' Importadora Andina ',
+          note: 'Factura 120',
+          lines: <ReceivingLine>[
+            ReceivingLine(productId: 'p-008', quantity: 2),
+            ReceivingLine(productId: 'p-014', quantity: 1),
+          ],
+        ),
+      )).valueOrNull!;
+
+      expect(
+        recorded.map((StockMovement m) => m.note),
+        everyElement('Importadora Andina · Factura 120'),
+      );
+    });
+
+    test('the history pages by cursor, newest first, without gaps', () async {
+      const StockMovementQuery query = StockMovementQuery(limit: 3);
+      final List<StockMovement> all = (await inventory.getMovements(
+        const StockMovementQuery(),
+      )).valueOrNull!;
+
+      final List<StockMovement> paged = <StockMovement>[];
+      String? cursor;
+      do {
+        final StockMovementPage page = (await inventory.getMovementPage(
+          query,
+          cursor: cursor,
+        )).valueOrNull!;
+        expect(page.items.length, lessThanOrEqualTo(3));
+        paged.addAll(page.items);
+        cursor = page.nextCursor;
+      } while (cursor != null);
+
+      expect(paged, all);
     });
   });
 }

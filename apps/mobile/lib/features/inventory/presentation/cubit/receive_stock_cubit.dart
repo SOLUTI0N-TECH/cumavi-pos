@@ -6,7 +6,9 @@ import '../../../../core/utils/result.dart';
 import '../../../catalog/domain/entities/product.dart';
 import '../../../catalog/domain/entities/product_code_match.dart';
 import '../../../catalog/domain/entities/product_variant.dart';
+import '../../../catalog/domain/repositories/product_repository.dart';
 import '../../../catalog/domain/usecases/find_product_by_code.dart';
+import '../../../catalog/domain/usecases/get_product.dart';
 import '../../../catalog/domain/usecases/get_products.dart';
 import '../../domain/entities/stock_movement.dart';
 import '../../domain/usecases/stock_usecases.dart';
@@ -55,19 +57,23 @@ enum ReceiveStockStatus { loading, editing, saving, saved }
 final class ReceiveStockState extends Equatable {
   const ReceiveStockState({
     this.status = ReceiveStockStatus.loading,
-    this.catalog = const <Product>[],
     this.lines = const <ReceiptLine>[],
+    this.supplierId,
+    this.supplierName = '',
     this.note = '',
     this.failure,
   });
 
   final ReceiveStockStatus status;
-
-  /// Products the seller can pick from.
-  final List<Product> catalog;
   final List<ReceiptLine> lines;
 
-  /// Supplier or remark.
+  /// The supplier picked from the list (Compras), if any.
+  final String? supplierId;
+
+  /// Its name, or what was typed without a list.
+  final String supplierName;
+
+  /// Any remark about the receipt.
   final String note;
   final Failure? failure;
 
@@ -81,57 +87,75 @@ final class ReceiveStockState extends Equatable {
 
   ReceiveStockState copyWith({
     ReceiveStockStatus? status,
-    List<Product>? catalog,
     List<ReceiptLine>? lines,
+    String? Function()? supplierId,
+    String? supplierName,
     String? note,
     Failure? failure,
   }) => ReceiveStockState(
     status: status ?? this.status,
-    catalog: catalog ?? this.catalog,
     lines: lines ?? this.lines,
+    supplierId: supplierId == null ? this.supplierId : supplierId(),
+    supplierName: supplierName ?? this.supplierName,
     note: note ?? this.note,
     failure: failure,
   );
 
   @override
-  List<Object?> get props => <Object?>[status, catalog, lines, note, failure];
+  List<Object?> get props => <Object?>[
+    status,
+    lines,
+    supplierId,
+    supplierName,
+    note,
+    failure,
+  ];
 }
 
 /// "Ingreso de mercadería": several products received at once.
 class ReceiveStockCubit extends Cubit<ReceiveStockState> {
   ReceiveStockCubit({
-    required GetProducts getProducts,
+    required GetProduct getProduct,
+    required GetProductPage getProductPage,
     required FindProductByCode findProductByCode,
     required ReceiveStock receiveStock,
-  }) : _getProducts = getProducts,
+  }) : _getProduct = getProduct,
+       _getProductPage = getProductPage,
        _findProductByCode = findProductByCode,
        _receiveStock = receiveStock,
        super(const ReceiveStockState());
 
-  final GetProducts _getProducts;
+  final GetProduct _getProduct;
+  final GetProductPage _getProductPage;
   final FindProductByCode _findProductByCode;
   final ReceiveStock _receiveStock;
 
-  /// Loads the products; [productId] starts the receipt with that product
-  /// when it has no variants, and returns it so the screen can ask for the
-  /// variant otherwise.
+  /// Opens the receipt; [productId] starts it with that product when it
+  /// has no variants, and returns it so the screen can ask for the variant
+  /// otherwise.
   Future<Product?> load({String? productId}) async {
-    final Result<List<Product>> result = await _getProducts(
-      const ProductQuery(),
-    );
-    final List<Product> catalog = result.valueOrNull ?? const <Product>[];
+    if (productId == null) {
+      emit(state.copyWith(status: ReceiveStockStatus.editing));
+      return null;
+    }
+    final Result<Product> result = await _getProduct(productId);
     emit(
       state.copyWith(
         status: ReceiveStockStatus.editing,
-        catalog: catalog,
         failure: result.failureOrNull,
       ),
     );
-    final Product? product = catalog
-        .where((Product product) => product.id == productId)
-        .firstOrNull;
+    final Product? product = result.valueOrNull;
     if (product != null && !product.hasVariants) addLine(product);
     return product;
+  }
+
+  /// First page of the products matching [query], for the picker.
+  Future<List<Product>> searchProducts(String query) async {
+    final Result<ProductPage> result = await _getProductPage(
+      ProductQuery(query: query),
+    );
+    return result.valueOrNull?.items ?? const <Product>[];
   }
 
   /// Adds one unit of [product] (in [variant]); picking it again adds one
@@ -183,6 +207,14 @@ class ReceiveStockCubit extends Cubit<ReceiveStockState> {
     state.copyWith(lines: <ReceiptLine>[...state.lines]..removeAt(index)),
   );
 
+  void supplierChanged(String supplierName) =>
+      emit(state.copyWith(supplierName: supplierName));
+
+  /// A supplier of the list, or `null` to remove it.
+  void supplierPicked({String? id, String? name}) => emit(
+    state.copyWith(supplierId: () => id, supplierName: id == null ? '' : name),
+  );
+
   void noteChanged(String note) => emit(state.copyWith(note: note));
 
   Future<void> submit() async {
@@ -190,6 +222,8 @@ class ReceiveStockCubit extends Cubit<ReceiveStockState> {
     emit(state.copyWith(status: ReceiveStockStatus.saving));
     final Result<List<StockMovement>> result = await _receiveStock(
       GoodsReceipt(
+        supplierId: state.supplierId,
+        supplierName: state.supplierName,
         note: state.note,
         lines: <ReceivingLine>[
           for (final ReceiptLine line in state.lines)

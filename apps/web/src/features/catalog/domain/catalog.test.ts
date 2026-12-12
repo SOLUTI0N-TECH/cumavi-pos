@@ -17,13 +17,13 @@ const repository = new MockCatalogRepository(Date.parse('2026-09-24T12:00:00Z'))
 
 async function product(slug: string): Promise<Product> {
   const store = (await repository.getStore('illimani-store'))!;
-  return (await repository.getProduct(store.id, slug))!;
+  return (await repository.getProduct(store, slug))!;
 }
 
 describe('MockCatalogRepository', () => {
   it('serves the same catalog as the POS seed, without cost prices', async () => {
     const store = (await repository.getStore('illimani-store'))!;
-    const products = await repository.listProducts(store.id);
+    const products = await repository.listProducts(store);
 
     expect(products).toHaveLength(14);
     expect(products[0].name).toBe('Gorra trucker blanca'); // newest first
@@ -39,8 +39,9 @@ describe('MockCatalogRepository', () => {
   });
 
   it('returns nothing for unknown stores and products', async () => {
+    const store = (await repository.getStore('illimani-store'))!;
     expect(await repository.getStore('no-existe')).toBeUndefined();
-    expect(await repository.getProduct('store-illimani', 'no-existe')).toBeUndefined();
+    expect(await repository.getProduct(store, 'no-existe')).toBeUndefined();
   });
 });
 

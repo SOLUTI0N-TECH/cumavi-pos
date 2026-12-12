@@ -157,7 +157,11 @@ class _VariantPickerSheetState extends State<VariantPickerSheet> {
         const SizedBox(height: AppSpacing.xl),
         PrimaryButton(
           label: l10n.salesVariantAddButton(
-            MoneyFormatter.format(product.salePrice * _quantity),
+            MoneyFormatter.format(
+              (_selection.variant?.priceOr(product.salePrice) ??
+                      product.salePrice) *
+                  _quantity,
+            ),
           ),
           icon: Icons.add_shopping_cart_rounded,
           onPressed: canAdd ? _confirm : null,
@@ -209,7 +213,10 @@ class _ProductSummary extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xxs),
               Text(
-                MoneyFormatter.format(product.salePrice),
+                MoneyFormatter.format(
+                  selection.variant?.priceOr(product.salePrice) ??
+                      product.salePrice,
+                ),
                 style: AppTextStyles.amountSm,
               ),
               const SizedBox(height: AppSpacing.sm),

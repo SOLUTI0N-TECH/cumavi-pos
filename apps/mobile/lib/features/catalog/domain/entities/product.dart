@@ -5,6 +5,22 @@ import 'product_image.dart';
 import 'product_variant.dart';
 import 'stock_level.dart';
 
+/// Stock of a product in one branch ("Otras sucursales").
+final class BranchStock extends Equatable {
+  const BranchStock({
+    required this.branchId,
+    required this.branchName,
+    required this.stock,
+  });
+
+  final String branchId;
+  final String branchName;
+  final int stock;
+
+  @override
+  List<Object?> get props => <Object?>[branchId, branchName, stock];
+}
+
 /// A sellable item of the store.
 ///
 /// A product either has its own stock or, when it varies (color, size...),
@@ -25,11 +41,18 @@ final class Product extends Equatable {
     this.sku,
     this.barcode,
     this.showOnline = true,
+    this.isArchived = false,
+    this.basePrice,
+    this.stockByBranch,
+    this.serverStockLevel,
+    this.minStock,
   }) : _ownStock = stockQuantity;
 
   final String id;
   final String name;
   final ProductCategory category;
+
+  /// Price in the active branch (its own price when it has one).
   final double salePrice;
   final double costPrice;
 
@@ -50,6 +73,25 @@ final class Product extends Equatable {
 
   /// Listed in the online catalog (`products.show_online`).
   final bool showOnline;
+
+  /// Archived products can't be sold and leave the lists.
+  final bool isArchived;
+
+  /// Price of the business before any branch price; `null` in the demo.
+  final double? basePrice;
+
+  /// Stock in every branch, only for users who may see it.
+  final List<BranchStock>? stockByBranch;
+
+  /// Level computed by the server with the business threshold.
+  final StockLevel? serverStockLevel;
+
+  /// Own minimum stock of a simple product in the active branch; `null`
+  /// uses the business threshold. Variants carry theirs (INV-R10).
+  final int? minStock;
+
+  /// The active branch sells it at its own price.
+  bool get hasBranchPrice => basePrice != null && basePrice != salePrice;
 
   /// Stock of a product without variants.
   final int _ownStock;
@@ -84,7 +126,39 @@ final class Product extends Equatable {
       .where((ProductVariant variant) => variant.id == variantId)
       .firstOrNull;
 
-  StockLevel get stockLevel => StockRules.levelFor(stockQuantity);
+  /// The product, or one of its variants, is at or below its own minimum.
+  bool get isBelowOwnMinimum => hasVariants
+      ? variants.any((ProductVariant variant) => variant.isBelowOwnMinimum)
+      : minStock != null && _ownStock <= minStock!;
+
+  StockLevel get stockLevel =>
+      serverStockLevel ??
+      switch (StockRules.levelFor(stockQuantity)) {
+        StockLevel.healthy when isBelowOwnMinimum => StockLevel.low,
+        final StockLevel level => level,
+      };
+
+  /// Same product with this own minimum (simple products).
+  Product withMinStock(int? minStock) => Product(
+    id: id,
+    name: name,
+    category: category,
+    salePrice: salePrice,
+    costPrice: costPrice,
+    stockQuantity: _ownStock,
+    images: images,
+    createdAt: createdAt,
+    description: description,
+    options: options,
+    variants: variants,
+    sku: sku,
+    barcode: barcode,
+    showOnline: showOnline,
+    isArchived: isArchived,
+    basePrice: basePrice,
+    stockByBranch: stockByBranch,
+    minStock: minStock,
+  );
 
   bool get isSellable => stockLevel.isSellable;
 
@@ -107,6 +181,7 @@ final class Product extends Equatable {
     String? sku,
     String? barcode,
     bool? showOnline,
+    bool? isArchived,
   }) {
     return Product(
       id: id,
@@ -123,6 +198,14 @@ final class Product extends Equatable {
       sku: sku ?? this.sku,
       barcode: barcode ?? this.barcode,
       showOnline: showOnline ?? this.showOnline,
+      isArchived: isArchived ?? this.isArchived,
+      basePrice: basePrice,
+      stockByBranch: stockByBranch,
+      // Stock edited locally: the level is computed again.
+      serverStockLevel: stockQuantity == null && variants == null
+          ? serverStockLevel
+          : null,
+      minStock: minStock,
     );
   }
 
@@ -142,5 +225,10 @@ final class Product extends Equatable {
     sku,
     barcode,
     showOnline,
+    isArchived,
+    basePrice,
+    stockByBranch,
+    serverStockLevel,
+    minStock,
   ];
 }

@@ -27,7 +27,7 @@ interface RawProduct {
 
 type RawStore = Omit<
   Store,
-  'timeZone' | 'paymentMethods' | 'fulfillment'
+  'timeZone' | 'paymentMethods' | 'paymentOptions' | 'fulfillment' | 'branches'
 > & {
   timezone: string;
   paymentMethods: string[];
@@ -54,7 +54,23 @@ function toStore(raw: RawStore): Store {
     timeZone: raw.timezone,
     openingHours: raw.openingHours,
     paymentMethods: raw.paymentMethods as PaymentMethod[],
+    paymentOptions: (raw.paymentMethods as PaymentMethod[]).map((type) => ({
+      id: type,
+      type,
+      name: '',
+      details: null,
+      qrUrl: null,
+    })),
     fulfillment: raw.fulfillment as Fulfillment[],
+    branches: [
+      {
+        id: raw.id,
+        name: raw.name,
+        address: raw.address,
+        pickupEnabled: raw.fulfillment.includes('pickup'),
+        isDeliveryBranch: raw.fulfillment.includes('delivery'),
+      },
+    ],
     categories: raw.categories,
   };
 }
@@ -109,16 +125,16 @@ export class MockCatalogRepository implements CatalogRepository {
     return this.stores.find((store) => store.slug === slug);
   }
 
-  async listProducts(storeId: string): Promise<Product[]> {
-    return this.products.get(storeId) ?? [];
+  async listProducts(store: Store): Promise<Product[]> {
+    return this.products.get(store.id) ?? [];
   }
 
   async getProduct(
-    storeId: string,
+    store: Store,
     productSlug: string,
   ): Promise<Product | undefined> {
     return this.products
-      .get(storeId)
+      .get(store.id)
       ?.find((product) => product.slug === productSlug);
   }
 }

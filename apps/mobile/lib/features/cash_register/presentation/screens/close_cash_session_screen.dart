@@ -43,7 +43,6 @@ class CloseCashSessionScreen extends StatefulWidget {
 
 class _CloseCashSessionScreenState extends State<CloseCashSessionScreen> {
   final TextEditingController _countedController = TextEditingController();
-  bool _didPrefillCountedAmount = false;
 
   @override
   void initState() {
@@ -63,15 +62,10 @@ class _CloseCashSessionScreenState extends State<CloseCashSessionScreen> {
       body: SafeArea(
         child: BlocConsumer<CashCloseCubit, CashCloseState>(
           listener: (BuildContext context, CashCloseState state) {
-            if (state.status == CashCloseStatus.ready &&
-                !_didPrefillCountedAmount &&
-                state.countedAmount != null) {
-              _didPrefillCountedAmount = true;
-              _countedController.text = MoneyFormatter.amountOnly(
-                state.countedAmount!,
-              );
-            }
             if (state.status == CashCloseStatus.closed) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(context.l10n.cashRegisterClosedToast)),
+              );
               widget.onClosed();
             }
             if (state.status == CashCloseStatus.failure &&
@@ -108,9 +102,13 @@ class _CloseCashSessionScreenState extends State<CloseCashSessionScreen> {
                   ),
                   child: PushedScreenHeader(
                     title: l10n.cashRegisterCloseTitle,
-                    subtitle: l10n.cashRegisterCloseSubtitle(
-                      DateFormatter.time(summary.session.openedAt),
-                    ),
+                    subtitle: <String>[
+                      if (summary.session.cashRegisterName.isNotEmpty)
+                        summary.session.cashRegisterName,
+                      l10n.cashRegisterCloseSubtitle(
+                        DateFormatter.time(summary.session.openedAt),
+                      ),
+                    ].join(' · '),
                     onBack: widget.onBack,
                   ),
                 ),
@@ -123,20 +121,24 @@ class _CloseCashSessionScreenState extends State<CloseCashSessionScreen> {
                       AppSpacing.xxl,
                     ),
                     children: <Widget>[
-                      _SessionSummaryCard(summary: summary),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          onPressed: widget.onOpenSales,
-                          icon: const Icon(
-                            Icons.receipt_long_outlined,
-                            size: 18,
+                      if (summary.isBlind)
+                        _BlindCloseCard(summary: summary)
+                      else ...<Widget>[
+                        _SessionSummaryCard(summary: summary),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: widget.onOpenSales,
+                            icon: const Icon(
+                              Icons.receipt_long_outlined,
+                              size: 18,
+                            ),
+                            label: Text(l10n.cashRegisterViewSales),
                           ),
-                          label: Text(l10n.cashRegisterViewSales),
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      _ExpectedCashCard(summary: summary),
+                        const SizedBox(height: AppSpacing.sm),
+                        _ExpectedCashCard(expected: summary.expectedAmount!),
+                      ],
                       const SizedBox(height: AppSpacing.xl),
                       LabeledField(
                         label: l10n.cashRegisterCountedCashLabel,
@@ -233,6 +235,22 @@ class _SessionSummaryCard extends StatelessWidget {
                 value: '− ${MoneyFormatter.format(summary.sales.refundTotal)}',
               ),
             ),
+          if (summary.cashIn > 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
+              child: KeyValueRow(
+                label: l10n.cashRegisterCashInLabel,
+                value: '+ ${MoneyFormatter.format(summary.cashIn)}',
+              ),
+            ),
+          if (summary.cashOut > 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
+              child: KeyValueRow(
+                label: l10n.cashRegisterCashOutLabel,
+                value: '− ${MoneyFormatter.format(summary.cashOut)}',
+              ),
+            ),
           const Divider(height: AppSpacing.xxl),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -268,10 +286,48 @@ class _SessionSummaryCard extends StatelessWidget {
   }
 }
 
-class _ExpectedCashCard extends StatelessWidget {
-  const _ExpectedCashCard({required this.summary});
+/// A blind close: who counts does not see what is expected.
+class _BlindCloseCard extends StatelessWidget {
+  const _BlindCloseCard({required this.summary});
 
   final CashCloseSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(l10n.cashRegisterBlindTitle, style: AppTextStyles.title),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.cashRegisterBlindMessage,
+            style: AppTextStyles.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const Divider(height: AppSpacing.xl),
+          KeyValueRow(
+            label: l10n.cashRegisterCashierLabel,
+            value: summary.session.openedByName,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          KeyValueRow(
+            label: l10n.cashRegisterOpenedAtLabel,
+            value: DateFormatter.shortDateTime(summary.session.openedAt),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExpectedCashCard extends StatelessWidget {
+  const _ExpectedCashCard({required this.expected});
+
+  final double expected;
 
   @override
   Widget build(BuildContext context) {
@@ -303,7 +359,7 @@ class _ExpectedCashCard extends StatelessWidget {
             ),
           ),
           Text(
-            MoneyFormatter.format(summary.expectedCash),
+            MoneyFormatter.format(expected),
             style: AppTextStyles.amountMd.copyWith(color: AppColors.white),
           ),
         ],

@@ -4,7 +4,29 @@
  * there are no cost prices here.
  */
 
-export type PaymentMethod = 'cash' | 'qr' | 'bankTransfer';
+/** Type of a payment method (icons and labels depend on it). */
+export type PaymentMethod = 'cash' | 'qr' | 'card' | 'bankTransfer' | 'other';
+
+/** A payment method the store accepts online. */
+export interface PaymentOption {
+  /** Server id (the mock uses the type). */
+  id: string;
+  type: PaymentMethod;
+  /** Name set by the store; empty in the mock (the type label is shown). */
+  name: string;
+  /** Bank account or instructions. */
+  details: string | null;
+  qrUrl: string | null;
+}
+
+/** A branch that sells online: where to pick up and who delivers. */
+export interface StoreBranch {
+  id: string;
+  name: string;
+  address: string;
+  pickupEnabled: boolean;
+  isDeliveryBranch: boolean;
+}
 
 /** How the customer gets the order. */
 export type Fulfillment = 'pickup' | 'delivery';
@@ -39,7 +61,10 @@ export interface Store {
   timeZone: string;
   openingHours: OpeningHours[];
   paymentMethods: PaymentMethod[];
+  paymentOptions: PaymentOption[];
   fulfillment: Fulfillment[];
+  /** Branches that sell online (one in the mock). */
+  branches: StoreBranch[];
   categories: Category[];
 }
 
@@ -63,6 +88,8 @@ export interface ProductVariant {
   stock: number;
   /** One of the product's images; missing = main photo. */
   imageId?: string;
+  /** Own price when it differs from the product's. */
+  price?: number;
 }
 
 export interface Product {

@@ -7,7 +7,7 @@
 | Fase backend | B2 |
 | Features móviles | F6 (hecha, se conecta), F7, F20, F23 |
 | Depende de | [categorías](categorias.md), [archivos](archivos-y-notificaciones.md) |
-| Estado | Planificado |
+| Estado | Hecho en backend (2026-10-14) y en la app (F20, F23, F7: precio por variante y por sucursal, 2026-10-16) |
 
 ## 1. Objetivo
 
@@ -106,8 +106,9 @@ no mostrarse en la web).
 | PATCH | `/v1/products/{id}` | `product.update` / `product.archive` | `isActive`, `showOnline`, `categoryId` |
 | GET | `/v1/products/lookup?code=` | `product.view` | `{product, variantId?}`; 404 `productCodeNotFound` |
 | GET | `/v1/products/suggest-sku?categoryId=` | `product.create` | `{sku}` |
-| GET | `/v1/products/low-stock` | `product.view` | Variantes con stock ≤ umbral en la sucursal |
-| POST | `/v1/products/{id}/images` | `product.update` | Multipart, devuelve `{id, url}` |
+| GET | `/v1/products/low-stock` | `product.view` | Productos con stock ≤ umbral en la sucursal, más urgentes primero |
+| POST | `/v1/products/images` | `product.create` o `product.update` | Multipart sin producto (formulario de alta): `{id, url, thumbUrl, width, height}`; se usa como `imageFileIds` / `imageFileId` |
+| POST | `/v1/products/{id}/images` | `product.update` | Multipart; agrega al final y devuelve el producto |
 | PUT | `/v1/products/{id}/images/order` | `product.update` | `{ids: []}` |
 | DELETE | `/v1/products/{id}/images/{imageId}` | `product.update` | |
 | PUT | `/v1/branches/{branchId}/prices` | `product.branch_price` | `[{productId, variantId?, price \| null}]` (null quita el precio de sucursal) |
@@ -128,6 +129,13 @@ Producto en la respuesta (resumen):
 
 `stock` es el de la sucursal del header. `price` de la variante ya es el precio
 vigente. `costPrice` desaparece sin permiso.
+
+Tal como se construyó: la respuesta agrega `category` (embebida, como
+`Product.category` de la app), `basePrice`, `stockLevel`, `variantPrice` y
+`label` por variante, `images[].fileId`/`thumbUrl` y `stockByBranch` (con
+`stock.view_all_branches`). Los productos simples devuelven `variants: []`.
+Al crear, el stock inicial va en `stock` (producto simple) o en cada variante,
+y se aplica en la sucursal activa.
 
 ## 8. Errores
 

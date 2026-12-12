@@ -24,6 +24,11 @@ class ShareReceiptSheet extends StatefulWidget {
   /// Opens the sheet with the [ShareReceiptCubit] of the calling screen.
   static Future<void> show(BuildContext context, {required Receipt receipt}) {
     final ShareReceiptCubit cubit = context.read<ShareReceiptCubit>();
+    // WhatsApp goes to the sale's customer unless another number was typed.
+    if (receipt.customer?.phone case final String phone
+        when cubit.state.phoneNumber.isEmpty) {
+      cubit.phoneNumberChanged(phone);
+    }
     return AppBottomSheet.show<void>(
       context: context,
       title: context.l10n.salesShareSheetTitle,
@@ -275,7 +280,9 @@ class _ReceiptPreviewRow extends StatelessWidget {
                 Text(
                   l10n.salesShareSheetReceiptSummary(
                     MoneyFormatter.format(receipt.sale.total),
-                    receipt.sale.paymentMethod.localizedName(l10n),
+                    receipt.sale.isSplit
+                        ? l10n.salesSplitPayment
+                        : receipt.sale.paymentMethod.localizedName(l10n),
                     l10n.itemCount(receipt.sale.itemCount),
                   ),
                   style: AppTextStyles.caption,

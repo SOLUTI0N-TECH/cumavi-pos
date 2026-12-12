@@ -7,7 +7,7 @@
 | Fase backend | B6 (creación automática desde pedidos en B7) |
 | Features móviles | F9 |
 | Depende de | [ventas](ventas.md) |
-| Estado | Planificado |
+| Estado | Hecho en backend (2026-10-14: CRUD, búsqueda, celular único, totales, cliente en la venta, alta automática desde pedidos web; 2026-12-08: `customer` en la venta e historial) y en la app (F9, 2026-12-08); falta `/customers/{id}/orders` |
 
 ## 1. Objetivo
 
@@ -62,8 +62,12 @@ fase 2, para enlazar al cliente con su cuenta de consumidor.
 | GET | `/v1/customers/{id}` | `customer.view` | Detalle con totales |
 | PATCH | `/v1/customers/{id}` | `customer.manage` | Editar |
 | DELETE | `/v1/customers/{id}` | `customer.manage` | Borrado lógico |
-| GET | `/v1/customers/{id}/sales` | `customer.view` + `sale.view_all` | Historial |
-| GET | `/v1/customers/{id}/orders` | `customer.view` + `order.view` | Pedidos web |
+| GET | `/v1/customers/{id}/sales?cursor&limit` | `customer.view` + `sale.view_all` | Historial (todas las sucursales, más recientes primero) |
+| GET | `/v1/customers/{id}/orders` | `customer.view` + `order.view` | Pedidos web (pendiente; los cobrados ya salen como ventas) |
+
+Cada venta (`SaleDto`) trae `customer`
+`{id, name, phone, docType, docNumber, invoiceName}` o `null`; un cliente
+borrado se sigue mostrando (CLI-R3).
 
 ## 8. Errores
 
@@ -80,7 +84,7 @@ Ninguno en v1.
 
 ## 11. Auditoría
 
-Borrado de clientes.
+Borrado de clientes: `customer.deleted` (con el nombre).
 
 ## 12. Impacto en la app POS
 

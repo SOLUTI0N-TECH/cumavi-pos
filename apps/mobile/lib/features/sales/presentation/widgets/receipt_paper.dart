@@ -14,6 +14,8 @@ import '../../../auth/domain/entities/business_profile.dart';
 import '../../domain/entities/receipt.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_line.dart';
+import '../../domain/entities/sale_payment.dart';
+import '../view_data/payment_label.dart';
 
 /// Printed-receipt layout: store header, items, totals and payment.
 ///
@@ -54,7 +56,7 @@ class ReceiptPaper extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              _StoreHeader(business: business),
+              _StoreHeader(business: business, branch: receipt.branch),
               const SizedBox(height: AppSpacing.md + 2),
               const DashedDivider(),
               const SizedBox(height: AppSpacing.md + 2),
@@ -77,7 +79,12 @@ class ReceiptPaper extends StatelessWidget {
                   ),
                 const SizedBox(height: AppSpacing.md),
               ],
-              _ReceiptMeta(sale: sale, number: receipt.number),
+              _ReceiptMeta(
+                sale: sale,
+                number: receipt.number,
+                customerName: receipt.customerName,
+                customerDoc: receipt.customerDoc(l10n),
+              ),
               const SizedBox(height: AppSpacing.md + 2),
               const DashedDivider(),
               const SizedBox(height: AppSpacing.md + 2),
@@ -145,9 +152,10 @@ class ReceiptPaper extends StatelessWidget {
 }
 
 class _StoreHeader extends StatelessWidget {
-  const _StoreHeader({required this.business});
+  const _StoreHeader({required this.business, this.branch});
 
   final BusinessProfile? business;
+  final ReceiptBranch? branch;
 
   @override
   Widget build(BuildContext context) {
@@ -167,6 +175,17 @@ class _StoreHeader extends StatelessWidget {
           style: AppTextStyles.bodyLargeStrong,
         ),
         const SizedBox(height: AppSpacing.xxs),
+        if (branch case final ReceiptBranch branch)
+          Text(
+            <String>[
+              l10n.receiptBranchLabel(branch.name),
+              ?branch.address,
+              if (branch.phone case final String phone)
+                l10n.receiptPhone(phone),
+            ].join(' · '),
+            textAlign: TextAlign.center,
+            style: AppTextStyles.captionSmall,
+          ),
         Text(
           taxId == null
               ? location
@@ -182,9 +201,18 @@ class _StoreHeader extends StatelessWidget {
 }
 
 class _ReceiptMeta extends StatelessWidget {
-  const _ReceiptMeta({required this.sale, required this.number});
+  const _ReceiptMeta({
+    required this.sale,
+    required this.number,
+    this.customerName,
+    this.customerDoc,
+  });
 
   final Sale sale;
+
+  /// The customer and their CI or NIT, when the sale has one.
+  final String? customerName;
+  final String? customerDoc;
 
   /// `0019`, or `D-0001` for a return.
   final String number;
@@ -221,6 +249,17 @@ class _ReceiptMeta extends StatelessWidget {
           ),
           labelStyle: AppTextStyles.caption,
         ),
+        if (customerName case final String name) ...<Widget>[
+          const SizedBox(height: 6),
+          KeyValueRow(
+            label: l10n.receiptCustomerLabel,
+            value: customerDoc == null ? name : '$name · $customerDoc',
+            valueStyle: AppTextStyles.caption.copyWith(
+              color: AppColors.textPrimary,
+            ),
+            labelStyle: AppTextStyles.caption,
+          ),
+        ],
       ],
     );
   }
@@ -322,10 +361,13 @@ class _ReceiptTotals extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 6),
-        KeyValueRow(
-          label: sale.paymentMethod.localizedName(l10n),
-          value: MoneyFormatter.format(sale.amountReceived),
-        ),
+        for (final SalePayment payment in sale.payments) ...<Widget>[
+          KeyValueRow(
+            label: paymentLabel(payment, l10n),
+            value: MoneyFormatter.format(payment.received),
+          ),
+          const SizedBox(height: 4),
+        ],
         if (sale.change > 0) ...<Widget>[
           const SizedBox(height: 6),
           KeyValueRow(

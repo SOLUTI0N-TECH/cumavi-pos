@@ -178,6 +178,504 @@ abstract class AppLocalizations {
   /// **'Ocurrió un error inesperado. Intenta nuevamente.'**
   String get failureUnexpected;
 
+  /// No description provided for @failureNetworkUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.'**
+  String get failureNetworkUnavailable;
+
+  /// No description provided for @failureSessionExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión terminó. Vuelve a ingresar.'**
+  String get failureSessionExpired;
+
+  /// No description provided for @failureUnauthenticated.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión terminó. Vuelve a ingresar.'**
+  String get failureUnauthenticated;
+
+  /// No description provided for @failureRefreshTokenInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión terminó. Vuelve a ingresar.'**
+  String get failureRefreshTokenInvalid;
+
+  /// No description provided for @failureRefreshTokenReused.
+  ///
+  /// In es, this message translates to:
+  /// **'Por seguridad cerramos tu sesión. Vuelve a ingresar.'**
+  String get failureRefreshTokenReused;
+
+  /// No description provided for @failureInvalidCredentials.
+  ///
+  /// In es, this message translates to:
+  /// **'El correo o la contraseña no son correctos.'**
+  String get failureInvalidCredentials;
+
+  /// No description provided for @failureAccountLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Espera 15 minutos e intenta de nuevo.'**
+  String get failureAccountLocked;
+
+  /// No description provided for @failureCurrentPasswordInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña actual no es correcta.'**
+  String get failureCurrentPasswordInvalid;
+
+  /// No description provided for @failureUserInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta cuenta está desactivada.'**
+  String get failureUserInactive;
+
+  /// No description provided for @failureEmailTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una cuenta con ese correo.'**
+  String get failureEmailTaken;
+
+  /// No description provided for @failureWeakPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa letras y números en la contraseña.'**
+  String get failureWeakPassword;
+
+  /// No description provided for @failureValidationFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa los datos ingresados.'**
+  String get failureValidationFailed;
+
+  /// No description provided for @failureNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos lo que buscabas.'**
+  String get failureNotFound;
+
+  /// No description provided for @failureConflict.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar porque los datos cambiaron. Intenta de nuevo.'**
+  String get failureConflict;
+
+  /// No description provided for @failureTooManyRequests.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiadas solicitudes. Espera un momento.'**
+  String get failureTooManyRequests;
+
+  /// No description provided for @failureIdempotencyKeyReused.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta operación ya se envió con otros datos.'**
+  String get failureIdempotencyKeyReused;
+
+  /// No description provided for @failureRequestInProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'La operación se está procesando. Espera un momento.'**
+  String get failureRequestInProgress;
+
+  /// No description provided for @failureBusinessNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos el negocio.'**
+  String get failureBusinessNotFound;
+
+  /// No description provided for @failureNotAMember.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no eres parte de este negocio.'**
+  String get failureNotAMember;
+
+  /// No description provided for @failureBusinessSuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'El negocio está suspendido. Contacta a soporte de Cumavi.'**
+  String get failureBusinessSuspended;
+
+  /// No description provided for @failureBranchRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una sucursal para continuar.'**
+  String get failureBranchRequired;
+
+  /// No description provided for @failureBranchForbidden.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes acceso a esa sucursal.'**
+  String get failureBranchForbidden;
+
+  /// No description provided for @failureBranchNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos la sucursal.'**
+  String get failureBranchNotFound;
+
+  /// No description provided for @failurePermissionDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes permiso para hacer esto.'**
+  String get failurePermissionDenied;
+
+  /// No description provided for @failureSlugTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese link de tienda ya está en uso.'**
+  String get failureSlugTaken;
+
+  /// No description provided for @failureBusinessAlreadyRegistered.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta persona ya es parte del negocio.'**
+  String get failureBusinessAlreadyRegistered;
+
+  /// No description provided for @failureBranchNameTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una sucursal con ese nombre.'**
+  String get failureBranchNameTaken;
+
+  /// No description provided for @failureBranchCodeTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una sucursal con ese código.'**
+  String get failureBranchCodeTaken;
+
+  /// No description provided for @failureLastActiveBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'El negocio necesita al menos una sucursal activa.'**
+  String get failureLastActiveBranch;
+
+  /// No description provided for @failureDefaultBranchRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige primero otra sucursal principal.'**
+  String get failureDefaultBranchRequired;
+
+  /// No description provided for @failureCashSessionHasPendingWork.
+  ///
+  /// In es, this message translates to:
+  /// **'Cierra antes la caja abierta.'**
+  String get failureCashSessionHasPendingWork;
+
+  /// No description provided for @failureCashRegisterNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos la caja.'**
+  String get failureCashRegisterNotFound;
+
+  /// No description provided for @failureCashRegisterNameTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una caja con ese nombre en la sucursal.'**
+  String get failureCashRegisterNameTaken;
+
+  /// No description provided for @failurePaymentMethodNameTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe un método de pago con ese nombre.'**
+  String get failurePaymentMethodNameTaken;
+
+  /// No description provided for @failurePaymentMethodNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese método de pago ya no está disponible.'**
+  String get failurePaymentMethodNotFound;
+
+  /// No description provided for @failurePaymentReferenceRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el número de transacción de este pago.'**
+  String get failurePaymentReferenceRequired;
+
+  /// No description provided for @failureVariantNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa variante ya no existe.'**
+  String get failureVariantNotFound;
+
+  /// No description provided for @failureProductArchived.
+  ///
+  /// In es, this message translates to:
+  /// **'El producto está archivado y no se puede vender.'**
+  String get failureProductArchived;
+
+  /// No description provided for @failureTooManyImages.
+  ///
+  /// In es, this message translates to:
+  /// **'Un producto puede tener hasta 10 fotos.'**
+  String get failureTooManyImages;
+
+  /// No description provided for @failureImageNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos la foto.'**
+  String get failureImageNotFound;
+
+  /// No description provided for @failureTransferNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos la transferencia.'**
+  String get failureTransferNotFound;
+
+  /// No description provided for @failureTransferSameBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una sucursal de destino distinta.'**
+  String get failureTransferSameBranch;
+
+  /// No description provided for @failureInvalidTransferTransition.
+  ///
+  /// In es, this message translates to:
+  /// **'La transferencia ya cambió de estado.'**
+  String get failureInvalidTransferTransition;
+
+  /// No description provided for @failureCashSessionNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos la sesión de caja.'**
+  String get failureCashSessionNotFound;
+
+  /// No description provided for @failureCashRegisterInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'La caja está desactivada.'**
+  String get failureCashRegisterInactive;
+
+  /// No description provided for @failureInsufficientCash.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay suficiente efectivo en la caja.'**
+  String get failureInsufficientCash;
+
+  /// No description provided for @failureInvalidCashMovementReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un motivo válido para el movimiento.'**
+  String get failureInvalidCashMovementReason;
+
+  /// No description provided for @failurePriceChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Algunos precios cambiaron. Revisa el carrito y confirma de nuevo.'**
+  String get failurePriceChanged;
+
+  /// No description provided for @failurePaymentsMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'La suma de los pagos debe ser igual al total.'**
+  String get failurePaymentsMismatch;
+
+  /// No description provided for @failureChangeOnNonCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo el pago en efectivo puede dar cambio.'**
+  String get failureChangeOnNonCash;
+
+  /// No description provided for @failureInvalidDiscount.
+  ///
+  /// In es, this message translates to:
+  /// **'El descuento no puede ser mayor al subtotal.'**
+  String get failureInvalidDiscount;
+
+  /// No description provided for @failureMemberNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos a esa persona en el equipo.'**
+  String get failureMemberNotFound;
+
+  /// No description provided for @failureRoleNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos ese rol.'**
+  String get failureRoleNotFound;
+
+  /// No description provided for @failureLastOwnerCannotLeave.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede cambiar ni quitar al dueño.'**
+  String get failureLastOwnerCannotLeave;
+
+  /// No description provided for @failureMemberInOtherBusiness.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabaja también en otro negocio: pide el cambio a soporte de Cumavi.'**
+  String get failureMemberInOtherBusiness;
+
+  /// No description provided for @failureCustomerNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos al cliente.'**
+  String get failureCustomerNotFound;
+
+  /// No description provided for @failureCustomerPhoneTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe un cliente con ese celular.'**
+  String get failureCustomerPhoneTaken;
+
+  /// No description provided for @failureRoleInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'El rol tiene miembros: cámbiales el rol antes de borrarlo.'**
+  String get failureRoleInUse;
+
+  /// No description provided for @failureRoleNameTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay un rol con ese nombre.'**
+  String get failureRoleNameTaken;
+
+  /// No description provided for @failureSystemRoleCannotBeDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Las plantillas se pueden editar, pero no borrar.'**
+  String get failureSystemRoleCannotBeDeleted;
+
+  /// No description provided for @failureUnknownPermission.
+  ///
+  /// In es, this message translates to:
+  /// **'Uno de los permisos ya no existe: actualiza la app.'**
+  String get failureUnknownPermission;
+
+  /// No description provided for @failureRoleNameTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del rol (al menos 2 letras).'**
+  String get failureRoleNameTooShort;
+
+  /// No description provided for @failureRoleNeedsPermission.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos un permiso.'**
+  String get failureRoleNeedsPermission;
+
+  /// No description provided for @failureWeakPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa de 4 a 6 números que no sean fáciles (ni 1111 ni 1234).'**
+  String get failureWeakPin;
+
+  /// No description provided for @failureInvalidPin.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN incorrecto.'**
+  String get failureInvalidPin;
+
+  /// No description provided for @failurePinLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos: el PIN quedó bloqueado por unos minutos.'**
+  String get failurePinLocked;
+
+  /// No description provided for @failurePinUserNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa persona ya no tiene PIN en este negocio.'**
+  String get failurePinUserNotFound;
+
+  /// No description provided for @failurePinMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Los dos PIN no coinciden.'**
+  String get failurePinMismatch;
+
+  /// No description provided for @failureCustomerNameTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del cliente (al menos 2 letras).'**
+  String get failureCustomerNameTooShort;
+
+  /// No description provided for @failureSupplierNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos al proveedor.'**
+  String get failureSupplierNotFound;
+
+  /// No description provided for @failureSupplierNameTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay un proveedor con ese nombre.'**
+  String get failureSupplierNameTaken;
+
+  /// No description provided for @failureSupplierInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese proveedor está desactivado: actívalo o elige otro.'**
+  String get failureSupplierInactive;
+
+  /// No description provided for @failureSupplierNameTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del proveedor (al menos 2 letras).'**
+  String get failureSupplierNameTooShort;
+
+  /// No description provided for @failurePurchaseOrderNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos la orden de compra.'**
+  String get failurePurchaseOrderNotFound;
+
+  /// No description provided for @failureInvalidPurchaseTransition.
+  ///
+  /// In es, this message translates to:
+  /// **'La orden cambió de estado. Actualiza para ver cómo quedó.'**
+  String get failureInvalidPurchaseTransition;
+
+  /// No description provided for @failureReceiveQuantityExceeded.
+  ///
+  /// In es, this message translates to:
+  /// **'Estás recibiendo más unidades de las que faltan en la orden.'**
+  String get failureReceiveQuantityExceeded;
+
+  /// No description provided for @failurePaymentExceedsDue.
+  ///
+  /// In es, this message translates to:
+  /// **'Los pagos registrados superan lo que se le debería al proveedor.'**
+  String get failurePaymentExceedsDue;
+
+  /// No description provided for @failurePurchaseSupplierRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el proveedor de la orden.'**
+  String get failurePurchaseSupplierRequired;
+
+  /// No description provided for @failureStoreClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'La tienda está cerrada en este momento.'**
+  String get failureStoreClosed;
+
+  /// No description provided for @failureNotificationNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos la notificación.'**
+  String get failureNotificationNotFound;
+
+  /// No description provided for @failureFileNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos el archivo.'**
+  String get failureFileNotFound;
+
+  /// No description provided for @failureFileTooLarge.
+  ///
+  /// In es, this message translates to:
+  /// **'La imagen pesa más de 5 MB.'**
+  String get failureFileTooLarge;
+
+  /// No description provided for @failureUnsupportedFileType.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa una imagen JPG, PNG o WebP.'**
+  String get failureUnsupportedFileType;
+
   /// No description provided for @failureFullNameRequired.
   ///
   /// In es, this message translates to:
@@ -351,12 +849,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El costo no puede ser negativo.'**
   String get failureNegativeCostPrice;
-
-  /// No description provided for @failureCostAbovePrice.
-  ///
-  /// In es, this message translates to:
-  /// **'El costo no puede ser mayor al precio de venta.'**
-  String get failureCostAbovePrice;
 
   /// No description provided for @failureNegativeStock.
   ///
@@ -556,24 +1048,6 @@ abstract class AppLocalizations {
   /// **' · {label}'**
   String commonStepProgressLabel(String label);
 
-  /// Segment of the credential selector (sign in and registration).
-  ///
-  /// In es, this message translates to:
-  /// **'Correo'**
-  String get authMethodEmail;
-
-  /// Segment of the credential selector (sign in and registration).
-  ///
-  /// In es, this message translates to:
-  /// **'Teléfono'**
-  String get authMethodPhone;
-
-  /// No description provided for @authPhoneNumberLabel.
-  ///
-  /// In es, this message translates to:
-  /// **'Celular'**
-  String get authPhoneNumberLabel;
-
   /// No description provided for @authEmailLabel.
   ///
   /// In es, this message translates to:
@@ -591,12 +1065,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Contraseña'**
   String get authPasswordLabel;
-
-  /// No description provided for @authSendCode.
-  ///
-  /// In es, this message translates to:
-  /// **'Enviar código'**
-  String get authSendCode;
 
   /// No description provided for @authCreateAccount.
   ///
@@ -622,24 +1090,6 @@ abstract class AppLocalizations {
   /// **'Ingresa para abrir tu caja y empezar a vender.'**
   String get authSignInSubtitle;
 
-  /// No description provided for @authSignInWithGoogle.
-  ///
-  /// In es, this message translates to:
-  /// **'Continuar con Google'**
-  String get authSignInWithGoogle;
-
-  /// Text between the two lines that separate Google from the other sign-in methods.
-  ///
-  /// In es, this message translates to:
-  /// **'o ingresa con'**
-  String get authSignInDivider;
-
-  /// No description provided for @authSignInPhoneHelper.
-  ///
-  /// In es, this message translates to:
-  /// **'Te enviaremos un código por SMS.'**
-  String get authSignInPhoneHelper;
-
   /// No description provided for @authSignInPasswordHint.
   ///
   /// In es, this message translates to:
@@ -663,18 +1113,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'¿Olvidaste tu contraseña?'**
   String get authSignInForgotPassword;
-
-  /// No description provided for @authSignInPasswordResetSent.
-  ///
-  /// In es, this message translates to:
-  /// **'Te enviamos un enlace a {email} para cambiar tu contraseña.'**
-  String authSignInPasswordResetSent(String email);
-
-  /// No description provided for @authSignInPasswordResetNeedsEmail.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe tu correo y te enviamos un enlace para cambiar tu contraseña.'**
-  String get authSignInPasswordResetNeedsEmail;
 
   /// Followed on the same line by the underlined authCreateAccount link.
   ///
@@ -700,18 +1138,6 @@ abstract class AppLocalizations {
   /// **'Registra tu negocio y vende desde tu celular.'**
   String get authRegisterSubtitle;
 
-  /// No description provided for @authRegisterWithGoogle.
-  ///
-  /// In es, this message translates to:
-  /// **'Registrarme con Google'**
-  String get authRegisterWithGoogle;
-
-  /// Text between the two lines that separate Google from the other registration methods.
-  ///
-  /// In es, this message translates to:
-  /// **'o regístrate con'**
-  String get authRegisterDivider;
-
   /// No description provided for @authRegisterFullNameLabel.
   ///
   /// In es, this message translates to:
@@ -729,12 +1155,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Te enviaremos un código por SMS para verificarlo.'**
   String get authRegisterPhoneHelper;
-
-  /// No description provided for @authRegisterPasswordHelper.
-  ///
-  /// In es, this message translates to:
-  /// **'Mínimo 8 caracteres.'**
-  String get authRegisterPasswordHelper;
 
   /// Terms checkbox, span 1 of 4: authRegisterTermsPrefix + authRegisterTermsLink (underlined) + authRegisterTermsConnector + authRegisterPrivacyPolicyLink (underlined) = "Acepto los Términos y la Política de privacidad". Keep the surrounding spaces.
   ///
@@ -765,84 +1185,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'¿Ya tienes cuenta?'**
   String get authRegisterHaveAccountPrompt;
-
-  /// Name of registration step 2, shown next to "Paso 2 de 4".
-  ///
-  /// In es, this message translates to:
-  /// **'Verificación'**
-  String get authPhoneVerificationStepLabel;
-
-  /// No description provided for @authPhoneVerificationTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Ingresa el código'**
-  String get authPhoneVerificationTitle;
-
-  /// Followed by the phone number in bold ("+591 7654 3210"). Keep the trailing space.
-  ///
-  /// In es, this message translates to:
-  /// **'Te enviamos 6 dígitos por SMS al '**
-  String get authPhoneVerificationSentTo;
-
-  /// No description provided for @authPhoneVerificationChangeNumber.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiar número'**
-  String get authPhoneVerificationChangeNumber;
-
-  /// No description provided for @authPhoneVerificationResendHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Si no te llega, pide otro código.'**
-  String get authPhoneVerificationResendHint;
-
-  /// No description provided for @authPhoneVerificationResend.
-  ///
-  /// In es, this message translates to:
-  /// **'Reenviar'**
-  String get authPhoneVerificationResend;
-
-  /// No description provided for @authPhoneVerificationSubmit.
-  ///
-  /// In es, this message translates to:
-  /// **'Verificar'**
-  String get authPhoneVerificationSubmit;
-
-  /// No description provided for @authPhoneVerificationViaWhatsApp.
-  ///
-  /// In es, this message translates to:
-  /// **'Recibir el código por WhatsApp'**
-  String get authPhoneVerificationViaWhatsApp;
-
-  /// No description provided for @authPhoneVerificationCodeResent.
-  ///
-  /// In es, this message translates to:
-  /// **'Te enviamos un nuevo código.'**
-  String get authPhoneVerificationCodeResent;
-
-  /// No description provided for @authPhoneVerificationCodeSentViaWhatsApp.
-  ///
-  /// In es, this message translates to:
-  /// **'Te enviamos el código por WhatsApp.'**
-  String get authPhoneVerificationCodeSentViaWhatsApp;
-
-  /// Demo banner shown while no SMS is sent.
-  ///
-  /// In es, this message translates to:
-  /// **'Usa el código {code}'**
-  String authDemoCodeTitle(String code);
-
-  /// No description provided for @authDemoCodeMessage.
-  ///
-  /// In es, this message translates to:
-  /// **'Modo demo: no se envían SMS.'**
-  String get authDemoCodeMessage;
-
-  /// Fills the demo code in the code boxes.
-  ///
-  /// In es, this message translates to:
-  /// **'Usar'**
-  String get authDemoCodeUse;
 
   /// Name of registration step 3, shown next to "Paso 3 de 4".
   ///
@@ -939,6 +1281,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tecnología'**
   String get authBusinessTypeTechnology;
+
+  /// No description provided for @authBusinessTypeHardware.
+  ///
+  /// In es, this message translates to:
+  /// **'Ferretería'**
+  String get authBusinessTypeHardware;
+
+  /// No description provided for @authBusinessTypePets.
+  ///
+  /// In es, this message translates to:
+  /// **'Mascotas'**
+  String get authBusinessTypePets;
 
   /// No description provided for @authBusinessTypeOther.
   ///
@@ -1405,8 +1759,8 @@ abstract class AppLocalizations {
   /// No description provided for @salesCheckoutSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Venta {number} · {items}'**
-  String salesCheckoutSubtitle(String number, String items);
+  /// **'Nueva venta · {items}'**
+  String salesCheckoutSubtitle(String items);
 
   /// No description provided for @salesCheckoutTotalLabel.
   ///
@@ -3674,6 +4028,24 @@ abstract class AppLocalizations {
   /// **'Ej.: Importadora Andina'**
   String get inventorySupplierHint;
 
+  /// No description provided for @inventorySupplierPickLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedor'**
+  String get inventorySupplierPickLabel;
+
+  /// No description provided for @inventorySupplierPick.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir proveedor'**
+  String get inventorySupplierPick;
+
+  /// No description provided for @inventorySupplierRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar proveedor'**
+  String get inventorySupplierRemove;
+
   /// No description provided for @inventoryStockNow.
   ///
   /// In es, this message translates to:
@@ -3731,7 +4103,7 @@ abstract class AppLocalizations {
   /// No description provided for @failureReturnWindowClosed.
   ///
   /// In es, this message translates to:
-  /// **'Pasaron más de 30 días desde la venta: ya no se puede devolver.'**
+  /// **'Ya pasó el plazo para devolver esta venta.'**
   String get failureReturnWindowClosed;
 
   /// No description provided for @failureReturnQuantityExceeded.
@@ -4806,6 +5178,3605 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Pedido en línea {number}'**
   String saleDetailOnlineOrder(String number);
+
+  /// No description provided for @authSignInPasswordResetHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Pídele al dueño del negocio que te genere una contraseña temporal desde Equipo.'**
+  String get authSignInPasswordResetHelp;
+
+  /// No description provided for @authAccountPhoneOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Celular (opcional)'**
+  String get authAccountPhoneOptional;
+
+  /// No description provided for @authChangePasswordTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu contraseña'**
+  String get authChangePasswordTitle;
+
+  /// No description provided for @authChangePasswordSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Entraste con una contraseña temporal. Elige una nueva para continuar.'**
+  String get authChangePasswordSubtitle;
+
+  /// No description provided for @authCurrentPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña temporal o actual'**
+  String get authCurrentPasswordLabel;
+
+  /// No description provided for @authNewPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva contraseña'**
+  String get authNewPasswordLabel;
+
+  /// No description provided for @authNewPasswordHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Al menos 8 caracteres, con letras y números.'**
+  String get authNewPasswordHelper;
+
+  /// No description provided for @authChangePasswordSubmit.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar contraseña'**
+  String get authChangePasswordSubmit;
+
+  /// No description provided for @contextSelectorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Dónde trabajas hoy?'**
+  String get contextSelectorTitle;
+
+  /// No description provided for @contextSelectorBusiness.
+  ///
+  /// In es, this message translates to:
+  /// **'Negocio'**
+  String get contextSelectorBusiness;
+
+  /// No description provided for @contextSelectorBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursal'**
+  String get contextSelectorBranch;
+
+  /// No description provided for @contextSelectorNoBranches.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes sucursales asignadas. Pide al dueño que te dé acceso.'**
+  String get contextSelectorNoBranches;
+
+  /// No description provided for @contextSelectorConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get contextSelectorConfirm;
+
+  /// No description provided for @dashboardBranchLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{branch} · {code}'**
+  String dashboardBranchLabel(String branch, String code);
+
+  /// No description provided for @moreSwitchContext.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar de sucursal'**
+  String get moreSwitchContext;
+
+  /// No description provided for @moreSwitchContextHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas, stock y caja son de cada sucursal'**
+  String get moreSwitchContextHint;
+
+  /// No description provided for @catalogVariantPriceLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio propio'**
+  String get catalogVariantPriceLabel;
+
+  /// No description provided for @catalogVariantPriceHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Vacío: se vende al precio del producto.'**
+  String get catalogVariantPriceHelper;
+
+  /// No description provided for @catalogDetailMoreActions.
+  ///
+  /// In es, this message translates to:
+  /// **'Más opciones'**
+  String get catalogDetailMoreActions;
+
+  /// No description provided for @catalogArchiveProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivar producto'**
+  String get catalogArchiveProduct;
+
+  /// No description provided for @catalogRestoreProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar producto'**
+  String get catalogRestoreProduct;
+
+  /// No description provided for @catalogArchivedBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto archivado: no aparece en las listas ni se puede vender.'**
+  String get catalogArchivedBanner;
+
+  /// No description provided for @catalogBranchPriceAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio en esta sucursal'**
+  String get catalogBranchPriceAction;
+
+  /// No description provided for @catalogBranchPriceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio en {branch}'**
+  String catalogBranchPriceTitle(String branch);
+
+  /// No description provided for @catalogBranchPriceHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio general: {price}'**
+  String catalogBranchPriceHelper(String price);
+
+  /// No description provided for @catalogBranchPriceRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar el precio general'**
+  String get catalogBranchPriceRemove;
+
+  /// No description provided for @catalogOtherBranchesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock en otras sucursales'**
+  String get catalogOtherBranchesTitle;
+
+  /// No description provided for @catalogOtherBranchesUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 unidad} other{{count} unidades}}'**
+  String catalogOtherBranchesUnits(int count);
+
+  /// No description provided for @inventoryTypeTransferOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia enviada'**
+  String get inventoryTypeTransferOut;
+
+  /// No description provided for @inventoryTypeTransferIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia recibida'**
+  String get inventoryTypeTransferIn;
+
+  /// No description provided for @inventoryFilterTransfers.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencias'**
+  String get inventoryFilterTransfers;
+
+  /// No description provided for @failureTransferDestinationRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la sucursal de destino.'**
+  String get failureTransferDestinationRequired;
+
+  /// No description provided for @failureEmptyTransfer.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega al menos un producto a la transferencia.'**
+  String get failureEmptyTransfer;
+
+  /// No description provided for @transfersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencias'**
+  String get transfersTitle;
+
+  /// No description provided for @transfersSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock entre tus sucursales'**
+  String get transfersSubtitle;
+
+  /// No description provided for @transfersIncoming.
+  ///
+  /// In es, this message translates to:
+  /// **'Por recibir'**
+  String get transfersIncoming;
+
+  /// No description provided for @transfersOutgoing.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviadas'**
+  String get transfersOutgoing;
+
+  /// No description provided for @transfersNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva transferencia'**
+  String get transfersNew;
+
+  /// No description provided for @transfersLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar las transferencias'**
+  String get transfersLoadFailed;
+
+  /// No description provided for @transfersEmptyIncomingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada por recibir'**
+  String get transfersEmptyIncomingTitle;
+
+  /// No description provided for @transfersEmptyIncomingMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando otra sucursal te envíe productos, aparecerán aquí.'**
+  String get transfersEmptyIncomingMessage;
+
+  /// No description provided for @transfersEmptyOutgoingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin transferencias enviadas'**
+  String get transfersEmptyOutgoingTitle;
+
+  /// No description provided for @transfersEmptyOutgoingMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Envía productos a otra sucursal con «Nueva transferencia».'**
+  String get transfersEmptyOutgoingMessage;
+
+  /// No description provided for @transfersFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde {branch}'**
+  String transfersFrom(String branch);
+
+  /// No description provided for @transfersTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacia {branch}'**
+  String transfersTo(String branch);
+
+  /// No description provided for @transfersUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 unidad} other{{count} unidades}}'**
+  String transfersUnits(int count);
+
+  /// No description provided for @transferStatusDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador'**
+  String get transferStatusDraft;
+
+  /// No description provided for @transferStatusSent.
+  ///
+  /// In es, this message translates to:
+  /// **'En camino'**
+  String get transferStatusSent;
+
+  /// No description provided for @transferStatusReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibida'**
+  String get transferStatusReceived;
+
+  /// No description provided for @transferStatusCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelada'**
+  String get transferStatusCancelled;
+
+  /// No description provided for @transferFormTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva transferencia'**
+  String get transferFormTitle;
+
+  /// No description provided for @transferFormDestination.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursal de destino'**
+  String get transferFormDestination;
+
+  /// No description provided for @transferFormNoDestinations.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay otra sucursal activa a la que enviar.'**
+  String get transferFormNoDestinations;
+
+  /// No description provided for @transferFormAddProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar producto'**
+  String get transferFormAddProduct;
+
+  /// No description provided for @transferFormEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega productos'**
+  String get transferFormEmptyTitle;
+
+  /// No description provided for @transferFormEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige los productos y las unidades que vas a enviar.'**
+  String get transferFormEmptyMessage;
+
+  /// No description provided for @transferFormAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 disponible} other{{count} disponibles}}'**
+  String transferFormAvailable(int count);
+
+  /// No description provided for @transferFormSend.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear y enviar'**
+  String get transferFormSend;
+
+  /// No description provided for @transferFormSendUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Enviar 1 unidad} other{Enviar {count} unidades}}'**
+  String transferFormSendUnits(int count);
+
+  /// No description provided for @transferFormSaveDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar como borrador'**
+  String get transferFormSaveDraft;
+
+  /// No description provided for @transferFormSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia {number} enviada'**
+  String transferFormSent(String number);
+
+  /// No description provided for @transferFormDrafted.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia {number} guardada como borrador'**
+  String transferFormDrafted(String number);
+
+  /// No description provided for @transferDetailRoute.
+  ///
+  /// In es, this message translates to:
+  /// **'{from} → {to}'**
+  String transferDetailRoute(String from, String to);
+
+  /// No description provided for @transferDetailCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Creada'**
+  String get transferDetailCreated;
+
+  /// No description provided for @transferDetailSentAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviada'**
+  String get transferDetailSentAt;
+
+  /// No description provided for @transferDetailReceivedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibida'**
+  String get transferDetailReceivedAt;
+
+  /// No description provided for @transferDetailLinesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get transferDetailLinesTitle;
+
+  /// No description provided for @transferDetailSentUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 enviada} other{{count} enviadas}}'**
+  String transferDetailSentUnits(int count);
+
+  /// No description provided for @transferDetailReceivedUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 recibida} other{{count} recibidas}}'**
+  String transferDetailReceivedUnits(int count);
+
+  /// No description provided for @transferDetailShortage.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{falta 1} other{faltan {count}}}'**
+  String transferDetailShortage(int count);
+
+  /// No description provided for @transferDetailShortageTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Faltó 1 unidad en el camino} other{Faltaron {count} unidades en el camino}}'**
+  String transferDetailShortageTotal(int count);
+
+  /// No description provided for @transferDetailReceiveHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta lo que llegó y ajusta cada producto; lo que falte queda registrado como faltante.'**
+  String get transferDetailReceiveHint;
+
+  /// No description provided for @transferDetailReceive.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Recibir 1 unidad} other{Recibir {count} unidades}}'**
+  String transferDetailReceive(int count);
+
+  /// No description provided for @transferDetailReceivedDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia recibida: el stock ya está en esta sucursal'**
+  String get transferDetailReceivedDone;
+
+  /// No description provided for @transferDetailSend.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar ahora'**
+  String get transferDetailSend;
+
+  /// No description provided for @transferDetailCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar transferencia'**
+  String get transferDetailCancel;
+
+  /// No description provided for @transferDetailCancelConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cancelar la transferencia {number}? No se moverá stock.'**
+  String transferDetailCancelConfirm(String number);
+
+  /// No description provided for @transferDetailCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia cancelada'**
+  String get transferDetailCancelled;
+
+  /// No description provided for @accountTransfersHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Envía y recibe stock entre sucursales'**
+  String get accountTransfersHint;
+
+  /// No description provided for @paymentMethodOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro'**
+  String get paymentMethodOther;
+
+  /// No description provided for @failurePaymentMethodNameInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre del método debe tener entre 2 y 40 caracteres.'**
+  String get failurePaymentMethodNameInvalid;
+
+  /// No description provided for @paymentMethodsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Métodos de pago'**
+  String get paymentMethodsTitle;
+
+  /// No description provided for @paymentMethodsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastra para elegir el orden en el cobro'**
+  String get paymentMethodsSubtitle;
+
+  /// No description provided for @paymentMethodsAddTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar método'**
+  String get paymentMethodsAddTitle;
+
+  /// No description provided for @paymentMethodsEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar método'**
+  String get paymentMethodsEditTitle;
+
+  /// No description provided for @paymentMethodsLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los métodos de pago'**
+  String get paymentMethodsLoadFailed;
+
+  /// No description provided for @paymentMethodsInactiveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivados'**
+  String get paymentMethodsInactiveTitle;
+
+  /// No description provided for @paymentMethodsOnlineTag.
+  ///
+  /// In es, this message translates to:
+  /// **'en la tienda'**
+  String get paymentMethodsOnlineTag;
+
+  /// No description provided for @paymentMethodsReferenceTag.
+  ///
+  /// In es, this message translates to:
+  /// **'pide referencia'**
+  String get paymentMethodsReferenceTag;
+
+  /// No description provided for @paymentMethodsTypeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get paymentMethodsTypeLabel;
+
+  /// No description provided for @paymentMethodsNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get paymentMethodsNameLabel;
+
+  /// No description provided for @paymentMethodsNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: QR Banco Unión'**
+  String get paymentMethodsNameHint;
+
+  /// No description provided for @paymentMethodsDetailsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos para el cliente'**
+  String get paymentMethodsDetailsLabel;
+
+  /// No description provided for @paymentMethodsDetailsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta, titular o lo que necesite para pagar'**
+  String get paymentMethodsDetailsHint;
+
+  /// No description provided for @paymentMethodsShowOnline.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar en la tienda en línea'**
+  String get paymentMethodsShowOnline;
+
+  /// No description provided for @paymentMethodsRequiresReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Pide referencia'**
+  String get paymentMethodsRequiresReference;
+
+  /// No description provided for @paymentMethodsRequiresReferenceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Al cobrar hay que anotar el número de la transferencia o del voucher.'**
+  String get paymentMethodsRequiresReferenceHint;
+
+  /// No description provided for @paymentMethodsSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Método de pago guardado'**
+  String get paymentMethodsSaved;
+
+  /// No description provided for @paymentMethodsQrTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Imagen del QR'**
+  String get paymentMethodsQrTitle;
+
+  /// No description provided for @paymentMethodsQrSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La foto del QR que escanean tus clientes'**
+  String get paymentMethodsQrSubtitle;
+
+  /// No description provided for @paymentMethodsQrSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'QR guardado'**
+  String get paymentMethodsQrSaved;
+
+  /// No description provided for @accountPaymentMethodsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo, QR, tarjeta y el orden del cobro'**
+  String get accountPaymentMethodsHint;
+
+  /// No description provided for @failureCashRegisterNameInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre de la caja debe tener entre 2 y 40 caracteres.'**
+  String get failureCashRegisterNameInvalid;
+
+  /// No description provided for @cashRegisterClosedToast.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja cerrada'**
+  String get cashRegisterClosedToast;
+
+  /// No description provided for @cashRegisterBlindTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta el efectivo'**
+  String get cashRegisterBlindTitle;
+
+  /// No description provided for @cashRegisterBlindMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta todo el efectivo de la caja e ingrésalo abajo. El encargado revisa si cuadra.'**
+  String get cashRegisterBlindMessage;
+
+  /// No description provided for @cashRegisterCashInLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Entradas de efectivo'**
+  String get cashRegisterCashInLabel;
+
+  /// No description provided for @cashRegisterCashOutLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Salidas de efectivo'**
+  String get cashRegisterCashOutLabel;
+
+  /// No description provided for @cashRegisterPickerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la caja'**
+  String get cashRegisterPickerTitle;
+
+  /// No description provided for @cashRegisterPickerClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrada'**
+  String get cashRegisterPickerClosed;
+
+  /// No description provided for @cashRegisterPickerOpenBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierta por {name} · desde {time}'**
+  String cashRegisterPickerOpenBy(String name, String time);
+
+  /// No description provided for @cashRegisterPickerNoRegisters.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta sucursal no tiene cajas activas. Pide al encargado que agregue una.'**
+  String get cashRegisterPickerNoRegisters;
+
+  /// No description provided for @cashRegisterPickRegisterFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una caja para abrirla'**
+  String get cashRegisterPickRegisterFirst;
+
+  /// No description provided for @cashRegisterActionsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja'**
+  String get cashRegisterActionsTitle;
+
+  /// No description provided for @cashRegisterActionClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar caja'**
+  String get cashRegisterActionClose;
+
+  /// No description provided for @cashRegisterActionSwitch.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar de caja'**
+  String get cashRegisterActionSwitch;
+
+  /// No description provided for @cashRegisterActionSwitchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sigue abierta; vuelves a elegir con cuál trabajar'**
+  String get cashRegisterActionSwitchHint;
+
+  /// No description provided for @salesCashRegisterNamedOpenStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} abierta'**
+  String salesCashRegisterNamedOpenStatus(String name);
+
+  /// No description provided for @cashRegisterRegisterLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja'**
+  String get cashRegisterRegisterLabel;
+
+  /// No description provided for @cashRegistersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cajas'**
+  String get cashRegistersTitle;
+
+  /// No description provided for @cashRegistersAddTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar caja'**
+  String get cashRegistersAddTitle;
+
+  /// No description provided for @cashRegistersRenameTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Renombrar caja'**
+  String get cashRegistersRenameTitle;
+
+  /// No description provided for @cashRegistersNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: Caja 2'**
+  String get cashRegistersNameHint;
+
+  /// No description provided for @cashRegistersSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja guardada'**
+  String get cashRegistersSaved;
+
+  /// No description provided for @cashRegistersLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar las cajas'**
+  String get cashRegistersLoadFailed;
+
+  /// No description provided for @cashRegistersInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivada'**
+  String get cashRegistersInactive;
+
+  /// No description provided for @accountCashRegistersHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Las cajas de esta sucursal'**
+  String get accountCashRegistersHint;
+
+  /// No description provided for @failureInvalidCashMovementAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa un monto mayor a cero.'**
+  String get failureInvalidCashMovementAmount;
+
+  /// No description provided for @cashMovementReasonChangeFund.
+  ///
+  /// In es, this message translates to:
+  /// **'Fondo de cambio'**
+  String get cashMovementReasonChangeFund;
+
+  /// No description provided for @cashMovementReasonExpense.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto'**
+  String get cashMovementReasonExpense;
+
+  /// No description provided for @cashMovementReasonWithdrawal.
+  ///
+  /// In es, this message translates to:
+  /// **'Retiro'**
+  String get cashMovementReasonWithdrawal;
+
+  /// No description provided for @cashMovementReasonSupplierPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago a proveedor'**
+  String get cashMovementReasonSupplierPayment;
+
+  /// No description provided for @cashMovementReasonOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro'**
+  String get cashMovementReasonOther;
+
+  /// No description provided for @cashMovementsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Entradas y salidas'**
+  String get cashMovementsTitle;
+
+  /// No description provided for @cashMovementsRecordTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar entrada o salida'**
+  String get cashMovementsRecordTitle;
+
+  /// No description provided for @cashMovementsIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrada'**
+  String get cashMovementsIn;
+
+  /// No description provided for @cashMovementsOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Salida'**
+  String get cashMovementsOut;
+
+  /// No description provided for @cashMovementsReasonLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo'**
+  String get cashMovementsReasonLabel;
+
+  /// No description provided for @cashMovementsAmountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto'**
+  String get cashMovementsAmountLabel;
+
+  /// No description provided for @cashMovementsDescriptionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle'**
+  String get cashMovementsDescriptionLabel;
+
+  /// No description provided for @cashMovementsDescriptionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: bolsas, almuerzo, depósito al banco'**
+  String get cashMovementsDescriptionHint;
+
+  /// No description provided for @cashMovementsAddPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto del comprobante'**
+  String get cashMovementsAddPhoto;
+
+  /// No description provided for @cashMovementsChangePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get cashMovementsChangePhoto;
+
+  /// No description provided for @cashMovementsPhotoTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto del comprobante'**
+  String get cashMovementsPhotoTitle;
+
+  /// No description provided for @cashMovementsPhotoSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La factura o el recibo de la entrada o salida'**
+  String get cashMovementsPhotoSubtitle;
+
+  /// No description provided for @cashMovementsInSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrada de {amount} registrada'**
+  String cashMovementsInSaved(String amount);
+
+  /// No description provided for @cashMovementsOutSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Salida de {amount} registrada'**
+  String cashMovementsOutSaved(String amount);
+
+  /// No description provided for @cashMovementsEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin entradas ni salidas'**
+  String get cashMovementsEmptyTitle;
+
+  /// No description provided for @cashMovementsEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Registra aquí el dinero que pones o sacas de la caja fuera de una venta.'**
+  String get cashMovementsEmptyMessage;
+
+  /// No description provided for @cashMovementsLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los movimientos de caja'**
+  String get cashMovementsLoadFailed;
+
+  /// No description provided for @cashRegisterActionMovements.
+  ///
+  /// In es, this message translates to:
+  /// **'Entradas y salidas'**
+  String get cashRegisterActionMovements;
+
+  /// No description provided for @cashSessionsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de cierres'**
+  String get cashSessionsTitle;
+
+  /// No description provided for @cashSessionsLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los cierres'**
+  String get cashSessionsLoadFailed;
+
+  /// No description provided for @cashSessionsEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay cierres'**
+  String get cashSessionsEmptyTitle;
+
+  /// No description provided for @cashSessionsEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada caja cerrada aparecerá aquí con su diferencia.'**
+  String get cashSessionsEmptyMessage;
+
+  /// No description provided for @cashSessionsOpenedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierta por {name}'**
+  String cashSessionsOpenedBy(String name);
+
+  /// No description provided for @cashSessionsClosedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrada por {name}'**
+  String cashSessionsClosedBy(String name);
+
+  /// No description provided for @cashSessionsOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierta'**
+  String get cashSessionsOpen;
+
+  /// No description provided for @cashSessionsBalanced.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuadró'**
+  String get cashSessionsBalanced;
+
+  /// No description provided for @cashSessionsOpenedLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Apertura'**
+  String get cashSessionsOpenedLabel;
+
+  /// No description provided for @cashSessionsClosedLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cierre'**
+  String get cashSessionsClosedLabel;
+
+  /// No description provided for @accountCashSessionsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cierres de caja y sus diferencias'**
+  String get accountCashSessionsHint;
+
+  /// No description provided for @salesNewSale.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva venta'**
+  String get salesNewSale;
+
+  /// No description provided for @salesCheckoutAddPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar otro pago'**
+  String get salesCheckoutAddPayment;
+
+  /// No description provided for @salesCheckoutPaymentsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagos'**
+  String get salesCheckoutPaymentsTitle;
+
+  /// No description provided for @salesCheckoutPaymentAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto'**
+  String get salesCheckoutPaymentAmount;
+
+  /// No description provided for @salesCheckoutReceivedShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibido'**
+  String get salesCheckoutReceivedShort;
+
+  /// No description provided for @salesCheckoutReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Referencia'**
+  String get salesCheckoutReference;
+
+  /// No description provided for @salesCheckoutReferenceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'N.º de transferencia o voucher'**
+  String get salesCheckoutReferenceHint;
+
+  /// No description provided for @salesCheckoutRemovePayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar este pago'**
+  String get salesCheckoutRemovePayment;
+
+  /// No description provided for @salesCheckoutPaymentsBalanced.
+  ///
+  /// In es, this message translates to:
+  /// **'Los pagos cubren el total'**
+  String get salesCheckoutPaymentsBalanced;
+
+  /// No description provided for @salesCheckoutPaymentsMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta {amount}'**
+  String salesCheckoutPaymentsMissing(String amount);
+
+  /// No description provided for @salesCheckoutPaymentsOver.
+  ///
+  /// In es, this message translates to:
+  /// **'Sobra {amount}'**
+  String salesCheckoutPaymentsOver(String amount);
+
+  /// No description provided for @salesCheckoutChangeShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio {amount}'**
+  String salesCheckoutChangeShort(String amount);
+
+  /// No description provided for @salesCheckoutPricesUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Actualizamos el precio de 1 producto} other{Actualizamos el precio de {count} productos}}'**
+  String salesCheckoutPricesUpdated(int count);
+
+  /// No description provided for @receiptReferenceLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Ref. {reference}'**
+  String receiptReferenceLabel(String reference);
+
+  /// No description provided for @salesSplitPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago dividido'**
+  String get salesSplitPayment;
+
+  /// No description provided for @receiptBranchLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursal {name}'**
+  String receiptBranchLabel(String name);
+
+  /// No description provided for @receiptPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Tel. {phone}'**
+  String receiptPhone(String phone);
+
+  /// No description provided for @failureInvalidSettingValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa los valores: los días van de 0 a 365 y el stock de 0 a 100.000.'**
+  String get failureInvalidSettingValue;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes del negocio'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglas que siguen todas las sucursales'**
+  String get settingsSubtitle;
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes guardados'**
+  String get settingsSaved;
+
+  /// No description provided for @settingsReturnDaysTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Días para devolver'**
+  String get settingsReturnDaysTitle;
+
+  /// No description provided for @settingsReturnDaysCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta cuántos días después de la venta se aceptan devoluciones. 0 = solo el mismo día.'**
+  String get settingsReturnDaysCaption;
+
+  /// No description provided for @settingsDaysSuffix.
+  ///
+  /// In es, this message translates to:
+  /// **'días'**
+  String get settingsDaysSuffix;
+
+  /// No description provided for @settingsLowStockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mínimo por defecto'**
+  String get settingsLowStockTitle;
+
+  /// No description provided for @settingsLowStockCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'Con estas unidades o menos el producto aparece como \"Stock bajo\" y en \"Reponer stock\", salvo que tenga un mínimo propio.'**
+  String get settingsLowStockCaption;
+
+  /// No description provided for @settingsUnitsSuffix.
+  ///
+  /// In es, this message translates to:
+  /// **'unidades'**
+  String get settingsUnitsSuffix;
+
+  /// No description provided for @settingsSaleWithoutDrawerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Vender sin caja abierta'**
+  String get settingsSaleWithoutDrawerTitle;
+
+  /// No description provided for @settingsSaleWithoutDrawerCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'Permite cobrar sin abrir caja. Esas ventas no suman a ninguna caja y solo se anulan el mismo día.'**
+  String get settingsSaleWithoutDrawerCaption;
+
+  /// No description provided for @settingsCostModeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo al ingresar mercadería'**
+  String get settingsCostModeTitle;
+
+  /// No description provided for @settingsCostModeLast.
+  ///
+  /// In es, this message translates to:
+  /// **'Último'**
+  String get settingsCostModeLast;
+
+  /// No description provided for @settingsCostModeAverage.
+  ///
+  /// In es, this message translates to:
+  /// **'Promedio'**
+  String get settingsCostModeAverage;
+
+  /// No description provided for @settingsCostModeManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Manual'**
+  String get settingsCostModeManual;
+
+  /// No description provided for @settingsCostModeLastCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'El costo del producto pasa a ser el último que pagaste.'**
+  String get settingsCostModeLastCaption;
+
+  /// No description provided for @settingsCostModeAverageCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'El costo se promedia con el stock de todas las sucursales.'**
+  String get settingsCostModeAverageCaption;
+
+  /// No description provided for @settingsCostModeManualCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'Los ingresos no cambian el costo: lo editas tú en el producto.'**
+  String get settingsCostModeManualCaption;
+
+  /// No description provided for @accountSettingsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Devoluciones, stock bajo, venta sin caja y costo'**
+  String get accountSettingsHint;
+
+  /// No description provided for @salesWithoutDrawerStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin caja'**
+  String get salesWithoutDrawerStatus;
+
+  /// No description provided for @salesWithoutDrawerBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Vendiendo sin caja: estas ventas no suman a ninguna caja.'**
+  String get salesWithoutDrawerBanner;
+
+  /// No description provided for @cashRegisterActionOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir caja'**
+  String get cashRegisterActionOpen;
+
+  /// No description provided for @commonDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get commonDone;
+
+  /// No description provided for @teamTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo'**
+  String get teamTitle;
+
+  /// No description provided for @teamSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 persona} other{{count} personas}}'**
+  String teamSubtitle(int count);
+
+  /// No description provided for @teamLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar el equipo'**
+  String get teamLoadFailed;
+
+  /// No description provided for @teamAddTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar miembro'**
+  String get teamAddTitle;
+
+  /// No description provided for @teamAddAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar al equipo'**
+  String get teamAddAction;
+
+  /// No description provided for @teamNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre y apellido'**
+  String get teamNameLabel;
+
+  /// No description provided for @teamNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: Lucía Condori'**
+  String get teamNameHint;
+
+  /// No description provided for @teamEmailLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get teamEmailLabel;
+
+  /// No description provided for @teamPhoneLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Celular'**
+  String get teamPhoneLabel;
+
+  /// No description provided for @teamPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña inicial'**
+  String get teamPasswordLabel;
+
+  /// No description provided for @teamPasswordHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Mínimo 8 caracteres, con letras y números. Se le pedirá cambiarla al entrar.'**
+  String get teamPasswordHelper;
+
+  /// No description provided for @teamShowPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar contraseña'**
+  String get teamShowPassword;
+
+  /// No description provided for @teamGeneratePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar'**
+  String get teamGeneratePassword;
+
+  /// No description provided for @teamRoleLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Rol'**
+  String get teamRoleLabel;
+
+  /// No description provided for @teamRolePermissionCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 permiso} other{{count} permisos}}'**
+  String teamRolePermissionCount(int count);
+
+  /// No description provided for @teamSeePermissions.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver permisos'**
+  String get teamSeePermissions;
+
+  /// No description provided for @teamBranchesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursales'**
+  String get teamBranchesLabel;
+
+  /// No description provided for @teamAllBranches.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las sucursales'**
+  String get teamAllBranches;
+
+  /// No description provided for @teamAllBranchesShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get teamAllBranchesShort;
+
+  /// No description provided for @teamOwner.
+  ///
+  /// In es, this message translates to:
+  /// **'Dueño'**
+  String get teamOwner;
+
+  /// No description provided for @teamSuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspendido'**
+  String get teamSuspended;
+
+  /// No description provided for @teamLastLogin.
+  ///
+  /// In es, this message translates to:
+  /// **'Último ingreso: {date}'**
+  String teamLastLogin(String date);
+
+  /// No description provided for @teamAddedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo: comparte estos datos'**
+  String get teamAddedTitle;
+
+  /// No description provided for @teamCredentialsOnce.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta contraseña se muestra solo ahora.'**
+  String get teamCredentialsOnce;
+
+  /// No description provided for @teamShareCredentials.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir los datos'**
+  String get teamShareCredentials;
+
+  /// No description provided for @teamCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar'**
+  String get teamCopy;
+
+  /// No description provided for @teamCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiado'**
+  String get teamCopied;
+
+  /// No description provided for @teamCredentialsMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola {name}, ya tienes acceso a {business} en Cumavi. Entra con tu correo {email} y la contraseña {password}. Te pedirá cambiarla al entrar.'**
+  String teamCredentialsMessage(
+    String name,
+    String business,
+    String email,
+    String password,
+  );
+
+  /// No description provided for @teamHadAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ya tenía cuenta en Cumavi: entra con su contraseña de siempre.'**
+  String teamHadAccount(String name);
+
+  /// No description provided for @teamMemberSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios guardados'**
+  String get teamMemberSaved;
+
+  /// No description provided for @teamOwnerNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El dueño tiene todos los permisos y no se cambia desde aquí.'**
+  String get teamOwnerNote;
+
+  /// No description provided for @teamSuspendedNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso suspendido: no puede entrar a este negocio.'**
+  String get teamSuspendedNote;
+
+  /// No description provided for @teamSuspend.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspender acceso'**
+  String get teamSuspend;
+
+  /// No description provided for @teamReactivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Reactivar acceso'**
+  String get teamReactivate;
+
+  /// No description provided for @teamSuspendedDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspendiste el acceso de {name}'**
+  String teamSuspendedDone(String name);
+
+  /// No description provided for @teamReactivated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} puede volver a entrar'**
+  String teamReactivated(String name);
+
+  /// No description provided for @teamResetPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Resetear contraseña'**
+  String get teamResetPassword;
+
+  /// No description provided for @teamResetPasswordConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cerrarán las sesiones de {name} y recibirá una contraseña temporal.'**
+  String teamResetPasswordConfirm(String name);
+
+  /// No description provided for @teamResetDoneTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva contraseña temporal'**
+  String get teamResetDoneTitle;
+
+  /// No description provided for @teamRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar del equipo'**
+  String get teamRemove;
+
+  /// No description provided for @teamRemoveConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ya no podrá entrar a este negocio. Sus ventas y movimientos se conservan.'**
+  String teamRemoveConfirm(String name);
+
+  /// No description provided for @teamRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitaste a {name} del equipo'**
+  String teamRemoved(String name);
+
+  /// No description provided for @accountTeamHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Miembros, roles y sucursales'**
+  String get accountTeamHint;
+
+  /// No description provided for @teamModuleBusiness.
+  ///
+  /// In es, this message translates to:
+  /// **'Negocio'**
+  String get teamModuleBusiness;
+
+  /// No description provided for @teamModuleBranches.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursales y cajas'**
+  String get teamModuleBranches;
+
+  /// No description provided for @teamModuleTeam.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo'**
+  String get teamModuleTeam;
+
+  /// No description provided for @teamModuleCatalog.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get teamModuleCatalog;
+
+  /// No description provided for @teamModuleInventory.
+  ///
+  /// In es, this message translates to:
+  /// **'Inventario'**
+  String get teamModuleInventory;
+
+  /// No description provided for @teamModulePayments.
+  ///
+  /// In es, this message translates to:
+  /// **'Métodos de pago'**
+  String get teamModulePayments;
+
+  /// No description provided for @teamModuleCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja'**
+  String get teamModuleCash;
+
+  /// No description provided for @teamModuleSales.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas'**
+  String get teamModuleSales;
+
+  /// No description provided for @teamModuleCustomers.
+  ///
+  /// In es, this message translates to:
+  /// **'Clientes'**
+  String get teamModuleCustomers;
+
+  /// No description provided for @teamModulePurchases.
+  ///
+  /// In es, this message translates to:
+  /// **'Compras'**
+  String get teamModulePurchases;
+
+  /// No description provided for @teamModuleEcommerce.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienda en línea'**
+  String get teamModuleEcommerce;
+
+  /// No description provided for @teamModuleReports.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportes'**
+  String get teamModuleReports;
+
+  /// No description provided for @quickSwitchTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quién usa el celular?'**
+  String get quickSwitchTitle;
+
+  /// No description provided for @quickSwitchSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige tu nombre y escribe tu PIN'**
+  String get quickSwitchSubtitle;
+
+  /// No description provided for @quickSwitchLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar al equipo'**
+  String get quickSwitchLoadFailed;
+
+  /// No description provided for @quickSwitchEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie tiene PIN en esta sucursal todavía. Cada persona lo crea en Más → Mi PIN.'**
+  String get quickSwitchEmpty;
+
+  /// No description provided for @quickSwitchYou.
+  ///
+  /// In es, this message translates to:
+  /// **'Tú'**
+  String get quickSwitchYou;
+
+  /// No description provided for @quickSwitchEnterPin.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN de {name}'**
+  String quickSwitchEnterPin(String name);
+
+  /// No description provided for @quickSwitchAttemptsLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN incorrecto. {count, plural, =1{Te queda 1 intento.} other{Te quedan {count} intentos.}}'**
+  String quickSwitchAttemptsLeft(int count);
+
+  /// No description provided for @quickSwitchLockedFor.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Prueba de nuevo en {minutes} min.'**
+  String quickSwitchLockedFor(int minutes);
+
+  /// No description provided for @quickSwitchSignInWithEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar con correo y contraseña'**
+  String get quickSwitchSignInWithEmail;
+
+  /// No description provided for @quickSwitchErase.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar'**
+  String get quickSwitchErase;
+
+  /// No description provided for @quickSwitchConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar'**
+  String get quickSwitchConfirm;
+
+  /// No description provided for @quickSwitchBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir a otra persona'**
+  String get quickSwitchBack;
+
+  /// No description provided for @quickSwitchWelcome.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola, {name}'**
+  String quickSwitchWelcome(String name);
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Celular bloqueado'**
+  String get lockTitle;
+
+  /// No description provided for @lockSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige tu nombre y escribe tu PIN para seguir'**
+  String get lockSubtitle;
+
+  /// No description provided for @accountSwitchUser.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar usuario'**
+  String get accountSwitchUser;
+
+  /// No description provided for @accountLock.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquear'**
+  String get accountLock;
+
+  /// No description provided for @accountSectionDevice.
+  ///
+  /// In es, this message translates to:
+  /// **'Este celular'**
+  String get accountSectionDevice;
+
+  /// No description provided for @accountPinTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi PIN'**
+  String get accountPinTitle;
+
+  /// No description provided for @accountPinHintSet.
+  ///
+  /// In es, this message translates to:
+  /// **'Para cambiar de usuario sin escribir tu correo'**
+  String get accountPinHintSet;
+
+  /// No description provided for @accountPinHintMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Créalo para cambiar rápido de usuario'**
+  String get accountPinHintMissing;
+
+  /// No description provided for @accountAutoLockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueo automático'**
+  String get accountAutoLockTitle;
+
+  /// No description provided for @accountAutoLockNever.
+  ///
+  /// In es, this message translates to:
+  /// **'Nunca'**
+  String get accountAutoLockNever;
+
+  /// No description provided for @accountAutoLockAfter.
+  ///
+  /// In es, this message translates to:
+  /// **'Tras {minutes} min sin usarlo'**
+  String accountAutoLockAfter(int minutes);
+
+  /// No description provided for @accountAutoLockNeedsPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu PIN primero: sin él no podrías volver a entrar.'**
+  String get accountAutoLockNeedsPin;
+
+  /// No description provided for @pinFormTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi PIN'**
+  String get pinFormTitle;
+
+  /// No description provided for @pinFormSubtitleNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu PIN'**
+  String get pinFormSubtitleNew;
+
+  /// No description provided for @pinFormSubtitleChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambia tu PIN'**
+  String get pinFormSubtitleChange;
+
+  /// No description provided for @pinFormIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Con tu PIN cambias de usuario en un celular compartido sin escribir tu correo, y desbloqueas el celular. Vale solo para este negocio.'**
+  String get pinFormIntro;
+
+  /// No description provided for @pinFormPinLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN nuevo (4 a 6 números)'**
+  String get pinFormPinLabel;
+
+  /// No description provided for @pinFormConfirmLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Repite el PIN'**
+  String get pinFormConfirmLabel;
+
+  /// No description provided for @pinFormPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu contraseña actual'**
+  String get pinFormPasswordLabel;
+
+  /// No description provided for @pinFormSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar PIN'**
+  String get pinFormSave;
+
+  /// No description provided for @pinFormSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN guardado'**
+  String get pinFormSaved;
+
+  /// No description provided for @teamClearPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar PIN'**
+  String get teamClearPin;
+
+  /// No description provided for @teamClearPinConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} tendrá que crear un PIN nuevo para cambiar de usuario en el celular.'**
+  String teamClearPinConfirm(String name);
+
+  /// No description provided for @teamPinCleared.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN de {name} borrado'**
+  String teamPinCleared(String name);
+
+  /// No description provided for @teamHasPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiene PIN para cambiar de usuario'**
+  String get teamHasPin;
+
+  /// No description provided for @teamTabMembers.
+  ///
+  /// In es, this message translates to:
+  /// **'Miembros'**
+  String get teamTabMembers;
+
+  /// No description provided for @teamTabRoles.
+  ///
+  /// In es, this message translates to:
+  /// **'Roles'**
+  String get teamTabRoles;
+
+  /// No description provided for @teamRoleAddTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo rol'**
+  String get teamRoleAddTitle;
+
+  /// No description provided for @teamRoleEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar rol'**
+  String get teamRoleEditTitle;
+
+  /// No description provided for @teamRoleNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del rol'**
+  String get teamRoleNameLabel;
+
+  /// No description provided for @teamRoleNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: Vendedor senior'**
+  String get teamRoleNameHint;
+
+  /// No description provided for @teamRoleDescriptionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get teamRoleDescriptionLabel;
+
+  /// No description provided for @teamRoleDescriptionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué hace quien tiene este rol'**
+  String get teamRoleDescriptionHint;
+
+  /// No description provided for @teamRoleCopyFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar permisos de'**
+  String get teamRoleCopyFrom;
+
+  /// No description provided for @teamRolePermissionsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Permisos'**
+  String get teamRolePermissionsLabel;
+
+  /// No description provided for @teamRoleSensitiveHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sensible: queda en la actividad'**
+  String get teamRoleSensitiveHint;
+
+  /// No description provided for @teamRoleTemplate.
+  ///
+  /// In es, this message translates to:
+  /// **'Plantilla'**
+  String get teamRoleTemplate;
+
+  /// No description provided for @teamRoleTemplateNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Es una plantilla: puedes editarla, pero no borrarla.'**
+  String get teamRoleTemplateNote;
+
+  /// No description provided for @teamRoleMemberCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin miembros} =1{1 miembro} other{{count} miembros}}'**
+  String teamRoleMemberCount(int count);
+
+  /// No description provided for @teamRoleMembersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Miembros con este rol'**
+  String get teamRoleMembersTitle;
+
+  /// No description provided for @teamRoleNoMembers.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie tiene este rol todavía.'**
+  String get teamRoleNoMembers;
+
+  /// No description provided for @teamRoleEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar rol'**
+  String get teamRoleEdit;
+
+  /// No description provided for @teamRoleSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Rol guardado'**
+  String get teamRoleSaved;
+
+  /// No description provided for @teamRoleDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar rol'**
+  String get teamRoleDelete;
+
+  /// No description provided for @teamRoleDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'El rol {name} se borrará. No se puede deshacer.'**
+  String teamRoleDeleteConfirm(String name);
+
+  /// No description provided for @teamRoleDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Rol {name} borrado'**
+  String teamRoleDeleted(String name);
+
+  /// No description provided for @teamRoleOwnerNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El dueño tiene todos los permisos, sin importar su rol.'**
+  String get teamRoleOwnerNote;
+
+  /// No description provided for @onlineStoreBranchesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursales'**
+  String get onlineStoreBranchesTitle;
+
+  /// No description provided for @onlineStoreBranchesCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada sucursal decide si vende en línea, cómo entrega y en qué horario.'**
+  String get onlineStoreBranchesCaption;
+
+  /// No description provided for @onlineStoreBranchesReadOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo quien administra las sucursales puede cambiar esto.'**
+  String get onlineStoreBranchesReadOnly;
+
+  /// No description provided for @onlineStoreSellsOnline.
+  ///
+  /// In es, this message translates to:
+  /// **'Vende en línea'**
+  String get onlineStoreSellsOnline;
+
+  /// No description provided for @onlineStoreSellsOnlineCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'Su stock y su horario aparecen en la web.'**
+  String get onlineStoreSellsOnlineCaption;
+
+  /// No description provided for @onlineStoreDeliveryFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Los envíos salen de'**
+  String get onlineStoreDeliveryFrom;
+
+  /// No description provided for @onlineStoreDeliveryNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa el delivery en una sucursal que venda en línea para hacer envíos.'**
+  String get onlineStoreDeliveryNone;
+
+  /// No description provided for @orderCheckoutNeedsDrawer.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre la caja para cobrar el pedido.'**
+  String get orderCheckoutNeedsDrawer;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Notificaciones'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsUnread.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 sin leer} other{{count} sin leer}}'**
+  String notificationsUnread(int count);
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar todo como leído'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationsLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar las notificaciones'**
+  String get notificationsLoadFailed;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes notificaciones'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsEmptyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí verás los pedidos nuevos, los cierres con diferencia y las transferencias que te envían.'**
+  String get notificationsEmptyHint;
+
+  /// No description provided for @notificationsLoadMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver más'**
+  String get notificationsLoadMore;
+
+  /// No description provided for @orderOtherBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede ser de otra sucursal: cámbiala desde Inicio para verlo.'**
+  String get orderOtherBranch;
+
+  /// No description provided for @customersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Clientes'**
+  String get customersTitle;
+
+  /// No description provided for @customersSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ningún cliente} =1{1 cliente} other{{count} clientes}}'**
+  String customersSubtitle(int count);
+
+  /// No description provided for @customersSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre, celular o CI/NIT'**
+  String get customersSearchHint;
+
+  /// No description provided for @customersAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo cliente'**
+  String get customersAdd;
+
+  /// No description provided for @customersLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los clientes'**
+  String get customersLoadFailed;
+
+  /// No description provided for @customersEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tienes clientes'**
+  String get customersEmptyTitle;
+
+  /// No description provided for @customersEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrégalos al cobrar o desde aquí. Los pedidos en línea los crean solos.'**
+  String get customersEmptyMessage;
+
+  /// No description provided for @customersNoResultsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get customersNoResultsTitle;
+
+  /// No description provided for @customersNoResultsMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay clientes que coincidan con «{query}».'**
+  String customersNoResultsMessage(String query);
+
+  /// No description provided for @customersPurchases.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin compras} =1{1 compra} other{{count} compras}}'**
+  String customersPurchases(int count);
+
+  /// No description provided for @customersSourceOnline.
+  ///
+  /// In es, this message translates to:
+  /// **'En línea'**
+  String get customersSourceOnline;
+
+  /// No description provided for @customerPickerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente de la venta'**
+  String get customerPickerTitle;
+
+  /// No description provided for @customerFormEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar cliente'**
+  String get customerFormEditTitle;
+
+  /// No description provided for @customerFormNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get customerFormNameLabel;
+
+  /// No description provided for @customerFormNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. María Flores'**
+  String get customerFormNameHint;
+
+  /// No description provided for @customerFormPhoneLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Celular'**
+  String get customerFormPhoneLabel;
+
+  /// No description provided for @customerFormPhoneHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. 71234567'**
+  String get customerFormPhoneHint;
+
+  /// No description provided for @customerFormDocLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Documento'**
+  String get customerFormDocLabel;
+
+  /// No description provided for @customerFormDocNumberHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Número'**
+  String get customerFormDocNumberHint;
+
+  /// No description provided for @customerFormInvoiceNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Razón social'**
+  String get customerFormInvoiceNameLabel;
+
+  /// No description provided for @customerFormInvoiceNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para el comprobante'**
+  String get customerFormInvoiceNameHint;
+
+  /// No description provided for @customerFormEmailLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get customerFormEmailLabel;
+
+  /// No description provided for @customerFormAddressLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección'**
+  String get customerFormAddressLabel;
+
+  /// No description provided for @customerFormNoteLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota'**
+  String get customerFormNoteLabel;
+
+  /// No description provided for @customerFormSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cliente'**
+  String get customerFormSave;
+
+  /// No description provided for @customerSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente guardado'**
+  String get customerSaved;
+
+  /// No description provided for @customerCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregaste a {name}'**
+  String customerCreated(String name);
+
+  /// No description provided for @customerDetailSince.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente desde el {date}'**
+  String customerDetailSince(String date);
+
+  /// No description provided for @customerDetailSpent.
+  ///
+  /// In es, this message translates to:
+  /// **'Total comprado'**
+  String get customerDetailSpent;
+
+  /// No description provided for @customerDetailPurchases.
+  ///
+  /// In es, this message translates to:
+  /// **'Compras'**
+  String get customerDetailPurchases;
+
+  /// No description provided for @customerDetailLastPurchase.
+  ///
+  /// In es, this message translates to:
+  /// **'Última compra'**
+  String get customerDetailLastPurchase;
+
+  /// No description provided for @customerDetailWhatsApp.
+  ///
+  /// In es, this message translates to:
+  /// **'WhatsApp'**
+  String get customerDetailWhatsApp;
+
+  /// No description provided for @customerDetailCall.
+  ///
+  /// In es, this message translates to:
+  /// **'Llamar'**
+  String get customerDetailCall;
+
+  /// No description provided for @customerDetailWhatsAppMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola {name}, te escribimos de {business}.'**
+  String customerDetailWhatsAppMessage(String name, String business);
+
+  /// No description provided for @customerDetailHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de compras'**
+  String get customerDetailHistory;
+
+  /// No description provided for @customerDetailHistoryEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tiene compras.'**
+  String get customerDetailHistoryEmpty;
+
+  /// No description provided for @customerDetailHistoryFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar sus compras.'**
+  String get customerDetailHistoryFailed;
+
+  /// No description provided for @customerDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar cliente'**
+  String get customerDelete;
+
+  /// No description provided for @customerDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar a {name}? Sus ventas lo seguirán mostrando.'**
+  String customerDeleteConfirm(String name);
+
+  /// No description provided for @customerDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Borraste a {name}'**
+  String customerDeleted(String name);
+
+  /// No description provided for @accountCustomersHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos, compras y WhatsApp'**
+  String get accountCustomersHint;
+
+  /// No description provided for @salesCheckoutCustomerLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente'**
+  String get salesCheckoutCustomerLabel;
+
+  /// No description provided for @salesCheckoutCustomerAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar cliente (opcional)'**
+  String get salesCheckoutCustomerAdd;
+
+  /// No description provided for @salesCheckoutCustomerRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar cliente'**
+  String get salesCheckoutCustomerRemove;
+
+  /// No description provided for @receiptCustomerLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente'**
+  String get receiptCustomerLabel;
+
+  /// No description provided for @receiptCiLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'CI'**
+  String get receiptCiLabel;
+
+  /// No description provided for @receiptNitLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'NIT'**
+  String get receiptNitLabel;
+
+  /// No description provided for @saleDetailCustomer.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente'**
+  String get saleDetailCustomer;
+
+  /// No description provided for @activityTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Actividad'**
+  String get activityTitle;
+
+  /// No description provided for @accountActivityHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Anulaciones, ajustes, cambios del equipo y accesos'**
+  String get accountActivityHint;
+
+  /// No description provided for @activityFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo'**
+  String get activityFilterAll;
+
+  /// No description provided for @activityFilterSales.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas'**
+  String get activityFilterSales;
+
+  /// No description provided for @activityFilterCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja'**
+  String get activityFilterCash;
+
+  /// No description provided for @activityFilterInventory.
+  ///
+  /// In es, this message translates to:
+  /// **'Inventario'**
+  String get activityFilterInventory;
+
+  /// No description provided for @activityFilterPurchases.
+  ///
+  /// In es, this message translates to:
+  /// **'Compras'**
+  String get activityFilterPurchases;
+
+  /// No description provided for @activityFilterTeam.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo'**
+  String get activityFilterTeam;
+
+  /// No description provided for @activityFilterAccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso'**
+  String get activityFilterAccess;
+
+  /// No description provided for @activityLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar la actividad'**
+  String get activityLoadFailed;
+
+  /// No description provided for @activityEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada por aquí todavía'**
+  String get activityEmptyTitle;
+
+  /// No description provided for @activityEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí verás las anulaciones, los ajustes de stock, las compras, los cambios del equipo y los accesos.'**
+  String get activityEmptyMessage;
+
+  /// No description provided for @activityToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get activityToday;
+
+  /// No description provided for @activityYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get activityYesterday;
+
+  /// No description provided for @activitySomeone.
+  ///
+  /// In es, this message translates to:
+  /// **'Alguien'**
+  String get activitySomeone;
+
+  /// No description provided for @activityDetailWho.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién'**
+  String get activityDetailWho;
+
+  /// No description provided for @activityDetailWhen.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuándo'**
+  String get activityDetailWhen;
+
+  /// No description provided for @activityDetailAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Acción'**
+  String get activityDetailAction;
+
+  /// No description provided for @activityActionSaleCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} anuló una venta'**
+  String activityActionSaleCancelled(String name);
+
+  /// No description provided for @activityActionSaleReturned.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} registró una devolución'**
+  String activityActionSaleReturned(String name);
+
+  /// No description provided for @activityActionCashWithdrawn.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} sacó efectivo de la caja'**
+  String activityActionCashWithdrawn(String name);
+
+  /// No description provided for @activityActionCashClosedWithDifference.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cerró la caja con diferencia'**
+  String activityActionCashClosedWithDifference(String name);
+
+  /// No description provided for @activityActionStockAdjusted.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ajustó el stock'**
+  String activityActionStockAdjusted(String name);
+
+  /// No description provided for @activityActionProductArchived.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} archivó un producto'**
+  String activityActionProductArchived(String name);
+
+  /// No description provided for @activityActionProductRestored.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} reactivó un producto'**
+  String activityActionProductRestored(String name);
+
+  /// No description provided for @activityActionProductPriceChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió un precio'**
+  String activityActionProductPriceChanged(String name);
+
+  /// No description provided for @activityActionProductCostChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió un costo'**
+  String activityActionProductCostChanged(String name);
+
+  /// No description provided for @activityActionMemberCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} agregó a un miembro'**
+  String activityActionMemberCreated(String name);
+
+  /// No description provided for @activityActionMemberUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió el acceso de un miembro'**
+  String activityActionMemberUpdated(String name);
+
+  /// No description provided for @activityActionMemberRoleChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió el rol de un miembro'**
+  String activityActionMemberRoleChanged(String name);
+
+  /// No description provided for @activityActionMemberSuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} suspendió a un miembro'**
+  String activityActionMemberSuspended(String name);
+
+  /// No description provided for @activityActionMemberRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} quitó a un miembro'**
+  String activityActionMemberRemoved(String name);
+
+  /// No description provided for @activityActionRoleCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} creó un rol'**
+  String activityActionRoleCreated(String name);
+
+  /// No description provided for @activityActionRoleUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió los permisos de un rol'**
+  String activityActionRoleUpdated(String name);
+
+  /// No description provided for @activityActionRoleDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} borró un rol'**
+  String activityActionRoleDeleted(String name);
+
+  /// No description provided for @activityActionPasswordChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió su contraseña'**
+  String activityActionPasswordChanged(String name);
+
+  /// No description provided for @activityActionPasswordReset.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} reseteó una contraseña'**
+  String activityActionPasswordReset(String name);
+
+  /// No description provided for @activityActionAccountLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'La cuenta de {name} se bloqueó por intentos fallidos'**
+  String activityActionAccountLocked(String name);
+
+  /// No description provided for @activityActionPinSet.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} definió su PIN'**
+  String activityActionPinSet(String name);
+
+  /// No description provided for @activityActionPinCleared.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} borró el PIN de un miembro'**
+  String activityActionPinCleared(String name);
+
+  /// No description provided for @activityActionPinFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN incorrecto en el celular de {name}'**
+  String activityActionPinFailed(String name);
+
+  /// No description provided for @activityActionPinLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN bloqueado por intentos en el celular de {name}'**
+  String activityActionPinLocked(String name);
+
+  /// No description provided for @activityActionPinSwitch.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} tomó el celular con su PIN'**
+  String activityActionPinSwitch(String name);
+
+  /// No description provided for @activityActionBusinessCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} registró el negocio'**
+  String activityActionBusinessCreated(String name);
+
+  /// No description provided for @activityActionBusinessUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} editó los datos del negocio'**
+  String activityActionBusinessUpdated(String name);
+
+  /// No description provided for @activityActionBusinessSuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} suspendió el negocio'**
+  String activityActionBusinessSuspended(String name);
+
+  /// No description provided for @activityActionBusinessReactivated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} reactivó el negocio'**
+  String activityActionBusinessReactivated(String name);
+
+  /// No description provided for @activityActionBranchDeactivated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} desactivó una sucursal'**
+  String activityActionBranchDeactivated(String name);
+
+  /// No description provided for @activityActionBranchDefaultChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió la sucursal principal'**
+  String activityActionBranchDefaultChanged(String name);
+
+  /// No description provided for @activityActionCustomerDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} borró un cliente'**
+  String activityActionCustomerDeleted(String name);
+
+  /// No description provided for @activityActionPaymentMethodUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió un método de pago'**
+  String activityActionPaymentMethodUpdated(String name);
+
+  /// No description provided for @activityActionStoreUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cambió la tienda en línea'**
+  String activityActionStoreUpdated(String name);
+
+  /// No description provided for @activityActionPurchaseConfirmed.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} confirmó una orden de compra'**
+  String activityActionPurchaseConfirmed(String name);
+
+  /// No description provided for @activityActionPurchaseReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} recibió mercadería de una compra'**
+  String activityActionPurchaseReceived(String name);
+
+  /// No description provided for @activityActionPurchaseCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} canceló una orden de compra'**
+  String activityActionPurchaseCancelled(String name);
+
+  /// No description provided for @activityActionPurchaseClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} cerró una compra con pendientes'**
+  String activityActionPurchaseClosed(String name);
+
+  /// No description provided for @activityActionPurchasePaid.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} registró un pago a un proveedor'**
+  String activityActionPurchasePaid(String name);
+
+  /// No description provided for @activityActionSupplierCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} agregó un proveedor'**
+  String activityActionSupplierCreated(String name);
+
+  /// No description provided for @activityActionSupplierUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} editó un proveedor'**
+  String activityActionSupplierUpdated(String name);
+
+  /// No description provided for @activityActionSupplierDeactivated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} desactivó un proveedor'**
+  String activityActionSupplierDeactivated(String name);
+
+  /// No description provided for @activityActionUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}: {action}'**
+  String activityActionUnknown(String name, String action);
+
+  /// No description provided for @purchasesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Compras'**
+  String get purchasesTitle;
+
+  /// No description provided for @accountPurchasesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Órdenes de compra y proveedores'**
+  String get accountPurchasesHint;
+
+  /// No description provided for @purchasesTabOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Órdenes'**
+  String get purchasesTabOrders;
+
+  /// No description provided for @purchasesTabPayables.
+  ///
+  /// In es, this message translates to:
+  /// **'Por pagar'**
+  String get purchasesTabPayables;
+
+  /// No description provided for @purchasesTabSuppliers.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedores'**
+  String get purchasesTabSuppliers;
+
+  /// No description provided for @purchasesNewOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva orden'**
+  String get purchasesNewOrder;
+
+  /// No description provided for @purchasesLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar las compras'**
+  String get purchasesLoadFailed;
+
+  /// No description provided for @purchasesEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin órdenes de compra'**
+  String get purchasesEmptyTitle;
+
+  /// No description provided for @purchasesEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea una orden para pedirle mercadería a un proveedor.'**
+  String get purchasesEmptyMessage;
+
+  /// No description provided for @purchaseStatusDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador'**
+  String get purchaseStatusDraft;
+
+  /// No description provided for @purchaseStatusConfirmed.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmada'**
+  String get purchaseStatusConfirmed;
+
+  /// No description provided for @purchaseStatusPartiallyReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibida en parte'**
+  String get purchaseStatusPartiallyReceived;
+
+  /// No description provided for @purchaseStatusReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibida'**
+  String get purchaseStatusReceived;
+
+  /// No description provided for @purchaseStatusCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelada'**
+  String get purchaseStatusCancelled;
+
+  /// No description provided for @purchaseStatusClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrada con pendientes'**
+  String get purchaseStatusClosed;
+
+  /// No description provided for @purchaseFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get purchaseFilterAll;
+
+  /// No description provided for @purchaseFilterDrafts.
+  ///
+  /// In es, this message translates to:
+  /// **'Borradores'**
+  String get purchaseFilterDrafts;
+
+  /// No description provided for @purchaseFilterPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Por recibir'**
+  String get purchaseFilterPending;
+
+  /// No description provided for @purchaseFilterReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibidas'**
+  String get purchaseFilterReceived;
+
+  /// No description provided for @purchaseFilterCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'Canceladas'**
+  String get purchaseFilterCancelled;
+
+  /// No description provided for @purchaseCardUnitsOrdered.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 unidad} other{{count} unidades}}'**
+  String purchaseCardUnitsOrdered(int count);
+
+  /// No description provided for @purchaseCardUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{received} de {ordered} u recibidas'**
+  String purchaseCardUnits(int received, int ordered);
+
+  /// No description provided for @purchaseCardExpected.
+  ///
+  /// In es, this message translates to:
+  /// **'Llega {date}'**
+  String purchaseCardExpected(String date);
+
+  /// No description provided for @purchaseFormNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva orden de compra'**
+  String get purchaseFormNewTitle;
+
+  /// No description provided for @purchaseFormEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar {number}'**
+  String purchaseFormEditTitle(String number);
+
+  /// No description provided for @purchaseFormSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué le pides al proveedor y a qué costo'**
+  String get purchaseFormSubtitle;
+
+  /// No description provided for @purchaseFormSupplierLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedor'**
+  String get purchaseFormSupplierLabel;
+
+  /// No description provided for @purchaseFormProductsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get purchaseFormProductsTitle;
+
+  /// No description provided for @purchaseFormEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin productos'**
+  String get purchaseFormEmptyTitle;
+
+  /// No description provided for @purchaseFormEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega lo que le vas a pedir al proveedor.'**
+  String get purchaseFormEmptyMessage;
+
+  /// No description provided for @purchaseFormLineDiscountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento de la línea'**
+  String get purchaseFormLineDiscountLabel;
+
+  /// No description provided for @purchaseFormDiscountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento'**
+  String get purchaseFormDiscountLabel;
+
+  /// No description provided for @purchaseFormTaxLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Impuesto'**
+  String get purchaseFormTaxLabel;
+
+  /// No description provided for @purchaseFormExpectedDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrega esperada'**
+  String get purchaseFormExpectedDate;
+
+  /// No description provided for @purchaseFormDueDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagar hasta'**
+  String get purchaseFormDueDate;
+
+  /// No description provided for @purchaseFormPickDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir fecha'**
+  String get purchaseFormPickDate;
+
+  /// No description provided for @purchaseFormClearDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar fecha'**
+  String get purchaseFormClearDate;
+
+  /// No description provided for @purchaseFormSaveDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar borrador'**
+  String get purchaseFormSaveDraft;
+
+  /// No description provided for @purchaseFormSaveConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar y confirmar'**
+  String get purchaseFormSaveConfirm;
+
+  /// No description provided for @purchaseFormSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardaste {number} como borrador'**
+  String purchaseFormSaved(String number);
+
+  /// No description provided for @purchaseConfirmedDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{number} confirmada'**
+  String purchaseConfirmedDone(String number);
+
+  /// No description provided for @purchaseTotalsSubtotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Subtotal'**
+  String get purchaseTotalsSubtotal;
+
+  /// No description provided for @purchaseTotalsDiscount.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento'**
+  String get purchaseTotalsDiscount;
+
+  /// No description provided for @purchaseTotalsTax.
+  ///
+  /// In es, this message translates to:
+  /// **'Impuesto'**
+  String get purchaseTotalsTax;
+
+  /// No description provided for @purchaseTotalsTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get purchaseTotalsTotal;
+
+  /// No description provided for @purchaseTotalsReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibido'**
+  String get purchaseTotalsReceived;
+
+  /// No description provided for @purchaseTotalsBalance.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo por pagar'**
+  String get purchaseTotalsBalance;
+
+  /// No description provided for @purchaseDetailBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Destino'**
+  String get purchaseDetailBranch;
+
+  /// No description provided for @purchaseDetailCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Creada'**
+  String get purchaseDetailCreated;
+
+  /// No description provided for @purchaseDetailCreatedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Creada por'**
+  String get purchaseDetailCreatedBy;
+
+  /// No description provided for @purchaseDetailLineUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{received} de {ordered} recibidas'**
+  String purchaseDetailLineUnits(int received, int ordered);
+
+  /// No description provided for @purchaseDetailUnitCost.
+  ///
+  /// In es, this message translates to:
+  /// **'{cost} c/u'**
+  String purchaseDetailUnitCost(String cost);
+
+  /// No description provided for @purchaseDetailEffectiveCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo final {cost} c/u'**
+  String purchaseDetailEffectiveCost(String cost);
+
+  /// No description provided for @purchaseDetailReceiptsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recepciones'**
+  String get purchaseDetailReceiptsTitle;
+
+  /// No description provided for @purchaseDetailEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get purchaseDetailEdit;
+
+  /// No description provided for @purchaseDetailConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar orden'**
+  String get purchaseDetailConfirm;
+
+  /// No description provided for @purchaseDetailReceive.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibir mercadería'**
+  String get purchaseDetailReceive;
+
+  /// No description provided for @purchaseDetailCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar orden'**
+  String get purchaseDetailCancel;
+
+  /// No description provided for @purchaseDetailClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar con pendientes'**
+  String get purchaseDetailClose;
+
+  /// No description provided for @purchasePaymentTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar pago'**
+  String get purchasePaymentTitle;
+
+  /// No description provided for @purchasePaymentSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{number} · saldo {balance}'**
+  String purchasePaymentSubtitle(String number, String balance);
+
+  /// No description provided for @purchasePaymentMethod.
+  ///
+  /// In es, this message translates to:
+  /// **'Método de pago'**
+  String get purchasePaymentMethod;
+
+  /// No description provided for @purchasePaymentAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto'**
+  String get purchasePaymentAmount;
+
+  /// No description provided for @purchasePaymentReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Referencia'**
+  String get purchasePaymentReference;
+
+  /// No description provided for @purchasePaymentReferenceOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Referencia (opcional)'**
+  String get purchasePaymentReferenceOptional;
+
+  /// No description provided for @purchasePaymentFromCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagar desde caja'**
+  String get purchasePaymentFromCash;
+
+  /// No description provided for @purchasePaymentFromCashHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El efectivo sale de la caja abierta y baja lo esperado al cierre.'**
+  String get purchasePaymentFromCashHint;
+
+  /// No description provided for @purchasePaymentSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar pago'**
+  String get purchasePaymentSave;
+
+  /// No description provided for @purchasePaymentNoMethods.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay métodos de pago activos'**
+  String get purchasePaymentNoMethods;
+
+  /// No description provided for @purchasePaidDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago de {amount} registrado'**
+  String purchasePaidDone(String amount);
+
+  /// No description provided for @purchasePaymentUnpaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin pagar'**
+  String get purchasePaymentUnpaid;
+
+  /// No description provided for @purchasePaymentPartial.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago parcial'**
+  String get purchasePaymentPartial;
+
+  /// No description provided for @purchasePaymentPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagada'**
+  String get purchasePaymentPaid;
+
+  /// No description provided for @purchasePaymentFromCashTag.
+  ///
+  /// In es, this message translates to:
+  /// **'desde caja'**
+  String get purchasePaymentFromCashTag;
+
+  /// No description provided for @purchasePaymentReferenceValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Ref. {reference}'**
+  String purchasePaymentReferenceValue(String reference);
+
+  /// No description provided for @purchaseTotalsPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagado'**
+  String get purchaseTotalsPaid;
+
+  /// No description provided for @purchaseDetailPaymentsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagos'**
+  String get purchaseDetailPaymentsTitle;
+
+  /// No description provided for @purchaseDetailPay.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar pago'**
+  String get purchaseDetailPay;
+
+  /// No description provided for @payablesEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada por pagar'**
+  String get payablesEmptyTitle;
+
+  /// No description provided for @payablesEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Las órdenes confirmadas con saldo pendiente aparecen aquí.'**
+  String get payablesEmptyMessage;
+
+  /// No description provided for @payablesTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total por pagar'**
+  String get payablesTotal;
+
+  /// No description provided for @payablesOverdue.
+  ///
+  /// In es, this message translates to:
+  /// **'{amount} vencido'**
+  String payablesOverdue(String amount);
+
+  /// No description provided for @payablesBySupplier.
+  ///
+  /// In es, this message translates to:
+  /// **'Por proveedor'**
+  String get payablesBySupplier;
+
+  /// No description provided for @payablesOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Órdenes con saldo'**
+  String get payablesOrders;
+
+  /// No description provided for @payablesOrderCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 orden} other{{count} órdenes}}'**
+  String payablesOrderCount(int count);
+
+  /// No description provided for @payablesDue.
+  ///
+  /// In es, this message translates to:
+  /// **'Vence el {date}'**
+  String payablesDue(String date);
+
+  /// No description provided for @payablesOverdueSince.
+  ///
+  /// In es, this message translates to:
+  /// **'Venció el {date}'**
+  String payablesOverdueSince(String date);
+
+  /// No description provided for @payablesNoDueDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin fecha de pago'**
+  String get payablesNoDueDate;
+
+  /// No description provided for @purchaseDetailShare.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar al proveedor'**
+  String get purchaseDetailShare;
+
+  /// No description provided for @purchaseDetailCancelConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cancelar {number}? Ya no se podrá recibir mercadería con ella.'**
+  String purchaseDetailCancelConfirm(String number);
+
+  /// No description provided for @purchaseDetailCloseConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'{number} quedará cerrada con lo recibido hasta ahora; lo que falta ya no llegará.'**
+  String purchaseDetailCloseConfirm(String number);
+
+  /// No description provided for @purchaseDetailReasonLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo (opcional)'**
+  String get purchaseDetailReasonLabel;
+
+  /// No description provided for @purchaseDetailCancelledDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden cancelada'**
+  String get purchaseDetailCancelledDone;
+
+  /// No description provided for @purchaseDetailClosedDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden cerrada con pendientes'**
+  String get purchaseDetailClosedDone;
+
+  /// No description provided for @purchaseDetailClosedBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrada con pendientes: lo que faltaba ya no llegará.'**
+  String get purchaseDetailClosedBanner;
+
+  /// No description provided for @purchaseDetailCancelledBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden cancelada'**
+  String get purchaseDetailCancelledBanner;
+
+  /// No description provided for @purchaseReceiveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibir mercadería'**
+  String get purchaseReceiveTitle;
+
+  /// No description provided for @purchaseReceiveHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Indica cuántas unidades llegaron de cada producto. Entran al stock de {branch}.'**
+  String purchaseReceiveHint(String branch);
+
+  /// No description provided for @purchaseReceivePending.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Falta 1 unidad} other{Faltan {count} unidades}}'**
+  String purchaseReceivePending(int count);
+
+  /// No description provided for @purchaseReceiveSave.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Recibir} =1{Recibir 1 unidad} other{Recibir {count} unidades}}'**
+  String purchaseReceiveSave(int count);
+
+  /// No description provided for @purchaseReceiveSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Ingresó 1 unidad al stock} other{Ingresaron {count} unidades al stock}}'**
+  String purchaseReceiveSaved(int count);
+
+  /// No description provided for @purchaseShareTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden de compra {number}'**
+  String purchaseShareTitle(String number);
+
+  /// No description provided for @purchaseShareSupplier.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedor: {name}'**
+  String purchaseShareSupplier(String name);
+
+  /// No description provided for @purchaseShareBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregar en: {branch}'**
+  String purchaseShareBranch(String branch);
+
+  /// No description provided for @purchaseShareExpected.
+  ///
+  /// In es, this message translates to:
+  /// **'Para el {date}'**
+  String purchaseShareExpected(String date);
+
+  /// No description provided for @purchaseShareLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{quantity} × {name} — {cost} c/u'**
+  String purchaseShareLine(int quantity, String name, String cost);
+
+  /// No description provided for @suppliersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedores'**
+  String get suppliersTitle;
+
+  /// No description provided for @suppliersSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ningún proveedor} =1{1 proveedor} other{{count} proveedores}}'**
+  String suppliersSubtitle(int count);
+
+  /// No description provided for @suppliersSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre o NIT'**
+  String get suppliersSearchHint;
+
+  /// No description provided for @suppliersAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo proveedor'**
+  String get suppliersAdd;
+
+  /// No description provided for @suppliersLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los proveedores'**
+  String get suppliersLoadFailed;
+
+  /// No description provided for @suppliersEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay proveedores'**
+  String get suppliersEmptyTitle;
+
+  /// No description provided for @suppliersEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega a quienes te venden mercadería para usarlos en tus compras e ingresos.'**
+  String get suppliersEmptyMessage;
+
+  /// No description provided for @suppliersNoResultsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get suppliersNoResultsTitle;
+
+  /// No description provided for @suppliersNoResultsMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay proveedores que coincidan con «{query}».'**
+  String suppliersNoResultsMessage(String query);
+
+  /// No description provided for @suppliersInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Inactivo'**
+  String get suppliersInactive;
+
+  /// No description provided for @supplierPickerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedor'**
+  String get supplierPickerTitle;
+
+  /// No description provided for @supplierFormEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar proveedor'**
+  String get supplierFormEditTitle;
+
+  /// No description provided for @supplierFormNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get supplierFormNameLabel;
+
+  /// No description provided for @supplierFormNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: Distribuidora Andina'**
+  String get supplierFormNameHint;
+
+  /// No description provided for @supplierFormContactLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contacto'**
+  String get supplierFormContactLabel;
+
+  /// No description provided for @supplierFormPhoneLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Celular (WhatsApp)'**
+  String get supplierFormPhoneLabel;
+
+  /// No description provided for @supplierFormNoteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: entrega martes y viernes'**
+  String get supplierFormNoteHint;
+
+  /// No description provided for @supplierFormActiveLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get supplierFormActiveLabel;
+
+  /// No description provided for @supplierFormActiveHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Un proveedor inactivo no aparece al elegir proveedor.'**
+  String get supplierFormActiveHint;
+
+  /// No description provided for @supplierFormSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar proveedor'**
+  String get supplierFormSave;
+
+  /// No description provided for @supplierCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregaste a {name}'**
+  String supplierCreated(String name);
+
+  /// No description provided for @supplierSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardaste los cambios de {name}'**
+  String supplierSaved(String name);
+
+  /// No description provided for @reorderTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reponer stock'**
+  String get reorderTitle;
+
+  /// No description provided for @reorderSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 producto en su mínimo o por debajo} other{{count} productos en su mínimo o por debajo}}'**
+  String reorderSubtitle(int count);
+
+  /// No description provided for @reorderNoSupplier.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin compras anteriores'**
+  String get reorderNoSupplier;
+
+  /// No description provided for @reorderItemStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {quantity} · mínimo {min}'**
+  String reorderItemStock(int quantity, int min);
+
+  /// No description provided for @reorderItemStockDefault.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {quantity} · mínimo por defecto {min}'**
+  String reorderItemStockDefault(int quantity, int min);
+
+  /// No description provided for @reorderItemIncoming.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegan {count}'**
+  String reorderItemIncoming(int count);
+
+  /// No description provided for @reorderItemLastCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Último costo {cost}'**
+  String reorderItemLastCost(String cost);
+
+  /// No description provided for @reorderSelectedCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Nada elegido} =1{1 producto elegido} other{{count} productos elegidos}}'**
+  String reorderSelectedCount(int count);
+
+  /// No description provided for @reorderCreateOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear orden'**
+  String get reorderCreateOrder;
+
+  /// No description provided for @reorderShareTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar al proveedor'**
+  String get reorderShareTooltip;
+
+  /// No description provided for @reorderEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo en orden'**
+  String get reorderEmptyTitle;
+
+  /// No description provided for @reorderEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún producto está en su mínimo ni por debajo.'**
+  String get reorderEmptyMessage;
+
+  /// No description provided for @reorderLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar lo que hay que reponer'**
+  String get reorderLoadFailed;
+
+  /// No description provided for @reorderMessageGreeting.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola {supplier}, quisiera pedir:'**
+  String reorderMessageGreeting(String supplier);
+
+  /// No description provided for @reorderMessageGreetingNoSupplier.
+  ///
+  /// In es, this message translates to:
+  /// **'Quisiera pedir:'**
+  String get reorderMessageGreetingNoSupplier;
+
+  /// No description provided for @reorderMessageLine.
+  ///
+  /// In es, this message translates to:
+  /// **'• {quantity} × {name}'**
+  String reorderMessageLine(int quantity, String name);
+
+  /// No description provided for @reorderMessageThanks.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Gracias!'**
+  String get reorderMessageThanks;
+
+  /// No description provided for @catalogDetailMinStockLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Mínimo'**
+  String get catalogDetailMinStockLabel;
+
+  /// No description provided for @catalogDetailMinStockUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 unidad} other{{count} unidades}}'**
+  String catalogDetailMinStockUnits(int count);
+
+  /// No description provided for @catalogDetailMinStockDefault.
+  ///
+  /// In es, this message translates to:
+  /// **'Por defecto ({count})'**
+  String catalogDetailMinStockDefault(int count);
+
+  /// No description provided for @catalogDetailMinStockVariants.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Por defecto ({min})} =1{1 variante con mínimo propio} other{{count} variantes con mínimo propio}}'**
+  String catalogDetailMinStockVariants(int count, int min);
+
+  /// No description provided for @catalogDetailMinStockEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar mínimo'**
+  String get catalogDetailMinStockEdit;
+
+  /// No description provided for @minStockSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock mínimo'**
+  String get minStockSheetTitle;
+
+  /// No description provided for @minStockSheetCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'Con estas unidades o menos te avisamos y el producto aparece en \"Reponer stock\". Vacío usa el mínimo por defecto ({count}).'**
+  String minStockSheetCaption(int count);
+
+  /// No description provided for @minStockSheetFieldLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidades'**
+  String get minStockSheetFieldLabel;
+
+  /// No description provided for @minStockSheetSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar mínimo'**
+  String get minStockSheetSave;
+
+  /// No description provided for @minStockSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardaste el mínimo'**
+  String get minStockSaved;
+
+  /// No description provided for @dashboardLowStockReorder.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver qué reponer'**
+  String get dashboardLowStockReorder;
 }
 
 class _AppLocalizationsDelegate

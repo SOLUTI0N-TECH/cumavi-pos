@@ -24,6 +24,8 @@ final class ProductVariant extends Equatable {
     this.imageId,
     this.sku,
     this.barcode,
+    this.price,
+    this.minStock,
   });
 
   /// Builds a variant whose [id] comes from its values, so the same
@@ -34,6 +36,7 @@ final class ProductVariant extends Equatable {
     String? imageId,
     String? sku,
     String? barcode,
+    double? price,
   }) : this(
          id: idFor(optionValues),
          optionValues: optionValues,
@@ -41,9 +44,11 @@ final class ProductVariant extends Equatable {
          imageId: imageId,
          sku: sku,
          barcode: barcode,
+         price: price,
        );
 
-  /// Unique within its product.
+  /// Unique within its product: the [key] in the demo data, the server's
+  /// id with the backend.
   final String id;
 
   /// Value per option name, in the product's option order.
@@ -58,6 +63,27 @@ final class ProductVariant extends Equatable {
 
   /// Code on this variant's label; scanning it sells this exact variant.
   final String? barcode;
+
+  /// Own price when it differs from the product's (size 44 costs more);
+  /// `null` sells at the product price.
+  final double? price;
+
+  /// Own minimum stock in the active branch; `null` uses the business
+  /// threshold (INV-R10).
+  final int? minStock;
+
+  /// At or below its own minimum (only when it has one).
+  bool get isBelowOwnMinimum {
+    final int? min = minStock;
+    return min != null && stockQuantity <= min;
+  }
+
+  /// Identity of the combination (`rojo/40`), the same in the app and the
+  /// server: editing matches variants by it.
+  String get key => idFor(optionValues);
+
+  /// Price of one unit: its own or the product's.
+  double priceOr(double productPrice) => price ?? productPrice;
 
   bool get hasCodes => sku != null || barcode != null;
 
@@ -82,7 +108,21 @@ final class ProductVariant extends Equatable {
         imageId: imageId ?? this.imageId,
         sku: sku,
         barcode: barcode,
+        price: price,
+        minStock: minStock,
       );
+
+  /// Same variant with this own minimum; `null` uses the business one.
+  ProductVariant withMinStock(int? minStock) => ProductVariant(
+    id: id,
+    optionValues: optionValues,
+    stockQuantity: stockQuantity,
+    imageId: imageId,
+    sku: sku,
+    barcode: barcode,
+    price: price,
+    minStock: minStock,
+  );
 
   /// Same variant without an image (the main photo is shown).
   ProductVariant withoutImage() => ProductVariant(
@@ -91,6 +131,20 @@ final class ProductVariant extends Equatable {
     stockQuantity: stockQuantity,
     sku: sku,
     barcode: barcode,
+    price: price,
+    minStock: minStock,
+  );
+
+  /// Same variant with this own price; `null` uses the product's.
+  ProductVariant withPrice(double? price) => ProductVariant(
+    id: id,
+    optionValues: optionValues,
+    stockQuantity: stockQuantity,
+    imageId: imageId,
+    sku: sku,
+    barcode: barcode,
+    price: price,
+    minStock: minStock,
   );
 
   /// Same variant with exactly these codes; `null` removes one.
@@ -102,6 +156,8 @@ final class ProductVariant extends Equatable {
         imageId: imageId,
         sku: sku,
         barcode: barcode,
+        price: price,
+        minStock: minStock,
       );
 
   @override
@@ -112,6 +168,8 @@ final class ProductVariant extends Equatable {
     imageId,
     sku,
     barcode,
+    price,
+    minStock,
   ];
 }
 

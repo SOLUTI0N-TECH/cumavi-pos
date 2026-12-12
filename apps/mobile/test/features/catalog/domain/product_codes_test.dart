@@ -38,7 +38,10 @@ void main() {
     final InMemoryProductDataSource products = InMemoryProductDataSource(
       latency: Duration.zero,
     );
-    repository = ProductRepositoryImpl(products);
+    repository = ProductRepositoryImpl(
+      products,
+      recordInitialStock: (drafts) => inventory.recordMovements(drafts),
+    );
     inventory = InventoryRepositoryImpl(
       dataSource: InMemoryInventoryDataSource(
         products: products,
@@ -140,30 +143,27 @@ void main() {
 
   group('codes are unique in the store', () {
     test('another product cannot take a code', () async {
-      final Failure? failure = (await CreateProduct(
-        productRepository: repository,
-        inventoryRepository: inventory,
-      )(draft(barcode: cap))).failureOrNull;
+      final Failure? failure = (await CreateProduct(repository)(
+        draft(barcode: cap),
+      )).failureOrNull;
 
       expect(failure?.code, FailureCode.productCodeTaken);
       expect(failure?.detail, 'Gorra trucker blanca');
     });
 
     test('variant codes count too', () async {
-      final Failure? failure = (await CreateProduct(
-        productRepository: repository,
-        inventoryRepository: inventory,
-      )(draft(sku: 'rop-011-neg-m'))).failureOrNull;
+      final Failure? failure = (await CreateProduct(repository)(
+        draft(sku: 'rop-011-neg-m'),
+      )).failureOrNull;
 
       expect(failure?.code, FailureCode.productCodeTaken);
       expect(failure?.detail, 'Polera básica');
     });
 
     test('a product keeps its own codes when edited', () async {
-      final Product stored = (await CreateProduct(
-        productRepository: repository,
-        inventoryRepository: inventory,
-      )(draft(sku: 'gor-1', barcode: '5550001'))).valueOrNull!;
+      final Product stored = (await CreateProduct(repository)(
+        draft(sku: 'gor-1', barcode: '5550001'),
+      )).valueOrNull!;
       expect(stored.sku, 'GOR-1');
 
       final Result<Product> updated = await UpdateProduct(repository)(
@@ -179,9 +179,10 @@ void main() {
 
   group('SuggestSku', () {
     test('continues the numbering of the category', () async {
-      expect((await SuggestSku(repository)('Calzado')).valueOrNull, 'CAL-013');
-      expect((await SuggestSku(repository)('Hogar')).valueOrNull, 'HOG-001');
-      expect((await SuggestSku(repository)('TV')).valueOrNull, 'PRD-001');
+      expect((await SuggestSku(repository)('footwear')).valueOrNull, 'CAL-013');
+      expect(SuggestSku.nextIn('HOG', const <Product>[]), 'HOG-001');
+      // Unknown category (or a name under 3 letters): generic prefix.
+      expect((await SuggestSku(repository)('tv')).valueOrNull, 'PRD-001');
     });
 
     test('variant SKUs add three letters of each value', () {
@@ -206,10 +207,7 @@ void main() {
       getCategories: GetCategories(repository),
       createCategory: CreateCategory(repository),
       getProduct: GetProduct(repository),
-      createProduct: CreateProduct(
-        productRepository: repository,
-        inventoryRepository: inventory,
-      ),
+      createProduct: CreateProduct(repository),
       updateProduct: UpdateProduct(repository),
       captureProductPhoto: const CaptureProductPhoto(DemoPhotoCapturer()),
       removePhotoBackground: const RemovePhotoBackground(

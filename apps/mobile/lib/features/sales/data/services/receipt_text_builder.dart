@@ -4,6 +4,8 @@ import '../../../../core/utils/money_formatter.dart';
 import '../../domain/entities/receipt.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_line.dart';
+import '../../domain/entities/sale_payment.dart';
+import '../../presentation/view_data/payment_label.dart';
 
 /// Texts of a receipt outside the app: the plain-text receipt for messaging
 /// apps (`*text*` renders bold in WhatsApp and reads fine in an email), the
@@ -24,9 +26,16 @@ final class ReceiptTextBuilder {
     if (receipt.referenceLabel(_l10n) case final String reference) {
       buffer.writeln(reference);
     }
-    buffer
-      ..writeln(DateFormatter.receiptStamp(sale.createdAt))
-      ..writeln();
+    buffer.writeln(DateFormatter.receiptStamp(sale.createdAt));
+    if (receipt.customerName case final String name) {
+      buffer.writeln(
+        <String>[
+          '${_l10n.receiptCustomerLabel}: $name',
+          ?receipt.customerDoc(_l10n),
+        ].join(' · '),
+      );
+    }
+    buffer.writeln();
 
     for (final SaleLine line in sale.lines) {
       buffer.writeln(
@@ -59,10 +68,11 @@ final class ReceiptTextBuilder {
         '*${receipt.totalLabel(_l10n)}: '
         '${MoneyFormatter.format(sale.total)}*',
       )
-      ..writeln(
-        '${sale.paymentMethod.localizedName(_l10n)}: '
-        '${MoneyFormatter.format(sale.amountReceived)}',
-      );
+      ..writeAll(<String>[
+        for (final SalePayment payment in sale.payments)
+          '${paymentLabel(payment, _l10n)}: '
+              '${MoneyFormatter.format(payment.received)}\n',
+      ]);
     if (sale.change > 0) {
       buffer.writeln(
         '${_l10n.receiptChangeLabel}: ${MoneyFormatter.format(sale.change)}',
@@ -95,7 +105,11 @@ final class ReceiptTextBuilder {
 
   /// `La Paz · NIT 1234567`, or `null` when the store has no details yet.
   String? storeDetails(Receipt receipt, {String separator = ' · '}) {
+    final ReceiptBranch? branch = receipt.branch;
     final List<String> parts = <String>[
+      if (branch != null) _l10n.receiptBranchLabel(branch.name),
+      ?branch?.address,
+      if (branch?.phone case final String phone) _l10n.receiptPhone(phone),
       ?receipt.business?.department.displayName,
       if (receipt.business?.taxId case final String taxId)
         _l10n.receiptTaxId(taxId),

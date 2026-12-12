@@ -100,13 +100,13 @@ class _OnlineStoreScreenState extends State<OnlineStoreScreen> {
     }
   }
 
-  Future<void> _editDay(StoreSettings settings, int weekday) async {
+  Future<void> _editDay(StoreBranch branch, int weekday) async {
     final List<OpeningHoursRange>? ranges = await OpeningHoursSheet.show(
       context,
       weekday: weekday,
-      ranges: settings.rangesFor(weekday),
+      ranges: branch.rangesFor(weekday),
     );
-    if (ranges != null) _cubit.dayHoursChanged(weekday, ranges);
+    if (ranges != null) _cubit.branchHoursChanged(branch.id, weekday, ranges);
   }
 
   Future<void> _save() async {
@@ -212,6 +212,10 @@ class _OnlineStoreScreenState extends State<OnlineStoreScreen> {
         context.read<SessionCubit>().state.business?.name ??
         l10n.commonDefaultBusinessName;
     final bool openNow = settings.isOpenAt((widget.clock ?? DateTime.now)());
+    // Watched: the session may load after the store.
+    final bool canManageBranches = context.select<SessionCubit, bool>(
+      (SessionCubit cubit) => cubit.state.can('branch.manage'),
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -316,22 +320,70 @@ class _OnlineStoreScreenState extends State<OnlineStoreScreen> {
         ),
         const SizedBox(height: AppSpacing.md),
         _Card(
-          title: l10n.onlineStoreFulfillmentTitle,
+          title: l10n.onlineStoreBranchesTitle,
           children: <Widget>[
-            _SwitchRow(
-              title: l10n.orderFulfillmentPickup,
-              caption: l10n.onlineStorePickupCaption,
-              value: settings.pickupEnabled,
-              onChanged: _cubit.pickupChanged,
+            Text(
+              canManageBranches
+                  ? l10n.onlineStoreBranchesCaption
+                  : l10n.onlineStoreBranchesReadOnly,
+              style: AppTextStyles.captionSmall,
             ),
+            for (final StoreBranch branch in settings.branches) ...<Widget>[
+              const Divider(height: AppSpacing.xl),
+              _BranchSection(
+                key: ValueKey<String>('store-branch-${branch.id}'),
+                branch: branch,
+                enabled: canManageBranches,
+                onChanged:
+                    ({
+                      bool? sellsOnline,
+                      bool? pickupEnabled,
+                      bool? deliveryEnabled,
+                    }) => _cubit.branchChanged(
+                      branch.id,
+                      sellsOnline: sellsOnline,
+                      pickupEnabled: pickupEnabled,
+                      deliveryEnabled: deliveryEnabled,
+                    ),
+                onEditDay: (int day) => _editDay(branch, day),
+              ),
+            ],
             const Divider(height: AppSpacing.xl),
             _SwitchRow(
-              title: l10n.orderFulfillmentDelivery,
-              caption: l10n.onlineStoreDeliveryCaption,
-              value: settings.deliveryEnabled,
-              onChanged: _cubit.deliveryChanged,
+              title: l10n.onlineStoreOutsideHours,
+              caption: l10n.onlineStoreOutsideHoursCaption,
+              value: settings.acceptOutsideHours,
+              onChanged: _cubit.acceptOutsideHoursChanged,
             ),
-            if (settings.deliveryEnabled) ...<Widget>[
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _Card(
+          title: l10n.orderFulfillmentDelivery,
+          children: <Widget>[
+            if (settings.deliveryCandidates.isEmpty)
+              Text(
+                l10n.onlineStoreDeliveryNone,
+                style: AppTextStyles.captionSmall,
+              )
+            else ...<Widget>[
+              LabeledField(
+                label: l10n.onlineStoreDeliveryFrom,
+                child: Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    for (final StoreBranch branch
+                        in settings.deliveryCandidates)
+                      ChoiceChip(
+                        label: Text(branch.name),
+                        selected: settings.deliveryBranchId == branch.id,
+                        onSelected: (_) =>
+                            _cubit.deliveryBranchChanged(branch.id),
+                      ),
+                  ],
+                ),
+              ),
               const SizedBox(height: AppSpacing.md),
               LabeledField(
                 label: l10n.onlineStoreDeliveryNoteLabel,
@@ -350,53 +402,6 @@ class _OnlineStoreScreenState extends State<OnlineStoreScreen> {
                 ),
               ),
             ],
-          ],
-        ),
-        const SizedBox(height: AppSpacing.md),
-        _Card(
-          title: l10n.onlineStoreHoursTitle,
-          children: <Widget>[
-            for (int day = 1; day <= 7; day++)
-              InkWell(
-                onTap: () => _editDay(settings, day),
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  child: Row(
-                    children: <Widget>[
-                      SizedBox(
-                        width: 96,
-                        child: Text(
-                          OpeningHoursTexts.weekday(day),
-                          style: AppTextStyles.bodySmallStrong,
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          OpeningHoursTexts.ranges(settings.rangesFor(day)) ??
-                              l10n.onlineStoreClosedDay,
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: settings.rangesFor(day).isEmpty
-                                ? AppColors.textSecondary
-                                : AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: AppColors.textSecondary,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            const Divider(height: AppSpacing.xl),
-            _SwitchRow(
-              title: l10n.onlineStoreOutsideHours,
-              caption: l10n.onlineStoreOutsideHoursCaption,
-              value: settings.acceptOutsideHours,
-              onChanged: _cubit.acceptOutsideHoursChanged,
-            ),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -431,11 +436,17 @@ class _OnlineStoreScreenState extends State<OnlineStoreScreen> {
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
               children: <Widget>[
-                for (final PaymentMethod method in PaymentMethod.values)
+                for (final PaymentMethod method in state.paymentMethods)
                   FilterChip(
                     label: Text(method.localizedName(l10n)),
-                    selected: settings.onlinePaymentMethods.contains(method),
-                    onSelected: (_) => _cubit.paymentMethodToggled(method),
+                    selected: method.showOnline,
+                    onSelected: (_) async {
+                      final Failure? failure = await _cubit
+                          .paymentMethodToggled(method);
+                      if (failure != null && context.mounted) {
+                        _toast(failure.localizedMessage(l10n));
+                      }
+                    },
                   ),
               ],
             ),
@@ -470,6 +481,107 @@ class _Card extends StatelessWidget {
   }
 }
 
+typedef _BranchFlags = void Function({
+  bool? sellsOnline,
+  bool? pickupEnabled,
+  bool? deliveryEnabled,
+});
+
+/// One branch of the store: whether it sells online, how it hands orders
+/// over and its hours.
+class _BranchSection extends StatelessWidget {
+  const _BranchSection({
+    required this.branch,
+    required this.enabled,
+    required this.onChanged,
+    required this.onEditDay,
+    super.key,
+  });
+
+  final StoreBranch branch;
+  final bool enabled;
+  final _BranchFlags onChanged;
+  final ValueChanged<int> onEditDay;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          branch.code.isEmpty ? branch.name : '${branch.name} · ${branch.code}',
+          style: AppTextStyles.bodyStrong,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        _SwitchRow(
+          title: l10n.onlineStoreSellsOnline,
+          caption: l10n.onlineStoreSellsOnlineCaption,
+          value: branch.sellsOnline,
+          onChanged: enabled ? (bool on) => onChanged(sellsOnline: on) : null,
+        ),
+        if (branch.sellsOnline) ...<Widget>[
+          const SizedBox(height: AppSpacing.sm),
+          _SwitchRow(
+            title: l10n.orderFulfillmentPickup,
+            caption: l10n.onlineStorePickupCaption,
+            value: branch.pickupEnabled,
+            onChanged: enabled
+                ? (bool on) => onChanged(pickupEnabled: on)
+                : null,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _SwitchRow(
+            title: l10n.orderFulfillmentDelivery,
+            caption: l10n.onlineStoreDeliveryCaption,
+            value: branch.deliveryEnabled,
+            onChanged: enabled
+                ? (bool on) => onChanged(deliveryEnabled: on)
+                : null,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(l10n.onlineStoreHoursTitle, style: AppTextStyles.captionSmall),
+          for (int day = 1; day <= 7; day++)
+            InkWell(
+              onTap: enabled ? () => onEditDay(day) : null,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: Row(
+                  children: <Widget>[
+                    SizedBox(
+                      width: 96,
+                      child: Text(
+                        OpeningHoursTexts.weekday(day),
+                        style: AppTextStyles.bodySmallStrong,
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        OpeningHoursTexts.ranges(branch.rangesFor(day)) ??
+                            l10n.onlineStoreClosedDay,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: branch.rangesFor(day).isEmpty
+                              ? AppColors.textSecondary
+                              : AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (enabled)
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.textSecondary,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
 class _SwitchRow extends StatelessWidget {
   const _SwitchRow({
     required this.title,
@@ -481,7 +593,9 @@ class _SwitchRow extends StatelessWidget {
   final String title;
   final String caption;
   final bool value;
-  final ValueChanged<bool> onChanged;
+
+  /// `null` shows it read-only.
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {

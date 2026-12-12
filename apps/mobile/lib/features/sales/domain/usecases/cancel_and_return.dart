@@ -4,44 +4,55 @@ import '../../../../core/usecases/use_case.dart';
 import '../../../../core/utils/result.dart';
 import '../../../cash_register/domain/entities/cash_session.dart';
 import '../../../cash_register/domain/repositories/cash_register_repository.dart';
-import '../../../inventory/domain/entities/stock_movement.dart';
-import '../../../inventory/domain/repositories/inventory_repository.dart';
 import '../entities/sale.dart';
 import '../entities/sale_line.dart';
+import '../entities/sale_payment.dart';
 import '../entities/sale_return.dart';
 import '../repositories/sales_repository.dart';
 
 /// Rules shared by the detail screen (to offer the actions) and the use
 /// cases (to enforce them).
 abstract final class SaleCorrectionRules {
-  /// Days after the sale a customer can still return units.
-  static const int returnWindowDays = 30;
+  /// Days to return units unless the business sets its own.
+  static const int defaultReturnWindowDays = 30;
 
   /// A sale can be cancelled while the cash session it happened in is open,
   /// so the drawer can still give the money back and the close is right.
-  static Failure? cancelBlocker(Sale sale, CashSession? session) {
+  static Failure? cancelBlocker(
+    Sale sale,
+    CashSession? session, {
+    DateTime? now,
+  }) {
     if (sale.isCancelled) {
       return const ConflictFailure(FailureCode.saleAlreadyCancelled);
     }
     if (sale.returns.isNotEmpty) {
       return const ConflictFailure(FailureCode.saleHasReturns);
     }
-    if (session == null ||
-        !session.isOpen ||
-        sale.createdAt.isBefore(session.openedAt)) {
+    final bool inOpenSession = switch (sale.cashSessionId) {
+      // Charged in a known session: it must be the open one.
+      final String sessionId => session?.id == sessionId && session!.isOpen,
+      // Sold without a drawer: only the same local day.
+      null => _sameDay(sale.createdAt, now ?? DateTime.now()),
+    };
+    if (!inOpenSession) {
       return const ConflictFailure(FailureCode.saleCancelWindowClosed);
     }
     return null;
   }
 
-  static Failure? returnBlocker(Sale sale, DateTime now) {
+  static Failure? returnBlocker(
+    Sale sale,
+    DateTime now, {
+    int windowDays = defaultReturnWindowDays,
+  }) {
     if (sale.isCancelled) {
       return const ConflictFailure(FailureCode.saleAlreadyCancelled);
     }
     final DateTime lastDay = DateTime(
       sale.createdAt.year,
       sale.createdAt.month,
-      sale.createdAt.day + returnWindowDays + 1,
+      sale.createdAt.day + windowDays + 1,
     );
     if (!now.isBefore(lastDay)) {
       return const ConflictFailure(FailureCode.returnWindowClosed);
@@ -55,9 +66,26 @@ abstract final class SaleCorrectionRules {
     return null;
   }
 
-  /// Methods the money can go back by: the sale's own, or cash.
-  static List<PaymentMethod> refundMethodsFor(Sale sale) =>
-      <PaymentMethod>{sale.paymentMethod, PaymentMethod.cash}.toList();
+  static bool _sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  /// Methods the money can go back by: those the sale was paid with, or
+  /// [cash] (the business's cash method).
+  static List<PaymentMethod> refundMethodsFor(
+    Sale sale, {
+    PaymentMethod? cash,
+  }) {
+    final Map<String, PaymentMethod> methods = <String, PaymentMethod>{
+      for (final SalePayment payment in sale.payments)
+        payment.method.id: payment.method,
+    };
+    if (cash != null) methods.putIfAbsent(cash.id, () => cash);
+    return methods.values.toList();
+  }
+
+  /// Whether the money of [sale] may go back by [method].
+  static bool canRefundBy(Sale sale, PaymentMethod method) =>
+      sale.paidWith(method) || method.isCash;
 }
 
 /// Input of [CancelSale].
@@ -73,14 +101,11 @@ final class SaleCancellationRequest {
 final class CancelSale implements UseCase<Sale, SaleCancellationRequest> {
   const CancelSale({
     required SalesRepository salesRepository,
-    required InventoryRepository inventoryRepository,
     required CashRegisterRepository cashRegisterRepository,
   }) : _salesRepository = salesRepository,
-       _inventoryRepository = inventoryRepository,
        _cashRegisterRepository = cashRegisterRepository;
 
   final SalesRepository _salesRepository;
-  final InventoryRepository _inventoryRepository;
   final CashRegisterRepository _cashRegisterRepository;
 
   @override
@@ -103,31 +128,12 @@ final class CancelSale implements UseCase<Sale, SaleCancellationRequest> {
     final Failure? blocker = SaleCorrectionRules.cancelBlocker(
       sale,
       sessionResult.valueOrNull,
+      now: DateTime.now(),
     );
     if (blocker != null) return Failed<Sale>(blocker);
 
-    final Result<Sale> cancelled = await _salesRepository.cancelSale(
-      sale.id,
-      reason: reason,
-    );
-    if (cancelled case Failed<Sale>()) return cancelled;
-
-    final Result<List<StockMovement>> stock = await _inventoryRepository
-        .recordMovements(<StockMovementDraft>[
-          for (final SaleLine line in sale.lines)
-            StockMovementDraft(
-              productId: line.productId,
-              variantId: line.variantId,
-              delta: line.quantity,
-              type: StockMovementType.cancellation,
-              saleId: sale.id,
-              note: reason,
-            ),
-        ]);
-    if (stock case Failed<List<StockMovement>>(:final Failure failure)) {
-      return Failed<Sale>(failure);
-    }
-    return cancelled;
+    // The store gives the units back to the stock.
+    return _salesRepository.cancelSale(sale.id, reason: reason);
   }
 }
 
@@ -164,18 +170,22 @@ final class SaleReturnRequest {
 final class RegisterReturn implements UseCase<SaleReturn, SaleReturnRequest> {
   RegisterReturn({
     required SalesRepository salesRepository,
-    required InventoryRepository inventoryRepository,
     required CashRegisterRepository cashRegisterRepository,
     DateTime Function()? clock,
+    int Function()? returnWindowDays,
   }) : _salesRepository = salesRepository,
-       _inventoryRepository = inventoryRepository,
        _cashRegisterRepository = cashRegisterRepository,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now,
+       _returnWindowDays =
+           returnWindowDays ??
+           (() => SaleCorrectionRules.defaultReturnWindowDays);
 
   final SalesRepository _salesRepository;
-  final InventoryRepository _inventoryRepository;
   final CashRegisterRepository _cashRegisterRepository;
   final DateTime Function() _clock;
+
+  /// The business's return window.
+  final int Function() _returnWindowDays;
 
   @override
   Future<Result<SaleReturn>> call(SaleReturnRequest input) async {
@@ -195,16 +205,17 @@ final class RegisterReturn implements UseCase<SaleReturn, SaleReturnRequest> {
     }
 
     // The refund leaves the drawer (or is recorded) in an open session.
-    final Result<bool> drawer = await _cashRegisterRepository.hasOpenSession();
-    switch (drawer) {
-      case Failed<bool>(:final Failure failure):
+    final CashSession? session;
+    switch (await _cashRegisterRepository.getCurrentSession()) {
+      case Failed<CashSession?>(:final Failure failure):
         return Failed<SaleReturn>(failure);
-      case Success<bool>(value: false):
-        return const Failed<SaleReturn>(
-          ConflictFailure(FailureCode.cashSessionRequired),
-        );
-      case Success<bool>():
-        break;
+      case Success<CashSession?>(:final CashSession? value):
+        session = value;
+    }
+    if (session == null || !session.isOpen) {
+      return const Failed<SaleReturn>(
+        ConflictFailure(FailureCode.cashSessionRequired),
+      );
     }
 
     final Result<Sale> saleResult = await _salesRepository.getSaleById(
@@ -214,10 +225,13 @@ final class RegisterReturn implements UseCase<SaleReturn, SaleReturnRequest> {
       return Failed<SaleReturn>(failure);
     }
     final Sale sale = saleResult.valueOrNull!;
-    final Failure? blocker = SaleCorrectionRules.returnBlocker(sale, _clock());
+    final Failure? blocker = SaleCorrectionRules.returnBlocker(
+      sale,
+      _clock(),
+      windowDays: _returnWindowDays(),
+    );
     if (blocker != null) return Failed<SaleReturn>(blocker);
-    if (!SaleCorrectionRules.refundMethodsFor(sale)
-        .contains(input.refundMethod)) {
+    if (!SaleCorrectionRules.canRefundBy(sale, input.refundMethod)) {
       return const Failed<SaleReturn>(
         ValidationFailure(FailureCode.invalidRefundMethod),
       );
@@ -235,7 +249,7 @@ final class RegisterReturn implements UseCase<SaleReturn, SaleReturnRequest> {
       final SaleLine line = sale.lines[item.lineIndex];
       lines.add(
         SaleReturnLine(
-          lineIndex: item.lineIndex,
+          saleLineId: line.id,
           productId: line.productId,
           productName: line.productName,
           variantId: line.variantId,
@@ -247,33 +261,15 @@ final class RegisterReturn implements UseCase<SaleReturn, SaleReturnRequest> {
       );
     }
 
-    final Result<SaleReturn> recorded = await _salesRepository.registerReturn(
+    // The store refunds and puts the restocked units back.
+    return _salesRepository.registerReturn(
       SaleReturnDraft(
         saleId: sale.id,
         lines: lines,
         refundMethod: input.refundMethod,
         reason: reason,
+        cashSessionId: session.id,
       ),
     );
-    if (recorded case Failed<SaleReturn>()) return recorded;
-
-    final List<StockMovementDraft> restock = <StockMovementDraft>[
-      for (final SaleReturnLine line in lines)
-        if (line.restock)
-          StockMovementDraft(
-            productId: line.productId,
-            variantId: line.variantId,
-            delta: line.quantity,
-            type: StockMovementType.saleReturn,
-            saleId: sale.id,
-            note: reason,
-          ),
-    ];
-    final Result<List<StockMovement>> stock = await _inventoryRepository
-        .recordMovements(restock);
-    if (stock case Failed<List<StockMovement>>(:final Failure failure)) {
-      return Failed<SaleReturn>(failure);
-    }
-    return recorded;
   }
 }

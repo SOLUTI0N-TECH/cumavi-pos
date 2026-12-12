@@ -16,6 +16,10 @@ enum MovementFilter {
     StockMovementType.cancellation,
     StockMovementType.saleReturn,
   }),
+  transfers(<StockMovementType>{
+    StockMovementType.transferOut,
+    StockMovementType.transferIn,
+  }),
   initial(<StockMovementType>{StockMovementType.initial});
 
   const MovementFilter(this.types);
@@ -34,6 +38,8 @@ final class StockMovementsState extends Equatable {
     this.filter = MovementFilter.all,
     this.period = MovementPeriod.last30Days,
     this.movements = const <StockMovement>[],
+    this.nextCursor,
+    this.isLoadingMore = false,
     this.failure,
   });
 
@@ -41,19 +47,29 @@ final class StockMovementsState extends Equatable {
   final MovementFilter filter;
   final MovementPeriod period;
   final List<StockMovement> movements;
+
+  /// Continues the history; `null` once it is all loaded.
+  final String? nextCursor;
+  final bool isLoadingMore;
   final Failure? failure;
+
+  bool get hasMore => nextCursor != null;
 
   StockMovementsState copyWith({
     StockMovementsStatus? status,
     MovementFilter? filter,
     MovementPeriod? period,
     List<StockMovement>? movements,
+    String? Function()? nextCursor,
+    bool? isLoadingMore,
     Failure? failure,
   }) => StockMovementsState(
     status: status ?? this.status,
     filter: filter ?? this.filter,
     period: period ?? this.period,
     movements: movements ?? this.movements,
+    nextCursor: nextCursor == null ? this.nextCursor : nextCursor(),
+    isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     failure: failure,
   );
 
@@ -63,17 +79,20 @@ final class StockMovementsState extends Equatable {
     filter,
     period,
     movements,
+    nextCursor,
+    isLoadingMore,
     failure,
   ];
 }
 
-/// "Movimientos de stock" of the whole store, or of one product.
+/// "Movimientos de stock" of the whole store, or of one product, a page at
+/// a time.
 class StockMovementsCubit extends Cubit<StockMovementsState> {
   StockMovementsCubit({
-    required GetStockMovements getStockMovements,
+    required GetStockMovementPage getStockMovementPage,
     this.productId,
     DateTime Function()? clock,
-  }) : _getStockMovements = getStockMovements,
+  }) : _getStockMovementPage = getStockMovementPage,
        _clock = clock ?? DateTime.now,
        // A product's history is short: show all of it.
        super(
@@ -84,7 +103,7 @@ class StockMovementsCubit extends Cubit<StockMovementsState> {
          ),
        );
 
-  final GetStockMovements _getStockMovements;
+  final GetStockMovementPage _getStockMovementPage;
   final DateTime Function() _clock;
 
   /// `null` shows every product.
@@ -102,10 +121,36 @@ class StockMovementsCubit extends Cubit<StockMovementsState> {
     return _search();
   }
 
-  Future<void> _search() async {
-    emit(state.copyWith(status: StockMovementsStatus.loading));
+  /// Id of the latest search; pages of an older one are ignored.
+  int _searchId = 0;
+
+  /// Next page, appended (the list asks for it near the end).
+  Future<void> loadMore() async {
+    if (!state.hasMore || state.isLoadingMore) return;
+    final int id = _searchId;
+    emit(state.copyWith(isLoadingMore: true));
+    final Result<StockMovementPage> result = await _getStockMovementPage((
+      query: _query(),
+      cursor: state.nextCursor,
+    ));
+    if (id != _searchId || isClosed) return;
+    switch (result) {
+      case Success<StockMovementPage>(:final StockMovementPage value):
+        emit(
+          state.copyWith(
+            movements: <StockMovement>[...state.movements, ...value.items],
+            nextCursor: () => value.nextCursor,
+            isLoadingMore: false,
+          ),
+        );
+      case Failed<StockMovementPage>(:final failure):
+        emit(state.copyWith(isLoadingMore: false, failure: failure));
+    }
+  }
+
+  StockMovementQuery _query() {
     final DateTime now = _clock();
-    final StockMovementQuery query = StockMovementQuery(
+    return StockMovementQuery(
       productId: productId,
       types: state.filter.types,
       from: switch (state.period) {
@@ -118,12 +163,27 @@ class StockMovementsCubit extends Cubit<StockMovementsState> {
         MovementPeriod.all => null,
       },
     );
-    switch (await _getStockMovements(query)) {
-      case Success<List<StockMovement>>(:final List<StockMovement> value):
+  }
+
+  Future<void> _search() async {
+    final int id = ++_searchId;
+    emit(state.copyWith(status: StockMovementsStatus.loading));
+    final Result<StockMovementPage> result = await _getStockMovementPage((
+      query: _query(),
+      cursor: null,
+    ));
+    if (id != _searchId || isClosed) return;
+    switch (result) {
+      case Success<StockMovementPage>(:final StockMovementPage value):
         emit(
-          state.copyWith(status: StockMovementsStatus.ready, movements: value),
+          state.copyWith(
+            status: StockMovementsStatus.ready,
+            movements: value.items,
+            nextCursor: () => value.nextCursor,
+            isLoadingMore: false,
+          ),
         );
-      case Failed<List<StockMovement>>(:final failure):
+      case Failed<StockMovementPage>(:final failure):
         emit(
           state.copyWith(
             status: StockMovementsStatus.failure,

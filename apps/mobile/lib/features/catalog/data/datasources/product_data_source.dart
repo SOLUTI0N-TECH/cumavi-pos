@@ -22,4 +22,13 @@ abstract interface class ProductDataSource {
   Future<Product> insertProduct(ProductDraft draft);
 
   Future<Product> updateProduct(String id, ProductDraft draft);
+
+  Future<Product> setArchived(String id, {required bool archived});
+
+  /// Own price in the active branch; `null` removes it.
+  Future<Product> setBranchPrice(
+    String productId, {
+    String? variantId,
+    double? price,
+  });
 }

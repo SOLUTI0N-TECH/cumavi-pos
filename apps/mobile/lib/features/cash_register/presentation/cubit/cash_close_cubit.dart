@@ -28,13 +28,9 @@ class CashCloseCubit extends Cubit<CashCloseState> {
     switch (await _getCashCloseSummary(const NoParams())) {
       case Success<CashCloseSummary>(:final CashCloseSummary value):
         emit(
-          CashCloseState(
-            status: CashCloseStatus.ready,
-            summary: value,
-            // Pre-fill with the expected cash: the cashier only edits it when
-            // the count does not match.
-            countedAmount: value.expectedCash,
-          ),
+          // The count starts empty for everyone: it is a real count, and
+          // in a blind close the expected cash is not even known.
+          CashCloseState(status: CashCloseStatus.ready, summary: value),
         );
       case Failed<CashCloseSummary>(:final failure):
         emit(state.copyWith(status: CashCloseStatus.failure, failure: failure));

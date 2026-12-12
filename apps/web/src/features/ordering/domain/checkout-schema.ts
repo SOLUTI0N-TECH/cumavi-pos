@@ -16,7 +16,10 @@ export const checkoutSchema = z
     fulfillment: z.enum(['pickup', 'delivery']),
     address: z.string().trim(),
     note: z.string().trim().max(200, { error: 'noteTooLong' }),
-    paymentMethod: z.enum(['cash', 'qr', 'bankTransfer']),
+    /** Id of one of the store's payment options. */
+    paymentMethodId: z.string().min(1),
+    /** Pickup branch (stores with one branch preselect it). */
+    branchId: z.string(),
   })
   .refine(
     (details) => details.fulfillment === 'pickup' || details.address.length >= 5,

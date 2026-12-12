@@ -8,16 +8,11 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/brand_mark.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../../core/widgets/primary_button.dart';
-import '../../../../core/widgets/segmented_selector.dart';
 import '../cubit/session_cubit.dart';
 import '../cubit/sign_in_cubit.dart';
 import '../cubit/sign_in_state.dart';
-import '../widgets/demo_code_banner.dart';
-import '../widgets/google_auth_button.dart';
-import '../widgets/phone_number_field.dart';
-import '../widgets/verification_code_field.dart';
 
-/// Sign-in screen: Google, email + password or phone.
+/// Sign-in screen: email and password.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({
     required this.onSignedIn,
@@ -35,24 +30,13 @@ class SignInScreen extends StatefulWidget {
 class _SignInScreenState extends State<SignInScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _phoneController = TextEditingController();
   bool _obscurePassword = true;
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
-    _phoneController.dispose();
     super.dispose();
-  }
-
-  Future<void> _submit(SignInState state) {
-    final SignInCubit cubit = context.read<SignInCubit>();
-    return switch (state.method) {
-      SignInMethod.email => cubit.signInWithEmail(),
-      SignInMethod.phone when state.codeSent => cubit.signInWithPhone(),
-      SignInMethod.phone => cubit.requestPhoneCode(),
-    };
   }
 
   @override
@@ -99,57 +83,18 @@ class _SignInScreenState extends State<SignInScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-                GoogleAuthButton(
-                  label: l10n.authSignInWithGoogle,
-                  onPressed: state.isSubmitting ? null : cubit.signInWithGoogle,
+                _EmailForm(
+                  emailController: _emailController,
+                  passwordController: _passwordController,
+                  obscurePassword: _obscurePassword,
+                  onToggleObscure: () =>
+                      setState(() => _obscurePassword = !_obscurePassword),
                 ),
-                const SizedBox(height: AppSpacing.xl),
-                AuthDivider(label: l10n.authSignInDivider),
-                const SizedBox(height: AppSpacing.lg),
-                SegmentedSelector<SignInMethod>(
-                  options: <SegmentOption<SignInMethod>>[
-                    SegmentOption<SignInMethod>(
-                      value: SignInMethod.email,
-                      label: l10n.authMethodEmail,
-                      icon: Icons.mail_outline_rounded,
-                    ),
-                    SegmentOption<SignInMethod>(
-                      value: SignInMethod.phone,
-                      label: l10n.authMethodPhone,
-                      icon: Icons.smartphone_rounded,
-                    ),
-                  ],
-                  selectedValue: state.method,
-                  onSelected: cubit.methodChanged,
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                if (state.method == SignInMethod.email)
-                  _EmailForm(
-                    emailController: _emailController,
-                    passwordController: _passwordController,
-                    obscurePassword: _obscurePassword,
-                    onToggleObscure: () =>
-                        setState(() => _obscurePassword = !_obscurePassword),
-                  )
-                else if (state.codeSent)
-                  _PhoneCodeForm(state: state)
-                else
-                  LabeledField(
-                    label: l10n.authPhoneNumberLabel,
-                    helperText: l10n.authSignInPhoneHelper,
-                    child: PhoneNumberField(
-                      controller: _phoneController,
-                      focused: true,
-                      onChanged: cubit.phoneNumberChanged,
-                    ),
-                  ),
                 const SizedBox(height: AppSpacing.xxl),
                 PrimaryButton(
-                  label: state.method == SignInMethod.phone && !state.codeSent
-                      ? l10n.authSendCode
-                      : l10n.authSignIn,
+                  label: l10n.authSignIn,
                   isLoading: state.isSubmitting,
-                  onPressed: state.canSubmit ? () => _submit(state) : null,
+                  onPressed: state.canSubmit ? cubit.signInWithEmail : null,
                 ),
                 const SizedBox(height: AppSpacing.xxl),
                 Center(
@@ -186,70 +131,12 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 }
 
-/// Demo stand-in for password recovery: there is no email service yet, so
-/// it only confirms where the link would go.
+/// There are no recovery emails: the owner (or Cumavi support) generates a
+/// temporary password.
 void _showPasswordReset(BuildContext context) {
-  final AppLocalizations l10n = context.l10n;
-  final String email = context.read<SignInCubit>().state.email.trim();
   ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(
-        email.contains('@')
-            ? l10n.authSignInPasswordResetSent(email)
-            : l10n.authSignInPasswordResetNeedsEmail,
-      ),
-    ),
+    SnackBar(content: Text(context.l10n.authSignInPasswordResetHelp)),
   );
-}
-
-/// Phone sign-in, step 2: the SMS code.
-class _PhoneCodeForm extends StatelessWidget {
-  const _PhoneCodeForm({required this.state});
-
-  final SignInState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final SignInCubit cubit = context.read<SignInCubit>();
-    final AppLocalizations l10n = context.l10n;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Text.rich(
-          TextSpan(
-            text: l10n.authPhoneVerificationSentTo,
-            style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
-            children: <InlineSpan>[
-              TextSpan(
-                text: '+591 ${state.phoneNumber}',
-                style: AppTextStyles.bodyStrong,
-              ),
-            ],
-          ),
-        ),
-        Row(
-          children: <Widget>[
-            TextButton(
-              onPressed: state.isSubmitting ? null : cubit.changePhoneNumber,
-              child: Text(l10n.authPhoneVerificationChangeNumber),
-            ),
-            const Spacer(),
-            TextButton(
-              onPressed: state.isSubmitting ? null : cubit.requestPhoneCode,
-              child: Text(l10n.authPhoneVerificationResend),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        VerificationCodeField(value: state.code, onChanged: cubit.codeChanged),
-        if (state.demoCode case final String demoCode) ...<Widget>[
-          const SizedBox(height: AppSpacing.md),
-          DemoCodeBanner(code: demoCode, onUse: cubit.codeChanged),
-        ],
-      ],
-    );
-  }
 }
 
 class _EmailForm extends StatelessWidget {

@@ -10,6 +10,7 @@ import 'package:get_it/get_it.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import '../../../helpers/load_app_fonts.dart';
+import '../../../helpers/session.dart';
 
 /// Renders the inventory's product detail at phone size with the demo
 /// catalog. Overflows fail the test, like in `screens_render_test.dart`.
@@ -33,20 +34,22 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        locale: AppLocale.bolivianSpanish,
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: BlocProvider<ProductDetailCubit>(
-          create: (_) =>
-              injector<ProductDetailCubit>(param1: productId)..load(),
-          child: ProductDetailScreen(
-            onBack: () {},
-            onEdit: onEdit ?? () async {},
-            onReceiveStock: () {},
-            onAdjustStock: () {},
-            onOpenMovements: () {},
+      withSession(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: AppLocale.bolivianSpanish,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: BlocProvider<ProductDetailCubit>(
+            create: (_) =>
+                injector<ProductDetailCubit>(param1: productId)..load(),
+            child: ProductDetailScreen(
+              onBack: () {},
+              onEdit: onEdit ?? () async {},
+              onReceiveStock: () {},
+              onAdjustStock: () {},
+              onOpenMovements: () {},
+            ),
           ),
         ),
       ),

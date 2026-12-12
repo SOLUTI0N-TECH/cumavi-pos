@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/domain/payment_method.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/utils/result.dart';
+import '../../../payment_methods/domain/usecases/payment_method_usecases.dart';
 import '../../domain/entities/sale.dart';
 import '../../domain/entities/sale_query.dart';
 import '../../domain/entities/sales_day.dart';
@@ -20,8 +21,11 @@ final class SalesHistoryState extends Equatable {
     this.customFrom,
     this.customTo,
     this.paymentMethod,
+    this.methods = const <PaymentMethod>[],
     this.numberQuery = '',
     this.sales = const <Sale>[],
+    this.nextCursor,
+    this.isLoadingMore = false,
     this.failure,
   });
 
@@ -35,12 +39,21 @@ final class SalesHistoryState extends Equatable {
   /// `null` shows every method.
   final PaymentMethod? paymentMethod;
 
+  /// Methods of the business to filter by (also the inactive ones).
+  final List<PaymentMethod> methods;
+
   /// Sale number typed in the search, as typed (`#141`, `0141`…).
   final String numberQuery;
 
   /// Newest first.
   final List<Sale> sales;
+
+  /// Continues the list; `null` once it is all loaded.
+  final String? nextCursor;
+  final bool isLoadingMore;
   final Failure? failure;
+
+  bool get hasMore => nextCursor != null;
 
   /// The number to look for, or `null` when the search has no digits.
   int? get searchedNumber =>
@@ -62,7 +75,10 @@ final class SalesHistoryState extends Equatable {
     DateTime? customFrom,
     DateTime? customTo,
     String? numberQuery,
+    List<PaymentMethod>? methods,
     List<Sale>? sales,
+    String? Function()? nextCursor,
+    bool? isLoadingMore,
     Failure? failure,
   }) => SalesHistoryState(
     status: status ?? this.status,
@@ -70,8 +86,11 @@ final class SalesHistoryState extends Equatable {
     customFrom: customFrom ?? this.customFrom,
     customTo: customTo ?? this.customTo,
     paymentMethod: paymentMethod,
+    methods: methods ?? this.methods,
     numberQuery: numberQuery ?? this.numberQuery,
     sales: sales ?? this.sales,
+    nextCursor: nextCursor == null ? this.nextCursor : nextCursor(),
+    isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     failure: failure,
   );
 
@@ -83,8 +102,10 @@ final class SalesHistoryState extends Equatable {
         customFrom: customFrom,
         customTo: customTo,
         paymentMethod: method,
+        methods: methods,
         numberQuery: numberQuery,
         sales: sales,
+        nextCursor: nextCursor,
         failure: failure,
       );
 
@@ -95,23 +116,36 @@ final class SalesHistoryState extends Equatable {
     customFrom,
     customTo,
     paymentMethod,
+    methods,
     numberQuery,
     sales,
+    nextCursor,
+    isLoadingMore,
     failure,
   ];
 }
 
 /// "Historial de ventas": past sales by period, payment method or number.
 class SalesHistoryCubit extends Cubit<SalesHistoryState> {
-  SalesHistoryCubit({required GetSales getSales, DateTime Function()? clock})
-    : _getSales = getSales,
-      _clock = clock ?? DateTime.now,
-      super(const SalesHistoryState());
+  SalesHistoryCubit({
+    required GetSalePage getSalePage,
+    required GetPaymentMethods getPaymentMethods,
+    DateTime Function()? clock,
+  }) : _getSalePage = getSalePage,
+       _getPaymentMethods = getPaymentMethods,
+       _clock = clock ?? DateTime.now,
+       super(const SalesHistoryState());
 
-  final GetSales _getSales;
+  final GetSalePage _getSalePage;
+  final GetPaymentMethods _getPaymentMethods;
   final DateTime Function() _clock;
 
-  Future<void> load() => _search();
+  Future<void> load() async {
+    final List<PaymentMethod>? methods = (await _getPaymentMethods(true))
+        .valueOrNull;
+    if (methods != null && !isClosed) emit(state.copyWith(methods: methods));
+    await _search();
+  }
 
   Future<void> periodSelected(SalesPeriod period) {
     emit(state.copyWith(period: period));
@@ -140,16 +174,50 @@ class SalesHistoryCubit extends Cubit<SalesHistoryState> {
     return _search();
   }
 
+  /// Next page, appended (the list asks for it near the end).
+  Future<void> loadMore() async {
+    if (!state.hasMore || state.isLoadingMore) return;
+    final SaleQuery query = _query();
+    emit(state.copyWith(isLoadingMore: true));
+    final Result<SalePage> result = await _getSalePage((
+      query: query,
+      cursor: state.nextCursor,
+    ));
+    if (query != _query() || isClosed) return;
+    switch (result) {
+      case Success<SalePage>(:final SalePage value):
+        emit(
+          state.copyWith(
+            sales: <Sale>[...state.sales, ...value.items],
+            nextCursor: () => value.nextCursor,
+            isLoadingMore: false,
+          ),
+        );
+      case Failed<SalePage>(:final failure):
+        emit(state.copyWith(isLoadingMore: false, failure: failure));
+    }
+  }
+
   Future<void> _search() async {
     final SaleQuery query = _query();
     emit(state.copyWith(status: SalesHistoryStatus.loading));
-    final Result<List<Sale>> result = await _getSales(query);
+    final Result<SalePage> result = await _getSalePage((
+      query: query,
+      cursor: null,
+    ));
     // A newer filter may have been picked while this one was loading.
     if (query != _query()) return;
     switch (result) {
-      case Success<List<Sale>>(:final List<Sale> value):
-        emit(state.copyWith(status: SalesHistoryStatus.ready, sales: value));
-      case Failed<List<Sale>>(:final failure):
+      case Success<SalePage>(:final SalePage value):
+        emit(
+          state.copyWith(
+            status: SalesHistoryStatus.ready,
+            sales: value.items,
+            nextCursor: () => value.nextCursor,
+            isLoadingMore: false,
+          ),
+        );
+      case Failed<SalePage>(:final failure):
         emit(
           state.copyWith(status: SalesHistoryStatus.failure, failure: failure),
         );

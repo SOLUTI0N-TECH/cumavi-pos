@@ -2,24 +2,15 @@ import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/cart.dart';
 
+/// The sale in progress. Its number is known once it is saved: the store
+/// gives it.
 final class CartState extends Equatable {
-  const CartState({this.cart = const Cart.empty(), this.nextSaleNumber});
+  const CartState({this.cart = const Cart.empty()});
 
   final Cart cart;
 
-  /// Number the sale will get once charged; `null` while it loads.
-  final int? nextSaleNumber;
-
-  /// `#0019`, or an empty string until the number is known.
-  String get formattedSaleNumber => nextSaleNumber == null
-      ? ''
-      : '#${nextSaleNumber!.toString().padLeft(4, '0')}';
-
-  CartState copyWith({Cart? cart, int? nextSaleNumber}) => CartState(
-    cart: cart ?? this.cart,
-    nextSaleNumber: nextSaleNumber ?? this.nextSaleNumber,
-  );
+  CartState copyWith({Cart? cart}) => CartState(cart: cart ?? this.cart);
 
   @override
-  List<Object?> get props => <Object?>[cart, nextSaleNumber];
+  List<Object?> get props => <Object?>[cart];
 }

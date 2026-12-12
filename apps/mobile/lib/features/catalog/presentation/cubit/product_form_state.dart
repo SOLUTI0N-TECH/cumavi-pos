@@ -35,6 +35,7 @@ final class ProductFormState extends Equatable {
     this.stockQuantity = 1,
     this.photo,
     this.mainImageId = mainImageDefaultId,
+    this.uploadedMainImage,
     this.removeBackground = false,
     this.extraImages = const <ProductImage>[],
     this.options = const <VariantOption>[],
@@ -69,6 +70,10 @@ final class ProductFormState extends Equatable {
   /// Id the main photo keeps in the gallery, so variants can point at it.
   final String mainImageId;
 
+  /// The main photo as the server stored it (editing): kept while the
+  /// photo shown is that same one, replaced when it changes.
+  final ProductImage? uploadedMainImage;
+
   /// Whether the "Quitar fondo" switch is on.
   final bool removeBackground;
 
@@ -97,7 +102,11 @@ final class ProductFormState extends Equatable {
   /// Gallery as it will be stored: main photo first.
   List<ProductImage> get images => <ProductImage>[
     if (photo case final ProductPhoto photo)
-      ProductImage(id: mainImageId, path: photo.displayPath),
+      if (uploadedMainImage case final ProductImage uploaded
+          when uploaded.path == photo.displayPath)
+        uploaded
+      else
+        ProductImage(id: mainImageId, path: photo.displayPath),
     ...extraImages,
   ];
 
@@ -178,6 +187,7 @@ final class ProductFormState extends Equatable {
     int? stockQuantity,
     ProductPhoto? photo,
     String? mainImageId,
+    ProductImage? uploadedMainImage,
     bool? removeBackground,
     List<ProductImage>? extraImages,
     List<VariantOption>? options,
@@ -201,6 +211,7 @@ final class ProductFormState extends Equatable {
       stockQuantity: stockQuantity ?? this.stockQuantity,
       photo: photo ?? this.photo,
       mainImageId: mainImageId ?? this.mainImageId,
+      uploadedMainImage: uploadedMainImage ?? this.uploadedMainImage,
       removeBackground: removeBackground ?? this.removeBackground,
       extraImages: extraImages ?? this.extraImages,
       options: options ?? this.options,
@@ -231,6 +242,7 @@ final class ProductFormState extends Equatable {
       stockQuantity: stockQuantity,
       photo: photo,
       mainImageId: mainImageId,
+      uploadedMainImage: uploadedMainImage,
       removeBackground: removeBackground,
       extraImages: extraImages,
       options: options,
@@ -257,6 +269,7 @@ final class ProductFormState extends Equatable {
     stockQuantity,
     photo,
     mainImageId,
+    uploadedMainImage,
     removeBackground,
     extraImages,
     options,

@@ -3,7 +3,20 @@ import 'package:equatable/equatable.dart';
 import '../../../auth/domain/entities/business_profile.dart';
 import 'sale.dart';
 import 'sale_line.dart';
+import 'sale_payment.dart';
 import 'sale_return.dart';
+
+/// The branch the sale was made in, printed under the business.
+final class ReceiptBranch extends Equatable {
+  const ReceiptBranch({required this.name, this.address, this.phone});
+
+  final String name;
+  final String? address;
+  final String? phone;
+
+  @override
+  List<Object?> get props => <Object?>[name, address, phone];
+}
 
 /// Stamp printed over a receipt that is not a plain sale.
 enum ReceiptMark { cancelled, partiallyReturned, returned, refund }
@@ -11,7 +24,12 @@ enum ReceiptMark { cancelled, partiallyReturned, returned, refund }
 /// What gets printed or shared: a sale (or a return) plus the store it
 /// belongs to.
 final class Receipt extends Equatable {
-  const Receipt({required this.sale, this.business, this.refundOf});
+  const Receipt({
+    required this.sale,
+    this.business,
+    this.refundOf,
+    this.branch,
+  });
 
   /// Receipt of a return: its lines are the units given back, priced at
   /// what was refunded, and the payment is the refund.
@@ -19,14 +37,16 @@ final class Receipt extends Equatable {
     required Sale original,
     required SaleReturn refund,
     BusinessProfile? business,
+    ReceiptBranch? branch,
   }) : this(
          sale: Sale(
            id: refund.id,
            number: refund.number,
            createdAt: refund.createdAt,
            lines: <SaleLine>[
-             for (final SaleReturnLine line in refund.lines)
+             for (final (int i, SaleReturnLine line) in refund.lines.indexed)
                SaleLine(
+                 id: '${refund.id}-$i',
                  productId: line.productId,
                  productName: line.productName,
                  variantId: line.variantId,
@@ -36,12 +56,14 @@ final class Receipt extends Equatable {
                ),
            ],
            discount: 0,
-           paymentMethod: refund.refundMethod,
-           amountReceived: refund.amount,
+           payments: <SalePayment>[
+             SalePayment(method: refund.refundMethod, amount: refund.amount),
+           ],
            cashierName: refund.cashierName,
          ),
          business: business,
          refundOf: original,
+         branch: branch,
        );
 
   /// The document printed: the sale, or the return shaped as one.
@@ -54,7 +76,16 @@ final class Receipt extends Equatable {
   /// The original sale, when this is the receipt of a return.
   final Sale? refundOf;
 
+  /// `null` until the store tells it (or for a single-branch demo).
+  final ReceiptBranch? branch;
+
+  /// The sale whose branch and header the receipt carries.
+  String get saleId => refundOf?.id ?? sale.id;
+
   bool get isRefund => refundOf != null;
+
+  /// Who the sale was for (a return keeps the original's).
+  SaleCustomer? get customer => (refundOf ?? sale).customer;
 
   /// `0019`, or `D-0001` for a return.
   String get number {
@@ -72,9 +103,20 @@ final class Receipt extends Equatable {
     };
   }
 
-  Receipt withBusiness(BusinessProfile? business) =>
-      Receipt(sale: sale, business: business, refundOf: refundOf);
+  Receipt withBusiness(BusinessProfile? business) => Receipt(
+    sale: sale,
+    business: business,
+    refundOf: refundOf,
+    branch: branch,
+  );
+
+  Receipt withBranch(ReceiptBranch? branch) => Receipt(
+    sale: sale,
+    business: business,
+    refundOf: refundOf,
+    branch: branch ?? this.branch,
+  );
 
   @override
-  List<Object?> get props => <Object?>[sale, business, refundOf];
+  List<Object?> get props => <Object?>[sale, business, refundOf, branch];
 }

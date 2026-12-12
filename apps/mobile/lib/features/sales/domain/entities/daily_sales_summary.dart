@@ -44,11 +44,23 @@ final class DailySalesSummary extends Equatable {
     (double sum, double amount) => sum + amount,
   );
 
-  double get cashTotal => totalFor(PaymentMethod.cash);
+  /// Money that went into the drawer (the cash methods).
+  double get cashTotal => totalsByMethod.entries
+      .where((MapEntry<PaymentMethod, double> entry) => entry.key.isCash)
+      .fold(
+        0,
+        (double sum, MapEntry<PaymentMethod, double> e) => sum + e.value,
+      );
 
   double get averageTicket => saleCount == 0 ? 0 : total / saleCount;
 
-  double totalFor(PaymentMethod method) => totalsByMethod[method] ?? 0;
+  /// Total of [method], matched by id (sales keep a copy of the method).
+  double totalFor(PaymentMethod method) => totalsByMethod.entries
+      .where((MapEntry<PaymentMethod, double> e) => e.key.id == method.id)
+      .fold(
+        0,
+        (double sum, MapEntry<PaymentMethod, double> e) => sum + e.value,
+      );
 
   /// Share of the day's revenue taken by [method], between 0 and 1.
   double shareFor(PaymentMethod method) =>

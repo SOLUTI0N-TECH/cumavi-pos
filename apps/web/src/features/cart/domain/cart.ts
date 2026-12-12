@@ -3,6 +3,7 @@ import {
   findVariant,
   hasVariants,
   totalStock,
+  unitPrice,
 } from '@/features/catalog/domain/product-rules';
 
 /**
@@ -98,7 +99,7 @@ export function resolveLines(items: CartItem[], products: Product[]): CartLine[]
       variant,
       quantity,
       available,
-      total: product.price * quantity,
+      total: unitPrice(product, variant) * quantity,
     });
   }
   return lines;

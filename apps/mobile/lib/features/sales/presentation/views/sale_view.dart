@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_search_field.dart';
 import '../../../../core/widgets/empty_state_view.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/status_pill.dart';
+import '../../../../core/widgets/tinted_banner.dart';
 import '../../../catalog/domain/entities/product.dart';
 import '../../../catalog/domain/entities/product_variant.dart';
 import '../../../catalog/presentation/cubit/catalog_cubit.dart';
@@ -34,6 +35,8 @@ class SaleView extends StatelessWidget {
     required this.onOpenCatalog,
     required this.onCheckout,
     required this.onManageCashRegister,
+    this.cashRegisterName,
+    this.sellingWithoutDrawer = false,
     this.onScan,
     super.key,
   });
@@ -46,6 +49,12 @@ class SaleView extends StatelessWidget {
   final void Function({String? categoryId}) onOpenCatalog;
   final VoidCallback onCheckout;
   final VoidCallback onManageCashRegister;
+
+  /// The open register ("Caja 1"), shown on the drawer pill.
+  final String? cashRegisterName;
+
+  /// No drawer is open and the business lets sell anyway.
+  final bool sellingWithoutDrawer;
 
   /// Opens the scanner; without it the search bar has no scan button.
   final ScanCode? onScan;
@@ -82,14 +91,24 @@ class SaleView extends StatelessWidget {
                     ),
                     child: ScreenHeader(
                       title: l10n.salesSaleTitle,
-                      subtitle: state.nextSaleNumber == null
-                          ? null
-                          : l10n.salesSaleNumber(state.formattedSaleNumber),
+                      subtitle: l10n.salesNewSale,
                       trailing: StatusPill(
-                        label: l10n.salesCashRegisterOpenStatus,
-                        dotColor: AppColors.success,
-                        background: AppColors.successSurface,
-                        foreground: AppColors.successText,
+                        label: switch (cashRegisterName) {
+                          _ when sellingWithoutDrawer =>
+                            l10n.salesWithoutDrawerStatus,
+                          final String name when name.isNotEmpty =>
+                            l10n.salesCashRegisterNamedOpenStatus(name),
+                          _ => l10n.salesCashRegisterOpenStatus,
+                        },
+                        dotColor: sellingWithoutDrawer
+                            ? AppColors.warning
+                            : AppColors.success,
+                        background: sellingWithoutDrawer
+                            ? AppColors.warningSurface
+                            : AppColors.successSurface,
+                        foreground: sellingWithoutDrawer
+                            ? AppColors.warningText
+                            : AppColors.successText,
                         trailingIcon: Icons.expand_more_rounded,
                         height: 40,
                         onTap: onManageCashRegister,
@@ -97,6 +116,21 @@ class SaleView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
+                  if (sellingWithoutDrawer)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.pageHorizontal,
+                        0,
+                        AppSpacing.pageHorizontal,
+                        AppSpacing.md,
+                      ),
+                      child: TintedBanner(
+                        icon: Icons.info_outline_rounded,
+                        title: l10n.salesWithoutDrawerBanner,
+                        background: AppColors.warningSurface,
+                        foreground: AppColors.warningText,
+                      ),
+                    ),
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.pageHorizontal,
