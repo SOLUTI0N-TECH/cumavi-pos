@@ -33,8 +33,8 @@ Novedades y plan de funciones nuevas: [`docs/roadmap.md`](docs/roadmap.md)
 
 ```bash
 pnpm install            # dependencias de la web y los paquetes
-pnpm dev                # catálogo en http://localhost:3000 y panel en /panel
-pnpm dev:superadmin     # plataforma (superadmin) en http://localhost:3001
+pnpm dev                # catálogo en http://localhost:3001 y panel en /panel
+pnpm dev:superadmin     # plataforma (superadmin) en http://localhost:3002
 pnpm build              # build de producción de la web
 pnpm lint               # ESLint
 pnpm typecheck          # TypeScript

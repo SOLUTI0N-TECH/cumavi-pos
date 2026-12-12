@@ -15,7 +15,7 @@ const outfit = Outfit({
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('metadata');
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001'),
     title: { default: t('directoryTitle'), template: `%s` },
     description: t('directoryDescription'),
     applicationName: t('siteName'),

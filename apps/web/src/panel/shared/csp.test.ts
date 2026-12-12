@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildPanelCsp, originOf } from './csp';
+import { buildPanelCsp, originOf, withApiVersion } from './csp';
 import { safeNextPath } from './session-routes';
 
 describe('buildPanelCsp', () => {
@@ -18,6 +18,18 @@ describe('buildPanelCsp', () => {
     expect(csp).toContain("'unsafe-eval'");
     expect(csp).toContain('ws:');
     expect(csp).not.toContain('upgrade-insecure-requests');
+  });
+});
+
+describe('withApiVersion', () => {
+  it('adds /v1 to the base URL the store and the app use', () => {
+    expect(withApiVersion('http://localhost:3000')).toBe('http://localhost:3000/v1');
+    expect(withApiVersion('https://api.cumavi.shop/')).toBe('https://api.cumavi.shop/v1');
+  });
+
+  it('accepts a URL that already ends in /v1', () => {
+    expect(withApiVersion('http://localhost:3000/v1')).toBe('http://localhost:3000/v1');
+    expect(withApiVersion('http://localhost:3000/v1/')).toBe('http://localhost:3000/v1');
   });
 });
 

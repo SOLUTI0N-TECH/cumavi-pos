@@ -50,8 +50,8 @@ superadmin y `packages/`.
 
 ```bash
 corepack pnpm install
-corepack pnpm dev                 # web: tienda en :3000, panel en /panel
-corepack pnpm dev:superadmin      # superadmin en :3001
+corepack pnpm dev                 # web: tienda en :3001, panel en /panel
+corepack pnpm dev:superadmin      # superadmin en :3002
 corepack pnpm --filter @cumavi-pos/web lint|typecheck|test|build
 corepack pnpm --filter @cumavi-pos/superadmin lint|typecheck|test|build
 corepack pnpm --filter @cumavi-pos/ui --filter @cumavi-pos/api-client typecheck|test
@@ -68,6 +68,9 @@ corepack pnpm --filter @cumavi-pos/ui --filter @cumavi-pos/api-client typecheck|
 - Datos simulados primero, API después: `NEXT_PUBLIC_DATA_SOURCE=mock|api` y
   `NEXT_PUBLIC_MOCK_MODULES` cambian módulo por módulo a medida que el backend
   publica cada fase.
+- Puertos en desarrollo: backend `:3000` (la app y la tienda ya lo usan), web
+  `:3001`, superadmin `:3002`. `NEXT_PUBLIC_API_URL` es la URL base del backend
+  **sin** `/v1`, igual que `CUMAVI_API_URL` de la app.
 - Los permisos vienen de la membresía (`docs/modulos/roles.md`): el panel
   oculta lo que el rol no puede hacer y el backend lo hace cumplir. Cada
   sección del menú declara sus permisos y su fase en `shell/navigation.ts`.

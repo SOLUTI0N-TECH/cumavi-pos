@@ -1,9 +1,18 @@
-/** Backend URL when NEXT_PUBLIC_API_URL is not set (local backend). */
-export const DEFAULT_API_URL = 'http://localhost:3333/v1';
+/** Backend base URL when NEXT_PUBLIC_API_URL is not set (local `apps/backend`). */
+export const DEFAULT_API_URL = 'http://localhost:3000';
 
-/** Backend base URL with `/v1`, the same for the browser, the CSP and the session routes. */
+/**
+ * `/v1` URL of a backend base URL. `NEXT_PUBLIC_API_URL` and `CUMAVI_API_URL`
+ * hold the base without `/v1`, as the store and the POS app use them; a value
+ * that already ends in `/v1` is accepted too.
+ */
+export function withApiVersion(baseUrl: string): string {
+  return `${baseUrl.replace(/\/+$/, '').replace(/\/v1$/, '')}/v1`;
+}
+
+/** Backend URL with `/v1`, the same for the browser, the CSP and the session routes. */
 export function apiUrl(): string {
-  return process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL;
+  return withApiVersion(process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL);
 }
 
 export function originOf(url: string | undefined): string | null {

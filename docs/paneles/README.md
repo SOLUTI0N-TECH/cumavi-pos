@@ -287,8 +287,9 @@ a mover el panel a un subdominio primero.
 - CI: `web.yml` ya cubre la tienda y el panel (lint, tipos, pruebas y build);
   se agrega `superadmin.yml` igual, que corre si cambia `apps/superadmin/**` o
   `packages/**`.
-- Desarrollo: `pnpm dev` levanta la tienda y el panel en `localhost:3000`
-  (`/panel`); `pnpm dev:superadmin` en `localhost:3001`.
+- Desarrollo: `pnpm dev` levanta la tienda y el panel en `localhost:3001`
+  (`/panel`); `pnpm dev:superadmin` en `localhost:3002`. El backend queda en
+  `localhost:3000`, como lo usan la app y la tienda.
 - Publicación:
   - **Web (tienda + panel):** el sitio actual de Netlify pasa al **runtime de
     Next** en P0 (se quita `output: 'export'` de `next.config.ts`; el deploy deja
@@ -817,7 +818,7 @@ Detalle en [panel-negocio.md](panel-negocio.md) §7 y
 [panel-plataforma.md](panel-plataforma.md) §7. Lo más urgente, para P0, A1 y N1:
 
 1. `CORS_ORIGINS` con el dominio de la web y el del superadmin (y
-   `localhost:3000`, `localhost:3001`).
+   `localhost:3001`, `localhost:3002`).
 2. `/v1/auth/firebase` con `device.platform = web` y sin `fcmToken`.
 3. Ventana de gracia al reusar un refresh token (BN3).
 4. Slugs reservados al registrar o editar un negocio (BN11).

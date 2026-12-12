@@ -15,7 +15,7 @@ export const adminConfig = {
   dataSource: process.env.NEXT_PUBLIC_DATA_SOURCE === 'api' ? ('api' as const) : ('mock' as const),
   apiUrl: apiUrl(),
   /** Web of the stores and the business panel, to open a business's store. */
-  webUrl: process.env.NEXT_PUBLIC_WEB_URL ?? 'http://localhost:3000',
+  webUrl: process.env.NEXT_PUBLIC_WEB_URL ?? 'http://localhost:3001',
   /** Phone sign-in without SMS. Never enabled in production. */
   devAuth: process.env.NEXT_PUBLIC_DEV_AUTH === 'true',
   firebase: firebaseConfig(),
