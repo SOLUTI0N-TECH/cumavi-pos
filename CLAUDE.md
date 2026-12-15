@@ -50,7 +50,8 @@ superadmin y `packages/`.
 
 ```bash
 corepack pnpm install
-corepack pnpm dev                 # web: tienda en :3000 (o :3001), panel en /panel
+corepack pnpm dev                 # web: tienda en :3000, panel en /panel
+PORT=3001 corepack pnpm dev       # la web, con el backend prendido en :3000
 corepack pnpm dev:superadmin      # superadmin en :3002
 corepack pnpm --filter @cumavi-pos/web lint|typecheck|test|build
 corepack pnpm --filter @cumavi-pos/superadmin lint|typecheck|test|build
@@ -68,10 +69,12 @@ corepack pnpm --filter @cumavi-pos/ui --filter @cumavi-pos/api-client typecheck|
 - Datos simulados primero, API después: `NEXT_PUBLIC_DATA_SOURCE=mock|api` y
   `NEXT_PUBLIC_MOCK_MODULES` cambian módulo por módulo a medida que el backend
   publica cada fase.
-- Puertos en desarrollo: backend `:3000`; la web usa `next dev` sin puerto fijo,
-  así que toma el `:3000` o, si el backend ya lo ocupa, el `:3001`; superadmin
-  `:3002` fijo. `NEXT_PUBLIC_API_URL` es la URL base del backend **sin** `/v1`,
-  igual en la tienda, el panel, el superadmin y `CUMAVI_API_URL` de la app.
+- Puertos en desarrollo: backend `:3000`, superadmin `:3002`. La web usa
+  `next dev` sin puerto fijo (`:3000`): con el backend prendido, levantarla con
+  `PORT=3001`. Next no cambia de puerto solo: en Windows los dos toman el `:3000` (el
+  backend en IPv4 y la web en IPv6) y `localhost` llega a la web, no a la API.
+  `NEXT_PUBLIC_API_URL` es la URL base del backend **sin** `/v1`, igual en la
+  tienda, el panel, el superadmin y `CUMAVI_API_URL` de la app.
 - Los permisos vienen de la membresía (`docs/modulos/roles.md`): el panel
   oculta lo que el rol no puede hacer y el backend lo hace cumplir. Cada
   sección del menú declara sus permisos y su fase en `shell/navigation.ts`.

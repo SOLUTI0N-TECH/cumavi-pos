@@ -288,8 +288,9 @@ a mover el panel a un subdominio primero.
   se agrega `superadmin.yml` igual, que corre si cambia `apps/superadmin/**` o
   `packages/**`.
 - Desarrollo: `pnpm dev` levanta la tienda y el panel (`/panel`) en
-  `localhost:3000`, o en `localhost:3001` si el backend ya corre en el 3000;
-  `pnpm dev:superadmin` en `localhost:3002`.
+  `localhost:3000`; con el backend prendido en el 3000, `PORT=3001 pnpm dev`
+  (Next no cambia de puerto solo: en Windows ambos toman el 3000, uno en IPv4
+  y otro en IPv6). `pnpm dev:superadmin` en `localhost:3002`.
 - Publicación:
   - **Web (tienda + panel):** el sitio actual de Netlify pasa al **runtime de
     Next** en P0 (se quita `output: 'export'` de `next.config.ts`; el deploy deja
