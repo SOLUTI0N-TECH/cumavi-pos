@@ -1,40 +1,32 @@
 'use client';
 
 import { Button, Field, fieldMessageId, Input } from '@cumavi-pos/ui';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Eye, EyeOff } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 
-import {
-  BOLIVIA_COUNTRY_CODE,
-  formatPhone,
-  isValidMobile,
-  normalizePhone,
-} from '@/features/ordering/domain/bolivian-phone';
-import { panelConfig, usesMockData } from '@/panel/shared/config';
+import { usesMockData } from '@/panel/shared/config';
 import { PanelBrand } from '@/panel/shared/shell/panel-brand';
 import { safeNextPath } from '@/panel/shared/session-routes';
 import { useErrorText } from '@/panel/shared/use-error-text';
-import { DEMO_ACCOUNTS } from '../data/demo-accounts';
-import { firebaseErrorCode, idTokenFromGoogle, sendSmsCode } from '../data/firebase-identity';
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '../data/demo-accounts';
 import { useSession } from './session-provider';
 
-/** /panel/ingresar: Google or SMS (Firebase), a test phone, or a demo account. */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** /panel/ingresar: email and password, the same account as in the POS app. */
 export function SignInView() {
   const t = useTranslations('panel.signIn');
   const router = useRouter();
   const searchParams = useSearchParams();
   const { state } = useSession();
   const next = safeNextPath(searchParams.get('next'));
+  const mock = usesMockData('session');
 
   useEffect(() => {
     if (state.status === 'signedIn') router.replace(next);
   }, [state.status, next, router]);
-
-  const mock = usesMockData('session');
-  const firebase = mock ? null : panelConfig.firebase;
-  const devPhone = mock || panelConfig.devAuth;
 
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
@@ -46,154 +38,38 @@ export function SignInView() {
             <p className="text-[15px] text-secondary">{t('subtitle')}</p>
           </header>
 
-          {firebase && <FirebaseSignIn />}
-          {firebase && devPhone && <Divider label={t('or')} />}
-          {devPhone && <DevPhoneSignIn />}
+          <PasswordSignIn />
           {mock && <DemoAccounts />}
-          {!firebase && !devPhone && (
-            <p role="alert" className="text-center text-[15px] text-secondary">
-              {t('unavailable')}
-            </p>
-          )}
         </section>
       </div>
     </main>
   );
 }
 
-function Divider({ label }: { label: string }) {
-  return (
-    <div className="flex items-center gap-3 text-[13px] text-placeholder" aria-hidden>
-      <span className="h-px flex-1 bg-divider" />
-      {label}
-      <span className="h-px flex-1 bg-divider" />
-    </div>
-  );
-}
-
-/** Google, or SMS code to a Bolivian phone. */
-function FirebaseSignIn() {
+function PasswordSignIn() {
   const t = useTranslations('panel.signIn');
   const errorText = useErrorText();
-  const { signInWithIdToken } = useSession();
-  const recaptchaRef = useRef<HTMLDivElement>(null);
-  const [phone, setPhone] = useState('');
-  const [code, setCode] = useState('');
-  const [confirm, setConfirm] = useState<((code: string) => Promise<string>) | null>(null);
-  const [busy, setBusy] = useState<'google' | 'sms' | 'code' | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const config = panelConfig.firebase!;
-
-  async function run(kind: 'google' | 'sms' | 'code', action: () => Promise<void>) {
-    setBusy(kind);
-    setError(null);
-    try {
-      await action();
-    } catch (caught) {
-      // Closing the Google popup is not an error worth showing.
-      const firebaseCode = firebaseErrorCode(caught);
-      setError(firebaseCode === 'cancelled' ? null : errorText(firebaseCode ?? caught));
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  function sendCode(event: FormEvent) {
-    event.preventDefault();
-    if (!isValidMobile(phone)) {
-      setError(t('invalidPhone'));
-      return;
-    }
-    void run('sms', async () => {
-      const e164 = `+${BOLIVIA_COUNTRY_CODE}${normalizePhone(phone)}`;
-      const check = await sendSmsCode(config, e164, recaptchaRef.current!);
-      setConfirm(() => check);
-    });
-  }
-
-  function verifyCode(event: FormEvent) {
-    event.preventDefault();
-    if (!/^\d{6}$/.test(code)) {
-      setError(t('invalidCode'));
-      return;
-    }
-    void run('code', async () => signInWithIdToken(await confirm!(code)));
-  }
-
-  return (
-    <div className="flex flex-col gap-4">
-      <Button
-        variant="secondary"
-        size="lg"
-        loading={busy === 'google'}
-        disabled={busy !== null}
-        onClick={() => run('google', async () => signInWithIdToken(await idTokenFromGoogle(config)))}
-      >
-        {t('google')}
-      </Button>
-
-      <Divider label={t('or')} />
-
-      {confirm ? (
-        <form className="flex flex-col gap-4" onSubmit={verifyCode} noValidate>
-          <Field
-            htmlFor="sign-in-code"
-            label={t('codeLabel')}
-            hint={t('codeHint', { phone: formatPhone(phone) })}
-            error={error ?? undefined}
-          >
-            <Input
-              id="sign-in-code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              value={code}
-              invalid={Boolean(error)}
-              aria-describedby={fieldMessageId('sign-in-code')}
-              onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
-            />
-          </Field>
-          <Button type="submit" size="lg" loading={busy === 'code'} disabled={busy !== null}>
-            {t('verify')}
-          </Button>
-          <Button variant="ghost" onClick={() => setConfirm(null)} disabled={busy !== null}>
-            {t('changePhone')}
-          </Button>
-        </form>
-      ) : (
-        <form className="flex flex-col gap-4" onSubmit={sendCode} noValidate>
-          <PhoneField id="sign-in-phone" value={phone} onChange={setPhone} error={error} />
-          <Button type="submit" size="lg" loading={busy === 'sms'} disabled={busy !== null}>
-            {t('sendCode')}
-          </Button>
-        </form>
-      )}
-      <div ref={recaptchaRef} />
-    </div>
-  );
-}
-
-/** `POST /v1/auth/dev` in development, or any phone with demo data. */
-function DevPhoneSignIn() {
-  const t = useTranslations('panel.signIn');
-  const errorText = useErrorText();
-  const { signInWithDevPhone } = useSession();
-  const [phone, setPhone] = useState('');
+  const { signInWithPassword } = useSession();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!isValidMobile(phone)) {
-      setError(t('invalidPhone'));
-      return;
-    }
+    const found = {
+      email: EMAIL.test(email.trim()) ? undefined : t('invalidEmail'),
+      password: password ? undefined : t('passwordRequired'),
+    };
+    setErrors(found);
+    if (found.email || found.password) return;
+
     setBusy(true);
-    setError(null);
     try {
-      await signInWithDevPhone(normalizePhone(phone));
+      await signInWithPassword(email.trim(), password);
     } catch (caught) {
-      setError(errorText(caught));
+      setErrors({ form: errorText(caught) });
     } finally {
       setBusy(false);
     }
@@ -201,81 +77,90 @@ function DevPhoneSignIn() {
 
   return (
     <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
-      <div className="flex flex-col gap-1">
-        <h2 className="text-base font-bold">{t('devTitle')}</h2>
-        <p className="text-[13px] text-secondary">
-          {usesMockData('session') ? t('mockHint') : t('devHint')}
-        </p>
-      </div>
-      <PhoneField id="dev-phone" value={phone} onChange={setPhone} error={error} />
-      <Button type="submit" size="lg" loading={busy}>
-        {t('devSubmit')}
-      </Button>
-    </form>
-  );
-}
+      <Field htmlFor="sign-in-email" label={t('emailLabel')} error={errors.email}>
+        <Input
+          id="sign-in-email"
+          type="email"
+          inputMode="email"
+          autoComplete="username"
+          placeholder={t('emailPlaceholder')}
+          value={email}
+          invalid={Boolean(errors.email)}
+          aria-describedby={fieldMessageId('sign-in-email')}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+      </Field>
 
-function PhoneField({
-  id,
-  value,
-  onChange,
-  error,
-}: {
-  id: string;
-  value: string;
-  onChange: (value: string) => void;
-  error: string | null;
-}) {
-  const t = useTranslations('panel.signIn');
-  return (
-    <Field htmlFor={id} label={t('phoneLabel')} hint={t('phoneHint')} error={error ?? undefined}>
-      <Input
-        id={id}
-        type="tel"
-        inputMode="tel"
-        autoComplete="tel-national"
-        placeholder="7654 3210"
-        value={value}
-        invalid={Boolean(error)}
-        aria-describedby={fieldMessageId(id)}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </Field>
+      <Field htmlFor="sign-in-password" label={t('passwordLabel')} error={errors.password}>
+        <div className="relative">
+          <Input
+            id="sign-in-password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="current-password"
+            value={password}
+            invalid={Boolean(errors.password)}
+            aria-describedby={fieldMessageId('sign-in-password')}
+            className="pr-12"
+            onChange={(event) => setPassword(event.target.value)}
+          />
+          <button
+            type="button"
+            aria-label={showPassword ? t('hidePassword') : t('showPassword')}
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword((shown) => !shown)}
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-secondary transition hover:text-primary"
+          >
+            {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+          </button>
+        </div>
+      </Field>
+
+      {errors.form && (
+        <p role="alert" className="text-[14px] font-medium text-error-text">
+          {errors.form}
+        </p>
+      )}
+
+      <Button type="submit" size="lg" loading={busy}>
+        {t('submit')}
+      </Button>
+      <p className="text-center text-[13px] text-secondary">{t('forgotHint')}</p>
+    </form>
   );
 }
 
 /** One button per role template, to see the panel as each person (mock data). */
 function DemoAccounts() {
   const t = useTranslations('panel.signIn');
-  const { signInWithDevPhone } = useSession();
-  const [busyPhone, setBusyPhone] = useState<string | null>(null);
+  const { signInWithPassword } = useSession();
+  const [busyEmail, setBusyEmail] = useState<string | null>(null);
 
   return (
     <div className="flex flex-col gap-3 border-t border-divider pt-5">
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-bold">{t('demoTitle')}</h2>
-        <p className="text-[13px] text-secondary">{t('demoHint')}</p>
+        <p className="text-[13px] text-secondary">{t('demoHint', { password: DEMO_PASSWORD })}</p>
       </div>
       <ul className="flex flex-col gap-2">
-        {DEMO_ACCOUNTS.map((account) => (
-          <li key={account.phone}>
+        {DEMO_ACCOUNTS.map(({ user, memberships }) => (
+          <li key={user.id}>
             <button
               type="button"
-              disabled={busyPhone !== null}
+              disabled={busyEmail !== null}
               onClick={async () => {
-                setBusyPhone(account.phone);
+                setBusyEmail(user.email);
                 try {
-                  await signInWithDevPhone(account.phone);
+                  await signInWithPassword(user.email ?? '', DEMO_PASSWORD);
                 } finally {
-                  setBusyPhone(null);
+                  setBusyEmail(null);
                 }
               }}
               className="flex w-full items-center gap-3 rounded-xl border border-divider px-4 py-3 text-left transition hover:border-ink disabled:opacity-60"
             >
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-semibold">{account.memberships[0]?.role.name}</span>
+                <span className="font-semibold">{memberships[0]?.role.name}</span>
                 <span className="truncate text-[13px] text-secondary">
-                  {account.user.displayName} · {formatPhone(account.phone)}
+                  {user.displayName} · {user.email}
                 </span>
               </span>
               <ChevronRight className="size-5 text-secondary" />

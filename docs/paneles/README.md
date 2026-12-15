@@ -81,12 +81,12 @@ formularios:
 | Gráficos | Recharts con los colores de los tokens | Reportes e inicio |
 | Fechas | date-fns + `@date-fns/tz` (`America/La_Paz`) | "Hoy" en la zona del negocio (REP-R1) |
 | Tiempo real | socket.io-client | Bandeja de pedidos (`/v1/ws`, B7) |
-| Login | Firebase Auth (SDK web: SMS con reCAPTCHA y Google) | Igual que la app (D3) |
+| Login | Correo y contraseña contra `POST /v1/auth/login` | Igual que la app (el backend ya no usa Firebase) |
 | Tipos de la API | `openapi-typescript` desde el JSON de Swagger del backend | Los tipos no se escriben a mano y se regeneran con cada fase |
 | Pruebas | Vitest (dominio, mapeos, permisos, cliente HTTP); Playwright para un recorrido básico por panel | Igual que la web, más una prueba de punta a punta |
 | Monorepo | pnpm + Turborepo (ya existentes) | |
 
-Las librerías del panel (TanStack, Recharts, Firebase, socket.io) solo se
+Las librerías del panel (TanStack, Recharts, socket.io) solo se
 importan desde código del panel, así no llegan a las páginas de la tienda
 (§7, PAN-S5).
 
@@ -194,13 +194,10 @@ B está lista.
 ```mermaid
 sequenceDiagram
   participant N as Navegador
-  participant F as Firebase
   participant P as Web (route handler /panel/api/session)
   participant A as API
-  N->>F: SMS o Google
-  F-->>N: idToken
-  N->>P: POST /panel/api/session {idToken}
-  P->>A: POST /v1/auth/firebase {idToken, device{platform: web}}
+  N->>P: POST /panel/api/session {email, password, installationId}
+  P->>A: POST /v1/auth/login {email, password, device{platform: web}}
   A-->>P: accessToken, refreshToken, user, memberships
   P-->>N: Set-Cookie refresh (HttpOnly, Secure) + accessToken en el cuerpo
   N->>A: Llamadas con Bearer accessToken (CORS)
@@ -230,8 +227,13 @@ sequenceDiagram
   mira una cookie indicadora sin datos (`panel_signed_in=1`, `Path=/panel`,
   `SameSite=Lax`) que se pone y se borra junto con la sesión. Es solo un
   chequeo optimista: los permisos reales los decide la API.
-- Desarrollo: botón "Entrar como…" con `POST /v1/auth/dev` (celulares de demo
-  76543210–76543213) cuando la API tiene `DEV_AUTH_ENABLED`.
+- Desarrollo: las cuentas del seeder de demo del backend (`npm run seed:demo`):
+  `duena@`, `encargado@`, `cajero@` y `almacen@illimani.test`, contraseña
+  `Demo1234`. Con datos simulados, el panel muestra un botón por cada una.
+- Contraseña olvidada: no hay recuperación por correo; el dueño le asigna una
+  temporal a su equipo y el superadmin al dueño. Con una temporal,
+  `user.mustChangePassword` llega en `true` (pendiente: pedir el cambio con
+  `PUT /v1/me/password`).
 - El superadmin usa el mismo flujo en su propio dominio, con su propia cookie, y
   además `GET /v1/admin/me`.
 
@@ -248,7 +250,7 @@ a mover el panel a un subdominio primero.
   Conversions API de Meta), no con un script en la página.
 - **PAN-S3** Content Security Policy en toda la web. En `/panel`, estricta:
   solo scripts con el nonce de cada petición (`src/proxy.ts`), `connect-src`
-  limitado a la API y Firebase, `frame-ancestors 'none'`. En la tienda las
+  limitado a la API, `frame-src 'none'`, `frame-ancestors 'none'`. En la tienda las
   páginas son estáticas y un nonce necesita generar la página en cada visita,
   así que su política (`next.config.ts`) permite scripts propios en línea pero
   ningún script de otro origen.
@@ -359,8 +361,8 @@ cuando el backend agrega los endpoints de plataforma.
   plataforma. Exige `GET /v1/admin/me` (BP1) con la API real.
 - La web mantiene `trailingSlash: true` (los links de WhatsApp ya compartidos lo
   usan): las rutas del panel terminan en `/`.
-- Pendiente de probar con servicios reales: Firebase (Google y SMS), la sesión
-  contra el backend (B1) y el despliegue en Netlify con runtime de Next.
+- La sesión ya se probó contra el backend (correo y contraseña, renovación al
+  recargar y cierre). Pendiente: el despliegue en Netlify con runtime de Next.
 
 ### A1 tal como se construyó (2026-10-14)
 
@@ -820,7 +822,7 @@ Detalle en [panel-negocio.md](panel-negocio.md) §7 y
 
 1. `CORS_ORIGINS` con el dominio de la web y el del superadmin (y
    `localhost:3001`, `localhost:3002`).
-2. `/v1/auth/firebase` con `device.platform = web` y sin `fcmToken`.
+2. ~~`/v1/auth/firebase` con `device.platform = web`~~: hecho con `POST /v1/auth/login` (correo y contraseña, `device.platform = web`).
 3. Ventana de gracia al reusar un refresh token (BN3).
 4. Slugs reservados al registrar o editar un negocio (BN11).
 5. `GET /v1/admin/me` (BP1).

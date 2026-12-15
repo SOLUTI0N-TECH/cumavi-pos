@@ -8,6 +8,8 @@ export interface AuthUser {
   phone: string | null;
   email: string | null;
   avatarUrl?: string | null;
+  /** Temporary password (set by the owner or the superadmin): it must be changed. */
+  mustChangePassword?: boolean;
 }
 
 export type BusinessStatus = 'active' | 'suspended' | 'closed';
@@ -51,7 +53,7 @@ export interface RenewedSession {
   accessToken: string;
 }
 
-/** Tokens and profile returned by the backend on /auth/firebase and /auth/dev. */
+/** Tokens and profile returned by the backend on /auth/login. */
 export interface BackendAuthResponse extends SignedInSession {
   refreshToken: string;
 }

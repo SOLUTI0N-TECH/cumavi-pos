@@ -11,10 +11,8 @@ export interface AuthRepository {
    * comes from `renew()`, which the session layer runs once for all tabs.
    */
   loadSession(accessToken: string): Promise<SignedInSession>;
-  /** Phone without SMS: `POST /v1/auth/dev` (development) or a demo account. */
-  signInWithDevPhone(phone: string): Promise<SignedInSession>;
-  /** Firebase ID token from Google or SMS. */
-  signInWithIdToken(idToken: string): Promise<SignedInSession>;
+  /** Email and password, the same account as in the POS app (`POST /v1/auth/login`). */
+  signInWithPassword(email: string, password: string): Promise<SignedInSession>;
   /** New access token, or null when the session is gone. */
   renew(): Promise<string | null>;
   signOut(accessToken: string | null): Promise<void>;

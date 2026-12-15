@@ -3,8 +3,12 @@ import type { AuthUser, Membership, MembershipBusiness } from '@cumavi-pos/api-c
 import { ALL_PERMISSIONS, type Permission } from '../domain/permission-catalog';
 
 // Demo data of the mock flavor: the same store as packages/mock-catalog and
-// one person per role template, with the phones of the backend's demo seeder
-// (76543210-76543213). Permissions follow docs/modulos/roles.md §6.
+// one person per role template, with the emails, password and phones of the
+// backend's demo seeder (duena@, encargado@, cajero@ and almacen@illimani.test,
+// 76543210-76543213). Permissions follow docs/modulos/roles.md §6.
+
+/** Password of every demo account, the same as the backend's demo seeder. */
+export const DEMO_PASSWORD = 'Demo1234';
 
 const ILLIMANI: MembershipBusiness = {
   id: 'business-illimani',
@@ -99,14 +103,14 @@ export interface DemoAccount {
   memberships: Membership[];
 }
 
-function user(id: string, displayName: string, phone: string): AuthUser {
-  return { id, displayName, phone: `+591${phone}`, email: null };
+function user(id: string, displayName: string, phone: string, email: string): AuthUser {
+  return { id, displayName, phone: `+591${phone}`, email };
 }
 
 export const DEMO_ACCOUNTS: DemoAccount[] = [
   {
     phone: '76543210',
-    user: user('user-owner', 'Valeria Quispe', '76543210'),
+    user: user('user-owner', 'Valeria Quispe', '76543210', 'duena@illimani.test'),
     memberships: [
       {
         id: 'membership-owner',
@@ -130,7 +134,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
   },
   {
     phone: '76543211',
-    user: user('user-manager', 'Carla Mamani', '76543211'),
+    user: user('user-manager', 'Carla Mamani', '76543211', 'encargado@illimani.test'),
     memberships: [
       {
         id: 'membership-manager',
@@ -144,7 +148,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
   },
   {
     phone: '76543212',
-    user: user('user-cashier', 'Jorge Choque', '76543212'),
+    user: user('user-cashier', 'Jorge Choque', '76543212', 'cajero@illimani.test'),
     memberships: [
       {
         id: 'membership-cashier',
@@ -158,7 +162,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
   },
   {
     phone: '76543213',
-    user: user('user-stock', 'Rosa Condori', '76543213'),
+    user: user('user-stock', 'Rosa Condori', '76543213', 'almacen@illimani.test'),
     memberships: [
       {
         id: 'membership-stock',

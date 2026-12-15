@@ -35,8 +35,7 @@ interface SessionContextValue {
   state: SessionState;
   /** API client with this session's token (the active business adds its context). */
   api: ApiClient;
-  signInWithDevPhone(phone: string): Promise<void>;
-  signInWithIdToken(idToken: string): Promise<void>;
+  signInWithPassword(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
   /** Keeps the session's copy of a business in sync after editing its profile. */
   updateBusiness(businessId: string, changes: Partial<MembershipBusiness>): void;
@@ -166,8 +165,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       api,
-      signInWithDevPhone: async (phone) => start(await authRepository().signInWithDevPhone(phone)),
-      signInWithIdToken: async (idToken) => start(await authRepository().signInWithIdToken(idToken)),
+      signInWithPassword: async (email, password) =>
+        start(await authRepository().signInWithPassword(email, password)),
       signOut: async () => {
         await authRepository()
           .signOut(accessToken.current)

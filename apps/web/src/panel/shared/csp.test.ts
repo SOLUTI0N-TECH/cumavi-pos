@@ -8,7 +8,8 @@ describe('buildPanelCsp', () => {
     const csp = buildPanelCsp({ nonce: 'abc', isDev: false, apiOrigin: 'https://api.cumavi.shop' });
     expect(csp).toContain("script-src 'self' 'nonce-abc' 'strict-dynamic'");
     expect(csp).not.toContain('unsafe-eval');
-    expect(csp).toContain("connect-src 'self' https://api.cumavi.shop https://*.googleapis.com");
+    expect(csp).toContain("connect-src 'self' https://api.cumavi.shop;");
+    expect(csp).toContain("frame-src 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain('upgrade-insecure-requests');
   });

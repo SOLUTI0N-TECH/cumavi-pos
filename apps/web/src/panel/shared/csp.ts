@@ -24,11 +24,10 @@ export interface PanelCspOptions {
 
 /**
  * Strict Content Security Policy of /panel (PAN-S3): only scripts carrying
- * this request's nonce run, plus what they load ('strict-dynamic'), which
- * covers Firebase sign-in and its reCAPTCHA.
+ * this request's nonce run, plus what they load ('strict-dynamic').
  */
 export function buildPanelCsp({ nonce, isDev, apiOrigin }: PanelCspOptions): string {
-  const connect = ["'self'", apiOrigin, 'https://*.googleapis.com', isDev ? 'ws:' : null];
+  const connect = ["'self'", apiOrigin, isDev ? 'ws:' : null];
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
@@ -37,7 +36,7 @@ export function buildPanelCsp({ nonce, isDev, apiOrigin }: PanelCspOptions): str
     "img-src 'self' data: blob: https:",
     "font-src 'self'",
     `connect-src ${connect.filter(Boolean).join(' ')}`,
-    'frame-src https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com',
+    "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

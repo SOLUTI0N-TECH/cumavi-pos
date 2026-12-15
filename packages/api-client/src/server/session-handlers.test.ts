@@ -10,7 +10,6 @@ function config(fetch: typeof globalThis.fetch, overrides: Partial<SessionHandle
     refreshCookie: { name: 'panel_rt', path: '/panel/api/session' },
     markerCookie: { name: 'panel_signed_in', path: '/panel' },
     secureCookies: true,
-    devAuthEnabled: false,
     fetch,
     ...overrides,
   } satisfies SessionHandlersConfig;
@@ -32,17 +31,23 @@ const backendFail = (status: number, code: string) =>
 const auth = {
   accessToken: 'access-1',
   refreshToken: 'refresh-1',
-  user: { id: 'u1', displayName: 'Carla Mamani', phone: '+59176543210', email: null },
+  user: { id: 'u1', displayName: 'Carla Mamani', phone: '76543210', email: 'duena@illimani.test' },
   memberships: [],
 };
 
 describe('signIn', () => {
+  const INSTALLATION = '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b';
+
   it('keeps the refresh token in an HttpOnly cookie and returns only the access token', async () => {
     const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(backendOk(auth));
     const handlers = createSessionHandlers(config(fetch));
 
     const response = await handlers.signIn(
-      post('/panel/api/session', { idToken: 'firebase-token', installationId: 'install-1' }),
+      post('/panel/api/session', {
+        email: ' duena@illimani.test ',
+        password: 'Demo1234',
+        installationId: INSTALLATION,
+      }),
     );
 
     expect(response.status).toBe(200);
@@ -57,11 +62,20 @@ describe('signIn', () => {
     expect(cookies[1]).toBe('panel_signed_in=1; Path=/panel; Max-Age=5184000; SameSite=Lax; Secure');
 
     const [url, init] = fetch.mock.calls[0]!;
-    expect(url).toBe('https://api.test/v1/auth/firebase');
-    expect(JSON.parse(String(init?.body))).toMatchObject({
-      idToken: 'firebase-token',
-      device: { installationId: 'install-1', platform: 'web' },
+    expect(url).toBe('https://api.test/v1/auth/login');
+    expect(JSON.parse(String(init?.body))).toEqual({
+      email: 'duena@illimani.test',
+      password: 'Demo1234',
+      device: { installationId: INSTALLATION, platform: 'web', appVersion: 'web' },
     });
+  });
+
+  it('leaves the device out when the installation id is not valid for the backend', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(backendOk(auth));
+    await createSessionHandlers(config(fetch)).signIn(
+      post('/panel/api/session', { email: 'duena@illimani.test', password: 'Demo1234', installationId: 'short' }),
+    );
+    expect(JSON.parse(String(fetch.mock.calls[0]![1]?.body))).not.toHaveProperty('device');
   });
 
   it('rejects requests from other sites', async () => {
@@ -69,35 +83,37 @@ describe('signIn', () => {
     const handlers = createSessionHandlers(config(fetch));
 
     const response = await handlers.signIn(
-      post('/panel/api/session', { idToken: 'x' }, { Origin: 'https://evil.test', 'Sec-Fetch-Site': 'cross-site' }),
+      post(
+        '/panel/api/session',
+        { email: 'duena@illimani.test', password: 'Demo1234' },
+        { Origin: 'https://evil.test', 'Sec-Fetch-Site': 'cross-site' },
+      ),
     );
 
     expect(response.status).toBe(403);
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('ignores the development phone sign-in unless it is enabled', async () => {
-    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(backendOk(auth));
+  it('asks for both the email and the password', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>();
+    const handlers = createSessionHandlers(config(fetch));
 
-    const disabled = await createSessionHandlers(config(fetch)).signIn(
-      post('/panel/api/session', { devPhone: '76543210' }),
-    );
-    expect(disabled.status).toBe(422);
-
-    const enabled = await createSessionHandlers(config(fetch, { devAuthEnabled: true })).signIn(
-      post('/panel/api/session', { devPhone: '76543210' }),
-    );
-    expect(enabled.status).toBe(200);
-    expect(fetch.mock.calls[0]![0]).toBe('https://api.test/v1/auth/dev');
+    for (const body of [{ email: 'duena@illimani.test' }, { password: 'Demo1234' }, { email: '  ', password: 'x' }, null]) {
+      const response = await handlers.signIn(post('/panel/api/session', body));
+      expect(response.status).toBe(422);
+      expect((await response.json()).code).toBe('validationFailed');
+    }
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('passes the backend error code through', async () => {
-    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(backendFail(401, 'verificationCodeInvalid'));
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(backendFail(401, 'invalidCredentials'));
     const response = await createSessionHandlers(config(fetch)).signIn(
-      post('/panel/api/session', { idToken: 'bad' }),
+      post('/panel/api/session', { email: 'duena@illimani.test', password: 'wrong' }),
     );
     expect(response.status).toBe(401);
-    expect((await response.json()).code).toBe('verificationCodeInvalid');
+    expect((await response.json()).code).toBe('invalidCredentials');
+    expect(response.headers.getSetCookie()).toEqual([]);
   });
 });
 

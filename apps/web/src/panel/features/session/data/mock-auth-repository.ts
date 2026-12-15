@@ -2,31 +2,33 @@ import { ApiError, type SignedInSession } from '@cumavi-pos/api-client';
 
 import { PANEL_MARKER_COOKIE } from '@/panel/shared/session-routes';
 import type { AuthRepository } from '../domain/auth-repository';
-import { DEMO_ACCOUNTS } from './demo-accounts';
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from './demo-accounts';
 
 const STORAGE_KEY = 'cumavi.panel.mock-session';
 const MOCK_TOKEN = 'mock-access-token';
 
 /**
- * Demo sessions kept in the browser. A phone that is not a demo account signs
- * in as a person without businesses, to see the empty state.
+ * Demo sessions kept in the browser. The demo accounts use the backend
+ * seeder's emails and password; any other email signs in as a person without
+ * businesses, to see the empty state.
  */
 export class MockAuthRepository implements AuthRepository {
   constructor(private readonly storage: Storage = window.localStorage) {}
 
   async loadSession(): Promise<SignedInSession> {
-    const phone = this.read();
-    if (!phone) throw new ApiError({ status: 401, code: 'unauthenticated', message: 'No demo session' });
-    return sessionFor(phone);
+    const email = this.read();
+    if (!email) throw new ApiError({ status: 401, code: 'unauthenticated', message: 'No demo session' });
+    return sessionFor(email);
   }
 
-  async signInWithDevPhone(phone: string): Promise<SignedInSession> {
-    this.write(phone);
-    return sessionFor(phone);
-  }
-
-  async signInWithIdToken(): Promise<SignedInSession> {
-    throw new ApiError({ status: 503, code: 'authUnavailable', message: 'Firebase is not used with mock data' });
+  async signInWithPassword(email: string, password: string): Promise<SignedInSession> {
+    const normalized = email.trim().toLowerCase();
+    const isDemo = DEMO_ACCOUNTS.some((demo) => demo.user.email === normalized);
+    if (isDemo && password !== DEMO_PASSWORD) {
+      throw new ApiError({ status: 401, code: 'invalidCredentials', message: 'Invalid email or password' });
+    }
+    this.write(normalized);
+    return sessionFor(normalized);
   }
 
   async renew(): Promise<string | null> {
@@ -50,9 +52,9 @@ export class MockAuthRepository implements AuthRepository {
     }
   }
 
-  private write(phone: string): void {
+  private write(email: string): void {
     try {
-      this.storage.setItem(STORAGE_KEY, phone);
+      this.storage.setItem(STORAGE_KEY, email);
     } catch {
       // Private mode: the demo session lasts until the page is reloaded.
     }
@@ -61,15 +63,15 @@ export class MockAuthRepository implements AuthRepository {
   }
 }
 
-function sessionFor(phone: string): SignedInSession {
-  const account = DEMO_ACCOUNTS.find((demo) => demo.phone === phone);
+function sessionFor(email: string): SignedInSession {
+  const account = DEMO_ACCOUNTS.find((demo) => demo.user.email === email);
   return {
     accessToken: MOCK_TOKEN,
     user: account?.user ?? {
-      id: `user-${phone}`,
+      id: `user-${email}`,
       displayName: 'Persona sin negocio',
-      phone: `+591${phone}`,
-      email: null,
+      phone: null,
+      email,
     },
     memberships: account?.memberships ?? [],
   };

@@ -23,8 +23,6 @@ export interface SessionHandlersConfig {
   markerCookie: { name: string; path: string };
   /** `Secure` cookies; false only on http://localhost. */
   secureCookies: boolean;
-  /** Enables `POST /v1/auth/dev` (phone without SMS). Never in production. */
-  devAuthEnabled: boolean;
   refreshMaxAgeSeconds?: number;
   /** Extra origins accepted besides the request's own (e.g. behind a proxy). */
   allowedOrigins?: readonly string[];
@@ -33,7 +31,7 @@ export interface SessionHandlersConfig {
 }
 
 export interface SessionHandlers {
-  /** POST `{ idToken | devPhone, installationId }` → `{ accessToken, user, memberships }`. */
+  /** POST `{ email, password, installationId }` → `{ accessToken, user, memberships }`. */
   signIn(request: Request): Promise<Response>;
   /** POST → `{ accessToken }`, rotating the refresh cookie. */
   renew(request: Request): Promise<Response>;
@@ -42,10 +40,13 @@ export interface SessionHandlers {
 }
 
 interface SignInBody {
-  idToken?: unknown;
-  devPhone?: unknown;
+  email?: unknown;
+  password?: unknown;
   installationId?: unknown;
 }
+
+/** The backend accepts a device only with an installation id of 8 to 100 characters. */
+const INSTALLATION_ID = /^.{8,100}$/;
 
 /**
  * Route handlers that keep the refresh token in an HttpOnly cookie
@@ -114,21 +115,22 @@ export function createSessionHandlers(config: SessionHandlersConfig): SessionHan
   return {
     async signIn(request) {
       if (!isSameSiteRequest(request, config.allowedOrigins)) return forbidden();
-      const body = (await request.json().catch(() => ({}))) as SignInBody;
+      const body = ((await request.json().catch(() => null)) ?? {}) as SignInBody;
+      const email = typeof body.email === 'string' ? body.email.trim() : '';
+      const password = typeof body.password === 'string' ? body.password : '';
+      if (!email || !password) {
+        return failure(422, 'validationFailed', 'email and password are required');
+      }
       const installationId = typeof body.installationId === 'string' ? body.installationId : '';
 
       try {
-        let auth: BackendAuthResponse;
-        if (typeof body.idToken === 'string' && body.idToken) {
-          auth = await callApi<BackendAuthResponse>('/auth/firebase', {
-            idToken: body.idToken,
+        const auth = await callApi<BackendAuthResponse>('/auth/login', {
+          email,
+          password,
+          ...(INSTALLATION_ID.test(installationId) && {
             device: { installationId, platform: 'web', appVersion: config.appVersion ?? 'web' },
-          });
-        } else if (typeof body.devPhone === 'string' && body.devPhone && config.devAuthEnabled) {
-          auth = await callApi<BackendAuthResponse>('/auth/dev', { phone: body.devPhone });
-        } else {
-          return failure(422, 'validationFailed', 'idToken is required');
-        }
+          }),
+        });
         const session: SignedInSession = {
           accessToken: auth.accessToken,
           user: auth.user,

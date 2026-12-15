@@ -24,8 +24,8 @@ POS: no cobra, no abre ni cierra caja y no usa la impresora Bluetooth.
 ## 2. Usuarios y acceso
 
 - Entra cualquier persona con una membresía activa en el negocio
-  (`/v1/me/memberships`). Inicia sesión igual que en la app: celular (SMS) o
-  Google, por Firebase.
+  (`/v1/me/memberships`). Inicia sesión igual que en la app: correo y
+  contraseña (`POST /v1/auth/login`).
 - Lo que ve cada uno depende de **sus permisos** (los mismos de
   [roles](../modulos/roles.md)): un menú o botón sin permiso no se muestra, y el
   servidor lo rechaza igual (D13).
@@ -258,7 +258,7 @@ Además de los endpoints ya definidos en `docs/modulos/*`:
 | # | Pedido | Por qué | Fase |
 |---|---|---|---|
 | BN1 | `CORS_ORIGINS` con el dominio de la web | El navegador llama directo a la API | B1 |
-| BN2 | `device.platform = web` en `/auth/firebase` sin `fcmToken` | Sesión desde el navegador | B1 |
+| BN2 | ~~`device.platform = web` en `/auth/firebase`~~ Hecho: `/auth/login` acepta `device.platform = web` sin `fcmToken` | Sesión desde el navegador | B1 |
 | BN3 | Ventana de gracia corta (10–30 s) al reusar un refresh token, o aceptar que el panel serialice el refresh entre pestañas | Dos pestañas que refrescan a la vez no deben revocar toda la familia (AUT-R3) | B1 |
 | BN4 | Listados de ventas, pedidos, sesiones de caja y movimientos sin `x-branch-id` (todas las sucursales permitidas) o con `branchId` como filtro | Vista de todo el negocio para el dueño | B4–B7 |
 | BN5 | Resumen del dashboard por sucursal en una sola llamada | Inicio con varias sucursales | B5/B10 |

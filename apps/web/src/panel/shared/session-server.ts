@@ -12,7 +12,6 @@ export function panelSessionHandlers(): SessionHandlers {
     refreshCookie: PANEL_REFRESH_COOKIE,
     markerCookie: PANEL_MARKER_COOKIE,
     secureCookies: process.env.NODE_ENV === 'production',
-    devAuthEnabled: process.env.NEXT_PUBLIC_DEV_AUTH === 'true',
     allowedOrigins: process.env.NEXT_PUBLIC_SITE_URL ? [new URL(process.env.NEXT_PUBLIC_SITE_URL).origin] : [],
     appVersion: 'panel-web',
   });

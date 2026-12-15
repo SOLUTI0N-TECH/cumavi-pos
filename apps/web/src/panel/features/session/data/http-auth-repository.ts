@@ -30,16 +30,10 @@ export class HttpAuthRepository implements AuthRepository {
     return { accessToken, user, memberships };
   }
 
-  signInWithDevPhone(phone: string): Promise<SignedInSession> {
+  signInWithPassword(email: string, password: string): Promise<SignedInSession> {
     return this.post<SignedInSession>(PANEL_SESSION_ROUTES.signIn, {
-      devPhone: phone,
-      installationId: this.installationId(),
-    });
-  }
-
-  signInWithIdToken(idToken: string): Promise<SignedInSession> {
-    return this.post<SignedInSession>(PANEL_SESSION_ROUTES.signIn, {
-      idToken,
+      email,
+      password,
       installationId: this.installationId(),
     });
   }

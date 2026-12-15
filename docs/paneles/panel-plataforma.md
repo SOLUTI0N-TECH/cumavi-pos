@@ -20,7 +20,7 @@ una.
 
 ## 2. Acceso y seguridad
 
-- Se entra con la misma cuenta global de Cumavi (Firebase → `/v1/auth/firebase`).
+- Se entra con la misma cuenta global de Cumavi (correo y contraseña → `POST /v1/auth/login`).
   Después, `GET /v1/admin/me` (pedido BP1, §7) devuelve el rol y los permisos de
   plataforma; si el usuario no es superadmin ve "Sin acceso" y se cierra la
   sesión.
