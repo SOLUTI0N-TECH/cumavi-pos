@@ -186,8 +186,19 @@ B está lista.
   la tienda) y viven en memoria del navegador.
 - Las interfaces siguen los endpoints de `docs/modulos/*`; cuando el backend
   publica la fase, los tipos generados confirman o corrigen el contrato.
-- Hoy (B0 y B1 hechos) ya se pueden conectar de verdad: login, negocio, ajustes,
-  sucursales, cajas, roles (lectura) y el superadmin básico.
+- Conectados y probados contra el backend local (2026-12-15): `session`
+  (correo y contraseña), `business` (perfil y ajustes, también guardar) y
+  `branches` (lista, detalle y horario). Los demás todavía no coinciden con la
+  API (nombres de campos y rutas) y se dejan simulados:
+
+  ```bash
+  NEXT_PUBLIC_DATA_SOURCE=api
+  NEXT_PUBLIC_MOCK_MODULES=roles,catalog,inventory,cash,customers,orders,team,purchases,reports,subscription
+  ```
+
+  Con el backend del seeder de demo se entra con `duena@illimani.test` /
+  `Demo1234`. Los módulos simulados muestran los datos del negocio de
+  demostración, no los del backend.
 
 ## 6. Sesión y autenticación
 
