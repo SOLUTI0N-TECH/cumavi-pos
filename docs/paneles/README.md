@@ -287,9 +287,9 @@ a mover el panel a un subdominio primero.
 - CI: `web.yml` ya cubre la tienda y el panel (lint, tipos, pruebas y build);
   se agrega `superadmin.yml` igual, que corre si cambia `apps/superadmin/**` o
   `packages/**`.
-- Desarrollo: `pnpm dev` levanta la tienda y el panel en `localhost:3001`
-  (`/panel`); `pnpm dev:superadmin` en `localhost:3002`. El backend queda en
-  `localhost:3000`, como lo usan la app y la tienda.
+- Desarrollo: `pnpm dev` levanta la tienda y el panel (`/panel`) en
+  `localhost:3000`, o en `localhost:3001` si el backend ya corre en el 3000;
+  `pnpm dev:superadmin` en `localhost:3002`.
 - Publicación:
   - **Web (tienda + panel):** el sitio actual de Netlify pasa al **runtime de
     Next** en P0 (se quita `output: 'export'` de `next.config.ts`; el deploy deja
