@@ -115,6 +115,24 @@ export interface BusinessesRepository {
   /** BP7: internal notes, newest first. */
   listNotes(id: string): Promise<BusinessNote[]>;
   addNote(id: string, text: string): Promise<BusinessNote>;
+  /**
+   * Temporary password for an owner who forgot theirs (`POST
+   * /v1/admin/users/:id/reset-password`): shown once, it must be changed on
+   * sign-in and every session of the owner is closed.
+   */
+  resetOwnerPassword(userId: string): Promise<string>;
+}
+
+/**
+ * What the businesses screens can show. The demo has everything; the backend
+ * does not have yet the metrics and filters of BP2, the branch list, nor the
+ * internal notes of BP7.
+ */
+export interface BusinessesFeatures {
+  metrics: boolean;
+  filters: boolean;
+  branches: boolean;
+  notes: boolean;
 }
 
 /** ADM-R2: suspending or deactivating needs a reason that goes to the audit log. */

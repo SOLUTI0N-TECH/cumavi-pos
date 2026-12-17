@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function SubscriptionsPage() {
   return (
-    <RequirePermission anyOf={['platform.subscriptions.view']}>
+    <RequirePermission anyOf={['platform.subscriptions.view']} module="subscriptions">
       <Suspense>
         <SubscriptionsView />
       </Suspense>

@@ -27,8 +27,9 @@ export type SessionState =
 interface SessionContextValue {
   state: SessionState;
   api: ApiClient;
-  signInWithDevPhone(phone: string): Promise<void>;
-  signInWithIdToken(idToken: string): Promise<void>;
+  signInWithPassword(email: string, password: string): Promise<void>;
+  /** Replaces the session: the backend closes every other one. */
+  changePassword(currentPassword: string, newPassword: string): Promise<void>;
   signOut(): Promise<void>;
 }
 
@@ -149,8 +150,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       api,
-      signInWithDevPhone: async (phone) => start(await authRepository().signInWithDevPhone(phone)),
-      signInWithIdToken: async (idToken) => start(await authRepository().signInWithIdToken(idToken)),
+      signInWithPassword: async (email, password) => start(await authRepository().signInWithPassword(email, password)),
+      changePassword: async (currentPassword, newPassword) =>
+        start(await authRepository().changePassword(accessToken.current ?? '', currentPassword, newPassword)),
       signOut: async () => {
         await authRepository()
           .signOut(accessToken.current)

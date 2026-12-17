@@ -1,26 +1,21 @@
 'use client';
 
 import { Button, Field, fieldMessageId, Input } from '@cumavi-pos/ui';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Eye, EyeOff } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useState } from 'react';
 
-import { adminConfig, usesMockData } from '@/shared/config';
+import { usesMockData } from '@/shared/config';
 import { AdminBrand } from '@/shared/shell/admin-brand';
 import { safeNextPath } from '@/shared/session-routes';
 import { useErrorText } from '@/shared/use-error-text';
-import { idTokenFromGoogle, isCancelledPopup } from '../data/google-identity';
-import { DEMO_ADMINS } from '../data/mock-auth-repository';
+import { DEMO_ADMINS, DEMO_PASSWORD } from '../data/mock-auth-repository';
 import { useSession } from './session-provider';
 
-/** Bolivian mobile: 8 digits starting with 6 or 7 (same rule as the POS app). */
-function normalizePhone(input: string): string {
-  const digits = input.replace(/\D/g, '');
-  return digits.length === 11 && digits.startsWith('591') ? digits.slice(3) : digits;
-}
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** /ingresar: Google for the team, a test phone in development, demo accounts with mock data. */
+/** /ingresar: email and password of a Cumavi team account; demo accounts with mock data. */
 export function SignInView() {
   const t = useTranslations('signIn');
   const router = useRouter();
@@ -32,10 +27,6 @@ export function SignInView() {
     if (state.status === 'signedIn') router.replace(next);
   }, [state.status, next, router]);
 
-  const mock = usesMockData('session');
-  const firebase = mock ? null : adminConfig.firebase;
-  const devPhone = mock || adminConfig.devAuth;
-
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="flex w-full max-w-md flex-col gap-6">
@@ -45,77 +36,38 @@ export function SignInView() {
             <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
             <p className="text-[15px] text-secondary">{t('subtitle')}</p>
           </header>
-          {firebase && <GoogleSignIn />}
-          {devPhone && <DevPhoneSignIn />}
-          {mock && <DemoAdmins />}
-          {!firebase && !devPhone && (
-            <p role="alert" className="text-center text-[15px] text-secondary">
-              {t('unavailable')}
-            </p>
-          )}
+          <PasswordSignIn />
+          {usesMockData('session') && <DemoAdmins />}
         </section>
       </div>
     </main>
   );
 }
 
-function GoogleSignIn() {
+function PasswordSignIn() {
   const t = useTranslations('signIn');
   const errorText = useErrorText();
-  const { signInWithIdToken } = useSession();
+  const { signInWithPassword } = useSession();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  return (
-    <div className="flex flex-col gap-2">
-      <Button
-        variant="secondary"
-        size="lg"
-        loading={busy}
-        onClick={async () => {
-          setBusy(true);
-          setError(null);
-          try {
-            await signInWithIdToken(await idTokenFromGoogle(adminConfig.firebase!));
-          } catch (caught) {
-            if (!isCancelledPopup(caught)) setError(errorText(caught));
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        {t('google')}
-      </Button>
-      {error && (
-        <p role="alert" className="text-center text-[13px] text-error-text">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function DevPhoneSignIn() {
-  const t = useTranslations('signIn');
-  const errorText = useErrorText();
-  const { signInWithDevPhone } = useSession();
-  const [phone, setPhone] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const digits = normalizePhone(phone);
-    if (!/^[67]\d{7}$/.test(digits)) {
-      setError(t('invalidPhone'));
-      return;
-    }
+    const found = {
+      email: EMAIL.test(email.trim()) ? undefined : t('invalidEmail'),
+      password: password ? undefined : t('passwordRequired'),
+    };
+    setErrors(found);
+    if (found.email || found.password) return;
+
     setBusy(true);
-    setError(null);
     try {
-      await signInWithDevPhone(digits);
+      await signInWithPassword(email.trim(), password);
     } catch (caught) {
-      setError(errorText(caught));
+      setErrors({ form: errorText(caught) });
     } finally {
       setBusy(false);
     }
@@ -123,60 +75,90 @@ function DevPhoneSignIn() {
 
   return (
     <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
-      <div className="flex flex-col gap-1">
-        <h2 className="text-base font-bold">{t('devTitle')}</h2>
-        <p className="text-[13px] text-secondary">{usesMockData('session') ? t('mockHint') : t('devHint')}</p>
-      </div>
-      <Field htmlFor="dev-phone" label={t('phoneLabel')} hint={t('phoneHint')} error={error ?? undefined}>
+      <Field htmlFor="sign-in-email" label={t('emailLabel')} error={errors.email}>
         <Input
-          id="dev-phone"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel-national"
-          placeholder="7000 0001"
-          value={phone}
-          invalid={Boolean(error)}
-          aria-describedby={fieldMessageId('dev-phone')}
-          onChange={(event) => setPhone(event.target.value)}
+          id="sign-in-email"
+          type="email"
+          inputMode="email"
+          autoComplete="username"
+          placeholder={t('emailPlaceholder')}
+          value={email}
+          invalid={Boolean(errors.email)}
+          aria-describedby={fieldMessageId('sign-in-email')}
+          onChange={(event) => setEmail(event.target.value)}
         />
       </Field>
+
+      <Field htmlFor="sign-in-password" label={t('passwordLabel')} error={errors.password}>
+        <div className="relative">
+          <Input
+            id="sign-in-password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="current-password"
+            value={password}
+            invalid={Boolean(errors.password)}
+            aria-describedby={fieldMessageId('sign-in-password')}
+            className="pr-12"
+            onChange={(event) => setPassword(event.target.value)}
+          />
+          <button
+            type="button"
+            aria-label={showPassword ? t('hidePassword') : t('showPassword')}
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword((shown) => !shown)}
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-secondary transition hover:text-primary"
+          >
+            {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+          </button>
+        </div>
+      </Field>
+
+      {errors.form && (
+        <p role="alert" className="text-[14px] font-medium text-error-text">
+          {errors.form}
+        </p>
+      )}
+
       <Button type="submit" size="lg" loading={busy}>
-        {t('devSubmit')}
+        {t('submit')}
       </Button>
     </form>
   );
 }
 
+/** One button per demo member of the team (mock data). */
 function DemoAdmins() {
   const t = useTranslations('signIn');
-  const { signInWithDevPhone } = useSession();
-  const [busyPhone, setBusyPhone] = useState<string | null>(null);
+  const { signInWithPassword } = useSession();
+  const [busyEmail, setBusyEmail] = useState<string | null>(null);
 
   return (
     <div className="flex flex-col gap-3 border-t border-divider pt-5">
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-bold">{t('demoTitle')}</h2>
-        <p className="text-[13px] text-secondary">{t('demoHint')}</p>
+        <p className="text-[13px] text-secondary">{t('demoHint', { password: DEMO_PASSWORD })}</p>
       </div>
       <ul className="flex flex-col gap-2">
         {DEMO_ADMINS.map((demo) => (
-          <li key={demo.phone}>
+          <li key={demo.user.email}>
             <button
               type="button"
-              disabled={busyPhone !== null}
+              disabled={busyEmail !== null}
               onClick={async () => {
-                setBusyPhone(demo.phone);
+                setBusyEmail(demo.user.email);
                 try {
-                  await signInWithDevPhone(demo.phone);
+                  await signInWithPassword(demo.user.email, DEMO_PASSWORD);
                 } finally {
-                  setBusyPhone(null);
+                  setBusyEmail(null);
                 }
               }}
               className="flex w-full items-center gap-3 rounded-xl border border-divider px-4 py-3 text-left transition hover:border-ink disabled:opacity-60"
             >
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="font-semibold">{demo.admin.role.name}</span>
-                <span className="truncate text-[13px] text-secondary">{demo.user.displayName}</span>
+                <span className="truncate text-[13px] text-secondary">
+                  {demo.user.displayName} · {demo.user.email}
+                </span>
               </span>
               <ChevronRight className="size-5 text-secondary" />
             </button>

@@ -23,7 +23,12 @@ una.
 - Se entra con la misma cuenta global de Cumavi (correo y contraseña → `POST /v1/auth/login`).
   Después, `GET /v1/admin/me` (pedido BP1, §7) devuelve el rol y los permisos de
   plataforma; si el usuario no es superadmin ve "Sin acceso" y se cierra la
-  sesión.
+  sesión. Hasta que exista BP1, el panel prueba `GET /v1/admin/businesses`: si
+  responde, la cuenta es superadmin y recibe el único rol del backend ("Super
+  Administrador", los cinco permisos marcados ✔ en §5); un 403 la rechaza.
+- El seeder crea el primer superadmin (`SUPERADMIN_EMAIL`,
+  `SUPERADMIN_PASSWORD`) con una contraseña temporal: al entrar, el panel pide
+  cambiarla (`PUT /v1/me/password`) antes de seguir.
 - **ADM-R1** El panel solo llama a `/v1/admin/*`. Los datos de un negocio que
   muestra son los que exponen esos endpoints (perfil, métricas agregadas,
   estado), nunca sus ventas, clientes o costos en detalle (PLA-R1).
@@ -32,7 +37,7 @@ una.
   auditoría (PLA-R3).
 - **ADM-R3** Dominio propio (`admin.<dominio>`), separado de la web de las
   tiendas y del panel del negocio, con `noindex`. Recomendado: protegerlo además con Cloudflare Access o una
-  lista de IPs, y entrar solo con Google (cuentas del equipo).
+  lista de IPs.
 - **ADM-R4** Los permisos de plataforma ocultan menús y botones igual que en el
   panel del negocio; el servidor los valida igual.
 
@@ -226,6 +231,18 @@ base de datos solo si cambian seguido.
 Así consume hoy el superadmin `/v1/admin/*` (tipos en
 `apps/superadmin/src/features/*/domain`). Si el backend responde distinto, se
 ajustan esos tipos y la implementación HTTP; las pantallas no cambian.
+
+**Lo que responde hoy el backend (2026-12-17).** Las filas de
+`GET /v1/admin/businesses?q&status&page&limit` traen `{id, name, slug, status,
+suspendedReason, owner: {id, name, phone}, branchCount, memberCount,
+createdAt}` (celular de 8 dígitos, sin `+591`), sin rubro, ciudad ni métricas.
+`GET /v1/admin/businesses/{id}` es el perfil del negocio, sin dueño, cifras ni
+sucursales. `http-businesses-repository.ts` junta los dos y el panel oculta lo
+que falta. Suspender pide `{reason}` (3 a 500 caracteres; el panel pide 10) y
+reactivar acepta `{note?}`. Además existe
+`POST /v1/admin/users/{id}/reset-password` → `{temporaryPassword}`
+(`platform.users.manage`), que el detalle usa para el dueño. Lo de abajo sigue
+siendo el contrato propuesto.
 
 `GET /v1/admin/businesses?q&status&page&limit` → `data = {items, total, page, limit}`,
 ordenados del más nuevo al más viejo. `q` busca en nombre, slug, NIT, ciudad y

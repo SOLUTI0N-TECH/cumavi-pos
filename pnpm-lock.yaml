@@ -26,9 +26,6 @@ importers:
       '@tanstack/react-query':
         specifier: ^5.104.2
         version: 5.104.2(react@19.2.8)
-      firebase:
-        specifier: ^13.0.0
-        version: 13.0.0
       lucide-react:
         specifier: ^1.48.0
         version: 1.48.0(react@19.2.8)

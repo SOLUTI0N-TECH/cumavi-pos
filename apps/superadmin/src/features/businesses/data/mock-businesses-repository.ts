@@ -154,6 +154,13 @@ export class MockBusinessesRepository implements BusinessesRepository {
     return structuredClone(this.pushNote(id, trimmed));
   }
 
+  async resetOwnerPassword(userId: string): Promise<string> {
+    await this.delay();
+    if (!this.businesses.some((business) => business.owner.id === userId)) throw failure(404, 'userNotFound');
+    // Same shape as the backend's: letters and digits, changed on sign-in.
+    return `Cumavi${String(Math.floor(1000 + Math.random() * 9000))}`;
+  }
+
   /** The notes map, so the next repository of this page load shares it. */
   notesState(): Map<string, BusinessNote[]> {
     return this.notes;

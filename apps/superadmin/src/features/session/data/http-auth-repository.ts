@@ -8,7 +8,7 @@ import {
 } from '@cumavi-pos/api-client';
 
 import { SESSION_ROUTES } from '@/shared/session-routes';
-import { type AdminSession, NOT_SUPERADMIN, type SuperAdmin } from '../domain/admin-session';
+import { type AdminSession, BACKEND_SUPERADMIN, NOT_SUPERADMIN, type SuperAdmin } from '../domain/admin-session';
 import type { AuthRepository } from '../domain/auth-repository';
 
 /** Session against the backend through this app's route handlers (HttpOnly refresh cookie). */
@@ -23,12 +23,24 @@ export class HttpAuthRepository implements AuthRepository {
     return { accessToken, user, admin: await this.superAdmin(accessToken) };
   }
 
-  signInWithDevPhone(phone: string): Promise<AdminSession> {
-    return this.signIn({ devPhone: phone, installationId: this.installationId() });
+  async signInWithPassword(email: string, password: string): Promise<AdminSession> {
+    const session = await this.post<SignedInSession>(SESSION_ROUTES.signIn, {
+      email,
+      password,
+      installationId: this.installationId(),
+    });
+    try {
+      return { accessToken: session.accessToken, user: session.user, admin: await this.superAdmin(session.accessToken) };
+    } catch (error) {
+      // Not part of the team: do not leave a session behind.
+      await this.signOut(session.accessToken).catch(() => undefined);
+      throw error;
+    }
   }
 
-  signInWithIdToken(idToken: string): Promise<AdminSession> {
-    return this.signIn({ idToken, installationId: this.installationId() });
+  async changePassword(accessToken: string, currentPassword: string, newPassword: string): Promise<AdminSession> {
+    const session = await this.post<SignedInSession>(SESSION_ROUTES.changePassword, { currentPassword, newPassword }, accessToken);
+    return { accessToken: session.accessToken, user: session.user, admin: await this.superAdmin(session.accessToken) };
   }
 
   async renew(): Promise<string | null> {
@@ -49,39 +61,40 @@ export class HttpAuthRepository implements AuthRepository {
     });
   }
 
-  private async signIn(body: Record<string, string>): Promise<AdminSession> {
-    const session = await this.post<SignedInSession>(SESSION_ROUTES.signIn, body);
-    try {
-      return { accessToken: session.accessToken, user: session.user, admin: await this.superAdmin(session.accessToken) };
-    } catch (error) {
-      // Not part of the team: do not leave a session behind.
-      await this.signOut(session.accessToken).catch(() => undefined);
-      throw error;
-    }
-  }
-
-  /** `GET /v1/admin/me`; 403 or 404 mean the account is not a superadmin. */
+  /**
+   * Role and permissions from `GET /v1/admin/me` (BP1). While the backend does
+   * not have it (404), a platform route tells whether the account is in the
+   * team, and the backend's only role has every platform permission it knows.
+   */
   private async superAdmin(accessToken: string): Promise<SuperAdmin> {
+    const api = this.api(accessToken);
     try {
-      return await this.api(accessToken).get<SuperAdmin>('/admin/me');
+      return await api.get<SuperAdmin>('/admin/me');
     } catch (error) {
-      if (error instanceof ApiError && (error.status === 403 || error.status === 404)) {
-        throw new ApiError({ status: 403, code: NOT_SUPERADMIN, message: 'Not a superadmin' });
-      }
-      throw error;
+      if (!(error instanceof ApiError && error.status === 404)) throw notSuperadminFor(error);
     }
+    try {
+      await api.get('/admin/businesses', { query: { page: 1, limit: 1 } });
+    } catch (error) {
+      throw notSuperadminFor(error);
+    }
+    return BACKEND_SUPERADMIN;
   }
 
   private api(accessToken: string) {
     return createApiClient({ baseUrl: this.apiUrl, getAccessToken: () => accessToken });
   }
 
-  private async post<T>(path: string, body: unknown): Promise<T> {
+  private async post<T>(path: string, body: unknown, accessToken?: string): Promise<T> {
     let response: Response;
     try {
       response = await fetch(path, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+        },
         body: JSON.stringify(body),
         credentials: 'same-origin',
       });
@@ -97,4 +110,11 @@ export class HttpAuthRepository implements AuthRepository {
     }
     return unwrapEnvelope<T>(response.status, json);
   }
+}
+
+/** 403 from a platform route: a valid account outside the Cumavi team. */
+function notSuperadminFor(error: unknown): unknown {
+  return error instanceof ApiError && error.status === 403
+    ? new ApiError({ status: 403, code: NOT_SUPERADMIN, message: 'Not a superadmin' })
+    : error;
 }

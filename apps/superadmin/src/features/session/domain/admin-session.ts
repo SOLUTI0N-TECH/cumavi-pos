@@ -20,6 +20,15 @@ export const PLATFORM_PERMISSIONS = [
 
 export type PlatformPermission = (typeof PLATFORM_PERMISSIONS)[number];
 
+/** Platform permissions the backend knows today (`platform.constants.ts`). */
+export const BACKEND_PLATFORM_PERMISSIONS: readonly PlatformPermission[] = [
+  'platform.businesses.view',
+  'platform.businesses.manage',
+  'platform.users.view',
+  'platform.users.manage',
+  'platform.superadmins.manage',
+];
+
 /** `GET /v1/admin/me` (backend request BP1). */
 export interface SuperAdmin {
   role: { id: string; name: string };
@@ -40,6 +49,15 @@ export function canAdmin(admin: SuperAdmin, permission: PlatformPermission): boo
 export function canAnyAdmin(admin: SuperAdmin, permissions: readonly PlatformPermission[]): boolean {
   return permissions.length === 0 || permissions.some((permission) => canAdmin(admin, permission));
 }
+
+/**
+ * A superadmin while the backend has no `GET /v1/admin/me` (BP1): its only
+ * role, "Super Administrador", has every platform permission it knows.
+ */
+export const BACKEND_SUPERADMIN: SuperAdmin = {
+  role: { id: 'super-administrador', name: 'Super Administrador' },
+  permissions: [...BACKEND_PLATFORM_PERMISSIONS],
+};
 
 /** Code used when a valid account is not part of the Cumavi team. */
 export const NOT_SUPERADMIN = 'notSuperadmin';

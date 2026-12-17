@@ -100,3 +100,13 @@ export function useAddNote(id: string) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [...KEY, 'notes', id] }),
   });
 }
+
+/** Temporary password for the owner; the audit log records it on the backend. */
+export function useResetOwnerPassword() {
+  const repository = useRepository();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => repository.resetOwnerPassword(userId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'audit'] }),
+  });
+}

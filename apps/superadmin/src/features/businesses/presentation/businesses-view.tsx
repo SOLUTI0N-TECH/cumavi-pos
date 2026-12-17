@@ -39,6 +39,7 @@ import {
   BUSINESS_SORTS,
   type BusinessQuery,
 } from '../domain/admin-business';
+import { businessesFeatures } from '../data';
 import { BusinessStatusPill } from './business-status-pill';
 import { useBusinesses, useBusinessesRepository } from './use-businesses';
 
@@ -101,47 +102,49 @@ export function BusinessesView() {
           ))}
         </div>
       </div>
-      <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Select aria-label={t('columns.type')} value={filters.type ?? ''} onChange={(event) => list.setFilters({ tipo: event.target.value || undefined })}>
-          <option value="">{t('filters.allTypes')}</option>
-          {BUSINESS_TYPES.map((value) => (
-            <option key={value} value={value}>
-              {catalogs(`businessTypes.${value}`)}
-            </option>
-          ))}
-        </Select>
-        <Select
-          aria-label={t('columns.location')}
-          value={filters.department ?? ''}
-          onChange={(event) => list.setFilters({ departamento: event.target.value || undefined })}
-        >
-          <option value="">{t('filters.allDepartments')}</option>
-          {DEPARTMENTS.map((value) => (
-            <option key={value} value={value}>
-              {catalogs(`departments.${value}`)}
-            </option>
-          ))}
-        </Select>
-        <Select
-          aria-label={t('filters.activity')}
-          value={filters.activity ?? ''}
-          onChange={(event) => list.setFilters({ actividad: event.target.value || undefined })}
-        >
-          <option value="">{t('filters.anyActivity')}</option>
-          {BUSINESS_ACTIVITIES.map((value) => (
-            <option key={value} value={value}>
-              {t(`filters.activities.${value}`)}
-            </option>
-          ))}
-        </Select>
-        <Select aria-label={t('filters.sort')} value={filters.sort ?? 'recent'} onChange={(event) => list.setFilters({ orden: event.target.value === 'recent' ? undefined : event.target.value })}>
-          {BUSINESS_SORTS.map((value) => (
-            <option key={value} value={value}>
-              {t(`filters.sorts.${value}`)}
-            </option>
-          ))}
-        </Select>
-      </div>
+      {businessesFeatures().filters && (
+        <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Select aria-label={t('columns.type')} value={filters.type ?? ''} onChange={(event) => list.setFilters({ tipo: event.target.value || undefined })}>
+            <option value="">{t('filters.allTypes')}</option>
+            {BUSINESS_TYPES.map((value) => (
+              <option key={value} value={value}>
+                {catalogs(`businessTypes.${value}`)}
+              </option>
+            ))}
+          </Select>
+          <Select
+            aria-label={t('columns.location')}
+            value={filters.department ?? ''}
+            onChange={(event) => list.setFilters({ departamento: event.target.value || undefined })}
+          >
+            <option value="">{t('filters.allDepartments')}</option>
+            {DEPARTMENTS.map((value) => (
+              <option key={value} value={value}>
+                {catalogs(`departments.${value}`)}
+              </option>
+            ))}
+          </Select>
+          <Select
+            aria-label={t('filters.activity')}
+            value={filters.activity ?? ''}
+            onChange={(event) => list.setFilters({ actividad: event.target.value || undefined })}
+          >
+            <option value="">{t('filters.anyActivity')}</option>
+            {BUSINESS_ACTIVITIES.map((value) => (
+              <option key={value} value={value}>
+                {t(`filters.activities.${value}`)}
+              </option>
+            ))}
+          </Select>
+          <Select aria-label={t('filters.sort')} value={filters.sort ?? 'recent'} onChange={(event) => list.setFilters({ orden: event.target.value === 'recent' ? undefined : event.target.value })}>
+            {BUSINESS_SORTS.map((value) => (
+              <option key={value} value={value}>
+                {t(`filters.sorts.${value}`)}
+              </option>
+            ))}
+          </Select>
+        </div>
+      )}
 
       {query.isPending ? (
         <ListSkeleton />
@@ -181,6 +184,7 @@ function ExportButton({ filters }: { filters: Omit<BusinessQuery, 'page' | 'limi
   const [busy, setBusy] = useState(false);
 
   async function exportCsv() {
+    const { metrics } = businessesFeatures();
     setBusy(true);
     try {
       const businesses: AdminBusiness[] = [];
@@ -199,10 +203,7 @@ function ExportButton({ filters }: { filters: Omit<BusinessQuery, 'page' | 'limi
         t('csv.phone'),
         t('columns.status'),
         t('csv.registered'),
-        t('csv.sales30d'),
-        t('csv.amount30d'),
-        t('csv.orders30d'),
-        t('csv.lastActivity'),
+        ...(metrics ? [t('csv.sales30d'), t('csv.amount30d'), t('csv.orders30d'), t('csv.lastActivity')] : []),
       ];
       const rows = businesses.map((business) => [
         business.name,
@@ -214,10 +215,14 @@ function ExportButton({ filters }: { filters: Omit<BusinessQuery, 'page' | 'limi
         business.owner.phone ?? '',
         catalogs(`businessStatus.${business.status}`),
         business.createdAt.slice(0, 10),
-        String(business.metrics.sales30d.count),
-        csvMoney(business.metrics.sales30d.amount),
-        String(business.metrics.orders30d.count),
-        business.metrics.lastActivityAt?.slice(0, 10) ?? '',
+        ...(metrics
+          ? [
+              String(business.metrics.sales30d.count),
+              csvMoney(business.metrics.sales30d.amount),
+              String(business.metrics.orders30d.count),
+              business.metrics.lastActivityAt?.slice(0, 10) ?? '',
+            ]
+          : []),
       ]);
       downloadCsv('negocios', toCsv([header, ...rows]));
       toast.success(t('exported', { count: businesses.length }));
@@ -242,6 +247,7 @@ function BusinessesTable({ businesses }: { businesses: AdminBusiness[] }) {
   const common = useTranslations('common');
   const relativeTime = useRelativeTime();
   const router = useRouter();
+  const { metrics } = businessesFeatures();
 
   return (
     <div className="hidden md:block">
@@ -252,8 +258,8 @@ function BusinessesTable({ businesses }: { businesses: AdminBusiness[] }) {
             <TableHeaderCell>{t('columns.location')}</TableHeaderCell>
             <TableHeaderCell>{t('columns.owner')}</TableHeaderCell>
             <TableHeaderCell>{t('columns.status')}</TableHeaderCell>
-            <TableHeaderCell className="text-right">{t('columns.sales')}</TableHeaderCell>
-            <TableHeaderCell>{t('columns.lastActivity')}</TableHeaderCell>
+            {metrics && <TableHeaderCell className="text-right">{t('columns.sales')}</TableHeaderCell>}
+            {metrics && <TableHeaderCell>{t('columns.lastActivity')}</TableHeaderCell>}
           </tr>
         </TableHead>
         <TableBody>
@@ -281,7 +287,7 @@ function BusinessesTable({ businesses }: { businesses: AdminBusiness[] }) {
                 </div>
               </TableCell>
               <TableCell className="text-secondary">
-                {business.city}, {catalogs(`departments.${business.department}`)}
+                {[business.city, catalogs(`departments.${business.department}`)].filter(Boolean).join(', ')}
               </TableCell>
               <TableCell>
                 {business.owner.displayName}
@@ -290,17 +296,21 @@ function BusinessesTable({ businesses }: { businesses: AdminBusiness[] }) {
               <TableCell>
                 <BusinessStatusPill status={business.status} />
               </TableCell>
-              <TableCell className="text-right tabular-nums">
-                <div className="font-semibold whitespace-nowrap">{formatMoney(business.metrics.sales30d.amount)}</div>
-                <div className="text-[13px] text-secondary">
-                  {t('salesCount', { count: business.metrics.sales30d.count })}
-                </div>
-              </TableCell>
-              <TableCell className="whitespace-nowrap text-secondary">
-                {business.metrics.lastActivityAt
-                  ? relativeTime(business.metrics.lastActivityAt)
-                  : common('never')}
-              </TableCell>
+              {metrics && (
+                <TableCell className="text-right tabular-nums">
+                  <div className="font-semibold whitespace-nowrap">{formatMoney(business.metrics.sales30d.amount)}</div>
+                  <div className="text-[13px] text-secondary">
+                    {t('salesCount', { count: business.metrics.sales30d.count })}
+                  </div>
+                </TableCell>
+              )}
+              {metrics && (
+                <TableCell className="whitespace-nowrap text-secondary">
+                  {business.metrics.lastActivityAt
+                    ? relativeTime(business.metrics.lastActivityAt)
+                    : common('never')}
+                </TableCell>
+              )}
             </TableRow>
           ))}
         </TableBody>
@@ -326,11 +336,11 @@ function BusinessCards({ businesses }: { businesses: AdminBusiness[] }) {
             <span className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="truncate font-semibold">{business.name}</span>
               <span className="truncate text-[13px] text-secondary">
-                {catalogs(`businessTypes.${business.type}`)} · {business.city}
+                {[catalogs(`businessTypes.${business.type}`), business.city].filter(Boolean).join(' · ')}
               </span>
               <span className="flex items-center gap-2 text-[13px] text-secondary">
                 <BusinessStatusPill status={business.status} />
-                {t('salesCount', { count: business.metrics.sales30d.count })}
+                {businessesFeatures().metrics && t('salesCount', { count: business.metrics.sales30d.count })}
               </span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-secondary" />

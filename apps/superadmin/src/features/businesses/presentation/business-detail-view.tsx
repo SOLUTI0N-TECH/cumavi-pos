@@ -16,6 +16,7 @@ import { adminConfig } from '@/shared/config';
 import { LoadError } from '@/shared/list-states';
 import { useCanAdmin } from '@/shared/require-permission';
 import { useRelativeTime } from '@/shared/use-relative-time';
+import { businessesFeatures } from '../data';
 import type { AdminBusinessDetail } from '../domain/admin-business';
 import { BusinessNotes } from './business-notes';
 import { BusinessStatusPill } from './business-status-pill';
@@ -63,6 +64,7 @@ function BusinessDetail({ business }: { business: AdminBusinessDetail }) {
   const format = useFormatter();
   const relativeTime = useRelativeTime();
   const can = useCanAdmin();
+  const features = businessesFeatures();
   const statusChange = useBusinessStatusChange();
   const [dialog, setDialog] = useState<'suspend' | 'reactivate' | null>(null);
   const date = (iso: string) => format.dateTime(new Date(iso), { dateStyle: 'medium' });
@@ -94,41 +96,47 @@ function BusinessDetail({ business }: { business: AdminBusinessDetail }) {
         actions={actions}
       />
 
-      {business.status === 'suspended' && business.suspendedAt && (
+      {business.status === 'suspended' && (
         <div role="status" className="mb-5 flex gap-3 rounded-2xl bg-error-surface p-4 text-error-text">
           <AlertTriangle className="mt-0.5 size-5 shrink-0" />
           <div className="flex flex-col gap-1">
-            <span className="font-semibold">{t('suspendedBanner', { date: date(business.suspendedAt) })}</span>
+            <span className="font-semibold">
+              {business.suspendedAt ? t('suspendedBanner', { date: date(business.suspendedAt) }) : t('suspendedBannerUndated')}
+            </span>
             {business.suspendedReason && <span className="text-[15px]">{business.suspendedReason}</span>}
           </div>
         </div>
       )}
 
-      <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className={`mb-4 grid grid-cols-2 gap-4 ${features.metrics ? 'lg:grid-cols-5' : ''}`}>
         <StatCard label={t('metrics.branches')} value={business.metrics.branches} />
         <StatCard label={t('metrics.members')} value={business.metrics.members} />
-        <StatCard label={t('metrics.products')} value={business.metrics.products} />
-        <StatCard
-          label={t('metrics.sales30d')}
-          value={<span className="text-xl">{formatMoney(business.metrics.sales30d.amount)}</span>}
-          detail={[
-            list('salesCount', { count: business.metrics.sales30d.count }),
-            business.metrics.orders30d.count > 0 ? t('ordersCount', { count: business.metrics.orders30d.count }) : null,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        />
-        <StatCard
-          className="col-span-2 lg:col-span-1"
-          label={t('metrics.lastActivity')}
-          value={
-            <span className="text-lg">
-              {business.metrics.lastActivityAt
-                ? relativeTime(business.metrics.lastActivityAt)
-                : common('never')}
-            </span>
-          }
-        />
+        {features.metrics && (
+          <>
+            <StatCard label={t('metrics.products')} value={business.metrics.products} />
+            <StatCard
+              label={t('metrics.sales30d')}
+              value={<span className="text-xl">{formatMoney(business.metrics.sales30d.amount)}</span>}
+              detail={[
+                list('salesCount', { count: business.metrics.sales30d.count }),
+                business.metrics.orders30d.count > 0 ? t('ordersCount', { count: business.metrics.orders30d.count }) : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            />
+            <StatCard
+              className="col-span-2 lg:col-span-1"
+              label={t('metrics.lastActivity')}
+              value={
+                <span className="text-lg">
+                  {business.metrics.lastActivityAt
+                    ? relativeTime(business.metrics.lastActivityAt)
+                    : common('never')}
+                </span>
+              }
+            />
+          </>
+        )}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -146,7 +154,7 @@ function BusinessDetail({ business }: { business: AdminBusinessDetail }) {
               </a>
             </Row>
             <Row label={t('location')}>
-              {business.city}, {catalogs(`departments.${business.department}`)}
+              {[business.city, catalogs(`departments.${business.department}`)].filter(Boolean).join(', ')}
             </Row>
             <Row label={t('taxId')}>{business.taxId ?? common('empty')}</Row>
             <Row label={t('onlineStore')}>
@@ -162,24 +170,26 @@ function BusinessDetail({ business }: { business: AdminBusinessDetail }) {
 
         {can('platform.subscriptions.view') && <BusinessSubscriptionCard businessId={business.id} className="lg:col-span-2" />}
 
-        <Card className="lg:col-span-2">
-          <CardHeader title={t('branches')} />
-          <ul className="flex flex-col divide-y divide-divider-soft">
-            {business.branches.map((branch) => (
-              <li key={branch.id} className="flex flex-wrap items-center gap-3 py-3">
-                <span className="w-9 text-[13px] font-bold text-secondary">{branch.code}</span>
-                <span className="font-semibold">{branch.name}</span>
-                <span className="text-[13px] text-secondary">
-                  {[branch.zone, branch.city].filter(Boolean).join(', ')}
-                </span>
-                {branch.isDefault && <StatusPill tone="info">{t('defaultBranch')}</StatusPill>}
-                {!branch.isActive && <StatusPill tone="neutral">{t('inactiveBranch')}</StatusPill>}
-              </li>
-            ))}
-          </ul>
-        </Card>
+        {features.branches && (
+          <Card className="lg:col-span-2">
+            <CardHeader title={t('branches')} />
+            <ul className="flex flex-col divide-y divide-divider-soft">
+              {business.branches.map((branch) => (
+                <li key={branch.id} className="flex flex-wrap items-center gap-3 py-3">
+                  <span className="w-9 text-[13px] font-bold text-secondary">{branch.code}</span>
+                  <span className="font-semibold">{branch.name}</span>
+                  <span className="text-[13px] text-secondary">
+                    {[branch.zone, branch.city].filter(Boolean).join(', ')}
+                  </span>
+                  {branch.isDefault && <StatusPill tone="info">{t('defaultBranch')}</StatusPill>}
+                  {!branch.isActive && <StatusPill tone="neutral">{t('inactiveBranch')}</StatusPill>}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
 
-        <BusinessNotes businessId={business.id} className="lg:col-span-2" />
+        {features.notes && <BusinessNotes businessId={business.id} className="lg:col-span-2" />}
       </div>
 
       <p className="mt-6 text-[13px] text-placeholder">{t('privacyNote')}</p>

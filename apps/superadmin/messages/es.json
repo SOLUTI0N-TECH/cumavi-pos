@@ -14,26 +14,45 @@
   "signIn": {
     "pageTitle": "Entrar",
     "title": "Plataforma CUMAVI",
-    "subtitle": "Solo para el equipo de CUMAVI.",
-    "google": "Continuar con Google",
-    "or": "o",
-    "phoneLabel": "Celular",
-    "phoneHint": "8 dígitos, empieza en 6 o 7.",
-    "invalidPhone": "Escribe un celular boliviano de 8 dígitos.",
-    "devTitle": "Entrar con un celular de prueba",
-    "devHint": "Sin SMS: solo funciona con el backend en modo desarrollo.",
-    "mockHint": "Datos simulados: un celular que no es del equipo de CUMAVI no puede entrar.",
-    "devSubmit": "Entrar",
+    "subtitle": "Solo para el equipo de CUMAVI. Entra con tu correo y contraseña.",
+    "emailLabel": "Correo electrónico",
+    "emailPlaceholder": "tucorreo@cumavi.shop",
+    "passwordLabel": "Contraseña",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "submit": "Entrar",
+    "invalidEmail": "Escribe un correo válido.",
+    "passwordRequired": "Escribe tu contraseña.",
     "demoTitle": "Cuentas de demostración",
-    "demoHint": "Datos simulados del equipo de CUMAVI.",
-    "unavailable": "El inicio de sesión todavía no está configurado en este entorno."
+    "demoHint": "Datos simulados del equipo de CUMAVI (contraseña {password}); otro correo no puede entrar."
+  },
+  "password": {
+    "title": "Crea tu contraseña",
+    "hint": "Entraste con una contraseña temporal. Elige una tuya para seguir.",
+    "temporary": "Contraseña temporal",
+    "new": "Contraseña nueva",
+    "rules": "Al menos 8 caracteres, con letras y números.",
+    "confirmation": "Repite la contraseña nueva",
+    "show": "Mostrar contraseñas",
+    "hide": "Ocultar contraseñas",
+    "submit": "Guardar y entrar",
+    "signOut": "Salir",
+    "problems": {
+      "currentPasswordRequired": "Escribe tu contraseña temporal.",
+      "passwordTooShort": "Debe tener al menos 8 caracteres.",
+      "weakPassword": "Usa letras y números.",
+      "samePassword": "Elige una distinta de la temporal.",
+      "passwordsDoNotMatch": "Las contraseñas no coinciden."
+    }
   },
   "access": {
     "deniedTitle": "No tienes acceso a la plataforma",
     "deniedMessage": "Esta cuenta no es parte del equipo de CUMAVI. Entra con tu cuenta del equipo.",
     "useAnotherAccount": "Entrar con otra cuenta",
     "forbiddenTitle": "Sin permiso",
-    "forbiddenMessage": "Tu rol de plataforma no permite ver esta sección."
+    "forbiddenMessage": "Tu rol de plataforma no permite ver esta sección.",
+    "comingSoonTitle": "Muy pronto",
+    "comingSoonMessage": "Esta sección todavía no está en el backend. Cuando lo esté, aparece aquí con los datos reales."
   },
   "shell": {
     "menu": "Menú",
@@ -134,7 +153,11 @@
     "defaultPlanRequired": "Siempre hay un plan por defecto: marca otro como por defecto en lugar de quitarlo.",
     "defaultPlanInactive": "El plan por defecto tiene que ofrecerse.",
     "billingDetailsRequired": "Completa el banco, el número de cuenta y el titular.",
-    "reasonRequired": "Escribe un motivo de al menos 10 caracteres."
+    "reasonRequired": "Escribe un motivo de al menos 10 caracteres.",
+    "invalidCredentials": "Correo o contraseña incorrectos.",
+    "passwordTooShort": "La contraseña debe tener al menos 8 caracteres.",
+    "weakPassword": "La contraseña debe tener letras y números.",
+    "currentPasswordInvalid": "La contraseña temporal no es correcta."
   },
   "common": {
     "search": "Buscar",
@@ -305,6 +328,7 @@
     "onlineEnabled": "Habilitada",
     "onlineDisabled": "Deshabilitada",
     "suspendedBanner": "Suspendido el {date}",
+    "suspendedBannerUndated": "Negocio suspendido",
     "suspend": "Suspender",
     "reactivate": "Reactivar",
     "suspendTitle": "Suspender {name}",
@@ -323,6 +347,19 @@
     "subscription": {
       "title": "Suscripción",
       "open": "Ver suscripción"
+    },
+    "resetPassword": {
+      "action": "Nueva contraseña temporal",
+      "confirmTitle": "¿Nueva contraseña para {name}?",
+      "confirmMessage": "Se cierran todas las sesiones de {name} y su contraseña actual deja de servir. Usa esto solo si te lo pidió y confirmaste que es la persona.",
+      "confirm": "Crear contraseña temporal",
+      "title": "Contraseña temporal de {name}",
+      "hint": "Compártela solo con {name}. Entra al POS o al panel con su correo y esta contraseña; al entrar la cambia por una suya.",
+      "copy": "Copiar",
+      "copied": "Contraseña copiada",
+      "copyFailed": "No se pudo copiar; selecciónala y cópiala a mano.",
+      "once": "No la vas a poder ver de nuevo.",
+      "done": "Listo"
     }
   },
   "users": {

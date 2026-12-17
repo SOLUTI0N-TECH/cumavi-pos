@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function TeamPage() {
   return (
-    <RequirePermission anyOf={['platform.superadmins.manage']}>
+    <RequirePermission anyOf={['platform.superadmins.manage']} module="team">
       <TeamView />
     </RequirePermission>
   );

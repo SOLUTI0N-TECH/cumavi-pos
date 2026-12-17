@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function UsersPage() {
   return (
-    <RequirePermission anyOf={['platform.users.view']}>
+    <RequirePermission anyOf={['platform.users.view']} module="users">
       <Suspense>
         <UsersView />
       </Suspense>

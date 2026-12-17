@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SubscriptionPage({ params }: PageProps<'/suscripciones/[id]'>) {
   const { id } = await params;
   return (
-    <RequirePermission anyOf={['platform.subscriptions.view']}>
+    <RequirePermission anyOf={['platform.subscriptions.view']} module="subscriptions">
       <SubscriptionDetailView businessId={id} />
     </RequirePermission>
   );

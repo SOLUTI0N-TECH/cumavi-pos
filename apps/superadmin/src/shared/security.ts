@@ -26,7 +26,7 @@ export function originOf(url: string | undefined): string | null {
 
 /**
  * Content Security Policy of every superadmin page: only scripts with this
- * request's nonce run (plus what they load, for Google sign-in), and the app
+ * request's nonce run (plus what they load), and the app
  * cannot be framed. Same policy as the business panel (docs/paneles/README.md §7).
  */
 export function buildCsp({
@@ -38,7 +38,7 @@ export function buildCsp({
   isDev: boolean;
   apiOrigin: string | null;
 }): string {
-  const connect = ["'self'", apiOrigin, 'https://*.googleapis.com', isDev ? 'ws:' : null];
+  const connect = ["'self'", apiOrigin, isDev ? 'ws:' : null];
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
@@ -47,7 +47,6 @@ export function buildCsp({
     "img-src 'self' data: blob: https:",
     "font-src 'self'",
     `connect-src ${connect.filter(Boolean).join(' ')}`,
-    'frame-src https://*.firebaseapp.com https://www.google.com',
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -208,9 +208,11 @@ B está lista.
     - Pedidos: el tablero se conecta a `/realtime` con el token, se suscribe a
       la sucursal y recarga con `order.created` y `order.updated`. Mientras
       está conectado consulta cada 60 s como respaldo (cada 15 s si no).
-- Sigue sin backend `subscription`. Con `NEXT_PUBLIC_DATA_SOURCE=api`, "Plan y
-  suscripción" muestra "Muy pronto" y no aparece el aviso de prueba arriba del
-  panel (`awaitsBackend`). Para ver la demostración, se lo deja en simulado:
+- Sigue sin backend `subscription`. Con `NEXT_PUBLIC_DATA_SOURCE=api` se lo
+  deja en `NEXT_PUBLIC_MOCK_MODULES`: entonces "Plan y suscripción" muestra
+  "Muy pronto" y no aparece el aviso de prueba arriba del panel
+  (`awaitsBackend`); la demostración completa se ve con
+  `NEXT_PUBLIC_DATA_SOURCE=mock`. Con la API:
 
   ```bash
   NEXT_PUBLIC_DATA_SOURCE=api
@@ -220,6 +222,31 @@ B está lista.
   Con el backend del seeder de demo se entra con `duena@illimani.test` /
   `Demo1234`. Los módulos simulados muestran los datos del negocio de
   demostración, no los del backend.
+- **Superadmin**, conectado y probado contra el backend local el 2026-12-17:
+  - `session`: correo y contraseña. Si la cuenta entra con una contraseña
+    temporal (así crea el seeder el primer superadmin, con `SUPERADMIN_EMAIL`
+    y `SUPERADMIN_PASSWORD`), pide cambiarla antes de seguir. Mientras no
+    exista `GET /v1/admin/me` (BP1), reconoce a un superadmin porque
+    `GET /v1/admin/businesses` le responde (un 403 dice "Esta cuenta no es
+    parte del equipo de CUMAVI") y le da el único rol que existe, "Super
+    Administrador", con los cinco permisos del backend.
+  - `businesses`: lista con búsqueda y estado, detalle, suspender, reactivar
+    y "Nueva contraseña temporal" para el dueño
+    (`POST /v1/admin/users/{id}/reset-password`). La lista del backend no trae
+    rubro, ciudad ni métricas: se pide el perfil de cada negocio de la página
+    (una consulta por fila) y se ocultan los filtros, las métricas, las
+    sucursales y las notas (`businessesFeatures()`).
+  - Esperan al backend y muestran "Muy pronto":
+
+    ```bash
+    NEXT_PUBLIC_DATA_SOURCE=api
+    NEXT_PUBLIC_MOCK_MODULES=users,metrics,team,audit,subscriptions
+    ```
+
+  - Ya no usa Firebase ni el ingreso por celular: se quitaron la dependencia
+    `firebase` y las variables `NEXT_PUBLIC_FIREBASE_*` y
+    `NEXT_PUBLIC_DEV_AUTH`. Las cuentas de demostración (con datos simulados)
+    entran con su correo y `Demo1234`.
 - Cada `http-<x>-repository.ts` traduce los nombres del backend a los del
   panel (`healthy/outOfStock` → `ok/out`, `bankTransfer` → `bank_transfer`,
   `docNumber` → `documentNumber`, `nit` → `taxId`, etc.) y tiene su prueba de
@@ -349,7 +376,7 @@ a mover el panel a un subdominio primero.
     mientras el catálogo sea simulado.
   - **Superadmin:** un sitio de Netlify propio con runtime de Next, en
     `admin.<dominio>`.
-  - Variables: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_FIREBASE_*`,
+  - Variables: `NEXT_PUBLIC_API_URL`, `CUMAVI_API_URL`,
     `NEXT_PUBLIC_DATA_SOURCE`, `NEXT_PUBLIC_MOCK_MODULES`, `NEXT_PUBLIC_SITE_URL`
     (y en el superadmin, `NEXT_PUBLIC_WEB_URL` para abrir la tienda o el panel de
     un negocio).
@@ -380,7 +407,9 @@ L ≈ 2 semanas, una persona).
 
 Desde el 2026-12-17 el panel del negocio (N1 a N10) está conectado a la API
 y probado contra el backend local; N11 espera las suscripciones del backend
-(§5). El superadmin (A1 a A4) sigue con datos simulados.
+(§5). En el superadmin, el ingreso y Negocios (A1) están conectados desde el
+2026-12-17; usuarios, métricas, equipo, auditoría, registro asistido, notas y
+suscripciones esperan los endpoints de plataforma (§5, §11).
 
 Orden sugerido: **P0 → A1 → N1** (se conectan a la API real desde el primer
 día) y después N2 en adelante con datos simulados, adelantándose al backend,
@@ -411,7 +440,8 @@ cuando el backend agrega los endpoints de plataforma.
   suspendido.
 - **Superadmin** (`apps/superadmin`): ingreso (Google, celular de prueba o
   cuentas de demostración 70000001 y 70000002), Inicio y menú según permisos de
-  plataforma. Exige `GET /v1/admin/me` (BP1) con la API real.
+  plataforma. Exige `GET /v1/admin/me` (BP1) con la API real. (Desde el
+  2026-12-17 entra con correo y contraseña y no necesita BP1; ver §5.)
 - La web mantiene `trailingSlash: true` (los links de WhatsApp ya compartidos lo
   usan): las rutas del panel terminan en `/`.
 - La sesión ya se probó contra el backend (correo y contraseña, renovación al
@@ -880,7 +910,7 @@ Detalle en [panel-negocio.md](panel-negocio.md) §7 y
 2. ~~`/v1/auth/firebase` con `device.platform = web`~~: hecho con `POST /v1/auth/login` (correo y contraseña, `device.platform = web`).
 3. Ventana de gracia al reusar un refresh token (BN3).
 4. Slugs reservados al registrar o editar un negocio (BN11).
-5. `GET /v1/admin/me` (BP1).
+5. `GET /v1/admin/me` (BP1); hasta entonces el superadmin lo rodea (§5).
 6. Swagger JSON (`/docs-json`) disponible en desarrollo y staging para generar
    los tipos.
 
@@ -905,7 +935,10 @@ Huecos que el panel rodea del lado del cliente y convendría tener en la API:
 | Quién creó, recibió o canceló (traspasos y órdenes de compra), quién confirmó una orden | No lo muestra |
 | `orderCount` y saldo por proveedor (BN21) | Recorre órdenes y `/payables` |
 | Nombre en `member.removed` de la auditoría | Lo toma de otra entrada o dice "una persona" |
-| `GET /v1/admin/me` (superadmin) | El superadmin no entra con la API real |
+| `GET /v1/admin/me` (superadmin, BP1) | Reconoce al superadmin porque `GET /v1/admin/businesses` le responde y le da el rol "Super Administrador" |
+| Rubro, ciudad y métricas en las filas de `GET /v1/admin/businesses` (BP2) | Pide el perfil de cada negocio de la página; sin filtros por rubro ni métricas |
+| Sucursales, `suspendedAt` y tienda en línea en `GET /v1/admin/businesses/{id}` | Sin sucursales ni fecha de suspensión; la tienda se ve con `/public/stores/{slug}` |
+| Usuarios, métricas, equipo, auditoría, registro asistido, notas y suscripciones (BP2–BP8, BP10) | El superadmin muestra "Muy pronto" |
 
 ## 12. Decisiones abiertas
 

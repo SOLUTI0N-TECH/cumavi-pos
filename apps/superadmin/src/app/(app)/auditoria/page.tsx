@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function AuditPage() {
   return (
-    <RequirePermission anyOf={['platform.audit.view']}>
+    <RequirePermission anyOf={['platform.audit.view']} module="audit">
       <Suspense>
         <AuditView />
       </Suspense>

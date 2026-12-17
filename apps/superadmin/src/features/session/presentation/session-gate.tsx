@@ -8,6 +8,7 @@ import { type ReactNode, useEffect } from 'react';
 import { toast } from 'sonner';
 
 import { SIGN_IN_PATH } from '@/shared/session-routes';
+import { ChangePasswordView } from './change-password';
 import { useSession } from './session-provider';
 
 /** Shows the app only to a signed-in superadmin; the sign-in page is always shown. */
@@ -24,7 +25,8 @@ export function SessionGate({ children }: { children: ReactNode }) {
     router.replace(`${SIGN_IN_PATH}?next=${encodeURIComponent(pathname)}`);
   }, [state, onSignInPage, pathname, router, t]);
 
-  if (onSignInPage || state.status === 'signedIn') return children;
+  if (state.status === 'signedIn') return state.user.mustChangePassword && !onSignInPage ? <ChangePasswordView /> : children;
+  if (onSignInPage) return children;
 
   if (state.status === 'denied' || state.status === 'unavailable') {
     const denied = state.status === 'denied';

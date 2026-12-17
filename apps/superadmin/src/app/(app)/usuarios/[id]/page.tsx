@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function UserPage({ params }: PageProps<'/usuarios/[id]'>) {
   const { id } = await params;
   return (
-    <RequirePermission anyOf={['platform.users.view']}>
+    <RequirePermission anyOf={['platform.users.view']} module="users">
       <UserDetailView id={id} />
     </RequirePermission>
   );
