@@ -181,6 +181,7 @@ export function draftToInput(draft: PurchaseDraft): PurchaseOrderInput {
     tax: money(draft.tax),
     lines: draft.lines.map((line) => ({
       id: line.id,
+      productId: line.productId,
       variantId: line.variantId,
       quantity: Number(line.quantity.trim()),
       unitCost: money(line.unitCost),

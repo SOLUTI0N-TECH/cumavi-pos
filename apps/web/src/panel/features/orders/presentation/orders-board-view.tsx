@@ -146,7 +146,13 @@ function OrderCard({ order }: { order: OrderSummary }) {
         <span className="flex items-center justify-between gap-2">
           <span className="text-lg font-bold">#{order.number}</span>
           <span className={cn('text-[13px]', late ? 'font-semibold text-warning-text' : 'text-secondary')}>
-            {minutes < 1 ? t('justNow') : t('minutes', { count: minutes })}
+            {minutes < 1
+              ? t('justNow')
+              : minutes < 60
+                ? t('minutes', { count: minutes })
+                : minutes < 24 * 60
+                  ? t('hours', { count: Math.floor(minutes / 60) })
+                  : t('days', { count: Math.floor(minutes / (24 * 60)) })}
           </span>
         </span>
         <span className="font-semibold">{order.customer.name}</span>

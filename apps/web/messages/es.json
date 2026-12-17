@@ -403,7 +403,7 @@
       "customerNameTooShort": "Escribe al menos 2 letras.",
       "invalidEmail": "Revisa el email.",
       "invalidDocument": "De 4 a 20 letras, números o guiones.",
-      "alreadyMember": "Ese celular ya es parte del equipo.",
+      "alreadyMember": "Esa persona ya es parte del equipo.",
       "roleRequired": "Elige un rol.",
       "branchesRequired": "Elige al menos una sucursal o todas.",
       "roleNameInvalid": "Entre 2 y 40 caracteres.",
@@ -414,7 +414,8 @@
       "emptyPurchaseOrder": "Agrega al menos un producto.",
       "invalidDiscount": "El descuento no puede ser negativo ni mayor que el monto.",
       "invalidAmount": "Escribe un monto válido, con hasta dos decimales.",
-      "dueBeforeExpected": "El vencimiento no puede ser antes de la entrega."
+      "dueBeforeExpected": "El vencimiento no puede ser antes de la entrega.",
+      "nameRequired": "Escribe su nombre y apellido."
     },
     "catalogs": {
       "businessTypes": {
@@ -1722,6 +1723,8 @@
       "emptyMessage": "No hay pedidos por atender en esta sucursal.",
       "justNow": "Recién",
       "minutes": "{count, plural, one {hace # min} other {hace # min}}",
+      "hours": "{count, plural, one {hace # h} other {hace # h}}",
+      "days": "{count, plural, one {hace # día} other {hace # días}}",
       "fulfillment": {
         "pickup": "Recoge en tienda",
         "delivery": "Envío"
@@ -1896,11 +1899,11 @@
       }
     },
     "team": {
-      "description": "Las personas que trabajan en tu negocio, con su rol y sus sucursales. Entran al POS y al panel con su celular.",
-      "invite": "Invitar",
+      "description": "Las personas que trabajan en tu negocio, con su rol y sus sucursales. Entran al POS y al panel con su correo.",
+      "add": "Agregar persona",
       "membersTitle": "{count, plural, one {# persona} other {# personas}}",
       "emptyTitle": "Solo estás tú",
-      "emptyMessage": "Invita a tu equipo con su número de celular.",
+      "emptyMessage": "Agrega a tu equipo con su correo.",
       "owner": "Dueño",
       "you": "Tú",
       "suspended": "Suspendido",
@@ -1910,6 +1913,7 @@
       "editAccess": "Cambiar rol y sucursales",
       "suspend": "Suspender",
       "reactivate": "Reactivar",
+      "resetPassword": "Restablecer contraseña",
       "remove": "Quitar del equipo",
       "confirm": {
         "suspend": {
@@ -1926,41 +1930,42 @@
         },
         "remove": {
           "title": "Quitar a {name} del equipo",
-          "message": "Pierde el acceso de inmediato y deja de aparecer aquí. Sus ventas y movimientos se conservan con su nombre. Para que vuelva, hay que invitarlo de nuevo.",
+          "message": "Pierde el acceso de inmediato y deja de aparecer aquí. Sus ventas y movimientos se conservan con su nombre. Para que vuelva, hay que agregarlo de nuevo.",
           "button": "Quitar",
           "done": "{name} ya no está en el equipo"
+        },
+        "resetPassword": {
+          "title": "Restablecer la contraseña de {name}",
+          "message": "Se crea una contraseña temporal nueva y la que tenía deja de servir. Al entrar, tendrá que cambiarla.",
+          "button": "Restablecer",
+          "done": "Contraseña de {name} restablecida"
         }
       },
       "form": {
-        "inviteTitle": "Invitar a tu equipo",
-        "inviteHint": "La persona entra con ese celular en el POS o en el panel y acepta. La invitación vale {days} días.",
-        "phone": "Celular",
+        "addTitle": "Agregar a tu equipo",
+        "addHint": "Se crea su cuenta con una contraseña temporal que le compartes. Al entrar por primera vez la cambia por una suya.",
+        "name": "Nombre y apellido",
+        "email": "Correo",
         "role": "Rol",
         "chooseRole": "Elige un rol",
         "branches": "Sucursales",
         "allBranches": "Todas las sucursales",
         "allBranchesHint": "Incluye las que abras más adelante.",
-        "send": "Invitar",
-        "invited": "Invitación creada para {phone}. Compártela por WhatsApp.",
+        "submit": "Agregar",
+        "added": "{name} ya es parte del equipo",
         "editTitle": "Rol y sucursales de {name}",
         "appliesNow": "El cambio se aplica en menos de un minuto, también si está usando el POS.",
         "saved": "Acceso de {name} actualizado"
       },
-      "invitations": {
-        "title": "Invitaciones",
-        "hint": "Pendientes y vencidas. Comparte el aviso por WhatsApp para que la persona sepa que la invitaste.",
-        "none": "No hay invitaciones pendientes.",
-        "expired": "Vencida",
-        "daysLeft": "{count, plural, =0 {Vence hoy} one {Vence en # día} other {Vence en # días}}",
-        "by": "invitó {name} el {date}",
-        "share": "Avisar por WhatsApp",
-        "resend": "Invitar de nuevo",
-        "resent": "Invitación renovada para {phone}",
-        "revoke": "Revocar",
-        "revokeTitle": "Revocar la invitación a {phone}",
-        "revokeMessage": "La persona ya no podrá unirse con esta invitación.",
-        "revoked": "Invitación revocada",
-        "message": "Hola, te invité al equipo de {business} en CUMAVI POS como {role}. Entra con tu celular {phone} en la app CUMAVI POS o en {url} y acepta la invitación."
+      "password": {
+        "title": "Contraseña temporal de {name}",
+        "hint": "Compártela solo con {name}. Entra al POS o al panel con {email} y esta contraseña; al entrar la cambia por una suya.",
+        "once": "No se vuelve a mostrar. Si la pierde, restablécela desde el menú de la persona.",
+        "existing": "{name} ya tenía cuenta en CUMAVI: entra con su correo y su contraseña de siempre.",
+        "copy": "Copiar",
+        "copied": "Contraseña copiada",
+        "copyFailed": "No se pudo copiar. Selecciónala y cópiala a mano.",
+        "done": "Listo"
       }
     },
     "audit": {
@@ -1979,7 +1984,7 @@
       "to": "Hasta",
       "actions": {
         "member": {
-          "invited": "invitó a",
+          "invited": "agregó al equipo a",
           "role_changed": "cambió el rol de",
           "suspended": "suspendió a",
           "reactivated": "reactivó a",
@@ -2199,7 +2204,7 @@
         "pay": "Registrar pago",
         "draftNotice": "Es un borrador: el proveedor todavía no la tiene. Confírmala para recibirla y pagarla.",
         "draftNoticeNoConfirm": "Es un borrador. Alguien con permiso de confirmar compras debe confirmarla.",
-        "cancelledNotice": "{name} canceló esta orden: {reason}",
+        "cancelledNotice": "{name, select, none {Orden cancelada} other {{name} canceló esta orden}}: {reason}",
         "closedNotice": "{name} la cerró con unidades pendientes: {reason}. Solo se debe lo que llegó.",
         "overdueNotice": "Debes {amount} desde el {date}.",
         "receiveElsewhere": "Esta orden se recibe en {branch}.",
@@ -2746,7 +2751,7 @@
     "lastOwnerCannotLeave": "El dueño del negocio no se puede cambiar, suspender ni quitar.",
     "invitationExpired": "La invitación venció. Pide una nueva.",
     "invitationNotFound": "No encontramos esa invitación.",
-    "alreadyMember": "Ese celular ya es parte del equipo.",
+    "alreadyMember": "Esa persona ya es parte del equipo.",
     "memberNotFound": "No encontramos a esa persona en el equipo.",
     "branchesRequired": "Elige al menos una sucursal o todas.",
     "roleRequired": "Elige un rol.",
@@ -2786,6 +2791,7 @@
     "referenceOrProofRequired": "Escribe la referencia o sube la foto del comprobante.",
     "paymentReportPending": "Ya informaste un pago; espera a que lo revisemos.",
     "subscriptionExpired": "Tu negocio está en solo lectura hasta que pagues la suscripción.",
-    "reportMethodRequired": "Elige cómo pagaste."
+    "reportMethodRequired": "Elige cómo pagaste.",
+    "businessAlreadyRegistered": "Esa persona ya es parte del equipo."
   }
 }

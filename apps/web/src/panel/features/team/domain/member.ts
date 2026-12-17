@@ -1,7 +1,6 @@
-import { isValidMobile, normalizePhone } from '@/features/ordering/domain/bolivian-phone';
-
 // Team of the business (docs/modulos/usuarios.md): memberships with a role
-// and the branches they can use, and invitations by mobile number.
+// and the branches they can use. People join with their email and a temporary
+// password the owner shares with them.
 
 export type MemberStatus = 'active' | 'suspended';
 
@@ -10,8 +9,10 @@ export interface Member {
   id: string;
   userId: string;
   name: string;
-  /** 8 digits. */
-  phone: string;
+  /** Sign-in email. */
+  email: string | null;
+  /** 8 digits, when the person gave one. */
+  phone: string | null;
   role: { id: string; name: string };
   /** USR-R2: every permission and branch, cannot be changed or removed. */
   isOwner: boolean;
@@ -22,23 +23,19 @@ export interface Member {
   joinedAt: string;
 }
 
-export interface Invitation {
-  id: string;
-  phone: string;
-  role: { id: string; name: string };
-  allBranches: boolean;
-  branchIds: string[];
-  invitedBy: string;
-  createdAt: string;
-  /** USR-R3: 7 days after it was sent. */
-  expiresAt: string;
-}
-
-export interface InvitationInput {
-  phone: string;
+/** Someone added to the team: a new account gets a temporary password. */
+export interface NewMemberInput {
+  name: string;
+  email: string;
   roleId: string;
   allBranches: boolean;
   branchIds: string[];
+}
+
+export interface NewMember {
+  member: Member;
+  /** Null when the person already had a CUMAVI account (they keep their password). */
+  temporaryPassword: string | null;
 }
 
 export interface MemberPatch {
@@ -50,24 +47,12 @@ export interface MemberPatch {
 
 export interface TeamRepository {
   listMembers(): Promise<Member[]>;
-  listInvitations(): Promise<Invitation[]>;
-  /** USR-R3: inviting the same phone again replaces the pending invitation. */
-  invite(input: InvitationInput): Promise<Invitation>;
-  revokeInvitation(id: string): Promise<void>;
+  /** Creates the membership (and the account, with a temporary password, if the email is new). */
+  addMember(input: NewMemberInput): Promise<NewMember>;
+  /** A new temporary password; the person must change it when signing in. */
+  resetPassword(id: string): Promise<string>;
   updateMember(id: string, patch: MemberPatch): Promise<Member>;
   removeMember(id: string): Promise<void>;
-}
-
-export const INVITATION_DAYS = 7;
-const DAY = 24 * 60 * 60 * 1000;
-
-export function isExpired(invitation: Pick<Invitation, 'expiresAt'>, now = Date.now()): boolean {
-  return new Date(invitation.expiresAt).getTime() <= now;
-}
-
-/** Whole days left before the invitation expires (0 on its last day). */
-export function daysLeft(invitation: Pick<Invitation, 'expiresAt'>, now = Date.now()): number {
-  return Math.max(0, Math.floor((new Date(invitation.expiresAt).getTime() - now) / DAY));
 }
 
 /** USR-R4: every branch, or at least one. */
@@ -75,12 +60,16 @@ export function branchesProblem(access: { allBranches: boolean; branchIds: reado
   return access.allBranches || access.branchIds.length > 0 ? null : 'branchesRequired';
 }
 
-export type InvitationProblem = 'invalidMobileNumber' | 'alreadyMember' | 'roleRequired' | 'branchesRequired';
+export type NewMemberProblem = 'nameRequired' | 'invalidEmail' | 'alreadyMember' | 'roleRequired' | 'branchesRequired';
 
-/** Checks of the invite form, before asking the server. */
-export function invitationProblem(input: InvitationInput, members: readonly Pick<Member, 'phone'>[]): InvitationProblem | null {
-  if (!isValidMobile(input.phone)) return 'invalidMobileNumber';
-  if (members.some((member) => member.phone === normalizePhone(input.phone))) return 'alreadyMember';
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Checks of the add form, before asking the server. */
+export function newMemberProblem(input: NewMemberInput, members: readonly Pick<Member, 'email'>[]): NewMemberProblem | null {
+  if (input.name.trim().length < 3) return 'nameRequired';
+  const email = input.email.trim().toLowerCase();
+  if (!EMAIL.test(email)) return 'invalidEmail';
+  if (members.some((member) => member.email?.toLowerCase() === email)) return 'alreadyMember';
   if (!input.roleId) return 'roleRequired';
   return branchesProblem(input);
 }

@@ -172,7 +172,7 @@ function PurchaseDetail({ order }: { order: PurchaseOrder }) {
       )}
       {order.status === 'cancelled' && (
         <Notice tone="error" icon={<XCircle className="size-5 shrink-0" />}>
-          {t('cancelledNotice', { name: order.closedBy ?? '', reason: order.cancelReason ?? '' })}
+          {t('cancelledNotice', { name: order.closedBy ?? 'none', reason: order.cancelReason ?? '' })}
         </Notice>
       )}
       {order.closedWithPending && (

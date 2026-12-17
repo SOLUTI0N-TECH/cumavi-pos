@@ -36,7 +36,7 @@ async function confirmedOrder() {
       note: null,
       discount: 0,
       tax: 0,
-      lines: [{ id: 'line-1', variantId, quantity: 10, unitCost: 20, discount: 0 }],
+      lines: [{ id: 'line-1', productId: 'p-test', variantId, quantity: 10, unitCost: 20, discount: 0 }],
     },
     'key-1',
   );

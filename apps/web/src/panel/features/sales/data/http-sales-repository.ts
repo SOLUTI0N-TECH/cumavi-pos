@@ -243,6 +243,12 @@ export class HttpSalesRepository implements SalesRepository {
     return { items: returns.map((entry) => returnFromApi(entry)), nextCursor: null };
   }
 
+  /** List rows of sales the backend returned elsewhere (e.g. a customer's). */
+  async listItems(sales: ApiSale[]): Promise<SaleListItem[]> {
+    const names = await this.registerNames(sales);
+    return sales.map((sale) => saleListItemFromApi(sale, names.get(sale.cashRegisterId ?? '') ?? ''));
+  }
+
   private async full(sale: ApiSale): Promise<Sale> {
     const [names, session] = await Promise.all([
       this.registerNames([sale]),

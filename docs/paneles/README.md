@@ -186,19 +186,34 @@ B está lista.
   la tienda) y viven en memoria del navegador.
 - Las interfaces siguen los endpoints de `docs/modulos/*`; cuando el backend
   publica la fase, los tipos generados confirman o corrigen el contrato.
-- Conectados y probados contra el backend local (2026-12-15): `session`
-  (correo y contraseña), `business` (perfil y ajustes, también guardar) y
-  `branches` (lista, detalle y horario). Los demás todavía no coinciden con la
-  API (nombres de campos y rutas) y se dejan simulados:
+- Conectados y probados contra el backend local:
+  - 2026-12-15: `session` (correo y contraseña), `business` (perfil y
+    ajustes) y `branches` (lista, detalle y horario).
+  - 2026-12-16: `roles`, `catalog` (productos, fotos, precios por sucursal),
+    `inventory` (stock, movimientos, traspasos, reposición, mínimos), `cash`
+    (cajas, sesiones, métodos de pago y ventas), `customers`, `orders`
+    (tablero, historial y tienda en línea), `team` (equipo y auditoría) y
+    `purchases` (proveedores, órdenes y por pagar).
+- Siguen simulados porque el backend no los tiene: `counts` (conteos de
+  inventario, sin `/inventory-counts`), `reports` y `subscription`:
 
   ```bash
   NEXT_PUBLIC_DATA_SOURCE=api
-  NEXT_PUBLIC_MOCK_MODULES=roles,catalog,inventory,cash,customers,orders,team,purchases,reports,subscription
+  NEXT_PUBLIC_MOCK_MODULES=counts,reports,subscription
   ```
 
   Con el backend del seeder de demo se entra con `duena@illimani.test` /
   `Demo1234`. Los módulos simulados muestran los datos del negocio de
   demostración, no los del backend.
+- Cada `http-<x>-repository.ts` traduce los nombres del backend a los del
+  panel (`healthy/outOfStock` → `ok/out`, `bankTransfer` → `bank_transfer`,
+  `docNumber` → `documentNumber`, `nit` → `taxId`, etc.) y tiene su prueba de
+  mapeo. Un producto simple llega con `variantId: null`: el panel usa el id
+  del producto como variante y no lo manda de vuelta.
+- Lo que el backend todavía no da, el panel lo resuelve del lado del cliente
+  (ver §11): recorre páginas para totales de ventas, pedidos de un cliente,
+  órdenes y saldos por proveedor, y filtra caja por diferencia y ventas por
+  caja.
 
 ## 6. Sesión y autenticación
 
@@ -608,11 +623,13 @@ cuando el backend agrega los endpoints de plataforma.
   usa el panel no se pueden cambiar desde aquí (USR-R2). Con
   `member.update`: cambiar rol y sucursales (todas o al menos una, USR-R4),
   suspender y reactivar; con `member.remove`, quitar del equipo.
-- **Invitaciones** (`member.invite`): invitar por celular con rol y
-  sucursales; pendientes con los días que les quedan (7, USR-R3), "Avisar por
-  WhatsApp" con un mensaje listo, invitar de nuevo las vencidas y revocar.
-  Aceptar la invitación (al entrar con ese celular) llega con B8:
-  `GET /v1/me/invitations`.
+- **Agregar persona** (`member.invite`): nombre, correo, rol y sucursales.
+  El backend (`POST /v1/members`) crea la cuenta con una contraseña temporal
+  que el panel muestra una sola vez para compartirla; si el correo ya tenía
+  cuenta, entra con la suya. Con `member.update`, "Restablecer contraseña"
+  (`POST /v1/members/:id/reset-password`) da una temporal nueva. *(2026-12-16:
+  reemplaza a las invitaciones por celular del diseño original, que el
+  backend no implementó.)*
 - **Roles** pasa a ser editable con `role.manage`: nuevo rol (vacío o
   copiando otro), editar nombre, descripción y permisos por módulo (con
   marcar todo el módulo, alcance y sensibles), borrar con ROL-R4 y ROL-R5.
@@ -622,8 +639,8 @@ cuando el backend agrega los endpoints de plataforma.
   unidades, cambio de rol o motivo, link al registro, filtro por tipo y
   fechas. Usa el permiso nuevo `audit.view` (pedido BN6), que ya está en el
   catálogo del panel y en la plantilla Administrador.
-- Datos simulados: el equipo son las cuentas de demostración más un cajero
-  suspendido y dos invitaciones (una vencida). La auditoría se arma con las
+- Datos simulados: el equipo son las cuentas de demostración (con su correo)
+  más un cajero suspendido. La auditoría se arma con las
   otras demos (anulaciones, devoluciones, ajustes de stock, cierres con
   diferencia) más los cambios hechos en Equipo y Roles. Cambiar el rol de una
   cuenta de demostración no cambia lo que puede hacer al entrar (las sesiones
@@ -839,6 +856,27 @@ Detalle en [panel-negocio.md](panel-negocio.md) §7 y
 5. `GET /v1/admin/me` (BP1).
 6. Swagger JSON (`/docs-json`) disponible en desarrollo y staging para generar
    los tipos.
+
+Encontrado al conectar los módulos (2026-12-16). Bugs:
+
+- `GET /v1/products?stockLevel=outOfStock` responde 500 (Postgres 42P18: el
+  parámetro no tiene tipo). El panel pide `low,outOfStock` y filtra.
+- El `note` de un lote de movimientos de stock no se guarda (sale `null`).
+
+Huecos que el panel rodea del lado del cliente y convendría tener en la API:
+
+| Falta | Hoy el panel |
+|---|---|
+| `/v1/inventory-counts` (conteos) | Los deja simulados (`counts`) |
+| Totales y resumen de ventas por rango (BN17) | Recorre `/sales` (hasta 2.000) |
+| Filtro `customerId` en `/orders` | Recorre hasta 10 páginas |
+| Filtro por caja en `/sales` | Filtra la página |
+| `sort` en `/customers` | Usa el orden del backend |
+| Quitar el QR de un método de pago | Avisa que no se puede |
+| Quién creó, recibió o canceló (traspasos y órdenes de compra), quién confirmó una orden | No lo muestra |
+| `orderCount` y saldo por proveedor (BN21) | Recorre órdenes y `/payables` |
+| Nombre en `member.removed` de la auditoría | Lo toma de otra entrada o dice "una persona" |
+| `GET /v1/admin/me` (superadmin) | El superadmin no entra con la API real |
 
 ## 12. Decisiones abiertas
 

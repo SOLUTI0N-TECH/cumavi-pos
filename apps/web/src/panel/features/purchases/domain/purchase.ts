@@ -136,7 +136,7 @@ export interface PurchaseOrderInput {
   note: string | null;
   discount: number;
   tax: number;
-  lines: { id: string; variantId: string; quantity: number; unitCost: number; discount: number }[];
+  lines: { id: string; productId: string; variantId: string; quantity: number; unitCost: number; discount: number }[];
 }
 
 export interface ReceiptInput {

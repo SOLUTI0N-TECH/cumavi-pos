@@ -54,10 +54,9 @@ export const panelKeys = {
     ['panel', businessId, 'orders', 'list', branchId, query] as const,
   order: (businessId: string, orderId: string) => ['panel', businessId, 'orders', 'detail', orderId] as const,
   onlineStore: (businessId: string) => ['panel', businessId, 'online-store'] as const,
-  /** Team of the business: members and invitations change together with roles. */
+  /** Team of the business: members change together with roles. */
   team: (businessId: string) => ['panel', businessId, 'team'] as const,
   members: (businessId: string) => ['panel', businessId, 'team', 'members'] as const,
-  invitations: (businessId: string) => ['panel', businessId, 'team', 'invitations'] as const,
   audit: (businessId: string, query: object) => ['panel', businessId, 'audit', query] as const,
   /** Suppliers, orders and payables change together: a receipt or a payment refreshes all of it. */
   purchases: (businessId: string) => ['panel', businessId, 'purchases'] as const,

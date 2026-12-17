@@ -6,10 +6,10 @@ import {
   STOCK_PERMISSIONS,
 } from '@/panel/features/session/data/demo-accounts';
 import { ALL_PERMISSIONS } from '@/panel/features/session/domain/permission-catalog';
-import type { Invitation, Member } from '../domain/member';
+import type { Member } from '../domain/member';
 
 // Demo team of a business: its roles, members (the demo accounts, plus one
-// suspended cashier), pending invitations and the audit entries of team and
+// suspended cashier) and the audit entries of team and
 // role changes. Roles and Equipo read and change this same state.
 //
 // Demo limit: changing someone's role here does not change what that demo
@@ -20,7 +20,6 @@ export type StoredRole = Omit<Role, 'memberCount'>;
 export interface TeamState {
   roles: StoredRole[];
   members: Member[];
-  invitations: Invitation[];
   log: AuditEntry[];
 }
 
@@ -76,6 +75,7 @@ function seed(businessId: string, now: number): TeamState {
           id: 'membership-owner-patitas',
           userId: 'user-owner',
           name: 'Valeria Quispe',
+          email: 'duena@illimani.test',
           phone: '76543210',
           role: { id: roles[0]!.id, name: roles[0]!.name },
           isOwner: true,
@@ -85,11 +85,10 @@ function seed(businessId: string, now: number): TeamState {
           joinedAt: ago(200),
         },
       ],
-      invitations: [],
       log: [],
     };
   }
-  if (businessId !== 'business-illimani') return { roles: templateRoles(businessId), members: [], invitations: [], log: [] };
+  if (businessId !== 'business-illimani') return { roles: templateRoles(businessId), members: [], log: [] };
   const roles = templateRoles('illimani');
   const [admin, manager, cashier, stock] = roles as [StoredRole, StoredRole, StoredRole, StoredRole];
   const ref = (role: StoredRole) => ({ id: role.id, name: role.name });
@@ -100,6 +99,7 @@ function seed(businessId: string, now: number): TeamState {
         id: 'membership-owner',
         userId: 'user-owner',
         name: 'Valeria Quispe',
+        email: 'duena@illimani.test',
         phone: '76543210',
         role: ref(admin),
         isOwner: true,
@@ -112,6 +112,7 @@ function seed(businessId: string, now: number): TeamState {
         id: 'membership-manager',
         userId: 'user-manager',
         name: 'Carla Mamani',
+        email: 'encargado@illimani.test',
         phone: '76543211',
         role: ref(manager),
         isOwner: false,
@@ -124,6 +125,7 @@ function seed(businessId: string, now: number): TeamState {
         id: 'membership-cashier',
         userId: 'user-cashier',
         name: 'Jorge Choque',
+        email: 'cajero@illimani.test',
         phone: '76543212',
         role: ref(cashier),
         isOwner: false,
@@ -136,6 +138,7 @@ function seed(businessId: string, now: number): TeamState {
         id: 'membership-stock',
         userId: 'user-stock',
         name: 'Rosa Condori',
+        email: 'almacen@illimani.test',
         phone: '76543213',
         role: ref(stock),
         isOwner: false,
@@ -148,6 +151,7 @@ function seed(businessId: string, now: number): TeamState {
         id: 'membership-former',
         userId: 'user-former',
         name: 'Miguel Ticona',
+        email: 'miguel.ticona@gmail.com',
         phone: '76543214',
         role: ref(cashier),
         isOwner: false,
@@ -155,28 +159,6 @@ function seed(businessId: string, now: number): TeamState {
         branchIds: ['branch-c1'],
         status: 'suspended',
         joinedAt: ago(150),
-      },
-    ],
-    invitations: [
-      {
-        id: 'invitation-1',
-        phone: '71122334',
-        role: ref(cashier),
-        allBranches: false,
-        branchIds: ['branch-c2'],
-        invitedBy: 'Valeria Quispe',
-        createdAt: ago(2),
-        expiresAt: new Date(now + 5 * DAY).toISOString(),
-      },
-      {
-        id: 'invitation-2',
-        phone: '72233445',
-        role: ref(stock),
-        allBranches: false,
-        branchIds: ['branch-c1'],
-        invitedBy: 'Valeria Quispe',
-        createdAt: ago(9),
-        expiresAt: ago(2),
       },
     ],
     log: [
@@ -200,7 +182,7 @@ function seed(businessId: string, now: number): TeamState {
         action: 'member.invited',
         actorName: 'Valeria Quispe',
         branchId: null,
-        target: '7223 3445',
+        target: 'Rosa Condori',
         targetPath: 'configuracion/equipo/',
         note: null,
         amount: null,
@@ -214,7 +196,7 @@ function seed(businessId: string, now: number): TeamState {
         action: 'member.invited',
         actorName: 'Valeria Quispe',
         branchId: null,
-        target: '7112 2334',
+        target: 'Jorge Choque',
         targetPath: 'configuracion/equipo/',
         note: null,
         amount: null,

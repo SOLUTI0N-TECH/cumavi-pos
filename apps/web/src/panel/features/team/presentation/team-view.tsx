@@ -17,49 +17,44 @@ import {
   StatusPill,
   Switch,
 } from '@cumavi-pos/ui';
-import { Ban, MessageCircle, MoreHorizontal, Pencil, RotateCcw, Trash2, UserCheck, UserPlus, Users } from 'lucide-react';
+import { Ban, Copy, KeyRound, MoreHorizontal, Pencil, Trash2, UserCheck, UserPlus, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useState, useSyncExternalStore } from 'react';
+import { type FormEvent, useState } from 'react';
 import { toast } from 'sonner';
 
-import { formatPhone, normalizePhone } from '@/features/ordering/domain/bolivian-phone';
 import { useActiveBusiness } from '@/panel/features/business/presentation/active-business';
 import { useBranches } from '@/panel/features/branches/presentation/use-branches';
-import { whatsappLink } from '@/panel/features/customers/domain/customer';
 import { useRoles } from '@/panel/features/roles/presentation/use-roles';
 import { SelectField, TextField } from '@/panel/shared/form-fields';
 import { LoadError, PageSkeleton, RequirePermission } from '@/panel/shared/list-states';
-import { useDateTime } from '@/panel/shared/use-date-time';
 import { useErrorText } from '@/panel/shared/use-error-text';
 import { useValidationText } from '@/panel/shared/use-validation-text';
-import {
-  branchesProblem,
-  daysLeft,
-  INVITATION_DAYS,
-  type Invitation,
-  invitationProblem,
-  isExpired,
-  isManageable,
-  type Member,
-} from '../domain/member';
-import { useInvitations, useMembers, useTeamMutations } from './use-team';
+import { branchesProblem, isManageable, type Member, newMemberProblem } from '../domain/member';
+import { useMembers, useTeamMutations } from './use-team';
 
-/** Configuración → Equipo (N8): members, their role and branches, and invitations. */
+/** A temporary password to show once: after adding someone or resetting theirs. */
+interface Handover {
+  name: string;
+  email: string | null;
+  password: string | null;
+}
+
+/** Configuración → Equipo (N8): members, their role and branches. */
 export function TeamView() {
   const t = useTranslations('panel.team');
   const { can } = useActiveBusiness();
   const members = useMembers();
-  const invitations = useInvitations(can('member.view'));
-  const [inviting, setInviting] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [handover, setHandover] = useState<Handover | null>(null);
 
   return (
     <RequirePermission anyOf={['member.view']}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-[15px] text-secondary">{t('description')}</p>
         {can('member.invite') && (
-          <Button size="sm" onClick={() => setInviting(true)}>
+          <Button size="sm" onClick={() => setAdding(true)}>
             <UserPlus className="size-4" />
-            {t('invite')}
+            {t('add')}
           </Button>
         )}
       </div>
@@ -68,12 +63,12 @@ export function TeamView() {
       ) : members.isError ? (
         <LoadError error={members.error} onRetry={() => members.refetch()} />
       ) : (
-        <div className="flex flex-col gap-5">
-          <MembersCard members={members.data} />
-          <InvitationsCard invitations={invitations.data ?? []} loading={invitations.isPending} />
-        </div>
+        <MembersCard members={members.data} onHandover={setHandover} />
       )}
-      {inviting && members.data && <InviteDialog members={members.data} onClose={() => setInviting(false)} />}
+      {adding && members.data && (
+        <AddMemberDialog members={members.data} onClose={() => setAdding(false)} onAdded={setHandover} />
+      )}
+      {handover && <PasswordDialog {...handover} onClose={() => setHandover(null)} />}
     </RequirePermission>
   );
 }
@@ -88,12 +83,14 @@ function useAccessText() {
       : access.branchIds.map((id) => branches.data?.find((branch) => branch.id === id)?.name ?? id).join(', ');
 }
 
-function MembersCard({ members }: { members: Member[] }) {
+type MemberAction = 'suspend' | 'reactivate' | 'remove' | 'resetPassword';
+
+function MembersCard({ members, onHandover }: { members: Member[]; onHandover: (handover: Handover) => void }) {
   const t = useTranslations('panel.team');
   const { membership } = useActiveBusiness();
   const accessText = useAccessText();
   const [editing, setEditing] = useState<Member | null>(null);
-  const [confirm, setConfirm] = useState<{ member: Member; action: 'suspend' | 'reactivate' | 'remove' } | null>(null);
+  const [confirm, setConfirm] = useState<{ member: Member; action: MemberAction } | null>(null);
 
   return (
     <Card>
@@ -113,7 +110,7 @@ function MembersCard({ members }: { members: Member[] }) {
                   {member.status === 'suspended' && <StatusPill tone="error">{t('suspended')}</StatusPill>}
                 </span>
                 <span className="truncate text-[13px] text-secondary">
-                  {[member.role.name, accessText(member), formatPhone(member.phone)].join(' · ')}
+                  {[member.role.name, accessText(member), member.email].filter(Boolean).join(' · ')}
                 </span>
               </span>
               {isManageable(member, membership.id) && (
@@ -129,7 +126,7 @@ function MembersCard({ members }: { members: Member[] }) {
       )}
       <p className="mt-3 text-[13px] text-secondary">{t('ownerNote')}</p>
       {editing && <AccessDialog member={editing} onClose={() => setEditing(null)} />}
-      {confirm && <MemberConfirm {...confirm} onClose={() => setConfirm(null)} />}
+      {confirm && <MemberConfirm {...confirm} onClose={() => setConfirm(null)} onHandover={onHandover} />}
     </Card>
   );
 }
@@ -141,7 +138,7 @@ function MemberActions({
 }: {
   member: Member;
   onEdit: () => void;
-  onConfirm: (action: 'suspend' | 'reactivate' | 'remove') => void;
+  onConfirm: (action: MemberAction) => void;
 }) {
   const t = useTranslations('panel.team');
   const { can } = useActiveBusiness();
@@ -172,6 +169,10 @@ function MemberActions({
                 {t('reactivate')}
               </DropdownMenuItem>
             )}
+            <DropdownMenuItem onSelect={() => onConfirm('resetPassword')}>
+              <KeyRound className="size-4" />
+              {t('resetPassword')}
+            </DropdownMenuItem>
           </>
         )}
         {can('member.remove') && (
@@ -192,15 +193,17 @@ function MemberConfirm({
   member,
   action,
   onClose,
+  onHandover,
 }: {
   member: Member;
-  action: 'suspend' | 'reactivate' | 'remove';
+  action: MemberAction;
   onClose: () => void;
+  onHandover: (handover: Handover) => void;
 }) {
   const t = useTranslations('panel.team');
   const common = useTranslations('panel.common');
   const errorText = useErrorText();
-  const { update, remove } = useTeamMutations();
+  const { update, remove, resetPassword } = useTeamMutations();
   return (
     <ConfirmDialog
       open
@@ -213,6 +216,11 @@ function MemberConfirm({
       tone={action === 'reactivate' ? 'primary' : 'danger'}
       errorText={errorText}
       onConfirm={async () => {
+        if (action === 'resetPassword') {
+          const password = await resetPassword.mutateAsync(member.id);
+          onHandover({ name: member.name, email: member.email, password });
+          return;
+        }
         if (action === 'remove') await remove.mutateAsync(member.id);
         else await update.mutateAsync({ id: member.id, patch: { status: action === 'suspend' ? 'suspended' : 'active' } });
         toast.success(t(`confirm.${action}.done`, { name: member.name }));
@@ -289,16 +297,25 @@ function AccessFields({
   );
 }
 
-function InviteDialog({ members, onClose }: { members: Member[]; onClose: () => void }) {
+function AddMemberDialog({
+  members,
+  onClose,
+  onAdded,
+}: {
+  members: Member[];
+  onClose: () => void;
+  onAdded: (handover: Handover) => void;
+}) {
   const t = useTranslations('panel.team.form');
   const common = useTranslations('panel.common');
   const errorText = useErrorText();
-  const { invite } = useTeamMutations();
-  const [phone, setPhone] = useState('');
+  const { add } = useTeamMutations();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [access, setAccess] = useState({ roleId: '', allBranches: false, branchIds: [] as string[] });
   const [submitted, setSubmitted] = useState(false);
-  const input = { phone, ...access };
-  const problem = invitationProblem(input, members);
+  const input = { name, email, ...access };
+  const problem = newMemberProblem(input, members);
   const shown = submitted ? problem : null;
 
   async function submit(event: FormEvent) {
@@ -306,27 +323,37 @@ function InviteDialog({ members, onClose }: { members: Member[]; onClose: () => 
     setSubmitted(true);
     if (problem) return;
     try {
-      await invite.mutateAsync({ ...input, phone: normalizePhone(phone) });
-      toast.success(t('invited', { phone: formatPhone(phone) }));
+      const { member, temporaryPassword } = await add.mutateAsync(input);
+      toast.success(t('added', { name: member.name }));
       onClose();
+      onAdded({ name: member.name, email: member.email, password: temporaryPassword });
     } catch (error) {
       toast.error(errorText(error));
     }
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !invite.isPending && onClose()} title={t('inviteTitle')} closeLabel={common('close')}>
+    <Dialog open onOpenChange={(open) => !open && !add.isPending && onClose()} title={t('addTitle')} closeLabel={common('close')}>
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
-        <p className="text-[15px] text-secondary">{t('inviteHint', { days: INVITATION_DAYS })}</p>
+        <p className="text-[15px] text-secondary">{t('addHint')}</p>
         <TextField
-          id="invite-phone"
-          label={t('phone')}
-          inputMode="tel"
+          id="member-name"
+          label={t('name')}
           autoFocus
           autoComplete="off"
-          value={phone}
-          error={shown === 'invalidMobileNumber' || shown === 'alreadyMember' ? shown : undefined}
-          onChange={(event) => setPhone(event.target.value)}
+          value={name}
+          error={shown === 'nameRequired' ? shown : undefined}
+          onChange={(event) => setName(event.target.value)}
+        />
+        <TextField
+          id="member-email"
+          label={t('email')}
+          type="email"
+          inputMode="email"
+          autoComplete="off"
+          value={email}
+          error={shown === 'invalidEmail' || shown === 'alreadyMember' ? shown : undefined}
+          onChange={(event) => setEmail(event.target.value)}
         />
         <AccessFields
           {...access}
@@ -334,14 +361,55 @@ function InviteDialog({ members, onClose }: { members: Member[]; onClose: () => 
           onChange={(changes) => setAccess((current) => ({ ...current, ...changes }))}
         />
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button variant="ghost" onClick={onClose} disabled={invite.isPending}>
+          <Button variant="ghost" onClick={onClose} disabled={add.isPending}>
             {common('cancel')}
           </Button>
-          <Button type="submit" loading={invite.isPending}>
-            {t('send')}
+          <Button type="submit" loading={add.isPending}>
+            {t('submit')}
           </Button>
         </div>
       </form>
+    </Dialog>
+  );
+}
+
+/** The temporary password, shown once, to share with the person. */
+function PasswordDialog({ name, email, password, onClose }: Handover & { onClose: () => void }) {
+  const t = useTranslations('panel.team.password');
+  const common = useTranslations('panel.common');
+
+  async function copy() {
+    if (!password) return;
+    try {
+      await navigator.clipboard.writeText(password);
+      toast.success(t('copied'));
+    } catch {
+      toast.error(t('copyFailed'));
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()} title={t('title', { name })} closeLabel={common('close')}>
+      <div className="flex flex-col gap-4">
+        {password ? (
+          <>
+            <p className="text-[15px] text-secondary">{t('hint', { name, email: email ?? '' })}</p>
+            <div className="flex items-center gap-2 rounded-xl border border-divider bg-surface-muted p-3">
+              <code className="flex-1 font-mono text-lg font-semibold tracking-wide">{password}</code>
+              <Button size="sm" variant="secondary" onClick={copy}>
+                <Copy className="size-4" />
+                {t('copy')}
+              </Button>
+            </div>
+            <p className="text-[13px] text-secondary">{t('once')}</p>
+          </>
+        ) : (
+          <p className="text-[15px] text-secondary">{t('existing', { name })}</p>
+        )}
+        <div className="flex justify-end">
+          <Button onClick={onClose}>{t('done')}</Button>
+        </div>
+      </div>
     </Dialog>
   );
 }
@@ -386,113 +454,5 @@ function AccessDialog({ member, onClose }: { member: Member; onClose: () => void
         </div>
       </form>
     </Dialog>
-  );
-}
-
-const noSubscription = () => () => {};
-
-function InvitationsCard({ invitations, loading }: { invitations: Invitation[]; loading: boolean }) {
-  const t = useTranslations('panel.team');
-  const common = useTranslations('panel.common');
-  const errorText = useErrorText();
-  const dateTime = useDateTime();
-  const accessText = useAccessText();
-  const { business, can } = useActiveBusiness();
-  const { invite, revoke } = useTeamMutations();
-  const [revoking, setRevoking] = useState<Invitation | null>(null);
-  const origin = useSyncExternalStore(noSubscription, () => window.location.origin, () => '');
-
-  async function resend(invitation: Invitation) {
-    try {
-      await invite.mutateAsync({
-        phone: invitation.phone,
-        roleId: invitation.role.id,
-        allBranches: invitation.allBranches,
-        branchIds: invitation.branchIds,
-      });
-      toast.success(t('invitations.resent', { phone: formatPhone(invitation.phone) }));
-    } catch (error) {
-      toast.error(errorText(error));
-    }
-  }
-
-  return (
-    <Card>
-      <CardHeader title={t('invitations.title')} description={t('invitations.hint')} />
-      {loading ? (
-        <PageSkeleton blocks={1} />
-      ) : invitations.length === 0 ? (
-        <p className="text-sm text-secondary">{t('invitations.none')}</p>
-      ) : (
-        <ul className="flex flex-col divide-y divide-divider-soft">
-          {invitations.map((invitation) => {
-            const expired = isExpired(invitation);
-            const message = t('invitations.message', {
-              business: business.name,
-              role: invitation.role.name,
-              url: `${origin}/panel/ingresar/`,
-              phone: formatPhone(invitation.phone),
-            });
-            return (
-              <li key={invitation.id} className="flex flex-wrap items-center gap-3 py-3">
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold">{formatPhone(invitation.phone)}</span>
-                    {expired ? (
-                      <StatusPill tone="error">{t('invitations.expired')}</StatusPill>
-                    ) : (
-                      <StatusPill tone="warning">{t('invitations.daysLeft', { count: daysLeft(invitation) })}</StatusPill>
-                    )}
-                  </span>
-                  <span className="text-[13px] text-secondary">
-                    {[invitation.role.name, accessText(invitation), t('invitations.by', { name: invitation.invitedBy, date: dateTime(invitation.createdAt, { withTime: false }) })].join(' · ')}
-                  </span>
-                </span>
-                {can('member.invite') && (
-                  <span className="flex flex-wrap gap-2">
-                    {expired ? (
-                      <Button size="sm" variant="secondary" loading={invite.isPending} onClick={() => resend(invitation)}>
-                        <RotateCcw className="size-4" />
-                        {t('invitations.resend')}
-                      </Button>
-                    ) : (
-                      <a
-                        href={whatsappLink(invitation.phone, message)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex h-9 items-center gap-2 rounded-full border border-border-soft px-4 text-sm font-semibold transition-colors hover:border-ink"
-                      >
-                        <MessageCircle className="size-4" />
-                        {t('invitations.share')}
-                      </a>
-                    )}
-                    <Button size="sm" variant="ghost" onClick={() => setRevoking(invitation)}>
-                      {t('invitations.revoke')}
-                    </Button>
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {revoking && (
-        <ConfirmDialog
-          open
-          onOpenChange={(open) => !open && setRevoking(null)}
-          title={t('invitations.revokeTitle', { phone: formatPhone(revoking.phone) })}
-          message={t('invitations.revokeMessage')}
-          confirmLabel={t('invitations.revoke')}
-          cancelLabel={common('cancel')}
-          closeLabel={common('close')}
-          tone="danger"
-          errorText={errorText}
-          onConfirm={async () => {
-            await revoke.mutateAsync(revoking.id);
-            toast.success(t('invitations.revoked'));
-          }}
-        />
-      )}
-    </Card>
   );
 }

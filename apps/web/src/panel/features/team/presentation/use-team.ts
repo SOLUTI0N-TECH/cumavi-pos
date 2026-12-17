@@ -7,7 +7,7 @@ import { useActiveBusiness } from '@/panel/features/business/presentation/active
 import { useSignedInSession } from '@/panel/features/session/presentation/session-provider';
 import { panelKeys } from '@/panel/shared/query-keys';
 import { teamRepository } from '../data';
-import type { InvitationInput, MemberPatch } from '../domain/member';
+import type { MemberPatch, NewMemberInput } from '../domain/member';
 
 function useRepository() {
   const { api, business } = useActiveBusiness();
@@ -23,11 +23,6 @@ export function useMembers() {
   return useQuery({ queryKey: panelKeys.members(businessId), queryFn: () => repository.listMembers() });
 }
 
-export function useInvitations(enabled: boolean) {
-  const { repository, businessId } = useRepository();
-  return useQuery({ queryKey: panelKeys.invitations(businessId), queryFn: () => repository.listInvitations(), enabled });
-}
-
 /** Team changes move role counts and the audit log: refresh them too. */
 export function useTeamMutations() {
   const { repository, businessId } = useRepository();
@@ -39,8 +34,8 @@ export function useTeamMutations() {
       queryClient.invalidateQueries({ queryKey: ['panel', businessId, 'audit'] }),
     ]);
   return {
-    invite: useMutation({ mutationFn: (input: InvitationInput) => repository.invite(input), onSuccess: refresh }),
-    revoke: useMutation({ mutationFn: (id: string) => repository.revokeInvitation(id), onSuccess: refresh }),
+    add: useMutation({ mutationFn: (input: NewMemberInput) => repository.addMember(input), onSuccess: refresh }),
+    resetPassword: useMutation({ mutationFn: (id: string) => repository.resetPassword(id) }),
     update: useMutation({
       mutationFn: ({ id, patch }: { id: string; patch: MemberPatch }) => repository.updateMember(id, patch),
       onSuccess: refresh,

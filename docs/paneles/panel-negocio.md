@@ -223,7 +223,7 @@ agrupación (día, semana, mes). Todos se exportan a CSV y Excel.
 | Ajustes | Actualización del costo, días para devolver, umbral de bajo stock, vender sin sesión de caja | `business.settings` | `/v1/business/settings` | B1 ✔ |
 | Sucursales y cajas | Lista, crear, editar, principal, activar o desactivar, horarios, cajas | `branch.manage`, `cash_register.manage` | `/v1/branches…`, `/v1/cash-registers/{id}` | B1 ✔ |
 | Métodos de pago | Crear, editar, ordenar, activar, imagen del QR, datos para la web, pide referencia | `payment_method.manage` | `/v1/payment-methods…` | B4 |
-| Equipo | Miembros, invitar por celular (link para WhatsApp), rol y sucursales, suspender, quitar, invitaciones pendientes | `member.*` | `/v1/members…` | B8 |
+| Equipo | Miembros, agregar por correo con contraseña temporal, restablecer contraseña, rol y sucursales, suspender, quitar | `member.*` | `/v1/members…` | B8 |
 | Roles | Lista; matriz de permisos agrupada por módulo, con alcance (negocio o sucursal) y marca de sensibles; crear desde plantilla; borrar | `role.manage` | `/v1/roles`, `/v1/permissions` | B8 (lectura con B1) |
 | Plan y suscripción | Estado y días de prueba, plan, próximo pago y cómo pagar (QR, cuenta, WhatsApp de Cumavi), informar un pago con referencia o foto, cobros; aviso arriba del panel | dueño | BN10, BN30 (§7.11) | B11 |
 | Auditoría | Acciones sensibles (anulaciones, ajustes, cambios de rol y de equipo) con filtros | nuevo permiso, §7 | §7 | B8 |

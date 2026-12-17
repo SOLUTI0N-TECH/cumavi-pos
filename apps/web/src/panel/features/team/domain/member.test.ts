@@ -8,7 +8,7 @@ import { deleteBlocker, roleProblem } from '@/panel/features/roles/domain/role';
 import { mockSalesState, resetMockSales } from '@/panel/features/sales/data/demo-sales';
 import { MockTeamRepository } from '../data/mock-team-repository';
 import { resetMockTeam } from '../data/demo-team';
-import { branchesProblem, daysLeft, invitationProblem, isExpired, isManageable } from './member';
+import { branchesProblem, isManageable, newMemberProblem } from './member';
 
 const BUSINESS = 'business-illimani';
 const noDelay = async () => {};
@@ -16,20 +16,16 @@ const team = () => new MockTeamRepository(BUSINESS, 'Valeria Quispe', noDelay);
 const roles = () => new MockRolesRepository(BUSINESS, noDelay, 'Valeria Quispe');
 
 describe('team rules', () => {
-  it('checks invitations and branch access (USR-R3, USR-R4)', () => {
-    const members = [{ phone: '76543211' }];
-    const input = { phone: '7112 2334', roleId: 'r', allBranches: false, branchIds: ['c1'] };
-    expect(invitationProblem(input, members)).toBeNull();
-    expect(invitationProblem({ ...input, phone: '2412345' }, members)).toBe('invalidMobileNumber');
-    expect(invitationProblem({ ...input, phone: '+591 76543211' }, members)).toBe('alreadyMember');
-    expect(invitationProblem({ ...input, branchIds: [] }, members)).toBe('branchesRequired');
+  it('checks a new member and branch access (USR-R4)', () => {
+    const members = [{ email: 'cajero@illimani.test' }];
+    const input = { name: 'Ana Choque', email: 'ana@gmail.com', roleId: 'r', allBranches: false, branchIds: ['c1'] };
+    expect(newMemberProblem(input, members)).toBeNull();
+    expect(newMemberProblem({ ...input, name: 'An' }, members)).toBe('nameRequired');
+    expect(newMemberProblem({ ...input, email: 'ana@' }, members)).toBe('invalidEmail');
+    expect(newMemberProblem({ ...input, email: ' Cajero@Illimani.test ' }, members)).toBe('alreadyMember');
+    expect(newMemberProblem({ ...input, roleId: '' }, members)).toBe('roleRequired');
+    expect(newMemberProblem({ ...input, branchIds: [] }, members)).toBe('branchesRequired');
     expect(branchesProblem({ allBranches: true, branchIds: [] })).toBeNull();
-  });
-
-  it('counts the days of an invitation', () => {
-    const now = Date.parse('2026-10-17T12:00:00Z');
-    expect(daysLeft({ expiresAt: '2026-10-22T13:00:00Z' }, now)).toBe(5);
-    expect(isExpired({ expiresAt: '2026-10-17T11:00:00Z' }, now)).toBe(true);
   });
 
   it('never lets the panel change the owner or the person using it (USR-R2)', () => {
@@ -59,18 +55,25 @@ describe('demo team, roles and audit', () => {
     resetMockSales(BUSINESS);
   });
 
-  it('invites, replaces a pending invitation and keeps the owner untouchable', async () => {
-    const before = await team().listInvitations();
-    await team().invite({ phone: '71122334', roleId: 'illimani-role-stock', allBranches: true, branchIds: [] });
-    const after = await team().listInvitations();
-    expect(after).toHaveLength(before.length);
-    expect(after.find((invitation) => invitation.phone === '71122334')?.role.name).toBe('Almacén');
+  it('adds people with a temporary password and keeps the owner untouchable', async () => {
+    const before = await team().listMembers();
+    const added = await team().addMember({
+      name: 'Ana Choque',
+      email: 'Ana.Choque@gmail.com',
+      roleId: 'illimani-role-stock',
+      allBranches: true,
+      branchIds: [],
+    });
+    expect(added.temporaryPassword).toMatch(/^Cumavi-\d{4}$/);
+    expect(added.member).toMatchObject({ email: 'ana.choque@gmail.com', role: { name: 'Almacén' } });
+    expect(await team().listMembers()).toHaveLength(before.length + 1);
+    await expect(team().resetPassword(added.member.id)).resolves.toMatch(/^Cumavi-/);
     await expect(team().updateMember('membership-owner', { status: 'suspended' })).rejects.toMatchObject({
       code: 'lastOwnerCannotLeave',
     });
-    await expect(team().invite({ phone: '76543212', roleId: 'illimani-role-stock', allBranches: true, branchIds: [] })).rejects.toMatchObject({
-      code: 'alreadyMember',
-    });
+    await expect(
+      team().addMember({ name: 'Jorge Choque', email: 'cajero@illimani.test', roleId: 'illimani-role-stock', allBranches: true, branchIds: [] }),
+    ).rejects.toMatchObject({ code: 'businessAlreadyRegistered' });
   });
 
   it('counts members per role and protects roles in use', async () => {

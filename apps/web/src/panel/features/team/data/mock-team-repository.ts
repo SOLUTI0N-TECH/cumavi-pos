@@ -1,15 +1,13 @@
 import { ApiError } from '@cumavi-pos/api-client';
 
-import { formatPhone, normalizePhone } from '@/features/ordering/domain/bolivian-phone';
 import { mockDelay } from '@/panel/shared/mock-delay';
 import {
   branchesProblem,
-  INVITATION_DAYS,
-  type Invitation,
-  type InvitationInput,
-  invitationProblem,
   type Member,
   type MemberPatch,
+  type NewMember,
+  type NewMemberInput,
+  newMemberProblem,
   type TeamRepository,
 } from '../domain/member';
 import { logTeamChange, mockTeamState } from './demo-team';
@@ -17,9 +15,13 @@ import { logTeamChange, mockTeamState } from './demo-team';
 // Demo team with the rules of usuarios.md §4 (USR-R1 to USR-R5); each change
 // is written to the demo audit log.
 
-const DAY = 24 * 60 * 60 * 1000;
 const error = (status: number, code: string) => new ApiError({ status, code, message: code });
 let counter = 0;
+
+/** A readable demo password, like the backend's temporary ones. */
+function temporaryPassword(): string {
+  return `Cumavi-${Math.floor(1000 + Math.random() * 9000)}`;
+}
 
 export class MockTeamRepository implements TeamRepository {
   constructor(
@@ -35,47 +37,43 @@ export class MockTeamRepository implements TeamRepository {
     );
   }
 
-  async listInvitations(): Promise<Invitation[]> {
-    await this.delay();
-    return structuredClone(mockTeamState(this.businessId).invitations).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  }
-
-  async invite(input: InvitationInput): Promise<Invitation> {
+  async addMember(input: NewMemberInput): Promise<NewMember> {
     await this.delay();
     const state = mockTeamState(this.businessId);
-    const problem = invitationProblem(input, state.members);
-    if (problem === 'alreadyMember') throw error(409, problem);
+    const problem = newMemberProblem(input, state.members);
+    if (problem === 'alreadyMember') throw error(409, 'businessAlreadyRegistered');
     if (problem) throw error(422, problem);
     const role = this.role(input.roleId);
-    const phone = normalizePhone(input.phone);
-    const now = Date.now();
-    const invitation: Invitation = {
-      id: `invitation-${(counter += 1)}`,
-      phone,
+    const id = `membership-new-${(counter += 1)}`;
+    const member: Member = {
+      id,
+      userId: `user-new-${counter}`,
+      name: input.name.trim(),
+      email: input.email.trim().toLowerCase(),
+      phone: null,
       role: { id: role.id, name: role.name },
+      isOwner: false,
       allBranches: input.allBranches,
       branchIds: input.allBranches ? [] : [...input.branchIds],
-      invitedBy: this.actorName,
-      createdAt: new Date(now).toISOString(),
-      expiresAt: new Date(now + INVITATION_DAYS * DAY).toISOString(),
+      status: 'active',
+      joinedAt: new Date().toISOString(),
     };
-    // USR-R3: a new invitation replaces the pending one of the same phone.
-    state.invitations = [...state.invitations.filter((candidate) => candidate.phone !== phone), invitation];
+    state.members = [...state.members, member];
     logTeamChange(state, {
       action: 'member.invited',
       actorName: this.actorName,
-      target: formatPhone(phone),
+      target: member.name,
       targetPath: 'configuracion/equipo/',
       to: role.name,
     });
-    return structuredClone(invitation);
+    return { member: structuredClone(member), temporaryPassword: temporaryPassword() };
   }
 
-  async revokeInvitation(id: string): Promise<void> {
+  async resetPassword(id: string): Promise<string> {
     await this.delay();
-    const state = mockTeamState(this.businessId);
-    if (!state.invitations.some((invitation) => invitation.id === id)) throw error(404, 'invitationNotFound');
-    state.invitations = state.invitations.filter((invitation) => invitation.id !== id);
+    const member = this.member(id);
+    if (member.isOwner) throw error(409, 'lastOwnerCannotLeave');
+    return temporaryPassword();
   }
 
   async updateMember(id: string, patch: MemberPatch): Promise<Member> {

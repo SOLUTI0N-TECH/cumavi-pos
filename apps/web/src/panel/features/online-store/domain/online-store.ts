@@ -22,7 +22,8 @@ export interface OnlineStoreSettings {
   showOutOfStock: boolean;
 }
 
-export type OnlineStorePatch = Partial<Omit<OnlineStoreSettings, 'bannerUrl'>> & { bannerFileId?: null };
+/** `bannerFileId`: a file uploaded for the banner, or null to remove it. */
+export type OnlineStorePatch = Partial<Omit<OnlineStoreSettings, 'bannerUrl'>> & { bannerFileId?: string | null };
 
 export interface OnlineStoreRepository {
   get(): Promise<OnlineStoreSettings>;
