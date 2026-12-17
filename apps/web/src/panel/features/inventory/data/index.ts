@@ -5,7 +5,7 @@ import { usesMockData } from '@/panel/shared/config';
 import { mockDelay } from '@/panel/shared/mock-delay';
 import type { CountsRepository } from '../domain/count';
 import type { InventoryRepository } from '../domain/stock';
-import { HttpCountsRepository } from './http-counts-repository';
+import { BrowserCountsRepository } from './browser-counts-repository';
 import { HttpInventoryRepository } from './http-inventory-repository';
 import { MockCountsRepository } from './mock-counts-repository';
 import { MockInventoryRepository } from './mock-inventory-repository';
@@ -28,9 +28,13 @@ export function inventoryRepository(
     : new HttpInventoryRepository(api);
 }
 
-/** Counts of the active branch; `api` carries it like the inventory one. */
+/**
+ * Counts of the active branch; `api` carries it like the inventory one.
+ * Without `/v1/inventory-counts` in the backend, the count in progress lives
+ * in this browser and applying it records real stock adjustments.
+ */
 export function countsRepository(api: ApiClient, businessId: string, branchId: string | null, userName: string): CountsRepository {
   return usesMockData('counts')
     ? new MockCountsRepository(businessId, branchId, userName)
-    : new HttpCountsRepository(api);
+    : new BrowserCountsRepository(api, businessId, branchId, userName);
 }

@@ -2693,6 +2693,10 @@
         "expiredOwner": "Tu negocio está en solo lectura: nadie puede vender hasta que pagues la suscripción.",
         "expiredMember": "El negocio está en solo lectura: no se puede vender ni cambiar nada. Pide al dueño que pague la suscripción.",
         "open": "Ver plan y pagar"
+      },
+      "comingSoon": {
+        "title": "Muy pronto",
+        "message": "Aquí vas a ver tu plan, tus pagos y cuándo vence tu suscripción. Mientras tanto, usa el panel sin límites."
       }
     }
   },

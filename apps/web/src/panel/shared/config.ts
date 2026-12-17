@@ -41,3 +41,12 @@ export const panelConfig = {
 export function usesMockData(module: PanelModule): boolean {
   return dataSource === 'mock' || mockModules.has(module);
 }
+
+/**
+ * Whether the panel would show demo data inside a real business: the panel
+ * runs on the API but this module still has no backend. Such modules are
+ * hidden or shown as "coming soon" rather than with made-up numbers.
+ */
+export function awaitsBackend(module: PanelModule): boolean {
+  return dataSource === 'api' && mockModules.has(module);
+}

@@ -2,12 +2,13 @@
 
 import { Button, buttonClasses, Card, CardHeader, EmptyState, StatusPill, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@cumavi-pos/ui';
 import { formatMoney } from '@cumavi-pos/ui/money';
-import { AlertTriangle, Check, Clock, Copy, Lock, MessageCircle, QrCode, Send } from 'lucide-react';
+import { AlertTriangle, Check, Clock, Copy, Hourglass, Lock, MessageCircle, QrCode, Send } from 'lucide-react';
 import { useNow, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { useActiveBusiness } from '@/panel/features/business/presentation/active-business';
+import { awaitsBackend } from '@/panel/shared/config';
 import { LoadError, PageSkeleton } from '@/panel/shared/list-states';
 import { useDateTime } from '@/panel/shared/use-date-time';
 import { type BusinessInvoice, type BusinessSubscription, daysUntil } from '../domain/subscription';
@@ -19,7 +20,17 @@ const STATUS_TONES = { trialing: 'info', active: 'success', past_due: 'warning',
 /** Configuración → Plan y suscripción (N11): only the owner, who pays. */
 export function PlanView() {
   const t = useTranslations('panel.common');
+  const subscription = useTranslations('panel.subscription');
   const { membership } = useActiveBusiness();
+  if (awaitsBackend('subscription')) {
+    return (
+      <EmptyState
+        icon={<Hourglass className="size-7" />}
+        title={subscription('comingSoon.title')}
+        message={subscription('comingSoon.message')}
+      />
+    );
+  }
   if (!membership.isOwner) {
     return <EmptyState icon={<Lock className="size-7" />} title={t('noPermissionTitle')} message={t('noPermissionMessage')} />;
   }

@@ -58,11 +58,12 @@ export function useReportFilters() {
 }
 
 function useRepository() {
-  const { api, business, can } = useActiveBusiness();
+  const { api, business, branches, can } = useActiveBusiness();
   const financial = can('report.financial');
+  const branchIds = useMemo(() => branches.map((branch) => branch.id), [branches]);
   return useMemo(
-    () => ({ businessId: business.id, financial, repository: reportsRepository(api, business.id, financial) }),
-    [api, business.id, financial],
+    () => ({ businessId: business.id, financial, repository: reportsRepository(api, business.id, financial, branchIds) }),
+    [api, business.id, financial, branchIds],
   );
 }
 

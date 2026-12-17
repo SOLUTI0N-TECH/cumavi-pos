@@ -1,19 +1,23 @@
 'use client';
 
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { useActiveBusiness } from '@/panel/features/business/presentation/active-business';
-import { useSignedInSession } from '@/panel/features/session/presentation/session-provider';
+import { currentAccessToken, useSignedInSession } from '@/panel/features/session/presentation/session-provider';
+import { panelConfig, usesMockData } from '@/panel/shared/config';
 import { panelKeys } from '@/panel/shared/query-keys';
+import { connectRealtime } from '@/panel/shared/realtime';
 import { ordersRepository } from '../data';
 import type { OrderEdit, OrderQuery } from '../domain/order';
 
-/**
- * The board polls while the socket of B7 (`order.created`, `order.updated`)
- * is not wired; with it, this only backs up a lost connection.
- */
+/** How often the board asks for orders without the backend's socket (mock data or a lost connection). */
 export const BOARD_REFRESH_MS = 15_000;
+/** With the socket connected, polling only backs up a missed event. */
+export const BOARD_BACKUP_MS = 60_000;
+
+/** Backend events that change the orders of a branch. */
+const ORDER_EVENTS = ['order.created', 'order.updated'] as const;
 
 export function useOrdersRepository() {
   const { api, business, branch } = useActiveBusiness();
@@ -29,14 +33,44 @@ export function useOrdersRepository() {
   );
 }
 
-/** Open orders of the active branch (the board), refreshed every few seconds. */
+/**
+ * Listens to the backend's socket (`order.created`, `order.updated`) for the
+ * active branch and refreshes the orders at once. Returns whether it is connected.
+ */
+export function useOrdersRealtime(): boolean {
+  const { businessId, branchId } = useOrdersRepository();
+  const queryClient = useQueryClient();
+  const [connected, setConnected] = useState(false);
+
+  useEffect(() => {
+    if (usesMockData('orders') || !branchId) return;
+    const disconnect = connectRealtime({
+      apiUrl: panelConfig.apiUrl,
+      getToken: currentAccessToken,
+      businessId,
+      branchId,
+      events: ORDER_EVENTS,
+      onEvent: () => queryClient.invalidateQueries({ queryKey: panelKeys.orders(businessId) }),
+      onStatus: setConnected,
+    });
+    return () => {
+      disconnect();
+      setConnected(false);
+    };
+  }, [businessId, branchId, queryClient]);
+
+  return connected;
+}
+
+/** Open orders of the active branch (the board): at once with the socket, polled without it. */
 export function useBoardOrders() {
   const { repository, businessId, branchId } = useOrdersRepository();
+  const live = useOrdersRealtime();
   const query = { status: 'open' as const, limit: 100 };
   return useQuery({
     queryKey: panelKeys.orderList(businessId, branchId, query),
     queryFn: () => repository.list(query),
-    refetchInterval: BOARD_REFRESH_MS,
+    refetchInterval: live ? BOARD_BACKUP_MS : BOARD_REFRESH_MS,
     refetchIntervalInBackground: true,
     enabled: Boolean(branchId),
   });

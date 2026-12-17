@@ -59,6 +59,11 @@ const accessToken: { current: string | null } = { current: null };
 let coordinator: RenewalCoordinator<string | null> | null = null;
 const tokenListeners = new Set<(token: string | null) => void>();
 
+/** This page's access token, for clients that are not the API client (the realtime socket). */
+export function currentAccessToken(): string | null {
+  return accessToken.current;
+}
+
 function renewalCoordinator(): RenewalCoordinator<string | null> {
   coordinator ??= createRenewalCoordinator<string | null>({
     name: 'cumavi-panel-session',

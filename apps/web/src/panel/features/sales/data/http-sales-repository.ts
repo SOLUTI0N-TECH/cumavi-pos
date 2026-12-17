@@ -37,7 +37,7 @@ interface ApiMethodRef {
   isCash: boolean;
 }
 
-interface ApiReturn {
+export interface ApiReturn {
   id: string;
   saleId: string;
   saleNumber?: number;

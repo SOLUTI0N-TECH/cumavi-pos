@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 
 import { useActiveBusiness } from '@/panel/features/business/presentation/active-business';
 import { SubscriptionBanner } from '@/panel/features/subscription/presentation/subscription-banner';
+import { awaitsBackend } from '../config';
 import { AccountMenu } from './account-menu';
 import { BranchSwitcher } from './branch-switcher';
 import { NAV_GROUPS, type NavSection, sectionHref, sectionsFor } from './navigation';
@@ -68,7 +69,8 @@ export function PanelShell({ children }: { children: ReactNode }) {
 
   return (
     <AppShell sidebar={sidebar} topbar={topbar} menuLabel={t('shell.menu')} closeMenuLabel={t('shell.closeMenu')}>
-      <SubscriptionBanner />
+      {/* No plans or billing in the backend yet: no made-up trial notice for real businesses. */}
+      {!awaitsBackend('subscription') && <SubscriptionBanner />}
       {children}
     </AppShell>
   );

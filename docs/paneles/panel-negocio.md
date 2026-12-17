@@ -119,7 +119,7 @@ se puede conectar a la API real; antes se construye con datos simulados (ver
 
 | Pantalla | Qué hace | Permiso | API |
 |---|---|---|---|
-| Tablero | Columnas Nuevo / Confirmado / Listo, en tiempo real (socket `order.created`, `order.updated`), aviso sonoro y del navegador | `order.view` | `/v1/orders`, WS `/v1/ws` |
+| Tablero | Columnas Nuevo / Confirmado / Listo, en tiempo real (socket `order.created`, `order.updated`), aviso sonoro y del navegador | `order.view` | `/v1/orders`, socket `/realtime` |
 | Historial | Tabla con entregados y cancelados; filtros de estado, fecha, sucursal, origen (web o importado de WhatsApp) | `order.view` | `/v1/orders?status&from&to&cursor` |
 | Detalle | Cliente, líneas, total, método de pago elegido, recojo o envío, historial de estados, venta asociada | `order.view` | `/v1/orders/{id}` |
 | Acciones | Confirmar, marcar listo, cancelar con motivo, editar líneas (nuevo o confirmado), WhatsApp al cliente (mensaje prellenado), imprimir el pedido | `order.manage` | `POST /v1/orders/{id}/status`, `PATCH /v1/orders/{id}` |

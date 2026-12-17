@@ -27,7 +27,8 @@ export interface PanelCspOptions {
  * this request's nonce run, plus what they load ('strict-dynamic').
  */
 export function buildPanelCsp({ nonce, isDev, apiOrigin }: PanelCspOptions): string {
-  const connect = ["'self'", apiOrigin, isDev ? 'ws:' : null];
+  // The backend's socket (new orders in real time) uses ws:// or wss://.
+  const connect = ["'self'", apiOrigin, socketOriginOf(apiOrigin), isDev ? 'ws:' : null];
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
@@ -44,6 +45,14 @@ export function buildPanelCsp({ nonce, isDev, apiOrigin }: PanelCspOptions): str
     "frame-ancestors 'none'",
     ...(isDev ? [] : ['upgrade-insecure-requests']),
   ].join('; ');
+}
+
+/** `ws(s)://` origin of an http(s) origin, for connect-src. */
+export function socketOriginOf(origin: string | null): string | null {
+  if (!origin) return null;
+  if (origin.startsWith('https://')) return `wss://${origin.slice('https://'.length)}`;
+  if (origin.startsWith('http://')) return `ws://${origin.slice('http://'.length)}`;
+  return null;
 }
 
 export function originOf(url: string | undefined): string | null {

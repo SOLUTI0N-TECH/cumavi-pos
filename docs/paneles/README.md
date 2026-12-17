@@ -80,7 +80,7 @@ formularios:
 | Textos | next-intl, `messages/es.json` con claves verificadas por TypeScript | Igual que la web |
 | Gráficos | Recharts con los colores de los tokens | Reportes e inicio |
 | Fechas | date-fns + `@date-fns/tz` (`America/La_Paz`) | "Hoy" en la zona del negocio (REP-R1) |
-| Tiempo real | socket.io-client | Bandeja de pedidos (`/v1/ws`, B7) |
+| Tiempo real | socket.io-client | Tablero de pedidos (namespace `/realtime`, eventos `order.created` y `order.updated`, B7) |
 | Login | Correo y contraseña contra `POST /v1/auth/login` | Igual que la app (el backend ya no usa Firebase) |
 | Tipos de la API | `openapi-typescript` desde el JSON de Swagger del backend | Los tipos no se escriben a mano y se regeneran con cada fase |
 | Pruebas | Vitest (dominio, mapeos, permisos, cliente HTTP); Playwright para un recorrido básico por panel | Igual que la web, más una prueba de punta a punta |
@@ -194,12 +194,27 @@ B está lista.
     (cajas, sesiones, métodos de pago y ventas), `customers`, `orders`
     (tablero, historial y tienda en línea), `team` (equipo y auditoría) y
     `purchases` (proveedores, órdenes y por pagar).
-- Siguen simulados porque el backend no los tiene: `counts` (conteos de
-  inventario, sin `/inventory-counts`), `reports` y `subscription`:
+  - 2026-12-17: `reports` y `counts`, sin endpoints propios en el backend (ver
+    §11), y el tablero de pedidos en tiempo real.
+    - Reportes se calcula en el navegador con las mismas funciones de
+      `reports/domain`: ventas, productos y margen desde `/sales` y
+      `/returns`; cajas desde `/cash-sessions`; inventario desde `/products`
+      por sucursal; por pagar desde `/payables`.
+    - Conteos: el conteo en curso vive en el navegador (`localStorage`, por
+      negocio). Al aplicarlo, cada diferencia se registra como ajuste de stock
+      real con motivo `count` y nota `CI-0001 · Categoría`. La lista suma los
+      conteos aplicados desde otros navegadores, armados desde esos ajustes
+      (solo con las líneas que cambiaron el stock).
+    - Pedidos: el tablero se conecta a `/realtime` con el token, se suscribe a
+      la sucursal y recarga con `order.created` y `order.updated`. Mientras
+      está conectado consulta cada 60 s como respaldo (cada 15 s si no).
+- Sigue sin backend `subscription`. Con `NEXT_PUBLIC_DATA_SOURCE=api`, "Plan y
+  suscripción" muestra "Muy pronto" y no aparece el aviso de prueba arriba del
+  panel (`awaitsBackend`). Para ver la demostración, se lo deja en simulado:
 
   ```bash
   NEXT_PUBLIC_DATA_SOURCE=api
-  NEXT_PUBLIC_MOCK_MODULES=counts,reports,subscription
+  NEXT_PUBLIC_MOCK_MODULES=subscription
   ```
 
   Con el backend del seeder de demo se entra con `duena@illimani.test` /
@@ -362,6 +377,10 @@ L ≈ 2 semanas, una persona).
 | A2 | Métricas, detalle de usuario, equipo de Cumavi, auditoría | BP2–BP5 | M | **Hecho** (2026-10-17, datos simulados) |
 | A3 | Registro asistido y notas internas | BP6–BP7 | M | **Hecho** (2026-10-17, datos simulados) |
 | A4 + N11 | Planes, suscripciones y cobros (superadmin) y "Plan y suscripción" (negocio) | B11 + BP8, BN10, BN30 | L | **Hecho** (2026-10-28, datos simulados) |
+
+Desde el 2026-12-17 el panel del negocio (N1 a N10) está conectado a la API
+y probado contra el backend local; N11 espera las suscripciones del backend
+(§5). El superadmin (A1 a A4) sigue con datos simulados.
 
 Orden sugerido: **P0 → A1 → N1** (se conectan a la API real desde el primer
 día) y después N2 en adelante con datos simulados, adelantándose al backend,
@@ -875,7 +894,9 @@ Huecos que el panel rodea del lado del cliente y convendría tener en la API:
 
 | Falta | Hoy el panel |
 |---|---|
-| `/v1/inventory-counts` (conteos) | Los deja simulados (`counts`) |
+| `/v1/inventory-counts` (conteos) | Guarda el conteo en curso en el navegador y lo aplica como ajustes `count` (§5); otro navegador no ve un conteo en curso |
+| `/v1/reports/*` y exportación en el servidor (BN9) | Calcula los reportes con las listas: hasta 2.000 ventas y cierres por sucursal |
+| Plan y suscripción (B11, BN10, BN30) | Muestra "Muy pronto" |
 | Totales y resumen de ventas por rango (BN17) | Recorre `/sales` (hasta 2.000) |
 | Filtro `customerId` en `/orders` | Recorre hasta 10 páginas |
 | Filtro por caja en `/sales` | Filtra la página |
