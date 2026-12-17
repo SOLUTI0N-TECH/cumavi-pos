@@ -242,7 +242,8 @@ sequenceDiagram
   script que corriera en una página de tienda no hay barrera técnica: es el
   mismo origen y pasa esas verificaciones. Por eso existen PAN-S1 a PAN-S3.
 - El navegador llama a la API directamente (subidas de fotos y socket incluidos);
-  solo el login, la renovación y el cierre pasan por la web.
+  solo el login, la renovación, el cierre y el cambio de contraseña pasan por
+  la web.
 - **Varias pestañas:** la renovación usa la Web Locks API
   (`navigator.locks`) para que una sola pestaña renueve y comparte el token
   nuevo con `BroadcastChannel`. Sin esto, dos pestañas usarían el mismo refresh
@@ -257,9 +258,16 @@ sequenceDiagram
   `duena@`, `encargado@`, `cajero@` y `almacen@illimani.test`, contraseña
   `Demo1234`. Con datos simulados, el panel muestra un botón por cada una.
 - Contraseña olvidada: no hay recuperación por correo; el dueño le asigna una
-  temporal a su equipo y el superadmin al dueño. Con una temporal,
-  `user.mustChangePassword` llega en `true` (pendiente: pedir el cambio con
-  `PUT /v1/me/password`).
+  temporal a su equipo (Equipo → Restablecer contraseña) y el superadmin al
+  dueño. Con una temporal, `user.mustChangePassword` llega en `true` y el panel
+  muestra "Crea tu contraseña" en lugar de cualquier página hasta que se
+  cambie (2026-12-16).
+- Cambiar la contraseña (la pantalla obligatoria y Mi cuenta → Contraseña):
+  `POST /panel/api/session/password/` con el access token llama a
+  `PUT /v1/me/password`. El backend cierra todas las sesiones de la persona y
+  devuelve una nueva, así que la ruta reemplaza la cookie del refresh igual
+  que el login. Las reglas (8 caracteres, letras y números) se validan antes
+  en `session/domain/password.ts`, con los mismos códigos de error.
 - El superadmin usa el mismo flujo en su propio dominio, con su propia cookie, y
   además `GET /v1/admin/me`.
 

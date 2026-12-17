@@ -2,6 +2,7 @@ import { ApiError, type SignedInSession } from '@cumavi-pos/api-client';
 
 import { PANEL_MARKER_COOKIE } from '@/panel/shared/session-routes';
 import type { AuthRepository } from '../domain/auth-repository';
+import { passwordProblem } from '../domain/password';
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from './demo-accounts';
 
 const STORAGE_KEY = 'cumavi.panel.mock-session';
@@ -29,6 +30,18 @@ export class MockAuthRepository implements AuthRepository {
     }
     this.write(normalized);
     return sessionFor(normalized);
+  }
+
+  async changePassword(_accessToken: string, currentPassword: string, newPassword: string): Promise<SignedInSession> {
+    const email = this.read();
+    if (!email) throw new ApiError({ status: 401, code: 'unauthenticated', message: 'No demo session' });
+    // The demo accounts keep their password: only the rules are checked.
+    if (currentPassword !== DEMO_PASSWORD) {
+      throw new ApiError({ status: 422, code: 'currentPasswordInvalid', message: 'Current password is not correct' });
+    }
+    const problem = passwordProblem(newPassword);
+    if (problem) throw new ApiError({ status: 422, code: problem, message: problem });
+    return sessionFor(email);
   }
 
   async renew(): Promise<string | null> {

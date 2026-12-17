@@ -8,6 +8,7 @@ export const PANEL_SESSION_ROUTES = {
   signIn: '/panel/api/session/',
   renew: '/panel/api/session/refresh/',
   signOut: '/panel/api/session/logout/',
+  changePassword: '/panel/api/session/password/',
 } as const;
 
 /** HttpOnly cookie with the refresh token; only sent to the session routes. */

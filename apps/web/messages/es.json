@@ -337,9 +337,27 @@
       "empty": "—",
       "businesses": "Tus negocios"
     },
+    "password": {
+      "title": "Contraseña",
+      "hint": "La misma con la que entras al POS. Al cambiarla se cierran tus sesiones en otros dispositivos.",
+      "change": "Cambiar contraseña",
+      "current": "Contraseña actual",
+      "temporary": "Contraseña temporal",
+      "new": "Contraseña nueva",
+      "rules": "Al menos 8 caracteres, con letras y números.",
+      "confirmation": "Repite la contraseña nueva",
+      "show": "Mostrar contraseñas",
+      "hide": "Ocultar contraseñas",
+      "submit": "Guardar contraseña",
+      "changed": "Contraseña cambiada. Tus otras sesiones se cerraron.",
+      "forcedTitle": "Crea tu contraseña",
+      "forcedHint": "Entraste con una contraseña temporal. Elige una tuya para seguir; también la usarás en el POS.",
+      "forcedSubmit": "Guardar y entrar",
+      "signOut": "Salir"
+    },
     "access": {
       "notMemberTitle": "No tienes acceso a este negocio",
-      "notMemberMessage": "Pide al dueño que te invite con tu celular, o elige otro de tus negocios.",
+      "notMemberMessage": "Pide al dueño que te agregue al equipo con tu correo, o elige otro de tus negocios.",
       "suspendedTitle": "Negocio suspendido",
       "suspendedMessage": "Este negocio está suspendido. Escribe al equipo de CUMAVI para reactivarlo.",
       "backToBusinesses": "Ver mis negocios"
@@ -415,7 +433,12 @@
       "invalidDiscount": "El descuento no puede ser negativo ni mayor que el monto.",
       "invalidAmount": "Escribe un monto válido, con hasta dos decimales.",
       "dueBeforeExpected": "El vencimiento no puede ser antes de la entrega.",
-      "nameRequired": "Escribe su nombre y apellido."
+      "nameRequired": "Escribe su nombre y apellido.",
+      "currentPasswordRequired": "Escribe tu contraseña actual.",
+      "passwordTooShort": "Debe tener al menos 8 caracteres.",
+      "weakPassword": "Usa letras y números.",
+      "samePassword": "Elige una distinta de la actual.",
+      "passwordsDoNotMatch": "Las contraseñas no coinciden."
     },
     "catalogs": {
       "businessTypes": {
@@ -2792,6 +2815,9 @@
     "paymentReportPending": "Ya informaste un pago; espera a que lo revisemos.",
     "subscriptionExpired": "Tu negocio está en solo lectura hasta que pagues la suscripción.",
     "reportMethodRequired": "Elige cómo pagaste.",
-    "businessAlreadyRegistered": "Esa persona ya es parte del equipo."
+    "businessAlreadyRegistered": "Esa persona ya es parte del equipo.",
+    "currentPasswordInvalid": "La contraseña actual no es correcta.",
+    "passwordTooShort": "La contraseña debe tener al menos 8 caracteres.",
+    "weakPassword": "La contraseña debe tener letras y números."
   }
 }

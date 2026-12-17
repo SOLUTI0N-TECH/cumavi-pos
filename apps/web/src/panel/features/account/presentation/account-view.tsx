@@ -1,18 +1,20 @@
 'use client';
 
-import { Avatar, Button, Card, CardHeader, PageHeader, StatusPill } from '@cumavi-pos/ui';
-import { LogOut } from 'lucide-react';
+import { Avatar, Button, Card, CardHeader, Dialog, PageHeader, StatusPill } from '@cumavi-pos/ui';
+import { KeyRound, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 import { formatPhone } from '@/features/ordering/domain/bolivian-phone';
+import { ChangePasswordForm } from '@/panel/features/session/presentation/change-password';
 import { useSession, useSignedInSession } from '@/panel/features/session/presentation/session-provider';
 import { PANEL_SIGN_IN_PATH } from '@/panel/shared/session-routes';
 import { PanelTopBar } from '@/panel/shared/shell/panel-top-bar';
 
-/** /panel/cuenta: who I am, my businesses and roles, sign out. */
+/** /panel/cuenta: who I am, my password, my businesses and roles, sign out. */
 export function AccountView() {
   const t = useTranslations('panel.account');
   const shell = useTranslations('panel.shell');
@@ -21,6 +23,9 @@ export function AccountView() {
   const { user, memberships } = useSignedInSession();
   const { signOut } = useSession();
   const [signingOut, setSigningOut] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
+  const password = useTranslations('panel.password');
+  const common = useTranslations('panel.common');
 
   const rows: [string, string][] = [
     [t('name'), user.displayName],
@@ -65,6 +70,18 @@ export function AccountView() {
           </div>
         </Card>
         <Card>
+          <CardHeader
+            title={password('title')}
+            description={password('hint')}
+            action={
+              <Button variant="secondary" size="sm" onClick={() => setChangingPassword(true)}>
+                <KeyRound className="size-4" />
+                {password('change')}
+              </Button>
+            }
+          />
+        </Card>
+        <Card>
           <CardHeader title={t('businesses')} />
           <ul className="flex flex-col divide-y divide-divider">
             {memberships.map((membership) => (
@@ -85,6 +102,23 @@ export function AccountView() {
           </ul>
         </Card>
       </main>
+      {changingPassword && (
+        <Dialog
+          open
+          onOpenChange={(open) => !open && setChangingPassword(false)}
+          title={password('change')}
+          closeLabel={common('close')}
+        >
+          <ChangePasswordForm
+            submitLabel={password('submit')}
+            onCancel={() => setChangingPassword(false)}
+            onDone={() => {
+              setChangingPassword(false);
+              toast.success(password('changed'));
+            }}
+          />
+        </Dialog>
+      )}
     </div>
   );
 }

@@ -13,6 +13,11 @@ export interface AuthRepository {
   loadSession(accessToken: string): Promise<SignedInSession>;
   /** Email and password, the same account as in the POS app (`POST /v1/auth/login`). */
   signInWithPassword(email: string, password: string): Promise<SignedInSession>;
+  /**
+   * New password (`PUT /v1/me/password`): the backend closes every session of
+   * the person and returns a new one for this browser.
+   */
+  changePassword(accessToken: string, currentPassword: string, newPassword: string): Promise<SignedInSession>;
   /** New access token, or null when the session is gone. */
   renew(): Promise<string | null>;
   signOut(accessToken: string | null): Promise<void>;

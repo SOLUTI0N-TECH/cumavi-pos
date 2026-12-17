@@ -37,12 +37,23 @@ export interface SessionHandlers {
   renew(request: Request): Promise<Response>;
   /** POST with `Authorization` → 204, clearing both cookies. */
   signOut(request: Request): Promise<Response>;
+  /**
+   * POST with `Authorization` and `{ currentPassword, newPassword }` →
+   * `{ accessToken, user, memberships }`. The backend closes every session of
+   * the person and opens a new one here, so the refresh cookie is replaced.
+   */
+  changePassword(request: Request): Promise<Response>;
 }
 
 interface SignInBody {
   email?: unknown;
   password?: unknown;
   installationId?: unknown;
+}
+
+interface ChangePasswordBody {
+  currentPassword?: unknown;
+  newPassword?: unknown;
 }
 
 /** The backend accepts a device only with an installation id of 8 to 100 characters. */
@@ -93,13 +104,18 @@ export function createSessionHandlers(config: SessionHandlersConfig): SessionHan
     ];
   }
 
-  async function callApi<T>(path: string, body: unknown, authorization?: string | null): Promise<T> {
+  async function callApi<T>(
+    path: string,
+    body: unknown,
+    authorization?: string | null,
+    method: 'POST' | 'PUT' = 'POST',
+  ): Promise<T> {
     const headers = new Headers({ Accept: 'application/json', 'Content-Type': 'application/json' });
     if (authorization) headers.set('Authorization', authorization);
     let response: Response;
     try {
       response = await doFetch(`${apiUrl}${path}`, {
-        method: 'POST',
+        method,
         headers,
         body: JSON.stringify(body),
         cache: 'no-store',
@@ -167,6 +183,34 @@ export function createSessionHandlers(config: SessionHandlersConfig): SessionHan
         await callApi('/auth/sign-out', {}, authorization).catch(() => undefined);
       }
       return new Response(null, { status: 204, headers: cookieHeaders(clearedCookies()) });
+    },
+
+    async changePassword(request) {
+      if (!isSameSiteRequest(request, config.allowedOrigins)) return forbidden();
+      const authorization = request.headers.get('authorization');
+      if (!authorization) return failure(401, 'unauthenticated', 'No session');
+      const body = ((await request.json().catch(() => null)) ?? {}) as ChangePasswordBody;
+      const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+      const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+      if (!currentPassword || !newPassword) {
+        return failure(422, 'validationFailed', 'currentPassword and newPassword are required');
+      }
+      try {
+        const auth = await callApi<BackendAuthResponse>(
+          '/me/password',
+          { currentPassword, newPassword },
+          authorization,
+          'PUT',
+        );
+        const session: SignedInSession = {
+          accessToken: auth.accessToken,
+          user: auth.user,
+          memberships: auth.memberships,
+        };
+        return success(200, session, sessionCookies(auth.refreshToken));
+      } catch (error) {
+        return fromError(error);
+      }
     },
   };
 }

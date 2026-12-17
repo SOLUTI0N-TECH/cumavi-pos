@@ -38,6 +38,10 @@ export class HttpAuthRepository implements AuthRepository {
     });
   }
 
+  changePassword(accessToken: string, currentPassword: string, newPassword: string): Promise<SignedInSession> {
+    return this.post<SignedInSession>(PANEL_SESSION_ROUTES.changePassword, { currentPassword, newPassword }, accessToken);
+  }
+
   async renew(): Promise<string | null> {
     try {
       const { accessToken } = await this.post<RenewedSession>(PANEL_SESSION_ROUTES.renew, {});
@@ -58,12 +62,16 @@ export class HttpAuthRepository implements AuthRepository {
     });
   }
 
-  private async post<T>(path: string, body: unknown): Promise<T> {
+  private async post<T>(path: string, body: unknown, accessToken?: string): Promise<T> {
     let response: Response;
     try {
       response = await fetch(path, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+        },
         body: JSON.stringify(body),
         credentials: 'same-origin',
       });

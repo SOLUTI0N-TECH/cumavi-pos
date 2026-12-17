@@ -8,11 +8,13 @@ import { type ReactNode, useEffect } from 'react';
 import { toast } from 'sonner';
 
 import { PANEL_SIGN_IN_PATH } from '@/panel/shared/session-routes';
+import { ChangePasswordView } from './change-password';
 import { useSession } from './session-provider';
 
 /**
  * Shows the panel only with a session; otherwise sends the person to sign in
- * and comes back to the same page afterwards. The sign-in page is always shown.
+ * and comes back to the same page afterwards. The sign-in page is always shown;
+ * with a temporary password, the panel waits until it is changed.
  */
 export function SessionGate({ children }: { children: ReactNode }) {
   const { state } = useSession();
@@ -28,7 +30,9 @@ export function SessionGate({ children }: { children: ReactNode }) {
     router.replace(`${PANEL_SIGN_IN_PATH}?next=${encodeURIComponent(pathname)}`);
   }, [state, onSignInPage, pathname, router, errors]);
 
-  if (onSignInPage || state.status === 'signedIn') return children;
+  if (onSignInPage) return children;
+  // A temporary password (set by the owner or the superadmin) is changed before anything else.
+  if (state.status === 'signedIn') return state.user.mustChangePassword ? <ChangePasswordView /> : children;
 
   if (state.status === 'unavailable') {
     return (

@@ -168,3 +168,49 @@ describe('signOut', () => {
     expect(new Headers(fetch.mock.calls[0]![1]?.headers).get('Authorization')).toBe('Bearer access-1');
   });
 });
+
+describe('changePassword', () => {
+  const body = { currentPassword: 'Temp4567ab', newPassword: 'Nueva2026' };
+
+  it('changes the password with the access token and replaces the refresh cookie', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
+      backendOk({ ...auth, accessToken: 'access-2', refreshToken: 'refresh-2' }),
+    );
+    const response = await createSessionHandlers(config(fetch)).changePassword(
+      post('/panel/api/session/password', body, { Authorization: 'Bearer access-1' }),
+    );
+
+    expect(response.status).toBe(200);
+    const json = await response.json();
+    expect(json.data.accessToken).toBe('access-2');
+    expect(JSON.stringify(json)).not.toContain('refresh-2');
+    expect(response.headers.getSetCookie()[0]).toContain('panel_rt=refresh-2;');
+
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(url).toBe('https://api.test/v1/me/password');
+    expect(init?.method).toBe('PUT');
+    expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer access-1');
+    expect(JSON.parse(String(init?.body))).toEqual(body);
+  });
+
+  it('passes on a wrong current password and keeps the cookies', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(backendFail(422, 'currentPasswordInvalid'));
+    const response = await createSessionHandlers(config(fetch)).changePassword(
+      post('/panel/api/session/password', body, { Authorization: 'Bearer access-1' }),
+    );
+    expect(response.status).toBe(422);
+    expect((await response.json()).code).toBe('currentPasswordInvalid');
+    expect(response.headers.getSetCookie()).toHaveLength(0);
+  });
+
+  it('needs a session and both passwords', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>();
+    const handlers = createSessionHandlers(config(fetch));
+    expect((await handlers.changePassword(post('/panel/api/session/password', body))).status).toBe(401);
+    const missing = await handlers.changePassword(
+      post('/panel/api/session/password', { currentPassword: 'x' }, { Authorization: 'Bearer access-1' }),
+    );
+    expect(missing.status).toBe(422);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});

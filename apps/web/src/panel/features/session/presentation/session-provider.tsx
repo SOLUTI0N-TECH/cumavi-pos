@@ -36,6 +36,8 @@ interface SessionContextValue {
   /** API client with this session's token (the active business adds its context). */
   api: ApiClient;
   signInWithPassword(email: string, password: string): Promise<void>;
+  /** New password; the backend closes the other sessions and this one goes on with new tokens. */
+  changePassword(currentPassword: string, newPassword: string): Promise<void>;
   signOut(): Promise<void>;
   /** Keeps the session's copy of a business in sync after editing its profile. */
   updateBusiness(businessId: string, changes: Partial<MembershipBusiness>): void;
@@ -167,6 +169,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       api,
       signInWithPassword: async (email, password) =>
         start(await authRepository().signInWithPassword(email, password)),
+      changePassword: async (currentPassword, newPassword) =>
+        start(await authRepository().changePassword(accessToken.current ?? '', currentPassword, newPassword)),
       signOut: async () => {
         await authRepository()
           .signOut(accessToken.current)
