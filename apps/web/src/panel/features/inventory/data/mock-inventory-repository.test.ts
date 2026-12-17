@@ -9,6 +9,7 @@ const inventory = (branchId = 'branch-c1') => new MockInventoryRepository(BUSINE
 const products = (branchId = 'branch-c1') => new MockProductsRepository(BUSINESS, branchId, noDelay);
 // Billetera de cuero: a simple product with 1 unit in C1.
 const WALLET = defaultVariantId('p-014');
+const WALLET_PRODUCT = 'p-014';
 
 beforeEach(() => {
   resetMockCatalog(BUSINESS);
@@ -34,7 +35,7 @@ describe('MockInventoryRepository', () => {
   });
 
   it('applies a receipt, updates the catalog stock and replays the same key (INV-R2, idempotency)', async () => {
-    const batch = { kind: 'receipt' as const, lines: [{ id: 'l1', variantId: WALLET, delta: 5, unitCost: 50 }] };
+    const batch = { kind: 'receipt' as const, lines: [{ id: 'l1', productId: WALLET_PRODUCT, variantId: WALLET, delta: 5, unitCost: 50 }] };
     const [movement] = await inventory().recordMovements(batch, 'key-1');
     expect(movement).toMatchObject({ type: 'purchase', delta: 5, stockAfter: 6, userName: 'Rosa Condori' });
     await inventory().recordMovements(batch, 'key-1');
@@ -48,8 +49,8 @@ describe('MockInventoryRepository', () => {
       {
         kind: 'adjustment',
         lines: [
-          { id: 'a', variantId: WALLET, delta: 2, reason: 'other' },
-          { id: 'b', variantId: WALLET, delta: -10, reason: 'loss' },
+          { id: 'a', productId: WALLET_PRODUCT, variantId: WALLET, delta: 2, reason: 'other' },
+          { id: 'b', productId: WALLET_PRODUCT, variantId: WALLET, delta: -10, reason: 'loss' },
         ],
       },
       'key-2',
@@ -58,17 +59,17 @@ describe('MockInventoryRepository', () => {
     expect((await products().get('p-014')).stock).toBe(1);
     await expect(
       inventory().recordMovements(
-        { kind: 'adjustment', lines: [{ id: 'c', variantId: WALLET, countedQuantity: 1, reason: 'count' }] },
+        { kind: 'adjustment', lines: [{ id: 'c', productId: WALLET_PRODUCT, variantId: WALLET, countedQuantity: 1, reason: 'count' }] },
         'key-3',
       ),
     ).rejects.toMatchObject({ code: 'noStockChange' });
   });
 
   it('moves stock with a transfer and keeps the shortage (INV-R7, INV-R8)', async () => {
-    await inventory().recordMovements({ kind: 'receipt', lines: [{ id: 'r', variantId: WALLET, delta: 9 }] }, 'key-4');
+    await inventory().recordMovements({ kind: 'receipt', lines: [{ id: 'r', productId: WALLET_PRODUCT, variantId: WALLET, delta: 9 }] }, 'key-4');
     const c2Before = (await products('branch-c2').get('p-014')).stock;
     const draft = await inventory().createTransfer(
-      { toBranchId: 'branch-c2', lines: [{ variantId: WALLET, quantity: 10 }] },
+      { toBranchId: 'branch-c2', lines: [{ productId: WALLET_PRODUCT, variantId: WALLET, quantity: 10 }] },
       'key-5',
     );
     await expect(inventory().receiveTransfer(draft.id, [])).rejects.toMatchObject({ code: 'invalidTransferTransition' });
@@ -86,7 +87,7 @@ describe('MockInventoryRepository', () => {
 
   it('rejects a transfer to the same branch', async () => {
     await expect(
-      inventory().createTransfer({ toBranchId: 'branch-c1', lines: [{ variantId: WALLET, quantity: 1 }] }, 'key-6'),
+      inventory().createTransfer({ toBranchId: 'branch-c1', lines: [{ productId: WALLET_PRODUCT, variantId: WALLET, quantity: 1 }] }, 'key-6'),
     ).rejects.toMatchObject({ code: 'transferSameBranch' });
   });
 });

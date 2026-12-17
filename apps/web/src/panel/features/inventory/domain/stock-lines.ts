@@ -112,13 +112,14 @@ export function linesToBatch(
       const quantity = Number(line.quantity.trim());
       if (kind === 'receipt') {
         const cost = includeCost && line.unitCost.trim() ? parseAmount(line.unitCost) : null;
-        return { id: line.id, variantId: line.variantId, delta: quantity, ...(cost === null ? {} : { unitCost: cost }) };
+        return { id: line.id, productId: line.productId, variantId: line.variantId, delta: quantity, ...(cost === null ? {} : { unitCost: cost }) };
       }
       if (line.mode === 'count') {
-        return { id: line.id, variantId: line.variantId, countedQuantity: quantity, reason: 'count' as const };
+        return { id: line.id, productId: line.productId, variantId: line.variantId, countedQuantity: quantity, reason: 'count' as const };
       }
       return {
         id: line.id,
+        productId: line.productId,
         variantId: line.variantId,
         delta: line.mode === 'add' ? quantity : -quantity,
         reason: line.reason || 'other',
@@ -131,7 +132,7 @@ export function linesToTransfer(toBranchId: string, lines: readonly LineDraft[],
   return {
     toBranchId,
     ...(note.trim() ? { note: note.trim() } : {}),
-    lines: lines.map((line) => ({ variantId: line.variantId, quantity: Number(line.quantity.trim()) })),
+    lines: lines.map((line) => ({ productId: line.productId, variantId: line.variantId, quantity: Number(line.quantity.trim()) })),
   };
 }
 

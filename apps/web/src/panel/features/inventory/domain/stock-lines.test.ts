@@ -60,7 +60,7 @@ describe('stock lines', () => {
     ).toEqual({
       kind: 'receipt',
       note: 'Factura 12',
-      lines: [{ id: line.id, variantId: 'v-1', delta: 5, unitCost: 42.5 }],
+      lines: [{ id: line.id, productId: 'p-1', variantId: 'v-1', delta: 5, unitCost: 42.5 }],
     });
     expect(linesToBatch('receipt', [{ ...line, quantity: '5' }], '', { includeCost: false }).lines[0]).not.toHaveProperty(
       'unitCost',

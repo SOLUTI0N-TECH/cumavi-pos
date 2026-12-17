@@ -11,6 +11,8 @@ export type PanelModule =
   | 'roles'
   | 'catalog'
   | 'inventory'
+  /** Inventory counts: the backend has no `/inventory-counts` yet. */
+  | 'counts'
   | 'cash'
   | 'customers'
   | 'orders'

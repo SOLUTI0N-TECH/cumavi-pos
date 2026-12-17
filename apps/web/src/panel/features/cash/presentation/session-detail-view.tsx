@@ -204,8 +204,9 @@ function MethodTotals({ totals, empty }: { totals: MethodTotal[]; empty: string 
           <span className="flex flex-col">
             <MethodBadge name={total.name} type={total.type} />
             <span className="pl-6 text-[12px] text-secondary">
-              {t('operations', { count: total.count })}
-              {total.isCash ? ` · ${t('countsInCash')}` : ''}
+              {[total.count === undefined ? null : t('operations', { count: total.count }), total.isCash ? t('countsInCash') : null]
+                .filter(Boolean)
+                .join(' · ')}
             </span>
           </span>
           <span className="font-semibold tabular-nums">{formatMoney(total.amount)}</span>

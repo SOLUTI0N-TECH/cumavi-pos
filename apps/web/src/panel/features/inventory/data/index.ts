@@ -30,7 +30,7 @@ export function inventoryRepository(
 
 /** Counts of the active branch; `api` carries it like the inventory one. */
 export function countsRepository(api: ApiClient, businessId: string, branchId: string | null, userName: string): CountsRepository {
-  return usesMockData('inventory')
+  return usesMockData('counts')
     ? new MockCountsRepository(businessId, branchId, userName)
     : new HttpCountsRepository(api);
 }

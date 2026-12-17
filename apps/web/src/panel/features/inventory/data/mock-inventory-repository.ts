@@ -502,7 +502,7 @@ export class MockInventoryRepository implements InventoryRepository {
     return copyTransfer(transfer);
   }
 
-  async setMinStock(variantId: string, minStock: number | null): Promise<StockRow> {
+  async setMinStock({ variantId }: Pick<StockRow, 'productId' | 'variantId'>, minStock: number | null): Promise<StockRow> {
     await this.delay();
     const branchId = this.requireBranch();
     if (minStock !== null && (!Number.isInteger(minStock) || minStock < 0 || minStock > 99_999)) {

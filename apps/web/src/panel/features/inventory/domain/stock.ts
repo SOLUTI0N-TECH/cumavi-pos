@@ -122,6 +122,7 @@ export interface MovementBatch {
   note?: string;
   lines: {
     id: string;
+    productId: string;
     variantId: string;
     /** Units to add (receipt, adjustment) or remove (negative, adjustment). */
     delta?: number;
@@ -170,7 +171,7 @@ export interface TransferQuery {
 export interface TransferInput {
   toBranchId: string;
   note?: string;
-  lines: { variantId: string; quantity: number }[];
+  lines: { productId: string; variantId: string; quantity: number }[];
 }
 
 export interface InventoryRepository {
@@ -191,7 +192,7 @@ export interface InventoryRepository {
   ): Promise<StockTransfer>;
   cancelTransfer(id: string): Promise<StockTransfer>;
   /** `PATCH /v1/stock/{variantId}/min` in the active branch; null removes the minimum. */
-  setMinStock(variantId: string, minStock: number | null): Promise<StockRow>;
+  setMinStock(target: Pick<StockRow, 'productId' | 'variantId'>, minStock: number | null): Promise<unknown>;
 }
 
 /**

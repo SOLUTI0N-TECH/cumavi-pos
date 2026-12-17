@@ -45,7 +45,7 @@ describe('MockCountsRepository (INV-R10 to INV-R13)', () => {
 
     // A sale while counting: the system goes down by one after the count started.
     await inventory().recordMovements(
-      { kind: 'adjustment', lines: [{ id: 'x', variantId: first!.variantId, delta: -1, reason: 'loss' }] },
+      { kind: 'adjustment', lines: [{ id: 'x', productId: first!.productId, variantId: first!.variantId, delta: -1, reason: 'loss' }] },
       'sold',
     );
     const saved = await counts().saveCount(created.id, [
@@ -82,12 +82,12 @@ describe('minimum stock (B10)', () => {
     const { items } = await inventory().listStock({ page: 1, limit: 200 });
     const plenty = items.find((row) => row.stockLevel === 'ok' && row.minStock === null)!;
     expect(plenty.stockLevel).toBe('ok');
-    const updated = await inventory().setMinStock(plenty.variantId, plenty.stock + 1);
+    const updated = await inventory().setMinStock(plenty, plenty.stock + 1);
     expect(updated).toMatchObject({ minStock: plenty.stock + 1, stockLevel: 'low' });
     const restock = await inventory().listStock({ needsRestock: true, page: 1, limit: 200 });
     expect(restock.items.map((row) => row.variantId)).toContain(plenty.variantId);
     expect(restock.items.every((row) => row.stockLevel !== 'ok')).toBe(true);
-    await expect(inventory().setMinStock(plenty.variantId, -1)).rejects.toMatchObject({ code: 'invalidMinStock' });
+    await expect(inventory().setMinStock(plenty, -1)).rejects.toMatchObject({ code: 'invalidMinStock' });
     // The minimum is per branch.
     expect((await inventory('branch-c2').listStock({ variantIds: [plenty.variantId], page: 1, limit: 1 })).items[0]?.minStock).toBeNull();
   });

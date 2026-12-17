@@ -33,7 +33,8 @@ export function buildPanelCsp({ nonce, isDev, apiOrigin }: PanelCspOptions): str
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
     // Radix positions popovers with inline styles; styles cannot run code.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https:",
+    // The backend serves the uploaded photos (`/uploads`), over http locally.
+    `img-src 'self' data: blob: https:${apiOrigin ? ` ${apiOrigin}` : ''}`,
     "font-src 'self'",
     `connect-src ${connect.filter(Boolean).join(' ')}`,
     "frame-src 'none'",

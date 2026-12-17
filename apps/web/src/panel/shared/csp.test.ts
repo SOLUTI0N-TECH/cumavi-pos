@@ -19,6 +19,8 @@ describe('buildPanelCsp', () => {
     expect(csp).toContain("'unsafe-eval'");
     expect(csp).toContain('ws:');
     expect(csp).not.toContain('upgrade-insecure-requests');
+    // Photos the local backend serves under /uploads.
+    expect(csp).toContain("img-src 'self' data: blob: https: http://localhost:3333");
   });
 });
 

@@ -142,7 +142,8 @@ export function useInventoryMutations() {
     }),
     cancelTransfer: useMutation({ mutationFn: (id: string) => repository.cancelTransfer(id), onSettled: refresh }),
     setMinStock: useMutation({
-      mutationFn: ({ variantId, minStock }: { variantId: string; minStock: number | null }) => repository.setMinStock(variantId, minStock),
+      mutationFn: ({ productId, variantId, minStock }: { productId: string; variantId: string; minStock: number | null }) =>
+        repository.setMinStock({ productId, variantId }, minStock),
       onSuccess: refresh,
     }),
   };

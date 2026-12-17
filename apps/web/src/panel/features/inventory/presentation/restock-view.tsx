@@ -270,7 +270,7 @@ function MinStockInput({ row, threshold }: { row: StockRow; threshold: number })
       return;
     }
     try {
-      await setMinStock.mutateAsync({ variantId: row.variantId, minStock: value === '' ? null : Number(value) });
+      await setMinStock.mutateAsync({ productId: row.productId, variantId: row.variantId, minStock: value === '' ? null : Number(value) });
       toast.success(value === '' ? t('minRemoved', { name: nameOf(row) }) : t('minSaved', { name: nameOf(row), count: Number(value) }));
     } catch (error) {
       toast.error(errorText(error));

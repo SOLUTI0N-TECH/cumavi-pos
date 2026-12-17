@@ -13,5 +13,5 @@ export function categoriesRepository(api: ApiClient, businessId: string): Catego
 
 /** `api` must carry the active branch: stock and prices are those of that branch. */
 export function productsRepository(api: ApiClient, businessId: string, branchId: string | null): ProductsRepository {
-  return usesMockData('catalog') ? new MockProductsRepository(businessId, branchId) : new HttpProductsRepository(api);
+  return usesMockData('catalog') ? new MockProductsRepository(businessId, branchId) : new HttpProductsRepository(api, branchId);
 }

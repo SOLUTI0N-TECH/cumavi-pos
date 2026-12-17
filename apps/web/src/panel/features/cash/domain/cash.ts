@@ -10,7 +10,8 @@ export interface MethodTotal {
   type: PaymentMethodType;
   isCash: boolean;
   amount: number;
-  count: number;
+  /** Operations with the method; the backend's summary does not count them. */
+  count?: number;
 }
 
 /** Live for an open session (`/summary`), frozen for a closed one (`close_snapshot`). */
